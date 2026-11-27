@@ -1,0 +1,595 @@
+[gd_scene format=4]
+
+[ext_resource type="Shader" path="res://world/main_island/frontage_paving.gdshader" id="FrontagePaving_tile"]
+
+[ext_resource type="Texture2D" path="res://ground/sidewalk.png" id="FrontagePaving_walk"]
+
+[ext_resource type="PackedScene" path="res://buildings/conch_cottage/ConchCottageBack.tscn" id="Neighborhoods_ConchCottageBack"]
+
+[ext_resource type="PackedScene" path="res://buildings/conch_cottage/ConchCottageSide.tscn" id="Neighborhoods_ConchCottageSide"]
+
+[ext_resource type="PackedScene" path="res://buildings/mobile_home/MobileHomeBack.tscn" id="Neighborhoods_MobileHomeBack"]
+
+[ext_resource type="PackedScene" path="res://buildings/mobile_home/MobileHomeFront.tscn" id="Neighborhoods_MobileHomeFront"]
+
+[ext_resource type="PackedScene" path="res://street_props/boundaries/BreezeBlockWall.tscn" id="StreetScenery_BreezeBlockWall"]
+
+[ext_resource type="PackedScene" path="res://vegetation/salt_scrub/BroadSaltScrub.tscn" id="StreetScenery_BroadSaltScrub"]
+
+[ext_resource type="PackedScene" path="res://street_props/yard_life/ChalkHopscotch.tscn" id="StreetScenery_ChalkHopscotch"]
+
+[ext_resource type="PackedScene" path="res://street_props/yard_life/ChildTricycle.tscn" id="StreetScenery_ChildTricycle"]
+
+[ext_resource type="PackedScene" path="res://vegetation/coconut_palm/CoconutPalm.tscn" id="StreetScenery_CoconutPalm"]
+
+[ext_resource type="PackedScene" path="res://street_props/low_lamps/CourtyardLamp.tscn" id="StreetScenery_CourtyardLamp"]
+
+[ext_resource type="PackedScene" path="res://street_props/beach/DuneGrass.tscn" id="StreetScenery_DuneGrass"]
+
+[ext_resource type="PackedScene" path="res://vegetation/dwarf_agave/DwarfAgave.tscn" id="StreetScenery_DwarfAgave"]
+
+[ext_resource type="PackedScene" path="res://street_props/yard_life/FoldingDryingRack.tscn" id="StreetScenery_FoldingDryingRack"]
+
+[ext_resource type="PackedScene" path="res://street_props/residential/FoldingPatioChair.tscn" id="StreetScenery_FoldingPatioChair"]
+
+[ext_resource type="PackedScene" path="res://vegetation/frangipani/Frangipani.tscn" id="StreetScenery_Frangipani"]
+
+[ext_resource type="PackedScene" path="res://street_props/yard_life/GravelParkingEdge.tscn" id="StreetScenery_GravelParkingEdge"]
+
+[ext_resource type="PackedScene" path="res://street_props/yard_life/LaundryBasket.tscn" id="StreetScenery_LaundryBasket"]
+
+[ext_resource type="PackedScene" path="res://vegetation/sea_oats/LowSeaOats.tscn" id="StreetScenery_LowSeaOats"]
+
+[ext_resource type="PackedScene" path="res://street_props/boundaries/PierRail.tscn" id="StreetScenery_PierRail"]
+
+[ext_resource type="PackedScene" path="res://street_props/residential/PostMailbox.tscn" id="StreetScenery_PostMailbox"]
+
+[ext_resource type="PackedScene" path="res://ground/shore_transition/RootedHummock.tscn" id="StreetScenery_RootedHummock"]
+
+[ext_resource type="PackedScene" path="res://vegetation/hedgerow/RoundedHedge.tscn" id="StreetScenery_RoundedHedge"]
+
+[ext_resource type="PackedScene" path="res://vegetation/saw_palmetto/SawPalmetto.tscn" id="StreetScenery_SawPalmetto"]
+
+[ext_resource type="PackedScene" path="res://vegetation/sea_grape/SeaGrape.tscn" id="StreetScenery_SeaGrape"]
+
+[ext_resource type="Texture2D" path="res://ground/city_sidewalk.png" id="StreetSurfaces_concrete"]
+
+[ext_resource type="Texture2D" path="res://ground/planting_surfaces/gravel.png" id="StreetSurfaces_gravel"]
+
+[ext_resource type="Shader" path="res://world/main_island/frontage_paving.gdshader" id="StreetSurfaces_tile"]
+
+[ext_resource type="TileSet" path="res://ground/ground_tileset.tres" id="StreetSurfaces_tiles"]
+
+[ext_resource type="Texture2D" path="res://ground/surface_joins/grass_gravel/edge.png" id="SurfaceJoins_grass_gravel"]
+
+[ext_resource type="Texture2D" path="res://ground/surface_joins/gravel_concrete/edge.png" id="SurfaceJoins_gravel_concrete"]
+
+[ext_resource type="Shader" path="res://world/main_island/join_tint.gdshader" id="SurfaceJoins_tint"]
+
+[sub_resource type="ShaderMaterial" id="FrontagePaving_mat_walk"]
+shader = ExtResource("FrontagePaving_tile")
+shader_parameter/tile_origin = Vector2(0, 0)
+
+[sub_resource type="ShaderMaterial" id="StreetSurfaces_mat_concrete"]
+shader = ExtResource("StreetSurfaces_tile")
+shader_parameter/tile_origin = Vector2(192, 160)
+
+[sub_resource type="ShaderMaterial" id="StreetSurfaces_mat_gravel"]
+shader = ExtResource("StreetSurfaces_tile")
+shader_parameter/tile_origin = Vector2(96, 0)
+shader_parameter/variants = 3.0
+shader_parameter/variant_step = Vector2(0, 32)
+
+[sub_resource type="ShaderMaterial" id="SurfaceJoins_mat_gravel_entrywalk"]
+shader = ExtResource("SurfaceJoins_tint")
+shader_parameter/first_shift = Vector3(0.00000, 0.00000, 0.00000)
+shader_parameter/second_shift = Vector3(-0.00392, -0.01176, -0.01176)
+
+[sub_resource type="ShaderMaterial" id="SurfaceJoins_mat_gravel_stone"]
+shader = ExtResource("SurfaceJoins_tint")
+shader_parameter/first_shift = Vector3(0.00000, 0.00000, 0.00000)
+shader_parameter/second_shift = Vector3(0.02353, 0.01569, -0.00784)
+
+[node name="Cell" type="Node"]
+
+[node name="Batch0" type="Node" parent="."]
+metadata/target = NodePath("Objects/StreetScenery/StrandDunes")
+
+[node name="DuneGrass19" parent="Batch0" instance=ExtResource("StreetScenery_DuneGrass")]
+position = Vector2(14202, -5191)
+metadata/placement_order = 81
+
+[node name="DuneGrass20" parent="Batch0" instance=ExtResource("StreetScenery_DuneGrass")]
+position = Vector2(14182, -5273)
+metadata/placement_order = 83
+
+[node name="LowSeaOats22" parent="Batch0" instance=ExtResource("StreetScenery_LowSeaOats")]
+position = Vector2(14223, -5210)
+metadata/placement_order = 84
+
+[node name="LowSeaOats23" parent="Batch0" instance=ExtResource("StreetScenery_LowSeaOats")]
+position = Vector2(14166, -5214)
+metadata/placement_order = 85
+
+[node name="RootedHummock13" parent="Batch0" instance=ExtResource("StreetScenery_RootedHummock")]
+position = Vector2(14239, -5384)
+metadata/placement_order = 86
+
+[node name="DuneGrass21" parent="Batch0" instance=ExtResource("StreetScenery_DuneGrass")]
+position = Vector2(14244, -5309)
+metadata/placement_order = 87
+
+[node name="RootedHummock14" parent="Batch0" instance=ExtResource("StreetScenery_RootedHummock")]
+position = Vector2(14331, -5414)
+metadata/placement_order = 89
+
+[node name="DuneGrass23" parent="Batch0" instance=ExtResource("StreetScenery_DuneGrass")]
+position = Vector2(14333, -5513)
+metadata/placement_order = 91
+
+[node name="Batch1" type="Node" parent="."]
+metadata/target = NodePath("Objects/StreetScenery/WindwardRoad")
+
+[node name="PostMailbox400" parent="Batch1" instance=ExtResource("StreetScenery_PostMailbox")]
+position = Vector2(13496, -5713)
+facing = 0
+metadata/placement_order = 21
+
+[node name="FoldingPatioChair143" parent="Batch1" instance=ExtResource("StreetScenery_FoldingPatioChair")]
+position = Vector2(13715, -6141)
+facing = 2
+metadata/placement_order = 38
+
+[node name="SawPalmetto202" parent="Batch1" instance=ExtResource("StreetScenery_SawPalmetto")]
+position = Vector2(13570, -5348)
+metadata/placement_order = 39
+
+[node name="PostMailbox407" parent="Batch1" instance=ExtResource("StreetScenery_PostMailbox")]
+position = Vector2(13315, -5292)
+facing = 1
+metadata/placement_order = 40
+
+[node name="PierRail122" parent="Batch1" instance=ExtResource("StreetScenery_PierRail")]
+position = Vector2(13463, -5934)
+metadata/yard = Vector2(13274, -5979)
+piece = 1
+run_modules = 2
+connected_ends = 2
+y_sort_enabled = true
+metadata/placement_order = 159
+
+[node name="Art" parent="Batch1/PierRail122"]
+frame = 7
+
+[node name="Shade" parent="Batch1/PierRail122"]
+frame = 7
+
+[node name="RunArt" parent="Batch1/PierRail122"]
+y_sort_enabled = true
+tile_map_data = PackedByteArray("AAAAAAEAAAABAAAAAAA=")
+
+[node name="RunShade" parent="Batch1/PierRail122"]
+y_sort_enabled = true
+tile_map_data = PackedByteArray("AAAAAAEAAAABAAAAAAA=")
+
+[node name="PierRail123" parent="Batch1" instance=ExtResource("StreetScenery_PierRail")]
+position = Vector2(13463, -5894)
+metadata/yard = Vector2(13274, -5979)
+piece = 2
+metadata/placement_order = 160
+
+[node name="Art" parent="Batch1/PierRail123"]
+frame = 2
+
+[node name="Shade" parent="Batch1/PierRail123"]
+frame = 2
+
+[node name="PierRail124" parent="Batch1" instance=ExtResource("StreetScenery_PierRail")]
+position = Vector2(13495, -5894)
+metadata/yard = Vector2(13274, -5979)
+piece = 4
+metadata/placement_order = 161
+
+[node name="Art" parent="Batch1/PierRail124"]
+frame = 4
+
+[node name="Shade" parent="Batch1/PierRail124"]
+frame = 4
+
+[node name="PierRail125" parent="Batch1" instance=ExtResource("StreetScenery_PierRail")]
+position = Vector2(13495, -5874)
+metadata/yard = Vector2(13274, -5979)
+piece = 1
+run_modules = 3
+connected_ends = 1
+y_sort_enabled = true
+metadata/placement_order = 162
+
+[node name="Art" parent="Batch1/PierRail125"]
+frame = 1
+
+[node name="Shade" parent="Batch1/PierRail125"]
+frame = 1
+
+[node name="RunArt" parent="Batch1/PierRail125"]
+y_sort_enabled = true
+tile_map_data = PackedByteArray("AAAAAAEAAAABAAAAAAAAAAIAAAAJAAAAAAA=")
+
+[node name="RunShade" parent="Batch1/PierRail125"]
+y_sort_enabled = true
+tile_map_data = PackedByteArray("AAAAAAEAAAABAAAAAAAAAAIAAAAJAAAAAAA=")
+
+[node name="BreezeBlockWall208" parent="Batch1" instance=ExtResource("StreetScenery_BreezeBlockWall")]
+position = Vector2(13752, -5945)
+metadata/yard = Vector2(13721, -6123)
+piece = 0
+run_modules = 9
+connected_ends = 2
+metadata/placement_order = 311
+
+[node name="Art" parent="Batch1/BreezeBlockWall208"]
+frame = 6
+
+[node name="Shade" parent="Batch1/BreezeBlockWall208"]
+frame = 6
+
+[node name="RunArt" parent="Batch1/BreezeBlockWall208"]
+tile_map_data = PackedByteArray("AAABAAAAAAAAAAAAAAACAAAAAAAAAAAAAAADAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAFAAAAAAAAAAAAAAAGAAAAAAAAAAAAAAAHAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAA=")
+
+[node name="RunShade" parent="Batch1/BreezeBlockWall208"]
+tile_map_data = PackedByteArray("AAABAAAAAAAAAAAAAAACAAAAAAAAAAAAAAADAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAFAAAAAAAAAAAAAAAGAAAAAAAAAAAAAAAHAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAA=")
+
+[node name="BreezeBlockWall211" parent="Batch1" instance=ExtResource("StreetScenery_BreezeBlockWall")]
+position = Vector2(14040, -5945)
+metadata/yard = Vector2(13721, -6123)
+piece = 5
+metadata/placement_order = 314
+
+[node name="Art" parent="Batch1/BreezeBlockWall211"]
+frame = 5
+
+[node name="Shade" parent="Batch1/BreezeBlockWall211"]
+frame = 5
+
+[node name="RoundedHedge173" parent="Batch1" instance=ExtResource("StreetScenery_RoundedHedge")]
+position = Vector2(13634, -5339)
+metadata/yard = Vector2(13350, -5331)
+piece = 1
+run_modules = 8
+connected_ends = 2
+y_sort_enabled = true
+metadata/placement_order = 321
+
+[node name="Art" parent="Batch1/RoundedHedge173"]
+frame = 7
+
+[node name="Shade" parent="Batch1/RoundedHedge173"]
+frame = 7
+
+[node name="RunArt" parent="Batch1/RoundedHedge173"]
+y_sort_enabled = true
+tile_map_data = PackedByteArray("AAAAAAEAAAABAAAAAAAAAAIAAAABAAAAAAAAAAMAAAABAAAAAAAAAAQAAAABAAAAAAAAAAUAAAABAAAAAAAAAAYAAAABAAAAAAAAAAcAAAABAAAAAAA=")
+
+[node name="RunShade" parent="Batch1/RoundedHedge173"]
+y_sort_enabled = true
+tile_map_data = PackedByteArray("AAAAAAEAAAABAAAAAAAAAAIAAAABAAAAAAAAAAMAAAABAAAAAAAAAAQAAAABAAAAAAAAAAUAAAABAAAAAAAAAAYAAAABAAAAAAAAAAcAAAABAAAAAAA=")
+
+[node name="RoundedHedge174" parent="Batch1" instance=ExtResource("StreetScenery_RoundedHedge")]
+position = Vector2(13634, -5179)
+metadata/yard = Vector2(13350, -5331)
+piece = 5
+metadata/placement_order = 322
+
+[node name="Art" parent="Batch1/RoundedHedge174"]
+frame = 5
+
+[node name="Shade" parent="Batch1/RoundedHedge174"]
+frame = 5
+
+[node name="CourtyardLamp155" parent="Batch1" instance=ExtResource("StreetScenery_CourtyardLamp")]
+position = Vector2(13661, -5962)
+metadata/placement_order = 339
+
+[node name="CourtyardLamp156" parent="Batch1" instance=ExtResource("StreetScenery_CourtyardLamp")]
+position = Vector2(13600, -5532)
+metadata/placement_order = 340
+
+[node name="Frangipani69" parent="Batch1" instance=ExtResource("StreetScenery_Frangipani")]
+position = Vector2(13778, -5805)
+metadata/placement_order = 352
+
+[node name="Frangipani70" parent="Batch1" instance=ExtResource("StreetScenery_Frangipani")]
+position = Vector2(13573, -5408)
+metadata/placement_order = 353
+
+[node name="CourtyardLamp171" parent="Batch1" instance=ExtResource("StreetScenery_CourtyardLamp")]
+position = Vector2(13428, -6082)
+metadata/placement_order = 367
+
+[node name="CourtyardLamp172" parent="Batch1" instance=ExtResource("StreetScenery_CourtyardLamp")]
+position = Vector2(13580, -5761)
+metadata/placement_order = 368
+
+[node name="CourtyardLamp173" parent="Batch1" instance=ExtResource("StreetScenery_CourtyardLamp")]
+position = Vector2(13361, -5522)
+metadata/placement_order = 369
+
+[node name="GravelParkingEdge62" parent="Batch1" instance=ExtResource("StreetScenery_GravelParkingEdge")]
+position = Vector2(13770, -6002)
+metadata/yard_activity = "parking"
+metadata/home_anchor = Vector2(13721, -6123)
+segments = 2
+horizontal = true
+z_index = 1
+metadata/placement_order = 393
+
+[node name="FoldingDryingRack65" parent="Batch1" instance=ExtResource("StreetScenery_FoldingDryingRack")]
+position = Vector2(13353, -5712)
+metadata/yard_activity = "laundry"
+metadata/home_anchor = Vector2(13281, -5795)
+facing = 0
+metadata/placement_order = 407
+
+[node name="LaundryBasket96" parent="Batch1" instance=ExtResource("StreetScenery_LaundryBasket")]
+position = Vector2(13377, -5697)
+metadata/yard_activity = "laundry"
+metadata/home_anchor = Vector2(13281, -5795)
+facing = 2
+metadata/placement_order = 408
+
+[node name="ChildTricycle66" parent="Batch1" instance=ExtResource("StreetScenery_ChildTricycle")]
+position = Vector2(14009, -5978)
+metadata/yard_activity = "family"
+metadata/home_anchor = Vector2(13721, -6123)
+facing = 1
+metadata/placement_order = 420
+
+[node name="ChalkHopscotch66" parent="Batch1" instance=ExtResource("StreetScenery_ChalkHopscotch")]
+position = Vector2(13975, -5983)
+metadata/yard_activity = "family"
+metadata/home_anchor = Vector2(13721, -6123)
+facing = 0
+metadata/placement_order = 421
+
+[node name="ChildTricycle67" parent="Batch1" instance=ExtResource("StreetScenery_ChildTricycle")]
+position = Vector2(13395, -5216)
+metadata/yard_activity = "family"
+metadata/home_anchor = Vector2(13350, -5331)
+facing = 1
+metadata/placement_order = 422
+
+[node name="ChalkHopscotch67" parent="Batch1" instance=ExtResource("StreetScenery_ChalkHopscotch")]
+position = Vector2(13361, -5221)
+metadata/yard_activity = "family"
+metadata/home_anchor = Vector2(13350, -5331)
+facing = 0
+metadata/placement_order = 423
+
+[node name="Batch2" type="Node" parent="."]
+metadata/target = NodePath("Objects/StreetScenery/CapeGroves")
+
+[node name="CoconutPalm56" parent="Batch2" instance=ExtResource("StreetScenery_CoconutPalm")]
+position = Vector2(13909, -5845)
+metadata/placement_order = 111
+
+[node name="BroadSaltScrub32" parent="Batch2" instance=ExtResource("StreetScenery_BroadSaltScrub")]
+position = Vector2(14044, -5912)
+metadata/placement_order = 112
+
+[node name="DwarfAgave21" parent="Batch2" instance=ExtResource("StreetScenery_DwarfAgave")]
+position = Vector2(13859, -5875)
+metadata/placement_order = 113
+
+[node name="SeaGrape279" parent="Batch2" instance=ExtResource("StreetScenery_SeaGrape")]
+position = Vector2(14268, -5901)
+metadata/placement_order = 114
+
+[node name="CoconutPalm57" parent="Batch2" instance=ExtResource("StreetScenery_CoconutPalm")]
+position = Vector2(14246, -5828)
+metadata/placement_order = 115
+
+[node name="BroadSaltScrub33" parent="Batch2" instance=ExtResource("StreetScenery_BroadSaltScrub")]
+position = Vector2(14235, -5756)
+metadata/placement_order = 116
+
+[node name="SeaGrape282" parent="Batch2" instance=ExtResource("StreetScenery_SeaGrape")]
+position = Vector2(13899, -5419)
+metadata/placement_order = 123
+
+[node name="BroadSaltScrub35" parent="Batch2" instance=ExtResource("StreetScenery_BroadSaltScrub")]
+position = Vector2(13872, -5493)
+metadata/placement_order = 124
+
+[node name="SeaGrape283" parent="Batch2" instance=ExtResource("StreetScenery_SeaGrape")]
+position = Vector2(14304, -5618)
+metadata/placement_order = 125
+
+[node name="CoconutPalm59" parent="Batch2" instance=ExtResource("StreetScenery_CoconutPalm")]
+position = Vector2(14130, -5481)
+metadata/placement_order = 126
+
+[node name="BroadSaltScrub36" parent="Batch2" instance=ExtResource("StreetScenery_BroadSaltScrub")]
+position = Vector2(14178, -5557)
+metadata/placement_order = 127
+
+[node name="DwarfAgave24" parent="Batch2" instance=ExtResource("StreetScenery_DwarfAgave")]
+position = Vector2(14239, -5500)
+metadata/placement_order = 128
+
+[node name="CoconutPalm60" parent="Batch2" instance=ExtResource("StreetScenery_CoconutPalm")]
+position = Vector2(14221, -5595)
+metadata/placement_order = 129
+
+[node name="BroadSaltScrub37" parent="Batch2" instance=ExtResource("StreetScenery_BroadSaltScrub")]
+position = Vector2(14298, -5559)
+metadata/placement_order = 130
+
+[node name="SeaGrape291" parent="Batch2" instance=ExtResource("StreetScenery_SeaGrape")]
+position = Vector2(13926, -5130)
+metadata/placement_order = 150
+
+[node name="CoconutPalm65" parent="Batch2" instance=ExtResource("StreetScenery_CoconutPalm")]
+position = Vector2(13991, -5217)
+metadata/placement_order = 151
+
+[node name="DwarfAgave27" parent="Batch2" instance=ExtResource("StreetScenery_DwarfAgave")]
+position = Vector2(13921, -5187)
+metadata/placement_order = 152
+
+[node name="Batch3" type="Node" parent="."]
+metadata/target = NodePath("Objects/Neighborhoods/WindwardRoad")
+
+[node name="ConchCottage248" parent="Batch3" instance=ExtResource("Neighborhoods_ConchCottageBack")]
+position = Vector2(13353, -5885)
+metadata/paint_key = &"Neighborhoods_ConchCottage1"
+metadata/placement_order = 15
+
+[node name="MobileHome161" parent="Batch3" instance=ExtResource("Neighborhoods_MobileHomeFront")]
+position = Vector2(13382, -5776)
+metadata/placement_order = 16
+
+[node name="ConchCottage251" parent="Batch3" instance=ExtResource("Neighborhoods_ConchCottageSide")]
+position = Vector2(13876, -6080)
+metadata/paint_key = &"Neighborhoods_ConchCottage1"
+metadata/placement_order = 30
+
+[node name="MobileHome166" parent="Batch3" instance=ExtResource("Neighborhoods_MobileHomeBack")]
+position = Vector2(13476, -5286)
+metadata/placement_order = 31
+
+[node name="Batch4" type="Node" parent="."]
+metadata/target = NodePath("City/FrontagePaving/WindwardRoad")
+
+[node name="Approach913" type="Polygon2D" parent="Batch4"]
+material = SubResource("FrontagePaving_mat_walk")
+texture = ExtResource("FrontagePaving_walk")
+color = Color(0.85098, 0.80392, 0.73333, 1)
+polygon = PackedVector2Array(13336.5, -5959, 13369.5, -5959, 13369.5, -6157.9, 13342.6, -6184.8, 13341.8, -6185.7, 13336.5, -6191.3)
+metadata/placement_order = 15
+
+[node name="Approach914" type="Polygon2D" parent="Batch4"]
+material = SubResource("FrontagePaving_mat_walk")
+texture = ExtResource("FrontagePaving_walk")
+color = Color(0.85098, 0.80392, 0.73333, 1)
+polygon = PackedVector2Array(13460, -5750, 13434, -5750, 13434, -5545.7, 13460, -5558.7)
+metadata/placement_order = 16
+
+[node name="Approach928" type="Polygon2D" parent="Batch4"]
+material = SubResource("FrontagePaving_mat_walk")
+texture = ExtResource("FrontagePaving_walk")
+color = Color(0.85098, 0.80392, 0.73333, 1)
+polygon = PackedVector2Array(13741, -6068.4, 13741, -6091.6, 13549, -6091.6, 13572.1, -6068.4)
+metadata/placement_order = 30
+
+[node name="Approach929" type="Polygon2D" parent="Batch4"]
+material = SubResource("FrontagePaving_mat_walk")
+texture = ExtResource("FrontagePaving_walk")
+color = Color(0.85098, 0.80392, 0.73333, 1)
+polygon = PackedVector2Array(13398, -5311, 13424, -5311, 13424, -5451.3, 13398, -5438.3)
+metadata/placement_order = 31
+
+[node name="Batch5" type="Node" parent="."]
+metadata/target = NodePath("City/StreetSurfaces/SurfaceJoins")
+
+[node name="grass_gravel_6_-3" type="Polygon2D" parent="Batch5"]
+texture = ExtResource("SurfaceJoins_grass_gravel")
+polygon = PackedVector2Array(13278, -5738, 13278, -5722, 13281, -5738, 13281, -5722, 13312, -5738, 13312, -5722, 13434, -5738, 13434, -5722, 13358, -5324.85, 13342, -5324.85, 13358, -5253, 13342, -5269, 13312, -5253, 13312, -5269, 13235, -5259, 13239, -5263, 13235, -5267.325581, 13239, -5267.325581, 13398, -5323, 13398, -5339, 13362.3, -5323, 13362.3, -5339, 13434, -5676, 13434, -5692, 13312, -5676, 13312, -5692, 13257, -5676, 13273, -5692, 13257, -5690, 13273, -5690, 13444.3, -5380, 13444.3, -5364, 13677, -5380, 13661, -5364, 13677, -5323, 13661, -5339, 13583, -5323, 13583, -5339, 13424, -5323, 13424, -5339, 13460, -5738, 13460, -5722, 13501, -5738, 13517, -5722, 13501, -5803, 13517, -5787, 13512, -5803, 13512, -5787, 13507.242105, -5676, 13507.242105, -5692, 13460, -5676, 13460, -5692, 13616.274142, -6017.597885, 13616.274312, -6017.597991, 13615.731934, -6018.467464, 13615.732104, -6018.46757, 13631.800088, -5993.900047, 13631.799912, -5993.899953, 13636.600084, -5984.999856, 13636.599916, -5985.000144, 13636.539264, -5985.097218, 13636.539434, -5985.097324, 13710.399911, -6016.599955, 13710.400089, -6016.600045, 13709.199858, -6019.000088, 13709.200142, -6018.999912, 13810, -6027, 13794, -6011, 13810, -5977, 13794, -5993, 13724.801235, -5977, 13724.801235, -5993)
+uv = PackedVector2Array(0, 0, 0, 16, 3, 0, 3, 16, 34, 0, 34, 16, 156, 0, 156, 16, 0, 0, 0, 16, 63.85, 0, 63.85, 16, 101.85, 0, 101.85, 16, 176.85, 6, 176.85, 10, 183.175581, 6, 183.175581, 10, 0, 0, 0, 16, 35.7, 0, 35.7, 16, 0, 0, 0, 16, 122, 0, 122, 16, 169, 0, 169, 16, 175, 0, 175, 16, 0, 0, 0, 16, 224.7, 0, 224.7, 16, 265.7, 0, 265.7, 16, 351.7, 0, 351.7, 16, 510.7, 0, 510.7, 16, 0, 0, 0, 16, 49, 0, 49, 16, 114, 0, 114, 16, 117, 0, 117, 16, 0, 0, 0, 16, 47.242105, 0, 47.242105, 16, 0, 7.9999, 0, 8.0001, 1.024772, 7.9999, 1.024772, 8.0001, 0, 7.9999, 0, 8.0001, 10.111874, 7.9999, 10.111874, 8.0001, 10.226505, 7.9999, 10.226505, 8.0001, 0, 7.9999, 0, 8.0001, 2.683282, 7.9999, 2.683282, 8.0001, 95.483282, 0, 95.483282, 16, 129.483282, 0, 129.483282, 16, 206.682047, 0, 206.682047, 16)
+polygons = [PackedInt32Array(0, 2, 3), PackedInt32Array(0, 3, 1), PackedInt32Array(2, 4, 5), PackedInt32Array(2, 5, 3), PackedInt32Array(4, 6, 7), PackedInt32Array(4, 7, 5), PackedInt32Array(8, 10, 11), PackedInt32Array(8, 11, 9), PackedInt32Array(10, 12, 13), PackedInt32Array(10, 13, 11), PackedInt32Array(12, 14, 15), PackedInt32Array(12, 15, 13), PackedInt32Array(14, 16, 17), PackedInt32Array(14, 17, 15), PackedInt32Array(18, 20, 21), PackedInt32Array(18, 21, 19), PackedInt32Array(22, 24, 25), PackedInt32Array(22, 25, 23), PackedInt32Array(24, 26, 27), PackedInt32Array(24, 27, 25), PackedInt32Array(26, 28, 29), PackedInt32Array(26, 29, 27), PackedInt32Array(30, 32, 33), PackedInt32Array(30, 33, 31), PackedInt32Array(32, 34, 35), PackedInt32Array(32, 35, 33), PackedInt32Array(34, 36, 37), PackedInt32Array(34, 37, 35), PackedInt32Array(36, 38, 39), PackedInt32Array(36, 39, 37), PackedInt32Array(40, 42, 43), PackedInt32Array(40, 43, 41), PackedInt32Array(42, 44, 45), PackedInt32Array(42, 45, 43), PackedInt32Array(44, 46, 47), PackedInt32Array(44, 47, 45), PackedInt32Array(48, 50, 51), PackedInt32Array(48, 51, 49), PackedInt32Array(52, 54, 55), PackedInt32Array(52, 55, 53), PackedInt32Array(56, 58, 59), PackedInt32Array(56, 59, 57), PackedInt32Array(58, 60, 61), PackedInt32Array(58, 61, 59), PackedInt32Array(62, 64, 65), PackedInt32Array(62, 65, 63), PackedInt32Array(64, 66, 67), PackedInt32Array(64, 67, 65), PackedInt32Array(66, 68, 69), PackedInt32Array(66, 69, 67), PackedInt32Array(68, 70, 71), PackedInt32Array(68, 71, 69)]
+metadata/placement_order = 405
+
+[node name="gravel_entrywalk_6_-3" type="Polygon2D" parent="Batch5"]
+texture = ExtResource("SurfaceJoins_gravel_concrete")
+material = SubResource("SurfaceJoins_mat_gravel_entrywalk")
+polygon = PackedVector2Array(13390, -5331, 13406, -5331, 13390, -5348.85, 13406, -5348.85, 13432, -5361.85, 13416, -5361.85, 13432, -5331, 13416, -5331, 13426, -5684, 13442, -5684, 13426, -5730, 13442, -5730, 13468, -5730, 13452, -5730, 13468, -5684, 13452, -5684)
+uv = PackedVector2Array(0, 0, 0, 16, 17.85, 0, 17.85, 16, 0, 0, 0, 16, 30.85, 0, 30.85, 16, 0, 0, 0, 16, 46, 0, 46, 16, 0, 0, 0, 16, 46, 0, 46, 16)
+polygons = [PackedInt32Array(0, 2, 3), PackedInt32Array(0, 3, 1), PackedInt32Array(4, 6, 7), PackedInt32Array(4, 7, 5), PackedInt32Array(8, 10, 11), PackedInt32Array(8, 11, 9), PackedInt32Array(12, 14, 15), PackedInt32Array(12, 15, 13)]
+metadata/placement_order = 737
+
+[node name="gravel_stone_6_-3" type="Polygon2D" parent="Batch5"]
+texture = ExtResource("SurfaceJoins_gravel_concrete")
+material = SubResource("SurfaceJoins_mat_gravel_stone")
+polygon = PackedVector2Array(13286, -5730, 13270, -5730, 13282, -5686, 13274, -5694, 13265, -5686, 13265, -5694, 13346, -5324.85, 13354, -5324.85, 13348, -5333, 13352, -5329, 13362.3, -5333, 13362.3, -5329, 13390, -5348.85, 13406, -5348.85, 13394.495126, -5352.128995, 13401.504874, -5363.471005, 13313.788854, -5311.222291, 13310.211146, -5318.377709, 13247.826724, -5273.76909, 13240.671304, -5288.079924, 13246.304982, -5273.008219, 13239.149564, -5287.319053, 13245, -5272.355728, 13229, -5282.244272, 13245, -5269.425, 13229, -5269.425, 13245, -5268.35, 13229, -5268.35, 13444.3, -5364, 13444.3, -5380, 13428.288544, -5364, 13424.511456, -5380, 13432, -5365.855728, 13416, -5375.744272, 13432, -5361.85, 13416, -5361.85, 13507.242105, -5692, 13507.242105, -5676, 13509.950257, -5692, 13521.649743, -5676, 13509.452705, -5690.436263, 13524.947295, -5686.363737, 13510.702302, -5696.416482, 13526.497698, -5693.783518, 13511.617005, -5703.7341, 13527.582995, -5702.4659, 13512, -5714.936712, 13528, -5714.663288, 13512, -5787, 13528, -5803, 13512, -5787, 13512, -5803, 13631.368111, -5993.648064, 13632.231889, -5994.151936, 13629.97287, -5996.039905, 13630.82713, -5996.560095, 13620.5823, -6010.825059, 13621.4177, -6011.374941, 13619.397607, -6013.228285, 13619.602393, -6013.371715, 13615.400093, -6018.999862, 13615.399907, -6019.000138, 13615.732104, -6018.46757, 13615.731934, -6018.467464, 13717.535761, -6020.216755, 13703.264239, -6012.983245, 13721.310876, -6012.768556, 13706.889124, -6005.831444, 13728.635696, -5996.694645, 13713.964304, -5990.305355, 13731.941334, -5988.740454, 13717.058666, -5982.859546, 13730.344004, -5993, 13719.255996, -5977, 13724.801235, -5993, 13724.801235, -5977)
+uv = PackedVector2Array(0, 0, 0, 16, 40, 4, 40, 12, 53, 4, 53, 12, 0, 4, 0, 12, 6.15, 6, 6.15, 10, 18.45, 6, 18.45, 10, 0, 0, 0, 16, 8.95, 4, 8.95, 12, 105.100923, 4, 105.100923, 12, 180.848828, 0, 180.848828, 16, 182.550187, 0, 182.550187, 16, 188.953472, 0, 188.953472, 16, 196.828472, 0, 196.828472, 16, 197.903472, 0, 197.903472, 16, 0, 0, 0, 16, 17.9, 0, 17.9, 16, 20.583282, 0, 20.583282, 16, 29.533282, 0, 29.533282, 16, 0, 0, 0, 16, 8.557895, 0, 8.557895, 16, 13.175254, 0, 13.175254, 16, 20.01996, 0, 20.01996, 16, 28.082217, 0, 28.082217, 16, 39.789053, 0, 39.789053, 16, 119.989053, 0, 119.989053, 16, 127.989053, 0, 127.989053, 16, 0, 7.5, 0, 8.5, 2.778489, 7.5, 2.778489, 8.5, 20.311315, 7.5, 20.311315, 8.5, 22.974021, 7.875, 22.974021, 8.125, 29.995416, 7.9999, 29.995416, 8.0001, 30.622931, 7.9999, 30.622931, 8.0001, 0, 0, 0, 16, 8.184131, 0, 8.184131, 16, 25.54731, 0, 25.54731, 16, 33.885776, 0, 33.885776, 16, 34.740176, 0, 34.740176, 16, 34.741411, 0, 34.741411, 16)
+polygons = [PackedInt32Array(0, 2, 3), PackedInt32Array(0, 3, 1), PackedInt32Array(2, 4, 5), PackedInt32Array(2, 5, 3), PackedInt32Array(6, 8, 9), PackedInt32Array(6, 9, 7), PackedInt32Array(8, 10, 11), PackedInt32Array(8, 11, 9), PackedInt32Array(12, 14, 15), PackedInt32Array(12, 15, 13), PackedInt32Array(14, 16, 17), PackedInt32Array(14, 17, 15), PackedInt32Array(16, 18, 19), PackedInt32Array(16, 19, 17), PackedInt32Array(18, 20, 21), PackedInt32Array(18, 21, 19), PackedInt32Array(20, 22, 23), PackedInt32Array(20, 23, 21), PackedInt32Array(22, 24, 25), PackedInt32Array(22, 25, 23), PackedInt32Array(24, 26, 27), PackedInt32Array(24, 27, 25), PackedInt32Array(28, 30, 31), PackedInt32Array(28, 31, 29), PackedInt32Array(30, 32, 33), PackedInt32Array(30, 33, 31), PackedInt32Array(32, 34, 35), PackedInt32Array(32, 35, 33), PackedInt32Array(36, 38, 39), PackedInt32Array(36, 39, 37), PackedInt32Array(38, 40, 41), PackedInt32Array(38, 41, 39), PackedInt32Array(40, 42, 43), PackedInt32Array(40, 43, 41), PackedInt32Array(42, 44, 45), PackedInt32Array(42, 45, 43), PackedInt32Array(44, 46, 47), PackedInt32Array(44, 47, 45), PackedInt32Array(46, 48, 49), PackedInt32Array(46, 49, 47), PackedInt32Array(48, 50, 51), PackedInt32Array(48, 51, 49), PackedInt32Array(52, 54, 55), PackedInt32Array(52, 55, 53), PackedInt32Array(54, 56, 57), PackedInt32Array(54, 57, 55), PackedInt32Array(56, 58, 59), PackedInt32Array(56, 59, 57), PackedInt32Array(58, 60, 61), PackedInt32Array(58, 61, 59), PackedInt32Array(60, 62, 63), PackedInt32Array(60, 63, 61), PackedInt32Array(64, 66, 67), PackedInt32Array(64, 67, 65), PackedInt32Array(66, 68, 69), PackedInt32Array(66, 69, 67), PackedInt32Array(68, 70, 71), PackedInt32Array(68, 71, 69), PackedInt32Array(70, 72, 73), PackedInt32Array(70, 73, 71), PackedInt32Array(72, 74, 75), PackedInt32Array(72, 75, 73)]
+metadata/placement_order = 872
+
+[node name="Batch6" type="Node" parent="."]
+metadata/target = NodePath("City/StreetSurfaces/HouseYards/WindwardRoad")
+
+[node name="Paving3534" type="Polygon2D" parent="Batch6"]
+texture = ExtResource("StreetSurfaces_gravel")
+material = SubResource("StreetSurfaces_mat_gravel")
+color = Color(1.00000, 1.00000, 1.00000, 1)
+polygon = PackedVector2Array(13281, -5730, 13278, -5730, 13278, -5690, 13265, -5690, 13265, -5684, 13434, -5684, 13434, -5730)
+metadata/placement_order = 37
+
+[node name="Paving3535" type="Polygon2D" parent="Batch6"]
+texture = ExtResource("StreetSurfaces_gravel")
+material = SubResource("StreetSurfaces_mat_gravel")
+color = Color(1.00000, 1.00000, 1.00000, 1)
+polygon = PackedVector2Array(13509, -5730, 13460, -5730, 13460, -5684, 13515.8, -5684, 13517.2, -5688.4, 13518.6, -5695.1, 13519.6, -5703.1, 13520, -5714.8, 13520, -5795, 13509, -5795)
+metadata/placement_order = 38
+
+[node name="Paving3570" type="Polygon2D" parent="Batch6"]
+texture = ExtResource("StreetSurfaces_gravel")
+material = SubResource("StreetSurfaces_mat_gravel")
+color = Color(1.00000, 1.00000, 1.00000, 1)
+polygon = PackedVector2Array(13669, -5372, 13426.4, -5372, 13424, -5370.8, 13424, -5331, 13583, -5331, 13669, -5331)
+metadata/placement_order = 73
+
+[node name="Paving3571" type="Polygon2D" parent="Batch6"]
+texture = ExtResource("StreetSurfaces_gravel")
+material = SubResource("StreetSurfaces_mat_gravel")
+color = Color(1.00000, 1.00000, 1.00000, 1)
+polygon = PackedVector2Array(13350, -5331, 13398, -5331, 13398, -5357.8, 13237, -5277.3, 13237, -5261, 13350, -5261)
+metadata/placement_order = 74
+
+[node name="Paving4451" type="Polygon2D" parent="Batch6"]
+texture = ExtResource("StreetSurfaces_gravel")
+material = SubResource("StreetSurfaces_mat_gravel")
+color = Color(1.00000, 1.00000, 1.00000, 1)
+polygon = PackedVector2Array(13636.6, -5985, 13631.8, -5993.9, 13630.4, -5996.3, 13621, -6011.1, 13619.5, -6013.3, 13615.4, -6019)
+metadata/placement_order = 90
+
+[node name="Paving4452" type="Polygon2D" parent="Batch6"]
+texture = ExtResource("StreetSurfaces_gravel")
+material = SubResource("StreetSurfaces_mat_gravel")
+color = Color(1.00000, 1.00000, 1.00000, 1)
+polygon = PackedVector2Array(13802, -5985, 13802, -6019, 13709.2, -6019, 13710.4, -6016.6, 13714.1, -6009.3, 13721.3, -5993.5, 13724.5, -5985.8, 13724.8, -5985)
+metadata/placement_order = 91
+
+[node name="Paving4726" type="Polygon2D" parent="Batch6"]
+texture = ExtResource("StreetSurfaces_concrete")
+material = SubResource("StreetSurfaces_mat_concrete")
+color = Color(0.78431, 0.75686, 0.69804, 1)
+polygon = PackedVector2Array(13955, -6008, 13955, -5958, 14028, -5958, 14028, -6008)
+metadata/placement_order = 97
+
+[node name="Paving4727" type="Polygon2D" parent="Batch6"]
+texture = ExtResource("StreetSurfaces_concrete")
+material = SubResource("StreetSurfaces_mat_concrete")
+color = Color(0.78431, 0.75686, 0.69804, 1)
+polygon = PackedVector2Array(13341, -5246, 13341, -5196, 13414, -5196, 13414, -5246)
+metadata/placement_order = 98
+
+[node name="Batch7" type="Node" parent="."]
+metadata/target = NodePath("City/StreetSurfaces/Markings/StrandDunes")
+
+[node name="DuneTufts87" type="TileMapLayer" parent="Batch7"]
+position = Vector2(14186, -5207)
+tile_set = ExtResource("StreetSurfaces_tiles")
+tile_map_data = PackedByteArray("AAAAAAAARAAAAAEAAAABAAAARAABAAEAAAA=")
+metadata/placement_order = 17
+
+[node name="DuneTufts88" type="TileMapLayer" parent="Batch7"]
+position = Vector2(14166, -5289)
+tile_set = ExtResource("StreetSurfaces_tiles")
+tile_map_data = PackedByteArray("AAAAAAAARAAAAAEAAAABAAAARAABAAEAAAA=")
+metadata/placement_order = 18
+
+[node name="DuneTufts89" type="TileMapLayer" parent="Batch7"]
+position = Vector2(14228, -5325)
+tile_set = ExtResource("StreetSurfaces_tiles")
+tile_map_data = PackedByteArray("AAAAAAAARAAAAAEAAAABAAAARAABAAEAAAA=")
+metadata/placement_order = 19

@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://vehicles/VehicleChassis.tscn" id="chassis"]
+[ext_resource type="Texture2D" path="res://vehicles/sidecar_motorcycle/rolling.png" id="rolling"]
+[ext_resource type="Texture2D" path="res://vehicles/sidecar_motorcycle/shadow.png" id="shadow"]
+[ext_resource type="Texture2D" path="res://vehicles/sidecar_motorcycle/lenses.png" id="lenses"]
+[ext_resource type="PackedScene" path="res://vehicles/sidecar_motorcycle/SidecarRider.tscn" id="custom_driver"]
+
+[node name="SidecarMotorcycle" groups=["motorcycles"] instance=ExtResource("chassis")]
+left_lenses = Array[Vector2]([Vector2(17, -17), Vector2(12, -10), Vector2(0, -7), Vector2(-12, -10), Vector2(-17, -17), Vector2(-12, -24), Vector2(0, -27), Vector2(12, -24)])
+right_lenses = Array[Vector2]([Vector2(17, -17), Vector2(12, -10), Vector2(0, -7), Vector2(-12, -10), Vector2(-17, -17), Vector2(-12, -24), Vector2(0, -27), Vector2(12, -24)])
+door_offsets = Array[Vector2]([Vector2(0, -19), Vector2(23, -14), Vector2(32, 0), Vector2(23, 14), Vector2(0, 19), Vector2(-23, 14), Vector2(-32, 0), Vector2(-23, -14)])
+body_extents = Array[Vector2]([Vector2(25, 29), Vector2(26, 25), Vector2(28, 24), Vector2(23, 30), Vector2(24, 29), Vector2(27, 31), Vector2(28, 29), Vector2(23, 31)])
+ground_outline = Array[Vector2]([Vector2(-21, -3), Vector2(-14, -5), Vector2(18, -4), Vector2(24, -2), Vector2(24, 2), Vector2(15, 21), Vector2(6, 27), Vector2(-11, 27), Vector2(-18, 21), Vector2(-21, 4)])
+cabin_forward = -3
+wheel_radius = 7.2
+drive_speed = 228
+acceleration = 378
+braking = 598
+turn_speed = 145
+right_turn_factor = 0.84
+enclosed_doors = false
+single_headlamp = true
+
+[node name="Sprite" parent="." index="1"]
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("rolling")
+
+[node name="SunShadow" parent="Sprite" index="0"]
+texture = ExtResource("shadow")
+frame = 0
+hframes = 1
+vframes = 8
+directional_sheet = ExtResource("shadow")
+
+[node name="Lenses" parent="Sprite" index="1"]
+texture = ExtResource("lenses")
+
+[node name="DriverView" parent="Sprite" instance=ExtResource("custom_driver")]

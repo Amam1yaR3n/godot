@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://vehicles/VehicleChassis.tscn" id="chassis"]
+[ext_resource type="Texture2D" path="res://vehicles/reefer_truck/rolling.png" id="rolling"]
+[ext_resource type="Texture2D" path="res://vehicles/reefer_truck/shadow.png" id="shadow"]
+[ext_resource type="Texture2D" path="res://vehicles/reefer_truck/lenses.png" id="lenses"]
+
+[node name="ReeferTruck" instance=ExtResource("chassis")]
+left_lenses = Array[Vector2]([Vector2(49, -22), Vector2(45, 1), Vector2(14, 16), Vector2(-24, 14), Vector2(-48.25, -4.25), Vector2(-45, -28), Vector2(-14, -42), Vector2(24, -40)])
+right_lenses = Array[Vector2]([Vector2(48.75, -4.25), Vector2(24, 14), Vector2(-14, 16), Vector2(-45, 1), Vector2(-49, -22), Vector2(-24, -40), Vector2(14, -42), Vector2(45.75, -27.75)])
+door_offsets = Array[Vector2]([Vector2(0, -19), Vector2(22, -13), Vector2(31, 0), Vector2(22, 13), Vector2(0, 19), Vector2(-22, 13), Vector2(-31, 0), Vector2(-22, -13)])
+body_extents = Array[Vector2]([Vector2(51, 56), Vector2(49, 73), Vector2(22, 73), Vector2(49, 73), Vector2(51, 56), Vector2(49, 60), Vector2(22, 58), Vector2(49, 60)])
+ground_outline = Array[Vector2]([Vector2(-51, -17), Vector2(-47, -20), Vector2(46, -20), Vector2(50, -17), Vector2(50, 17), Vector2(46, 20), Vector2(-47, 20), Vector2(-51, 17)])
+cabin_forward = 28
+wheel_radius = 7.5
+drive_speed = 182
+acceleration = 235
+braking = 450
+turn_speed = 91
+lateral_settle_time = 0.0
+combustion_engine = true
+enclosed_doors = true
+single_headlamp = false
+
+[node name="Sprite" parent="." index="1"]
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("rolling")
+
+[node name="SunShadow" parent="Sprite" index="0"]
+texture = ExtResource("shadow")
+frame = 0
+hframes = 1
+vframes = 8
+directional_sheet = ExtResource("shadow")
+
+[node name="Lenses" parent="Sprite" index="1"]
+texture = ExtResource("lenses")

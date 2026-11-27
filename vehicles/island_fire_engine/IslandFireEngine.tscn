@@ -1,0 +1,60 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://vehicles/VehicleChassis.tscn" id="chassis"]
+[ext_resource type="Texture2D" path="res://vehicles/island_fire_engine/rolling.png" id="rolling"]
+[ext_resource type="Texture2D" path="res://vehicles/island_fire_engine/shadow.png" id="shadow"]
+[ext_resource type="Texture2D" path="res://vehicles/island_fire_engine/lenses.png" id="lenses"]
+
+[ext_resource type="Texture2D" path="res://vehicles/island_fire_engine/beacons.png" id="beacons"]
+[ext_resource type="Script" path="res://vehicles/beacon.gd" id="beacon_script"]
+[ext_resource type="PackedScene" path="res://street_props/nightlife/VenueLight.tscn" id="spill"]
+
+[sub_resource type="CanvasItemMaterial" id="beacon_material"]
+light_mode = 1
+
+[node name="IslandFireEngine" instance=ExtResource("chassis")]
+left_lenses = Array[Vector2]([Vector2(48, -22), Vector2(44, 1), Vector2(14, 15), Vector2(-24, 13), Vector2(-48, -5), Vector2(-44, -28), Vector2(-14, -42), Vector2(24, -40)])
+right_lenses = Array[Vector2]([Vector2(48, -5), Vector2(24, 13), Vector2(-14, 15), Vector2(-44, 1), Vector2(-48, -22), Vector2(-24, -40), Vector2(14, -42), Vector2(44, -28)])
+door_offsets = Array[Vector2]([Vector2(0, -19), Vector2(22, -13), Vector2(32, 0), Vector2(22, 13), Vector2(0, 19), Vector2(-22, 13), Vector2(-32, 0), Vector2(-22, -13)])
+body_extents = Array[Vector2]([Vector2(50, 44), Vector2(48, 60), Vector2(23, 62), Vector2(48, 60), Vector2(50, 44), Vector2(48, 57), Vector2(23, 59), Vector2(48, 57)])
+ground_outline = Array[Vector2]([Vector2(-50, -17.5), Vector2(-46, -20.5), Vector2(46, -20.5), Vector2(50, -17.5), Vector2(50, 17.5), Vector2(46, 20.5), Vector2(-46, 20.5), Vector2(-50, 17.5)])
+cabin_forward = 30
+wheel_radius = 8
+drive_speed = 202
+acceleration = 266
+braking = 475
+turn_speed = 101
+lateral_settle_time = 0.0
+combustion_engine = true
+enclosed_doors = true
+single_headlamp = false
+
+[node name="Sprite" parent="." index="1"]
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("rolling")
+
+[node name="SunShadow" parent="Sprite" index="0"]
+texture = ExtResource("shadow")
+frame = 0
+hframes = 1
+vframes = 8
+directional_sheet = ExtResource("shadow")
+
+[node name="Lenses" parent="Sprite" index="1"]
+texture = ExtResource("lenses")
+
+[node name="Beacon" type="Sprite2D" parent="Sprite" groups=["street_beacons"]]
+visible = false
+material = SubResource("beacon_material")
+texture = ExtResource("beacons")
+hframes = 2
+vframes = 8
+script = ExtResource("beacon_script")
+lamp_mount = Vector3(6.09, 34.5, 45.2)
+red_light = Color(1.00000, 0.39608, 0.34510, 1)
+second_light = Color(1.00000, 0.74510, 0.39608, 1)
+red_energy = 0.36
+second_energy = 0.3
+
+[node name="Spill" parent="Sprite/Beacon" instance=ExtResource("spill")]
+texture_scale = 1.3

@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://vehicles/VehicleChassis.tscn" id="chassis"]
+[ext_resource type="Texture2D" path="res://vehicles/wooden_trolley/rolling.png" id="rolling"]
+[ext_resource type="Texture2D" path="res://vehicles/wooden_trolley/shadow.png" id="shadow"]
+[ext_resource type="Texture2D" path="res://vehicles/wooden_trolley/lenses.png" id="lenses"]
+[ext_resource type="PackedScene" path="res://vehicles/wooden_trolley/TrolleyDriver.tscn" id="custom_driver"]
+
+[node name="WoodenTrolley" instance=ExtResource("chassis")]
+left_lenses = Array[Vector2]([Vector2(36, -21), Vector2(33, -4), Vector2(11, 7), Vector2(-18, 5), Vector2(-36, -8), Vector2(-33, -25), Vector2(-11, -36), Vector2(18, -34)])
+right_lenses = Array[Vector2]([Vector2(36, -8), Vector2(18, 5), Vector2(-11, 7), Vector2(-33, -4), Vector2(-36, -21), Vector2(-18, -34), Vector2(11, -36), Vector2(33, -25)])
+door_offsets = Array[Vector2]([Vector2(0, -17), Vector2(20, -12), Vector2(29, 0), Vector2(20, 12), Vector2(0, 17), Vector2(-20, 12), Vector2(-29, 0), Vector2(-20, -12)])
+body_extents = Array[Vector2]([Vector2(41, 51), Vector2(40, 62), Vector2(20, 63), Vector2(41, 62), Vector2(42, 51), Vector2(41, 62), Vector2(20, 63), Vector2(40, 62)])
+ground_outline = Array[Vector2]([Vector2(-41.3, -14.600000000000001), Vector2(-37.3, -17.6), Vector2(36.2, -17.6), Vector2(40.2, -14.600000000000001), Vector2(40.2, 14.600000000000001), Vector2(36.2, 17.6), Vector2(-37.3, 17.6), Vector2(-41.3, 14.600000000000001)])
+cabin_forward = 27
+wheel_radius = 7.4
+drive_speed = 149
+acceleration = 168
+braking = 376
+turn_speed = 91
+lateral_settle_time = 0.0
+combustion_engine = true
+enclosed_doors = false
+single_headlamp = false
+
+[node name="Sprite" parent="." index="1"]
+texture = ExtResource("rolling")
+
+[node name="SunShadow" parent="Sprite" index="0"]
+texture = ExtResource("shadow")
+frame = 0
+hframes = 1
+vframes = 8
+directional_sheet = ExtResource("shadow")
+
+[node name="Lenses" parent="Sprite" index="1"]
+texture = ExtResource("lenses")
+
+[node name="DriverView" parent="Sprite" instance=ExtResource("custom_driver")]

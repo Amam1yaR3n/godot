@@ -1,0 +1,179 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://buildings/motel/back.png" id="atlas"]
+
+[ext_resource type="PackedScene" path="res://street_props/parking/WheelStop.tscn" id="WheelStop"]
+[ext_resource type="PackedScene" path="res://street_props/parking/AccessibleParkingSign.tscn" id="AccessibleParkingSign"]
+[ext_resource type="PackedScene" path="res://street_props/parking/BikeRack.tscn" id="BikeRack"]
+
+[sub_resource type="RectangleShape2D" id="GuestRoomsShape"]
+size = Vector2(328, 51)
+
+[sub_resource type="RectangleShape2D" id="ReceptionShape"]
+size = Vector2(65, 74)
+
+[sub_resource type="RectangleShape2D" id="Post1Shape"]
+size = Vector2(4, 3)
+
+[sub_resource type="RectangleShape2D" id="Post2Shape"]
+size = Vector2(4, 3)
+
+[sub_resource type="RectangleShape2D" id="Post3Shape"]
+size = Vector2(4, 3)
+
+[sub_resource type="RectangleShape2D" id="Post4Shape"]
+size = Vector2(4, 3)
+
+[node name="MotelBack" type="Node2D"]
+texture_filter = 1
+y_sort_enabled = true
+z_index = 2
+
+[node name="Parking" type="Node2D" parent="."]
+position = Vector2(0, 0)
+z_index = -2
+
+[node name="Art" type="Sprite2D" parent="Parking"]
+centered = false
+offset = Vector2(-166, -92)
+texture = ExtResource("atlas")
+region_enabled = true
+region_rect = Rect2(0, 0, 331, 101)
+
+[node name="Shadow" type="Node2D" parent="."]
+position = Vector2(0, 0)
+z_index = -1
+
+[node name="Art" type="Sprite2D" parent="Shadow"]
+centered = false
+offset = Vector2(-164, -66)
+texture = ExtResource("atlas")
+region_enabled = true
+region_rect = Rect2(0, 103, 353, 143)
+
+[node name="GuestRooms" type="StaticBody2D" parent="."]
+position = Vector2(0, 59)
+
+[node name="Footprint" type="CollisionShape2D" parent="GuestRooms"]
+position = Vector2(0.0, -25.5)
+shape = SubResource("GuestRoomsShape")
+
+[node name="Art" type="Sprite2D" parent="GuestRooms"]
+centered = false
+offset = Vector2(-167, -160)
+texture = ExtResource("atlas")
+region_enabled = true
+region_rect = Rect2(0, 248, 335, 161)
+
+[node name="Reception" type="StaticBody2D" parent="."]
+position = Vector2(0, 8)
+
+[node name="Footprint" type="CollisionShape2D" parent="Reception"]
+position = Vector2(131.5, -37.0)
+shape = SubResource("ReceptionShape")
+
+[node name="Art" type="Sprite2D" parent="Reception"]
+centered = false
+offset = Vector2(95, -156)
+texture = ExtResource("atlas")
+region_enabled = true
+region_rect = Rect2(0, 411, 95, 157)
+
+[node name="Gallery" type="Node2D" parent="."]
+position = Vector2(0, 8)
+
+[node name="Art" type="Sprite2D" parent="Gallery"]
+centered = false
+offset = Vector2(-164, -101)
+texture = ExtResource("atlas")
+region_enabled = true
+region_rect = Rect2(0, 570, 329, 54)
+
+[node name="Stairs" type="StaticBody2D" parent="."]
+position = Vector2(0, -10)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Stairs"]
+polygon = PackedVector2Array(-65, -22, -143, -1, -143, 0, -164, 0, -164, -16, -143, -16, -65, -37)
+
+[node name="Art" type="Sprite2D" parent="Stairs"]
+centered = false
+offset = Vector2(-165, -82)
+texture = ExtResource("atlas")
+region_enabled = true
+region_rect = Rect2(0, 626, 102, 70)
+
+[node name="Post1" type="StaticBody2D" parent="."]
+position = Vector2(0, -7)
+
+[node name="Footprint" type="CollisionShape2D" parent="Post1"]
+position = Vector2(82.0, -1.5)
+shape = SubResource("Post1Shape")
+
+[node name="Art" type="Sprite2D" parent="Post1"]
+centered = false
+offset = Vector2(79, -54)
+texture = ExtResource("atlas")
+region_enabled = true
+region_rect = Rect2(0, 698, 7, 55)
+
+[node name="Post2" type="StaticBody2D" parent="."]
+position = Vector2(0, -7)
+
+[node name="Footprint" type="CollisionShape2D" parent="Post2"]
+position = Vector2(0.0, -1.5)
+shape = SubResource("Post2Shape")
+
+[node name="Art" type="Sprite2D" parent="Post2"]
+centered = false
+offset = Vector2(-3, -54)
+texture = ExtResource("atlas")
+region_enabled = true
+region_rect = Rect2(0, 755, 7, 55)
+
+[node name="Post3" type="StaticBody2D" parent="."]
+position = Vector2(0, -7)
+
+[node name="Footprint" type="CollisionShape2D" parent="Post3"]
+position = Vector2(-82.0, -1.5)
+shape = SubResource("Post3Shape")
+
+[node name="Art" type="Sprite2D" parent="Post3"]
+centered = false
+offset = Vector2(-85, -54)
+texture = ExtResource("atlas")
+region_enabled = true
+region_rect = Rect2(0, 812, 7, 55)
+
+[node name="Post4" type="StaticBody2D" parent="."]
+position = Vector2(0, -7)
+
+[node name="Footprint" type="CollisionShape2D" parent="Post4"]
+position = Vector2(-161.0, -1.5)
+shape = SubResource("Post4Shape")
+
+[node name="Art" type="Sprite2D" parent="Post4"]
+centered = false
+offset = Vector2(-164, -54)
+texture = ExtResource("atlas")
+region_enabled = true
+region_rect = Rect2(0, 869, 7, 55)
+
+[node name="AccessibleStop" parent="." instance=ExtResource("WheelStop")]
+position = Vector2(70, -28)
+z_index = 0
+facing = 1
+
+[node name="GuestStop" parent="." instance=ExtResource("WheelStop")]
+position = Vector2(-34, -28)
+z_index = 0
+facing = 1
+
+[node name="AccessibleSign" parent="." instance=ExtResource("AccessibleParkingSign")]
+position = Vector2(70, -17)
+z_index = 0
+facing = 1
+
+[node name="GuestBikeRack" parent="." instance=ExtResource("BikeRack")]
+position = Vector2(-119, -68)
+z_index = 0
+facing = 1

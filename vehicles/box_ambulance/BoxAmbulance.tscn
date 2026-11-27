@@ -1,0 +1,60 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://vehicles/VehicleChassis.tscn" id="chassis"]
+[ext_resource type="Texture2D" path="res://vehicles/box_ambulance/rolling.png" id="rolling"]
+[ext_resource type="Texture2D" path="res://vehicles/box_ambulance/shadow.png" id="shadow"]
+[ext_resource type="Texture2D" path="res://vehicles/box_ambulance/lenses.png" id="lenses"]
+
+[ext_resource type="Texture2D" path="res://vehicles/box_ambulance/beacons.png" id="beacons"]
+[ext_resource type="Script" path="res://vehicles/beacon.gd" id="beacon_script"]
+[ext_resource type="PackedScene" path="res://street_props/nightlife/VenueLight.tscn" id="spill"]
+
+[sub_resource type="CanvasItemMaterial" id="beacon_material"]
+light_mode = 1
+
+[node name="BoxAmbulance" instance=ExtResource("chassis")]
+left_lenses = Array[Vector2]([Vector2(43, -20), Vector2(39, 1), Vector2(12, 13), Vector2(-22, 11), Vector2(-43, -6), Vector2(-39, -26), Vector2(-12, -39), Vector2(22, -36)])
+right_lenses = Array[Vector2]([Vector2(43.75, -6.25), Vector2(22, 11), Vector2(-12, 13), Vector2(-39, 1), Vector2(-43, -20), Vector2(-22, -36), Vector2(12, -39), Vector2(39, -26)])
+door_offsets = Array[Vector2]([Vector2(0, -18), Vector2(22, -13), Vector2(31, 0), Vector2(22, 13), Vector2(0, 18), Vector2(-22, 13), Vector2(-31, 0), Vector2(-22, -13)])
+body_extents = Array[Vector2]([Vector2(47, 47), Vector2(44, 62), Vector2(22, 62), Vector2(45, 62), Vector2(47, 47), Vector2(45, 46), Vector2(22, 42), Vector2(44, 46)])
+ground_outline = Array[Vector2]([Vector2(-47, -16.6), Vector2(-43, -19.6), Vector2(41, -19.6), Vector2(45, -16.6), Vector2(45, 16.6), Vector2(41, 19.6), Vector2(-43, 19.6), Vector2(-47, 16.6)])
+cabin_forward = 16
+wheel_radius = 7.4
+drive_speed = 241
+acceleration = 314
+braking = 540
+turn_speed = 111
+lateral_settle_time = 0.0
+combustion_engine = true
+enclosed_doors = true
+single_headlamp = false
+
+[node name="Sprite" parent="." index="1"]
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("rolling")
+
+[node name="SunShadow" parent="Sprite" index="0"]
+texture = ExtResource("shadow")
+frame = 0
+hframes = 1
+vframes = 8
+directional_sheet = ExtResource("shadow")
+
+[node name="Lenses" parent="Sprite" index="1"]
+texture = ExtResource("lenses")
+
+[node name="Beacon" type="Sprite2D" parent="Sprite" groups=["street_beacons"]]
+visible = false
+material = SubResource("beacon_material")
+texture = ExtResource("beacons")
+hframes = 2
+vframes = 8
+script = ExtResource("beacon_script")
+lamp_mount = Vector3(6.09, 12, 40)
+red_light = Color(1.00000, 0.39608, 0.34510, 1)
+second_light = Color(1.00000, 0.98039, 0.96078, 1)
+red_energy = 0.36
+second_energy = 0.24
+
+[node name="Spill" parent="Sprite/Beacon" instance=ExtResource("spill")]
+texture_scale = 1.3

@@ -1,0 +1,149 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://street_props/tidal_details/perched_birds.gd" id="perches"]
+[ext_resource type="Script" path="res://street_props/tidal_details/ambient_sprite.gd" id="motion"]
+[ext_resource type="Script" path="res://street_props/marina/small_boat_dock.gd" id="pose"]
+[ext_resource type="Texture2D" path="res://street_props/marina/WaterShadow.png" id="WaterShadow"]
+[ext_resource type="Texture2D" path="res://street_props/marina/Deck.png" id="Deck"]
+[ext_resource type="Texture2D" path="res://street_props/marina/Ladder.png" id="Ladder"]
+[ext_resource type="Texture2D" path="res://street_props/marina/Skiff.png" id="Skiff"]
+[ext_resource type="Texture2D" path="res://street_props/marina/SternPile.png" id="SternPile"]
+[ext_resource type="Texture2D" path="res://street_props/marina/MidPile.png" id="MidPile"]
+[ext_resource type="Texture2D" path="res://street_props/marina/BowPile.png" id="BowPile"]
+[ext_resource type="Texture2D" path="res://street_props/marina/SternLine.png" id="SternLine"]
+[ext_resource type="Texture2D" path="res://street_props/marina/BowLine.png" id="BowLine"]
+[ext_resource type="Texture2D" path="res://street_props/marina/LifeRing.png" id="LifeRing"]
+[ext_resource type="Texture2D" path="res://street_props/marina/RedNun.png" id="RedNun"]
+[ext_resource type="Texture2D" path="res://street_props/marina/GreenCan.png" id="GreenCan"]
+
+[node name="SmallBoatDock" type="StaticBody2D"]
+texture_filter = 1
+y_sort_enabled = true
+z_index = 2
+script = ExtResource("pose")
+
+[node name="WaterShadow" type="Sprite2D" parent="."]
+texture = ExtResource("WaterShadow")
+hframes = 4
+metadata/ground_anchor = Vector2(0, 0)
+position = Vector2(0, 0)
+z_index = -2
+
+[node name="Deck" type="Sprite2D" parent="."]
+texture = ExtResource("Deck")
+hframes = 4
+metadata/ground_anchor = Vector2(0, 0)
+position = Vector2(0, 0)
+z_index = -1
+
+[node name="Ladder" type="Sprite2D" parent="."]
+texture = ExtResource("Ladder")
+hframes = 4
+metadata/ground_anchor = Vector2(0, 52)
+position = Vector2(0, 31)
+
+[node name="Skiff" type="Sprite2D" parent="."]
+texture = ExtResource("Skiff")
+hframes = 4
+vframes = 8
+script = ExtResource("motion")
+cycle_seconds = 3.1
+metadata/ground_anchor = Vector2(-53, 0)
+position = Vector2(-53, 0)
+
+[node name="SternPile" type="Sprite2D" parent="."]
+texture = ExtResource("SternPile")
+hframes = 4
+metadata/ground_anchor = Vector2(-19, -48)
+position = Vector2(-19, -29)
+
+[node name="MidPile" type="Sprite2D" parent="."]
+texture = ExtResource("MidPile")
+hframes = 4
+metadata/ground_anchor = Vector2(-19, -2)
+position = Vector2(-19, -1)
+
+[node name="BowPile" type="Sprite2D" parent="."]
+texture = ExtResource("BowPile")
+hframes = 4
+metadata/ground_anchor = Vector2(-19, 31)
+position = Vector2(-19, 19)
+
+[node name="SternLine" type="Sprite2D" parent="."]
+texture = ExtResource("SternLine")
+hframes = 4
+metadata/ground_anchor = Vector2(-22.8, -48)
+position = Vector2(-23, -29)
+
+[node name="BowLine" type="Sprite2D" parent="."]
+texture = ExtResource("BowLine")
+hframes = 4
+metadata/ground_anchor = Vector2(-22.8, 31)
+position = Vector2(-23, 19)
+
+[node name="LifeRing" type="Sprite2D" parent="."]
+texture = ExtResource("LifeRing")
+hframes = 4
+metadata/ground_anchor = Vector2(10, -112)
+position = Vector2(10, -67)
+
+[node name="RedNun" type="Sprite2D" parent="."]
+texture = ExtResource("RedNun")
+hframes = 4
+metadata/ground_anchor = Vector2(-58, 102)
+position = Vector2(-58, 61)
+
+[node name="GreenCan" type="Sprite2D" parent="."]
+texture = ExtResource("GreenCan")
+hframes = 4
+metadata/ground_anchor = Vector2(39, 102)
+position = Vector2(39, 61)
+
+[node name="HullFoot" type="CollisionPolygon2D" parent="."]
+position = Vector2(-53, 0)
+metadata/ground_anchor = Vector2(-53, 0)
+metadata/ground_outline = PackedVector2Array(-15, -42, 15, -42, 19, -24, 18, 13, 12, 32, 0, 49, -12, 32, -18, 13, -19, -24)
+polygon = PackedVector2Array(-15, -25, 15, -25, 19, -14, 18, 8, 12, 19, 0, 29, -12, 19, -18, 8, -19, -14)
+
+[node name="SternPileFoot" type="CollisionPolygon2D" parent="."]
+position = Vector2(-19, -29)
+metadata/ground_anchor = Vector2(-19, -48)
+metadata/ground_outline = PackedVector2Array(-4, -4, 4, -4, 4, 4, -4, 4)
+polygon = PackedVector2Array(-4, -2, 4, -2, 4, 2, -4, 2)
+
+[node name="MidPileFoot" type="CollisionPolygon2D" parent="."]
+position = Vector2(-19, -1)
+metadata/ground_anchor = Vector2(-19, -2)
+metadata/ground_outline = PackedVector2Array(-4, -4, 4, -4, 4, 4, -4, 4)
+polygon = PackedVector2Array(-4, -2, 4, -2, 4, 2, -4, 2)
+
+[node name="BowPileFoot" type="CollisionPolygon2D" parent="."]
+position = Vector2(-19, 19)
+metadata/ground_anchor = Vector2(-19, 31)
+metadata/ground_outline = PackedVector2Array(-4, -4, 4, -4, 4, 4, -4, 4)
+polygon = PackedVector2Array(-4, -2, 4, -2, 4, 2, -4, 2)
+
+[node name="LifeRingFoot" type="CollisionPolygon2D" parent="."]
+position = Vector2(10, -67)
+metadata/ground_anchor = Vector2(10, -112)
+metadata/ground_outline = PackedVector2Array(-10, -2, 10, -2, 10, 2, -10, 2)
+polygon = PackedVector2Array(-10, -1, 10, -1, 10, 1, -10, 1)
+
+[node name="RedNunFoot" type="CollisionPolygon2D" parent="."]
+position = Vector2(-58, 61)
+metadata/ground_anchor = Vector2(-58, 102)
+metadata/ground_outline = PackedVector2Array(-7, -7, 7, -7, 7, 7, -7, 7)
+polygon = PackedVector2Array(-7, -4, 7, -4, 7, 4, -7, 4)
+
+[node name="GreenCanFoot" type="CollisionPolygon2D" parent="."]
+position = Vector2(39, 61)
+metadata/ground_anchor = Vector2(39, 102)
+metadata/ground_outline = PackedVector2Array(-7, -7, 7, -7, 7, 7, -7, 7)
+polygon = PackedVector2Array(-7, -4, 7, -4, 7, 4, -7, 4)
+
+[node name="Perches" type="Node" parent="."]
+script = ExtResource("perches")
+piling_paths = Array[NodePath]([NodePath("../SternPile"), NodePath("../MidPile"), NodePath("../BowPile")])
+crown_height = 18
+occupied = 1
+layout_seed = 782

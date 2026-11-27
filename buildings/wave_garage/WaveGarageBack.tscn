@@ -1,0 +1,81 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://buildings/wave_garage/back.png" id="art"]
+
+[ext_resource type="Script" path="res://buildings/wave_garage/entry_gate.gd" id="gate"]
+
+[sub_resource type="CircleShape2D" id="trigger"]
+radius = 85.0
+
+[sub_resource type="RectangleShape2D" id="arm"]
+size = Vector2(76,4)
+
+[node name="WaveGarageBack" type="Node2D"]
+texture_filter = 1
+y_sort_enabled = true
+z_index = 2
+
+[node name="Pavement" type="Sprite2D" parent="."]
+position = Vector2(0,105)
+z_index = -2
+centered = false
+offset = Vector2(-171,-177)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0,0,343,178)
+
+[node name="Shade" type="Sprite2D" parent="."]
+position = Vector2(0,91)
+z_index = -1
+centered = false
+offset = Vector2(-159,-142)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0,180,329,147)
+
+[node name="VehiclePassage" type="Sprite2D" parent="."]
+position = Vector2(0,91)
+z_index = -1
+centered = false
+offset = Vector2(-40,-123)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0,329,81,186)
+
+[node name="Garage" type="Sprite2D" parent="."]
+position = Vector2(0,91)
+z_index = 0
+centered = false
+offset = Vector2(-166,-310)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0,517,333,311)
+
+[node name="Footprint" type="StaticBody2D" parent="."]
+
+[node name="WestShops" type="CollisionPolygon2D" parent="Footprint"]
+polygon = PackedVector2Array(41,-55,164,-55,164,91,41,91)
+
+[node name="EastCore" type="CollisionPolygon2D" parent="Footprint"]
+polygon = PackedVector2Array(-164,-55,-41,-55,-41,91,-164,91)
+
+[node name="ShopBack" type="CollisionPolygon2D" parent="Footprint"]
+polygon = PackedVector2Array(-41,-55,41,-55,41,-31,-41,-31)
+
+[node name="EntryGate" type="StaticBody2D" parent="."]
+position = Vector2(38,94)
+script = ExtResource("gate")
+closed_span = Vector2(-76,0)
+
+[node name="Arm" type="CollisionShape2D" parent="EntryGate"]
+position = Vector2(-38.0,0.0)
+shape = SubResource("arm")
+
+[node name="Approach" type="Area2D" parent="EntryGate"]
+position = Vector2(-38.0,0.0)
+collision_layer = 0
+collision_mask = 3
+monitorable = false
+
+[node name="Range" type="CollisionShape2D" parent="EntryGate/Approach"]
+shape = SubResource("trigger")

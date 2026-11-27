@@ -1,0 +1,54 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://street_props/commercial/ShortFestoon_SunShadow.png" id="SunShadow"]
+[ext_resource type="Texture2D" path="res://street_props/commercial/ShortFestoon_Art.png" id="Art"]
+[ext_resource type="Texture2D" path="res://street_props/commercial/ShortFestoon_Glow.png" id="Glow"]
+[ext_resource type="PackedScene" path="res://street_props/nightlife/VenueLight.tscn" id="light"]
+
+[sub_resource type="CanvasItemMaterial" id="emissive"]
+light_mode = 1
+
+[sub_resource type="RectangleShape2D" id="foot0"]
+size = Vector2(7, 5)
+
+[sub_resource type="RectangleShape2D" id="foot1"]
+size = Vector2(7, 5)
+
+[node name="ShortFestoon" type="StaticBody2D"]
+texture_filter = 1
+z_index = 2
+
+[node name="SunShadow" type="Sprite2D" parent="."]
+z_index = -1
+centered = false
+offset = Vector2(-3, -2)
+texture = ExtResource("SunShadow")
+
+[node name="Art" type="Sprite2D" parent="."]
+z_index = 0
+centered = false
+offset = Vector2(-4, -71)
+texture = ExtResource("Art")
+
+[node name="Glow" type="Sprite2D" parent="."]
+z_index = 0
+centered = false
+offset = Vector2(14, -55)
+texture = ExtResource("Glow")
+visible = false
+material = SubResource("emissive")
+
+[node name="Lamp" parent="." node_paths=PackedStringArray("emission") groups=["street_beacons"] instance=ExtResource("light")]
+position = Vector2(36, -43)
+texture_scale = 1.0
+color = Color(1, 0.86, 0.66, 1)
+peak_energy = 0.55
+emission = NodePath("../Glow")
+
+[node name="Foot0" type="CollisionShape2D" parent="."]
+position = Vector2(0, 0)
+shape = SubResource("foot0")
+
+[node name="Foot1" type="CollisionShape2D" parent="."]
+position = Vector2(73, 0)
+shape = SubResource("foot1")

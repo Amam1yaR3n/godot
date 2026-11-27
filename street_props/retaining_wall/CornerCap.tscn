@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://street_props/retaining_wall/corner_cap.png" id="art"]
+
+[sub_resource type="RectangleShape2D" id="foot"]
+size = Vector2(16, 6)
+
+[sub_resource type="RectangleShape2D" id="return"]
+size = Vector2(8, 13)
+
+[node name="CornerCap" type="StaticBody2D" groups=["standalone_walls"]]
+texture_filter = 1
+z_index = 2
+
+[node name="Shade" type="Polygon2D" parent="."]
+z_index = -1
+color = Color(0.29, 0.24, 0.27, 0.2)
+polygon = PackedVector2Array(-4, -10, 4, -10, 5, -3, 12, -3, 15, 3, 13, 5, -3, 4)
+
+[node name="Art" type="Sprite2D" parent="."]
+centered = false
+offset = Vector2(-4, -24)
+texture = ExtResource("art")
+
+[node name="Foot" type="CollisionShape2D" parent="."]
+position = Vector2(4, 0)
+shape = SubResource("foot")
+
+[node name="Return" type="CollisionShape2D" parent="."]
+position = Vector2(0, -6.5)
+shape = SubResource("return")

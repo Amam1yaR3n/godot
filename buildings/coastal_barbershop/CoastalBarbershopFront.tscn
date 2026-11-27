@@ -1,0 +1,107 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://buildings/coastal_barbershop/front.png" id="art"]
+
+[sub_resource type="AtlasTexture" id="StripeFrame0"]
+atlas = ExtResource("art")
+region = Rect2(0, 219, 9, 20)
+
+[sub_resource type="AtlasTexture" id="StripeFrame1"]
+atlas = ExtResource("art")
+region = Rect2(0, 241, 9, 20)
+
+[sub_resource type="AtlasTexture" id="StripeFrame2"]
+atlas = ExtResource("art")
+region = Rect2(0, 263, 9, 20)
+
+[sub_resource type="AtlasTexture" id="StripeFrame3"]
+atlas = ExtResource("art")
+region = Rect2(0, 285, 9, 20)
+
+[sub_resource type="AtlasTexture" id="StripeFrame4"]
+atlas = ExtResource("art")
+region = Rect2(0, 307, 9, 20)
+
+[sub_resource type="AtlasTexture" id="StripeFrame5"]
+atlas = ExtResource("art")
+region = Rect2(0, 329, 9, 20)
+
+[sub_resource type="AtlasTexture" id="StripeFrame6"]
+atlas = ExtResource("art")
+region = Rect2(0, 351, 9, 20)
+
+[sub_resource type="AtlasTexture" id="StripeFrame7"]
+atlas = ExtResource("art")
+region = Rect2(0, 373, 9, 20)
+
+[sub_resource type="AtlasTexture" id="StripeFrame8"]
+atlas = ExtResource("art")
+region = Rect2(0, 395, 9, 20)
+
+[sub_resource type="AtlasTexture" id="StripeFrame9"]
+atlas = ExtResource("art")
+region = Rect2(0, 417, 9, 20)
+
+[sub_resource type="AtlasTexture" id="StripeFrame10"]
+atlas = ExtResource("art")
+region = Rect2(0, 439, 9, 20)
+
+[sub_resource type="AtlasTexture" id="StripeFrame11"]
+atlas = ExtResource("art")
+region = Rect2(0, 461, 9, 20)
+
+[sub_resource type="SpriteFrames" id="PoleCycle"]
+animations = [{"frames": [{"duration": 1.0, "texture": SubResource("StripeFrame0")}, {"duration": 1.0, "texture": SubResource("StripeFrame1")}, {"duration": 1.0, "texture": SubResource("StripeFrame2")}, {"duration": 1.0, "texture": SubResource("StripeFrame3")}, {"duration": 1.0, "texture": SubResource("StripeFrame4")}, {"duration": 1.0, "texture": SubResource("StripeFrame5")}, {"duration": 1.0, "texture": SubResource("StripeFrame6")}, {"duration": 1.0, "texture": SubResource("StripeFrame7")}, {"duration": 1.0, "texture": SubResource("StripeFrame8")}, {"duration": 1.0, "texture": SubResource("StripeFrame9")}, {"duration": 1.0, "texture": SubResource("StripeFrame10")}, {"duration": 1.0, "texture": SubResource("StripeFrame11")}], "loop": true, "name": &"turn", "speed": 7.0}]
+
+[node name="CoastalBarbershopFront" type="Node2D"]
+texture_filter = 1
+y_sort_enabled = true
+z_index = 2
+
+[node name="Paving" type="Sprite2D" parent="."]
+position = Vector2(0, 29)
+z_index = -2
+centered = false
+offset = Vector2(-61, -51)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0, 0, 123, 52)
+
+[node name="Shade" type="Sprite2D" parent="."]
+position = Vector2(0, 29)
+z_index = -1
+centered = false
+offset = Vector2(-50, -44)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0, 54, 113, 36)
+
+[node name="Shop" type="Sprite2D" parent="."]
+position = Vector2(0, 16)
+z_index = 0
+centered = false
+offset = Vector2(-61, -86)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0, 92, 123, 86)
+
+[node name="PoleBrackets" type="Sprite2D" parent="."]
+position = Vector2(0, 24)
+z_index = 0
+centered = false
+offset = Vector2(4, -50)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0, 180, 13, 37)
+
+[node name="Stripes" type="AnimatedSprite2D" parent="PoleBrackets"]
+position = Vector2(6, -37)
+centered = false
+sprite_frames = SubResource("PoleCycle")
+animation = &"turn"
+autoplay = "turn"
+
+[node name="Footprint" type="StaticBody2D" parent="."]
+
+[node name="Walls" type="CollisionPolygon2D" parent="Footprint"]
+polygon = PackedVector2Array(-56, -19, 56, -19, 56, 16, -56, 16)

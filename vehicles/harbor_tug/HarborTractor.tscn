@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://vehicles/VehicleChassis.tscn" id="chassis"]
+[ext_resource type="Texture2D" path="res://vehicles/harbor_tug/rolling.png" id="rolling"]
+[ext_resource type="Texture2D" path="res://vehicles/harbor_tug/shadow.png" id="shadow"]
+[ext_resource type="Texture2D" path="res://vehicles/harbor_tug/lenses.png" id="lenses"]
+
+[node name="HarborTractor" instance=ExtResource("chassis")]
+left_lenses = Array[Vector2]([Vector2(20, -16), Vector2(21, -5), Vector2(9, 2), Vector2(-8, 2), Vector2(-20, -5), Vector2(-21, -15), Vector2(-9, -23), Vector2(8, -23)])
+right_lenses = Array[Vector2]([Vector2(20, -5), Vector2(8, 2), Vector2(-9, 2), Vector2(-21, -5), Vector2(-20, -16), Vector2(-8, -23), Vector2(9, -23), Vector2(21, -15)])
+door_offsets = Array[Vector2]([Vector2(0, -15), Vector2(17, -10), Vector2(25, 0), Vector2(17, 10), Vector2(0, 15), Vector2(-17, 10), Vector2(-25, 0), Vector2(-17, -10)])
+body_extents = Array[Vector2]([Vector2(22, 25), Vector2(23, 27), Vector2(15, 29), Vector2(23, 32), Vector2(23, 32), Vector2(23, 33), Vector2(15, 31), Vector2(23, 29)])
+ground_outline = Array[Vector2]([Vector2(-21.7, -10.7), Vector2(-17.7, -13.7), Vector2(16.5, -13.7), Vector2(20.5, -10.7), Vector2(20.5, 10.7), Vector2(16.5, 13.7), Vector2(-17.7, 13.7), Vector2(-21.7, 10.7)])
+cabin_forward = 2
+wheel_radius = 5.8
+drive_speed = 154
+acceleration = 293
+braking = 445
+turn_speed = 168
+lateral_settle_time = 0.0
+combustion_engine = true
+enclosed_doors = true
+single_headlamp = false
+
+[node name="Sprite" parent="." index="1"]
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("rolling")
+
+[node name="SunShadow" parent="Sprite" index="0"]
+texture = ExtResource("shadow")
+frame = 0
+hframes = 1
+vframes = 8
+directional_sheet = ExtResource("shadow")
+
+[node name="Lenses" parent="Sprite" index="1"]
+texture = ExtResource("lenses")

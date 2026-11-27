@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://vehicles/VehicleChassis.tscn" id="chassis"]
+[ext_resource type="Texture2D" path="res://vehicles/nursery_tractor/rolling.png" id="rolling"]
+[ext_resource type="Texture2D" path="res://vehicles/nursery_tractor/shadow.png" id="shadow"]
+[ext_resource type="Texture2D" path="res://vehicles/nursery_tractor/lenses.png" id="lenses"]
+[ext_resource type="PackedScene" path="res://vehicles/nursery_tractor/TractorDriver.tscn" id="custom_driver"]
+
+[node name="NurseryTractor" instance=ExtResource("chassis")]
+left_lenses = Array[Vector2]([Vector2(23, -17), Vector2(20, -7), Vector2(5, -1), Vector2(-12, -2), Vector2(-22.25, -11.25), Vector2(-20, -22), Vector2(-5, -28), Vector2(12, -26)])
+right_lenses = Array[Vector2]([Vector2(23, -11), Vector2(12, -2), Vector2(-5, -1), Vector2(-20, -7), Vector2(-23, -17), Vector2(-12, -26), Vector2(5, -28), Vector2(20, -22)])
+door_offsets = Array[Vector2]([Vector2(0, -15), Vector2(18, -11), Vector2(25, 0), Vector2(18, 11), Vector2(0, 15), Vector2(-18, 11), Vector2(-25, 0), Vector2(-18, -11)])
+body_extents = Array[Vector2]([Vector2(26, 34), Vector2(28, 40), Vector2(17, 40), Vector2(28, 40), Vector2(26, 34), Vector2(28, 29), Vector2(17, 33), Vector2(28, 33)])
+ground_outline = Array[Vector2]([Vector2(-25.8, -2), Vector2(-23.4, -15.5), Vector2(-3.2, -15.5), Vector2(22.3, -12.8), Vector2(23, 12.8), Vector2(-3.2, 15.5), Vector2(-23.4, 15.5), Vector2(-25.8, 2)])
+cabin_forward = -3
+wheel_radius = 10.7
+drive_speed = 131
+acceleration = 263
+deceleration = 440
+braking = 494
+turn_speed = 151
+enclosed_doors = false
+
+[node name="Sprite" parent="." index="1"]
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("rolling")
+
+[node name="SunShadow" parent="Sprite" index="0"]
+texture = ExtResource("shadow")
+frame = 0
+hframes = 1
+vframes = 8
+directional_sheet = ExtResource("shadow")
+
+[node name="Lenses" parent="Sprite" index="1"]
+texture = ExtResource("lenses")
+
+[node name="DriverView" parent="Sprite" instance=ExtResource("custom_driver")]

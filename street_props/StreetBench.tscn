@@ -1,0 +1,21 @@
+[gd_scene format=4]
+
+[ext_resource type="TileSet" path="res://street_props/street_props.tres" id="tiles"]
+[ext_resource type="Script" path="res://shadows/tile_shadows.gd" id="shadows"]
+
+[sub_resource type="RectangleShape2D" id="base"]
+size = Vector2(43, 9)
+
+[node name="StreetBench" type="StaticBody2D"]
+texture_filter = 1
+z_index = 2
+
+[node name="Art" type="TileMapLayer" parent="."]
+position = Vector2(-16, -16)
+tile_map_data = PackedByteArray("AAAAAAAAAAAAAAAAAAA=")
+tile_set = ExtResource("tiles")
+script = ExtResource("shadows")
+
+[node name="Foot" type="CollisionShape2D" parent="."]
+position = Vector2(0, -2)
+shape = SubResource("base")

@@ -1,0 +1,90 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://street_props/tidal_details/perched_birds.gd" id="perches"]
+[ext_resource type="Texture2D" path="res://street_props/working_dock/landing.png" id="deck"]
+[ext_resource type="PackedScene" path="res://street_props/working_dock/WeatheredPile.tscn" id="WeatheredPile"]
+[ext_resource type="PackedScene" path="res://street_props/working_dock/StackedCrabPots.tscn" id="StackedCrabPots"]
+[ext_resource type="PackedScene" path="res://street_props/working_dock/CrabPot.tscn" id="CrabPot"]
+[ext_resource type="PackedScene" path="res://street_props/working_dock/FishCleaningTable.tscn" id="FishCleaningTable"]
+[ext_resource type="PackedScene" path="res://street_props/working_dock/PortableCooler.tscn" id="PortableCooler"]
+[ext_resource type="PackedScene" path="res://street_props/bridge/FishingRodBucket.tscn" id="FishingRodBucket"]
+[ext_resource type="PackedScene" path="res://street_props/working_dock/CoiledHawser.tscn" id="CoiledHawser"]
+[ext_resource type="PackedScene" path="res://street_props/working_dock/BaitBucket.tscn" id="BaitBucket"]
+[ext_resource type="PackedScene" path="res://street_props/working_dock/TireFender.tscn" id="TireFender"]
+
+[node name="WorkingDock" type="Node2D"]
+texture_filter = 1
+y_sort_enabled = true
+
+[node name="Landing" type="Sprite2D" parent="."]
+z_index = 1
+centered = false
+position = Vector2(0, -36)
+texture = ExtResource("deck")
+
+[node name="NorthwestPile" parent="." instance=ExtResource("WeatheredPile")]
+position = Vector2(103, -24)
+facing = 2
+
+[node name="GearStack" parent="." instance=ExtResource("StackedCrabPots")]
+position = Vector2(134, -12)
+facing = 0
+
+[node name="ReadyPot" parent="." instance=ExtResource("CrabPot")]
+position = Vector2(165, -9)
+facing = 1
+
+[node name="FishTable" parent="." instance=ExtResource("FishCleaningTable")]
+position = Vector2(237, -18)
+facing = 0
+
+[node name="LunchCooler" parent="." instance=ExtResource("PortableCooler")]
+position = Vector2(281, 26)
+facing = 0
+
+[node name="CornerRods" parent="." instance=ExtResource("FishingRodBucket")]
+position = Vector2(332, -12)
+facing = 0
+
+[node name="HaulingLine" parent="." instance=ExtResource("CoiledHawser")]
+position = Vector2(123, 23)
+facing = 3
+
+[node name="Bait" parent="." instance=ExtResource("BaitBucket")]
+position = Vector2(311, 24)
+facing = 0
+
+[node name="WestFender" parent="." instance=ExtResource("TireFender")]
+position = Vector2(137, 56)
+facing = 0
+
+[node name="MiddleFender" parent="." instance=ExtResource("TireFender")]
+position = Vector2(176, 56)
+facing = 0
+
+[node name="EastFender" parent="." instance=ExtResource("TireFender")]
+position = Vector2(284, 56)
+facing = 0
+
+[node name="SouthwestPile" parent="." instance=ExtResource("WeatheredPile")]
+position = Vector2(104, 43)
+facing = 0
+
+[node name="SoutheastPile" parent="." instance=ExtResource("WeatheredPile")]
+position = Vector2(340, 43)
+facing = 1
+
+[node name="ChannelPile" parent="." instance=ExtResource("WeatheredPile")]
+position = Vector2(171, 69)
+facing = 1
+
+[node name="OuterPile" parent="." instance=ExtResource("WeatheredPile")]
+position = Vector2(317, 78)
+facing = 2
+
+[node name="Perches" type="Node" parent="."]
+script = ExtResource("perches")
+piling_paths = Array[NodePath]([NodePath("../NorthwestPile"), NodePath("../SouthwestPile"), NodePath("../SoutheastPile"), NodePath("../ChannelPile"), NodePath("../OuterPile")])
+crown_height = 26
+occupied = 3
+layout_seed = 8102

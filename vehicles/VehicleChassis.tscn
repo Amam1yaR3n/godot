@@ -1,0 +1,46 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://vehicles/hatchback/sun_shadow.gd" id="shadow_script"]
+
+[ext_resource type="Script" path="res://vehicles/hatchback/drivable_hatchback.gd" id="driving"]
+[ext_resource type="PackedScene" path="res://vehicles/hatchback/Headlight.tscn" id="headlight"]
+
+[sub_resource type="CanvasItemMaterial" id="emissive"]
+light_mode = 1
+
+[sub_resource type="OccluderPolygon2D" id="body_cast"]
+resource_local_to_scene = true
+polygon = PackedVector2Array(-8,-4,8,-4,8,4,-8,4)
+
+[node name="VehicleChassis" type="CharacterBody2D" groups=["drivable_vehicles"]]
+z_index = 2
+texture_filter = 1
+motion_mode = 1
+collision_mask = 3
+script = ExtResource("driving")
+
+[node name="Footprint" type="CollisionPolygon2D" parent="."]
+
+[node name="Sprite" type="Sprite2D" parent="."]
+hframes = 12
+vframes = 8
+frame_coords = Vector2i(0, 2)
+
+[node name="SunShadow" type="Sprite2D" parent="Sprite"]
+z_index = -1
+script = ExtResource("shadow_script")
+
+[node name="Lenses" type="Sprite2D" parent="Sprite"]
+visible = false
+material = SubResource("emissive")
+vframes = 8
+
+[node name="LeftHeadlight" parent="." node_paths=PackedStringArray("emission") instance=ExtResource("headlight")]
+emission = NodePath("../Sprite/Lenses")
+
+[node name="RightHeadlight" parent="." instance=ExtResource("headlight")]
+
+[node name="BodyOccluder" type="LightOccluder2D" parent="."]
+occluder = SubResource("body_cast")
+occluder_light_mask = 8
+sdf_collision = false

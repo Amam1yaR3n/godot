@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://vehicles/VehicleChassis.tscn" id="chassis"]
+[ext_resource type="Texture2D" path="res://vehicles/flatbed_tow/rolling.png" id="rolling"]
+[ext_resource type="Texture2D" path="res://vehicles/flatbed_tow/shadow.png" id="shadow"]
+[ext_resource type="Texture2D" path="res://vehicles/flatbed_tow/lenses.png" id="lenses"]
+
+[node name="FlatbedTow" instance=ExtResource("chassis")]
+left_lenses = Array[Vector2]([Vector2(53, -22), Vector2(47, 3), Vector2(14, 18), Vector2(-28, 15), Vector2(-52.25, -4.25), Vector2(-47.75, -29.75), Vector2(-14, -45), Vector2(28, -41)])
+right_lenses = Array[Vector2]([Vector2(52.75, -4.25), Vector2(28, 15), Vector2(-14, 18), Vector2(-47, 3), Vector2(-53, -22), Vector2(-28, -41), Vector2(14, -45), Vector2(48.25, -29.75)])
+door_offsets = Array[Vector2]([Vector2(0, -19), Vector2(22, -13), Vector2(31, 0), Vector2(22, 13), Vector2(0, 19), Vector2(-22, 13), Vector2(-31, 0), Vector2(-22, -13)])
+body_extents = Array[Vector2]([Vector2(54, 41), Vector2(51, 44), Vector2(22, 45), Vector2(52, 44), Vector2(55, 41), Vector2(52, 56), Vector2(22, 58), Vector2(51, 56)])
+ground_outline = Array[Vector2]([Vector2(-54, -17), Vector2(-50, -20), Vector2(50, -20), Vector2(54, -17), Vector2(54, 17), Vector2(50, 20), Vector2(-50, 20), Vector2(-54, 17)])
+cabin_forward = 32
+wheel_radius = 8
+drive_speed = 196
+acceleration = 254
+braking = 468
+turn_speed = 97
+lateral_settle_time = 0.0
+combustion_engine = true
+enclosed_doors = true
+single_headlamp = false
+
+[node name="Sprite" parent="." index="1"]
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("rolling")
+
+[node name="SunShadow" parent="Sprite" index="0"]
+texture = ExtResource("shadow")
+frame = 0
+hframes = 1
+vframes = 8
+directional_sheet = ExtResource("shadow")
+
+[node name="Lenses" parent="Sprite" index="1"]
+texture = ExtResource("lenses")

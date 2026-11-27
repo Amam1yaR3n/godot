@@ -1,0 +1,54 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://street_props/yard_wall/yard_wall.gd" id="module"]
+[ext_resource type="Texture2D" path="res://street_props/yard_wall/shadow.png" id="shadow"]
+
+[sub_resource type="RectangleShape2D" id="core"]
+size = Vector2(8, 6)
+
+[sub_resource type="RectangleShape2D" id="pier"]
+size = Vector2(12, 8)
+
+[sub_resource type="RectangleShape2D" id="side"]
+size = Vector2(16, 6)
+
+[sub_resource type="RectangleShape2D" id="return"]
+size = Vector2(8, 10)
+
+[node name="YardWall" type="StaticBody2D" groups=["standalone_walls"]]
+texture_filter = 1
+z_index = 2
+y_sort_enabled = true
+script = ExtResource("module")
+
+[node name="SunShadow" type="Sprite2D" parent="."]
+z_index = -1
+texture = ExtResource("shadow")
+hframes = 10
+centered = false
+offset = Vector2(-12, -7)
+
+[node name="Slices" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Core" type="CollisionShape2D" parent="."]
+shape = SubResource("core")
+
+[node name="Pier" type="CollisionShape2D" parent="."]
+shape = SubResource("pier")
+
+[node name="North" type="CollisionShape2D" parent="."]
+position = Vector2(0, -5)
+shape = SubResource("return")
+
+[node name="South" type="CollisionShape2D" parent="."]
+position = Vector2(0, 5)
+shape = SubResource("return")
+
+[node name="West" type="CollisionShape2D" parent="."]
+position = Vector2(-8, 0)
+shape = SubResource("side")
+
+[node name="East" type="CollisionShape2D" parent="."]
+position = Vector2(8, 0)
+shape = SubResource("side")

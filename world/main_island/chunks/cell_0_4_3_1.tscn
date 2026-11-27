@@ -1,0 +1,36 @@
+[gd_scene format=4]
+
+[ext_resource type="Texture2D" path="res://ground/city_sidewalk.png" id="StreetSurfaces_concrete"]
+
+[ext_resource type="Shader" path="res://world/main_island/frontage_paving.gdshader" id="StreetSurfaces_tile"]
+
+[sub_resource type="ShaderMaterial" id="StreetSurfaces_mat_concrete"]
+shader = ExtResource("StreetSurfaces_tile")
+shader_parameter/tile_origin = Vector2(192, 160)
+
+[node name="Cell" type="Node"]
+
+[node name="Batch0" type="Node" parent="."]
+metadata/target = NodePath("City/StreetSurfaces/Footways/RetailCross")
+
+[node name="Paving132" type="Polygon2D" parent="Batch0"]
+texture = ExtResource("StreetSurfaces_concrete")
+material = SubResource("StreetSurfaces_mat_concrete")
+color = Color(0.78431, 0.75686, 0.69804, 1)
+polygon = PackedVector2Array(201.8, 4428, 2284, 4428, 2284, 4328, 201.3, 4328)
+metadata/placement_order = 1
+
+[node name="Batch1" type="Node" parent="."]
+metadata/target = NodePath("City/StreetSurfaces/Footways/PublicCurbs")
+
+[node name="Paving930" type="Polygon2D" parent="Batch1"]
+color = Color(0.67451, 0.62353, 0.55294, 1)
+metadata/ground_material = &"gutter"
+polygon = PackedVector2Array(2284, 4271, 2281, 4271, 2281, 4425, 247, 4425, 247, 4428, 2284, 4428)
+metadata/placement_order = 573
+
+[node name="Paving1533" type="Polygon2D" parent="Batch1"]
+color = Color(0.85490, 0.80000, 0.69412, 1)
+metadata/ground_material = &"curb"
+polygon = PackedVector2Array(2284, 4271, 2282.7, 4271, 2282.7, 4426.7, 247, 4426.7, 247, 4428, 2284, 4428)
+metadata/placement_order = 1176

@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://vehicles/VehicleChassis.tscn" id="chassis"]
+[ext_resource type="Texture2D" path="res://vehicles/short_jeep/rolling.png" id="rolling"]
+[ext_resource type="Texture2D" path="res://vehicles/short_jeep/shadow.png" id="shadow"]
+[ext_resource type="Texture2D" path="res://vehicles/short_jeep/lenses.png" id="lenses"]
+[ext_resource type="PackedScene" path="res://vehicles/short_jeep/JeepDriver.tscn" id="custom_driver"]
+
+[node name="ShortJeep" instance=ExtResource("chassis")]
+left_lenses = Array[Vector2]([Vector2(30, -20), Vector2(28, -5), Vector2(9, 4), Vector2(-15, 2), Vector2(-30, -9), Vector2(-28, -23), Vector2(-9, -32), Vector2(15, -31)])
+right_lenses = Array[Vector2]([Vector2(30, -9), Vector2(15, 2), Vector2(-9, 4), Vector2(-28, -5), Vector2(-30, -20), Vector2(-15, -31), Vector2(9, -32), Vector2(28, -23)])
+door_offsets = Array[Vector2]([Vector2(0, -18), Vector2(21, -13), Vector2(30, 0), Vector2(21, 13), Vector2(0, 18), Vector2(-21, 13), Vector2(-30, 0), Vector2(-21, -13)])
+body_extents = Array[Vector2]([Vector2(36, 38), Vector2(34, 41), Vector2(21, 44), Vector2(34, 41), Vector2(37, 38), Vector2(34, 38), Vector2(21, 35), Vector2(34, 38)])
+ground_outline = Array[Vector2]([Vector2(-35.8, -16), Vector2(-31.799999999999997, -19), Vector2(28.200000000000003, -19), Vector2(32.2, -16), Vector2(32.2, 16), Vector2(28.200000000000003, 19), Vector2(-31.799999999999997, 19), Vector2(-35.8, 16)])
+cabin_forward = -2
+wheel_radius = 8.2
+drive_speed = 232
+acceleration = 427
+braking = 627
+turn_speed = 171
+lateral_settle_time = 0.0
+combustion_engine = true
+enclosed_doors = false
+single_headlamp = false
+
+[node name="Sprite" parent="." index="1"]
+texture = ExtResource("rolling")
+
+[node name="SunShadow" parent="Sprite" index="0"]
+texture = ExtResource("shadow")
+frame = 0
+hframes = 1
+vframes = 8
+directional_sheet = ExtResource("shadow")
+
+[node name="Lenses" parent="Sprite" index="1"]
+texture = ExtResource("lenses")
+
+[node name="DriverView" parent="Sprite" instance=ExtResource("custom_driver")]

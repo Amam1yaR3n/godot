@@ -1,0 +1,87 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://buildings/fire_rescue_station/side.png" id="art"]
+
+[ext_resource type="Script" path="res://buildings/auto_repair/roller_door.gd" id="roller"]
+
+[sub_resource type="RectangleShape2D" id="Barrier"]
+size = Vector2(7,45)
+
+[sub_resource type="RectangleShape2D" id="Clearance"]
+size = Vector2(21,45)
+
+[node name="FireRescueSide" type="Node2D"]
+texture_filter = 1
+y_sort_enabled = true
+z_index = 2
+
+[node name="Apron" type="Sprite2D" parent="."]
+position = Vector2(0, 0)
+z_index = -2
+texture = ExtResource("art")
+centered = false
+offset = Vector2(-103, -64)
+region_enabled = true
+region_rect = Rect2(0, 0, 182, 144)
+
+[node name="Station" type="Sprite2D" parent="."]
+position = Vector2(0, 77)
+z_index = 0
+texture = ExtResource("art")
+centered = false
+offset = Vector2(-100, -200)
+region_enabled = true
+region_rect = Rect2(0, 146, 137, 201)
+
+[node name="Walls" type="StaticBody2D" parent="."]
+
+[node name="Office" type="CollisionPolygon2D" parent="Walls"]
+polygon = PackedVector2Array(-48,-62, 35,-62, 35,-22, -48,-22)
+
+[node name="Rear" type="CollisionPolygon2D" parent="Walls"]
+polygon = PackedVector2Array(-99,-22, -93,-22, -93,77, -99,77)
+
+[node name="West" type="CollisionPolygon2D" parent="Walls"]
+polygon = PackedVector2Array(-93,-22, 35,-22, 35,-19, -93,-19)
+
+[node name="Pier" type="CollisionPolygon2D" parent="Walls"]
+polygon = PackedVector2Array(-93,25, 35,25, 35,29, -93,29)
+
+[node name="East" type="CollisionPolygon2D" parent="Walls"]
+polygon = PackedVector2Array(-93,73, 35,73, 35,77, -93,77)
+
+[node name="BayDoor1" type="StaticBody2D" parent="."]
+position = Vector2(35,2)
+script = ExtResource("roller")
+approach = Rect2(-127,-21,208,45)
+
+[node name="Barrier" type="CollisionShape2D" parent="BayDoor1"]
+position = Vector2(0.0,1.0)
+shape = SubResource("Barrier")
+
+[node name="Threshold" type="Area2D" parent="BayDoor1"]
+collision_layer = 0
+collision_mask = 3
+monitorable = false
+
+[node name="Clearance" type="CollisionShape2D" parent="BayDoor1/Threshold"]
+position = Vector2(0.0,1.0)
+shape = SubResource("Clearance")
+
+[node name="BayDoor2" type="StaticBody2D" parent="."]
+position = Vector2(35,50)
+script = ExtResource("roller")
+approach = Rect2(-127,-21,208,45)
+
+[node name="Barrier" type="CollisionShape2D" parent="BayDoor2"]
+position = Vector2(0.0,1.0)
+shape = SubResource("Barrier")
+
+[node name="Threshold" type="Area2D" parent="BayDoor2"]
+collision_layer = 0
+collision_mask = 3
+monitorable = false
+
+[node name="Clearance" type="CollisionShape2D" parent="BayDoor2/Threshold"]
+position = Vector2(0.0,1.0)
+shape = SubResource("Clearance")

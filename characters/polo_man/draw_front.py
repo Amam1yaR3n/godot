@@ -21,7 +21,7 @@ def bands(rows, fill):
         draw.rectangle((left, top, 79 - left, bottom), fill=fill)
 
 
-def draw_body_and_hands():
+def draw_body():
     bands([(27, 27, 26), (28, 29, 22), (30, 31, 20), (32, 39, 19),
            (40, 45, 20), (46, 51, 21), (52, 57, 22), (58, 63, 23),
            (64, 67, 24), (68, 69, 26), (70, 71, 28)], outline)
@@ -31,14 +31,15 @@ def draw_body_and_hands():
     # Narrow top plane. The collar and head overlap its centre.
     bands([(29, 29, 26), (30, 31, 23), (32, 32, 22)], shoulder_light)
     bands([(67, 67, 27), (68, 69, 28)], cloth_shadow)
-    for x in (10, 62):
-        draw_hand(x)
 
 
-def draw_hand(x):
-    draw.ellipse((x, 48, x + 7, 55), fill=outline)
-    draw.ellipse((x + 1, 49, x + 6, 54), fill=skin_shadow)
-    draw.ellipse((x + 1, 49, x + 5, 53), fill=skin)
+def save_hand():
+    hand = Image.new("RGBA", (8, 8))
+    brush = ImageDraw.Draw(hand)
+    brush.ellipse((0, 0, 7, 7), fill=outline)
+    brush.ellipse((1, 1, 6, 6), fill=skin_shadow)
+    brush.ellipse((1, 1, 5, 5), fill=skin)
+    hand.save(Path(__file__).with_name("hand.png"))
 
 
 def draw_front_collar():
@@ -98,8 +99,6 @@ def draw_side_body():
                   (47, 31), (34, 32), (30, 35)], fill=shoulder_light)
     draw.polygon([(32, 66), (35, 67), (46, 67), (44, 69),
                   (34, 69)], fill=cloth_shadow)
-    # In profile the near hand overlaps the flank beneath the shoulder.
-    draw_hand(32)
 
 
 def draw_side_collar():
@@ -129,19 +128,54 @@ def draw_side_head():
     draw.rectangle((46, 18, 47, 19), fill=outline)
 
 
-draw_body_and_hands()
-shared_body = frame.copy()
-draw_front_collar()
-draw_front_head()
-frame.save(Path(__file__).with_name("front.png"))
 
-frame.paste(shared_body)
-draw_back_collar()
-draw_back_head()
-frame.save(Path(__file__).with_name("back.png"))
+def save_gait_cycle(running):
+    # Two contacts, weight transfers, passing poses and rises per full stride.
+    # The head travels with the shoulders; the hem stays close to the ground.
+    shoulder_drop = (0, 3, 0, -2, 0, 3, 0, -2)
+    side_lean = (1, 3, 2, 0, 1, 3, 2, 0)
+    if running:
+        shoulder_drop = (0, 4, -1, -3, 0, 4, -1, -3)
+        side_lean = (5, 8, 7, 5, 5, 8, 7, 5)
+    # In this overhead view, a forward lean projects down the screen for
+    # the front pose and up for the back pose. Keep the hem at the ground.
+    pitch = {"front": 3, "back": -3, "side": 0}
+    atlas = Image.new("RGBA", (80 * len(shoulder_drop), 80 * 3))
+    for row, view in enumerate(("front", "back", "side")):
+        with Image.open(Path(__file__).with_name(view + ".png")) as idle:
+            for phase, drop in enumerate(shoulder_drop):
+                lean = side_lean[phase] if view == "side" else 0
+                upper_shift = drop + (pitch[view] if running else 0)
+                top = 32 + upper_shift
+                bottom = 71 - (2 if running else 1) * int(drop < 0)
+                pose = Image.new("RGBA", idle.size)
+                pose.paste(idle.crop((0, 0, 80, 32)), (lean, upper_shift))
+                for y in range(top, bottom + 1):
+                    depth = (y - top) / (bottom - top)
+                    source_y = 32 + round(39 * depth)
+                    dx = round(lean * (1 - depth))
+                    pose.paste(idle.crop((0, source_y, 80, source_y + 1)), (dx, y))
+                atlas.paste(pose, (phase * 80, row * 80))
+    atlas.save(Path(__file__).with_name("run.png" if running else "walk.png"))
 
-frame.paste((0, 0, 0, 0), (0, 0, *frame.size))
-draw_side_body()
-draw_side_collar()
-draw_side_head()
-frame.save(Path(__file__).with_name("side.png"))
+if __name__ == "__main__":
+    draw_body()
+    shared_body = frame.copy()
+    draw_front_collar()
+    draw_front_head()
+    frame.save(Path(__file__).with_name("front.png"))
+
+    frame.paste(shared_body)
+    draw_back_collar()
+    draw_back_head()
+    frame.save(Path(__file__).with_name("back.png"))
+
+    frame.paste((0, 0, 0, 0), (0, 0, *frame.size))
+    draw_side_body()
+    draw_side_collar()
+    draw_side_head()
+    frame.save(Path(__file__).with_name("side.png"))
+
+    save_hand()
+    save_gait_cycle(running=False)
+    save_gait_cycle(running=True)

@@ -1,0 +1,101 @@
+extends Node2D
+
+const Wardrobe := preload("res://characters/crowd/wardrobe.gd")
+const ResidentRider := preload("res://vehicles/resident_rider.gd")
+
+enum Motion { FIXED, SCOOTER_LEAN, CRUISER_PEDAL, STEERING }
+
+@export var motion: Motion
+@export var body_texture: Texture2D
+@export var grip_center: Vector3
+@export var hand_poses: PackedVector3Array
+@export var hand_scale := 1.0
+
+@export var resident_cover: Texture2D
+@export var saddle: Vector3
+@export var seated_lean := 0.0
+@export var pedal_sway := 0.0
+
+@onready var vehicle: CharacterBody2D = get_parent().get_parent() as CharacterBody2D
+@onready var rig: CharacterRig = $Driver
+@onready var cover: Sprite2D = $Foreground
+
+@onready var player_cover := cover.texture
+
+
+func _ready() -> void:
+	rig.get_node("Feet").disabled = true
+	rig.get_node("SunShadow").hide()
+	rig.get_node("ContactShadow").hide()
+	for hand in rig.hands:
+		hand.scale = Vector2.ONE * hand_scale
+	rig.body.texture = body_texture
+	rig.body.hframes = cover.hframes
+	rig.body.vframes = 8
+	rig.body.offset.x = -body_texture.get_width() / (2.0 * cover.hframes)
+	rig.body.offset.y = 2.0 - body_texture.get_height() / 8.0
+	cover.offset = rig.body.offset
+	turn(0)
+
+
+func set_resident(look: Dictionary) -> void:
+	var hand := rig.hand_texture
+	if look.is_empty():
+		rig.body.texture = body_texture
+		rig.body.offset = cover.offset
+		cover.texture = player_cover
+	else:
+		var size := Vector2i(body_texture.get_size()) / Vector2i(cover.hframes, 8)
+		# Allow tall hair, loose clothing and shifted poses outside the player frame.
+		size += Vector2i(20, 24)
+		rig.body.offset = Vector2(-size.x * 0.5, 2 - size.y)
+		rig.body.texture = ResidentRider.sheet(look, size, cover.hframes, saddle, seated_lean, pedal_sway)
+		cover.texture = resident_cover
+		var shape: Dictionary = Wardrobe.Appearance.CATALOG.data.parts[look.body_shape]
+		hand = Wardrobe.hand_for_skin(shape.hand_size, Wardrobe.colors(look))
+	for palm in rig.hands:
+		palm.texture = hand
+	turn(vehicle.heading)
+
+
+func turn(heading: int) -> void:
+	rig.body.frame_coords.y = heading
+	cover.frame_coords = rig.body.frame_coords
+	_place_hands()
+
+
+func _place_hands() -> void:
+	var angle := (rig.body.frame_coords.y - 2) * TAU / 8.0
+	for hand: CharacterRig.Hand in [CharacterRig.Hand.LEFT, CharacterRig.Hand.RIGHT]:
+		var side := 1 if hand == CharacterRig.Hand.LEFT else -1
+		var target := Vector3(side * grip_center.x, grip_center.y, grip_center.z)
+		if not hand_poses.is_empty():
+			target = hand_poses[2 * rig.body.frame_coords.x + int(hand)]
+		var ground := Vector2(target.x, target.y).rotated(angle)
+		var grip_pixel := (2.0 * Vector2(ground.x, 0.6 * ground.y - 0.8 * target.z)).round()
+		var behind := cover.texture == resident_cover and ground.y < Vector2(saddle.x, saddle.y).rotated(angle).y
+		rig.pose_hand(hand, grip_pixel, 0, behind)
+
+
+func roll(phase: int, steering := 0) -> void:
+	var speed := minf(vehicle.velocity.length(), vehicle.get_real_velocity().length())
+	var column := 0
+	match motion:
+		Motion.SCOOTER_LEAN:
+			# A steady upright seat at rest, then two small shifts toward the bars.
+			if speed >= 85:
+				column = 2
+			elif speed >= 32:
+				column = 1
+		Motion.CRUISER_PEDAL:
+			if speed > 3:
+				column = phase
+		Motion.STEERING:
+			if speed > 3 and steering != 0:
+				column = 1 if steering < 0 else 2
+	if rig.body.frame_coords.x == column:
+		return
+	rig.body.frame_coords.x = column
+	cover.frame_coords.x = column
+	if not hand_poses.is_empty():
+		_place_hands()

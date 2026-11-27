@@ -1,0 +1,71 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://characters/character_rig.gd" id="1_rig"]
+
+[ext_resource type="Texture2D" path="res://shadows/sun_shadows.png" id="shadow_atlas"]
+
+[ext_resource type="Shader" path="res://world/pedestrian_light.gdshader" id="receiver"]
+
+[sub_resource type="ShaderMaterial" id="street_receiver"]
+resource_local_to_scene = true
+shader = ExtResource("receiver")
+
+[sub_resource type="OccluderPolygon2D" id="body_cast"]
+polygon = PackedVector2Array(-9, -3, 9, -3, 9, 3, -9, 3)
+cull_mode = 2
+
+[sub_resource type="CircleShape2D" id="FeetShape"]
+radius = 9.0
+
+[node name="CharacterRig" type="CharacterBody2D"]
+motion_mode = 1
+collision_layer = 2
+z_index = 2
+texture_filter = 1
+script = ExtResource("1_rig")
+
+[node name="Feet" type="CollisionShape2D" parent="."]
+shape = SubResource("FeetShape")
+
+[node name="SunShadow" type="Sprite2D" parent="."]
+z_index = -1
+scale = Vector2(2, 2)
+texture = ExtResource("shadow_atlas")
+hframes = 4
+vframes = 5
+frame = 12
+
+[node name="ContactShadow" type="Polygon2D" parent="."]
+color = Color(0.2824, 0.2235, 0.2471, 0.1686)
+polygon = PackedVector2Array(-10, -6, 10, -6, 10, -4, 14, -4, 14, -2, 18, -2, 18, 2, 14, 2, 14, 4, -10, 4, -10, 2, -16, 2, -16, -2, -14, -2, -14, -4, -10, -4)
+
+[node name="Core" type="Polygon2D" parent="ContactShadow"]
+color = Color(0.2824, 0.2235, 0.2471, 0.2)
+polygon = PackedVector2Array(-10, -4, 10, -4, 10, -2, 12, -2, 12, 2, -10, 2, -10, 0, -12, 0, -12, -2, -10, -2)
+
+[node name="Body" type="Sprite2D" parent="."]
+material = SubResource("street_receiver")
+centered = false
+
+[node name="RightHand" type="Sprite2D" parent="Body"]
+use_parent_material = true
+
+[node name="Grip" type="Marker2D" parent="Body/RightHand"]
+show_behind_parent = true
+
+[node name="LeftHand" type="Sprite2D" parent="Body"]
+use_parent_material = true
+
+[node name="Grip" type="Marker2D" parent="Body/LeftHand"]
+show_behind_parent = true
+
+[node name="HitFlashTimer" type="Timer" parent="."]
+wait_time = 0.08
+one_shot = true
+
+[node name="BodyOccluder" type="LightOccluder2D" parent="."]
+occluder = SubResource("body_cast")
+occluder_light_mask = 8
+sdf_collision = false
+
+[connection signal="timeout" from="HitFlashTimer" to="." method="_end_hit_flash"]

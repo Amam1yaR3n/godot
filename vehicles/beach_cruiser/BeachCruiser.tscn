@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://vehicles/VehicleChassis.tscn" id="chassis"]
+[ext_resource type="Texture2D" path="res://vehicles/beach_cruiser/rolling.png" id="rolling"]
+[ext_resource type="Texture2D" path="res://vehicles/beach_cruiser/shadow.png" id="shadow"]
+[ext_resource type="Texture2D" path="res://vehicles/beach_cruiser/lenses.png" id="lenses"]
+[ext_resource type="PackedScene" path="res://vehicles/beach_cruiser/CruiserRider.tscn" id="custom_driver"]
+
+[node name="BeachCruiser" groups=["pedal_cycles"] instance=ExtResource("chassis")]
+left_lenses = Array[Vector2]([Vector2(16, -15), Vector2(11, -8), Vector2(0, -5), Vector2(-11, -8), Vector2(-16, -15), Vector2(-11, -22), Vector2(0, -24), Vector2(11, -22)])
+right_lenses = Array[Vector2]([Vector2(16, -15), Vector2(11, -8), Vector2(0, -5), Vector2(-11, -8), Vector2(-16, -15), Vector2(-11, -22), Vector2(0, -24), Vector2(11, -22)])
+door_offsets = Array[Vector2]([Vector2(0, -9), Vector2(11, -6), Vector2(15, 0), Vector2(11, 6), Vector2(0, 9), Vector2(-11, 6), Vector2(-15, 0), Vector2(-11, -6)])
+body_extents = Array[Vector2]([Vector2(21, 26), Vector2(16, 23), Vector2(8, 22), Vector2(15, 23), Vector2(20, 26), Vector2(15, 30), Vector2(8, 31), Vector2(16, 30)])
+ground_outline = Array[Vector2]([Vector2(-20, -1), Vector2(-16, -4), Vector2(16, -4), Vector2(20, -1), Vector2(20, 1), Vector2(16, 4), Vector2(-16, 4), Vector2(-20, 1)])
+cabin_forward = -2
+wheel_radius = 7.5
+drive_speed = 162
+acceleration = 240
+braking = 520
+turn_speed = 198
+lateral_settle_time = 0.0
+combustion_engine = false
+enclosed_doors = false
+single_headlamp = true
+
+[node name="Sprite" parent="." index="1"]
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("rolling")
+
+[node name="SunShadow" parent="Sprite" index="0"]
+texture = ExtResource("shadow")
+frame = 0
+hframes = 1
+vframes = 8
+directional_sheet = ExtResource("shadow")
+
+[node name="Lenses" parent="Sprite" index="1"]
+texture = ExtResource("lenses")
+
+[node name="DriverView" parent="Sprite" instance=ExtResource("custom_driver")]

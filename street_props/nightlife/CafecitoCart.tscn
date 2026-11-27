@@ -1,0 +1,65 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://street_props/beach/ground_footprint.gd" id="facing"]
+[ext_resource type="Texture2D" path="res://street_props/nightlife/cart_shadow.png" id="SunShadow"]
+[ext_resource type="Texture2D" path="res://street_props/nightlife/cart.png" id="Art"]
+[ext_resource type="Texture2D" path="res://street_props/nightlife/cart_over.png" id="Canopy"]
+[ext_resource type="Texture2D" path="res://street_props/nightlife/cart_emission.png" id="Glow"]
+[ext_resource type="PackedScene" path="res://street_props/nightlife/VenueLight.tscn" id="light"]
+
+[sub_resource type="CanvasItemMaterial" id="emissive"]
+light_mode = 1
+
+[node name="CafecitoCart" type="StaticBody2D"]
+z_index = 2
+texture_filter = 1
+script = ExtResource("facing")
+ground_outline = PackedVector2Array(-25, -12, 29, -12, 29, 12, -25, 12)
+
+[node name="Foot" type="CollisionPolygon2D" parent="."]
+polygon = PackedVector2Array(-25, -7.2, 29, -7.2, 29, 7.2, -25, 7.2)
+
+[node name="SunShadow" type="Sprite2D" parent="."]
+z_index = -1
+texture = ExtResource("SunShadow")
+hframes = 4
+centered = false
+offset = Vector2(-43, -73)
+
+[node name="Art" type="Sprite2D" parent="."]
+texture = ExtResource("Art")
+hframes = 4
+centered = false
+offset = Vector2(-43, -73)
+
+[node name="Canopy" type="Sprite2D" parent="."]
+light_mask = 2
+z_index = 1
+texture = ExtResource("Canopy")
+hframes = 4
+centered = false
+offset = Vector2(-43, -73)
+
+[node name="Glow" type="Sprite2D" parent="."]
+z_index = 1
+visible = false
+material = SubResource("emissive")
+texture = ExtResource("Glow")
+hframes = 4
+centered = false
+offset = Vector2(-43, -73)
+
+[node name="Lamp" parent="." node_paths=PackedStringArray("emission", "day_shadow") groups=["street_service"] instance=ExtResource("light")]
+position = Vector2(0, -21)
+color = Color(1.0000, 0.8118, 0.5725, 1)
+texture_scale = 0.84
+peak_energy = 0.51
+emission = NodePath("../Glow")
+day_shadow = NodePath("../SunShadow")
+
+[node name="AwningBounce" parent="." groups=["street_service"] instance=ExtResource("light")]
+position = Vector2(0, -36)
+color = Color(1, 0.74, 0.50, 1)
+texture_scale = 0.64
+range_item_cull_mask = 2
+peak_energy = 0.33

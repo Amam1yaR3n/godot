@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://vehicles/VehicleChassis.tscn" id="chassis"]
+[ext_resource type="Texture2D" path="res://vehicles/dirt_bike/rolling.png" id="rolling"]
+[ext_resource type="Texture2D" path="res://vehicles/dirt_bike/shadow.png" id="shadow"]
+[ext_resource type="Texture2D" path="res://vehicles/dirt_bike/lenses.png" id="lenses"]
+[ext_resource type="PackedScene" path="res://vehicles/dirt_bike/TrailRider.tscn" id="custom_driver"]
+
+[node name="DirtBike" groups=["motorcycles"] instance=ExtResource("chassis")]
+left_lenses = Array[Vector2]([Vector2(14.25, -19.25), Vector2(10, -13), Vector2(0, -10), Vector2(-10, -13), Vector2(-13.75, -19.25), Vector2(-9.75, -25.75), Vector2(0, -28), Vector2(10.25, -25.75)])
+right_lenses = Array[Vector2]([Vector2(14.25, -19.25), Vector2(10, -13), Vector2(0, -10), Vector2(-10, -13), Vector2(-13.75, -19.25), Vector2(-9.75, -25.75), Vector2(0, -28), Vector2(10.25, -25.75)])
+door_offsets = Array[Vector2]([Vector2(0, -10), Vector2(11, -7), Vector2(16, 0), Vector2(11, 7), Vector2(0, 10), Vector2(-11, 7), Vector2(-16, 0), Vector2(-11, -7)])
+body_extents = Array[Vector2]([Vector2(27, 27), Vector2(20, 29), Vector2(9, 33), Vector2(19, 29), Vector2(26, 27), Vector2(19, 29), Vector2(9, 31), Vector2(20, 29)])
+ground_outline = Array[Vector2]([Vector2(-23, -2), Vector2(-16, -4), Vector2(8, -4), Vector2(25, -2), Vector2(25, 2), Vector2(8, 4), Vector2(-16, 4), Vector2(-23, 2)])
+cabin_forward = -4
+wheel_radius = 7.8
+drive_speed = 271
+acceleration = 495
+deceleration = 371
+braking = 646
+turn_speed = 186
+enclosed_doors = false
+single_headlamp = true
+
+[node name="Sprite" parent="." index="1"]
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("rolling")
+
+[node name="SunShadow" parent="Sprite" index="0"]
+texture = ExtResource("shadow")
+frame = 0
+hframes = 1
+vframes = 8
+directional_sheet = ExtResource("shadow")
+
+[node name="Lenses" parent="Sprite" index="1"]
+texture = ExtResource("lenses")
+
+[node name="DriverView" parent="Sprite" instance=ExtResource("custom_driver")]

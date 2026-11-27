@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://vehicles/VehicleChassis.tscn" id="chassis"]
+[ext_resource type="Texture2D" path="res://vehicles/refuse_truck/rolling.png" id="rolling"]
+[ext_resource type="Texture2D" path="res://vehicles/refuse_truck/shadow.png" id="shadow"]
+[ext_resource type="Texture2D" path="res://vehicles/refuse_truck/lenses.png" id="lenses"]
+
+[node name="RefuseTruck" instance=ExtResource("chassis")]
+left_lenses = Array[Vector2]([Vector2(48, -21), Vector2(44, 1), Vector2(14, 16), Vector2(-24, 13), Vector2(-47.25, -4.25), Vector2(-44, -28), Vector2(-14, -42), Vector2(24, -39)])
+right_lenses = Array[Vector2]([Vector2(47.75, -4.25), Vector2(24, 13), Vector2(-14, 16), Vector2(-44, 1), Vector2(-48, -21), Vector2(-24, -39), Vector2(14, -42), Vector2(44.75, -27.75)])
+door_offsets = Array[Vector2]([Vector2(0, -19), Vector2(22, -13), Vector2(31, 0), Vector2(22, 13), Vector2(0, 19), Vector2(-22, 13), Vector2(-31, 0), Vector2(-22, -13)])
+body_extents = Array[Vector2]([Vector2(52, 49), Vector2(50, 58), Vector2(22, 55), Vector2(51, 58), Vector2(53, 49), Vector2(51, 55), Vector2(22, 56), Vector2(50, 55)])
+ground_outline = Array[Vector2]([Vector2(-53, -17), Vector2(-49, -20), Vector2(45, -20), Vector2(49, -17), Vector2(49, 17), Vector2(45, 20), Vector2(-49, 20), Vector2(-53, 17)])
+cabin_forward = 28
+wheel_radius = 7.9
+drive_speed = 155
+acceleration = 204
+braking = 410
+turn_speed = 90
+lateral_settle_time = 0.0
+combustion_engine = true
+enclosed_doors = true
+single_headlamp = false
+
+[node name="Sprite" parent="." index="1"]
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("rolling")
+
+[node name="SunShadow" parent="Sprite" index="0"]
+texture = ExtResource("shadow")
+frame = 0
+hframes = 1
+vframes = 8
+directional_sheet = ExtResource("shadow")
+
+[node name="Lenses" parent="Sprite" index="1"]
+texture = ExtResource("lenses")

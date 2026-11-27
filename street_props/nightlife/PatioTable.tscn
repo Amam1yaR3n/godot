@@ -1,0 +1,65 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://street_props/beach/ground_footprint.gd" id="facing"]
+[ext_resource type="Texture2D" path="res://street_props/nightlife/patio_shadow.png" id="SunShadow"]
+[ext_resource type="Texture2D" path="res://street_props/nightlife/patio.png" id="Art"]
+[ext_resource type="Texture2D" path="res://street_props/nightlife/patio_over.png" id="Canopy"]
+[ext_resource type="Texture2D" path="res://street_props/nightlife/patio_emission.png" id="Glow"]
+[ext_resource type="PackedScene" path="res://street_props/nightlife/VenueLight.tscn" id="light"]
+
+[sub_resource type="CanvasItemMaterial" id="emissive"]
+light_mode = 1
+
+[node name="PatioTable" type="StaticBody2D"]
+z_index = 2
+texture_filter = 1
+script = ExtResource("facing")
+ground_outline = PackedVector2Array(-38, -11, 38, -11, 38, 16, -38, 16)
+
+[node name="Foot" type="CollisionPolygon2D" parent="."]
+polygon = PackedVector2Array(-38, -6.6, 38, -6.6, 38, 9.6, -38, 9.6)
+
+[node name="SunShadow" type="Sprite2D" parent="."]
+z_index = -1
+texture = ExtResource("SunShadow")
+hframes = 4
+centered = false
+offset = Vector2(-49, -84)
+
+[node name="Art" type="Sprite2D" parent="."]
+texture = ExtResource("Art")
+hframes = 4
+centered = false
+offset = Vector2(-49, -84)
+
+[node name="Canopy" type="Sprite2D" parent="."]
+light_mask = 2
+z_index = 1
+texture = ExtResource("Canopy")
+hframes = 4
+centered = false
+offset = Vector2(-49, -84)
+
+[node name="Glow" type="Sprite2D" parent="."]
+z_index = 1
+visible = false
+material = SubResource("emissive")
+texture = ExtResource("Glow")
+hframes = 4
+centered = false
+offset = Vector2(-49, -84)
+
+[node name="Lamp" parent="." node_paths=PackedStringArray("emission", "day_shadow") groups=["street_beacons"] instance=ExtResource("light")]
+position = Vector2(0, -17)
+color = Color(1.0000, 0.8039, 0.5216, 1)
+texture_scale = 1.25
+peak_energy = 0.67
+emission = NodePath("../Glow")
+day_shadow = NodePath("../SunShadow")
+
+[node name="CanopyBounce" parent="." groups=["street_beacons"] instance=ExtResource("light")]
+position = Vector2(0, -35)
+color = Color(1, 0.78, 0.48, 1)
+texture_scale = 0.75
+range_item_cull_mask = 2
+peak_energy = 0.39

@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://buildings/bin_enclosure/sprite.png" id="art"]
+
+[ext_resource type="Texture2D" path="res://buildings/bin_enclosure/back.png" id="wall"]
+[ext_resource type="PackedScene" path="res://street_props/residential/WheelieBin.tscn" id="bin"]
+
+[node name="BinEnclosure" type="Node2D"]
+texture_filter = 1
+z_index = 2
+y_sort_enabled = true
+
+[node name="RearWall" type="Sprite2D" parent="."]
+position = Vector2(0, -22)
+centered = false
+offset = Vector2(-44, -28)
+texture = ExtResource("wall")
+
+[node name="WestBin" parent="." instance=ExtResource("bin")]
+position = Vector2(-19, -9)
+z_index = 0
+
+[node name="EastBin" parent="." instance=ExtResource("bin")]
+position = Vector2(19, -9)
+z_index = 0
+
+[node name="Structure" type="Sprite2D" parent="."]
+centered = false
+offset = Vector2(-44, -50)
+texture = ExtResource("art")
+
+[node name="Exterior" type="StaticBody2D" parent="."]
+
+[node name="Footprint1" type="CollisionPolygon2D" parent="Exterior"]
+polygon = PackedVector2Array(-39, -26, 39, -26, 39, -21, -39, -21)
+
+[node name="Footprint2" type="CollisionPolygon2D" parent="Exterior"]
+polygon = PackedVector2Array(-39, -24, -32, -24, -32, 0, -39, 0)
+
+[node name="Footprint3" type="CollisionPolygon2D" parent="Exterior"]
+polygon = PackedVector2Array(32, -24, 39, -24, 39, 0, 32, 0)

@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://vehicles/VehicleChassis.tscn" id="chassis"]
+[ext_resource type="Texture2D" path="res://vehicles/pickup/rolling.png" id="body"]
+[ext_resource type="Texture2D" path="res://vehicles/pickup/shadow.png" id="shadow"]
+[ext_resource type="Texture2D" path="res://vehicles/pickup/lenses.png" id="lenses"]
+
+[node name="Pickup" instance=ExtResource("chassis")]
+left_lenses = Array[Vector2]([Vector2(40, -18), Vector2(37, 1), Vector2(12, 14), Vector2(-20, 12), Vector2(-40, -3), Vector2(-36.5, -19.5), Vector2(-12, -34), Vector2(20, -32)])
+right_lenses = Array[Vector2]([Vector2(40, -3), Vector2(20, 12), Vector2(-12, 14), Vector2(-37, 1), Vector2(-40, -18), Vector2(-20, -32), Vector2(12, -34), Vector2(37.5, -19.5)])
+door_offsets = Array[Vector2]([Vector2(0, -17), Vector2(21, -12), Vector2(29, 0), Vector2(21, 12), Vector2(0, 17), Vector2(-21, 12), Vector2(-29, 0), Vector2(-21, -12)])
+body_extents = Array[Vector2]([Vector2(46, 33), Vector2(40, 39), Vector2(20, 40), Vector2(40, 39), Vector2(47, 33), Vector2(40, 36), Vector2(20, 37), Vector2(40, 36)])
+ground_outline = Array[Vector2]([Vector2(-41, -13), Vector2(-37, -18), Vector2(34, -18), Vector2(40, -14), Vector2(40, 14), Vector2(34, 18), Vector2(-37, 18), Vector2(-41, 13)])
+cabin_forward = 6.0
+wheel_radius = 7.0
+drive_speed = 212.0
+acceleration = 365.0
+braking = 560.0
+turn_speed = 118.0
+
+[node name="Sprite" parent="." index="1"]
+texture = ExtResource("body")
+
+[node name="SunShadow" parent="Sprite" index="0"]
+texture = ExtResource("shadow")
+frame = 0
+hframes = 1
+vframes = 8
+directional_sheet = ExtResource("shadow")
+
+[node name="Lenses" parent="Sprite" index="1"]
+texture = ExtResource("lenses")

@@ -1,0 +1,703 @@
+extends "res://characters/polo_man/action_poses.gd"
+
+const Contact := preload("res://characters/melee_range.gd")
+const Art := preload("res://characters/npc_action_art.gd")
+const CashPickup := preload("res://characters/items/cash/CashPickup.tscn")
+const PUNCH_HIT := preload("res://characters/sounds/punch_hit.wav")
+enum Behavior { CALM, COUNTER, FLEE, RETURNING, DOWN, WARY, STARTLED, DEAD, STUMBLING, WATCHING, POLICE_DUTY }
+const NOTICE_RADIUS := 150.0
+const AIM_RADIUS := 300.0
+const SHOT_RADIUS := 390.0
+const LAUNCH_SPEED := 128.0
+const PRONE_LAYER := 4
+const FLIGHT_GRAVITY := 440.0
+const KNOCKOUT_SECONDS := 15.0
+const SHOT_QUIET_SECONDS := 35.0
+const STUMBLE_PAUSE := 0.28
+const GET_UP_SECONDS := 0.58
+const DODGE_SPEED := 134.0
+
+@export_range(0, 1) var counter_chance := 0.2
+var behavior := Behavior.CALM
+var max_health: int
+var health: int
+var carried_cash: int
+var _rng := RandomNumberGenerator.new()
+var _art := Art.new()
+var _opponent: CharacterRig
+var _trail := PackedVector2Array()
+var _home_facing: CharacterRig.Facing
+var _panic_distance := 210.0
+var _startle_time := 0.0
+var _flee_lift := 0.0
+var _attention := 0.0
+var _shot_panic := false
+var _shot_origin := Vector2.ZERO
+var _escape_speed := 102.0
+var _stumble_after := INF
+var _stumble_elapsed := 0.0
+var _quiet_seconds := SHOT_QUIET_SECONDS
+var _recover := 0.0
+var _dodge_goal := Vector2.ZERO
+var _dodge_remaining := 0.0
+var _route_side := 1.0
+var _path := preload("res://characters/pedestrian_path.gd").new()
+var _fall_time := 0.0
+var _fall_side := 1.0
+const FallArt := preload("res://characters/npc_fall_art.gd")
+const FALL_DURATION := FallArt.DURATION
+var _fall_art: FallArt
+var _flight_duration := 0.0
+var _flight_elapsed := 0.0
+var _launch_vehicle: PhysicsBody2D
+var _wake_in := 0.0
+var _remembers_player := false
+var _sight_check_in := 0.0
+@onready var _feet: CollisionShape2D = rig.get_node("Feet")
+@onready var _standing_shape := _feet.shape
+@onready var _standing_layer := rig.collision_layer
+@onready var _standing_mask := rig.collision_mask
+@onready var _standing_z := rig.z_index
+@onready var _shadow: Polygon2D = rig.get_node("ContactShadow")
+@onready var _core: Polygon2D = _shadow.get_node("Core")
+@onready var _standing_shadow := _shadow.polygon
+@onready var _standing_core := _core.polygon
+@onready var _standing_shadow_scale := _shadow.scale
+@onready var _standing_core_scale := _core.scale
+
+
+func _ready() -> void:
+	if "appearance_seed" in rig:
+		_rng.seed = rig.get("appearance_seed")
+	else:
+		_rng.seed = hash([rig.scene_file_path, rig.position, rig.name])
+	max_health = _rng.randi_range(50, 100)
+	health = max_health
+	carried_cash = randi_range(1, 50)
+	strike.connect(_counter_contact)
+	set_physics_process(false)
+
+
+func busy() -> bool:
+	return behavior != Behavior.CALM
+
+
+func fallen() -> bool:
+	return behavior in [Behavior.DOWN, Behavior.DEAD]
+
+
+func dodge_vehicle(near_exit: Vector2, far_exit: Vector2, forward: Vector2, until_clear: float) -> bool:
+	if fallen() or behavior == Behavior.STUMBLING or rig.ejecting() or current != Action.IDLE:
+		return false
+	for exit: Vector2 in [near_exit, far_exit]:
+		for angle_offset: float in [0.0, 0.65, -0.65]:
+			var escape := exit + forward * exit.length() * angle_offset
+			if rig.test_move(rig.global_transform, escape):
+				continue
+			if behavior == Behavior.CALM:
+				_notice(null)
+				behavior = Behavior.RETURNING
+			_dodge_goal = rig.global_position + escape
+			_dodge_remaining = until_clear + 0.15
+			return true
+	return false
+
+
+func _notice(attacker: CharacterRig) -> void:
+	if behavior == Behavior.CALM:
+		_trail = PackedVector2Array([rig.global_position])
+		_home_facing = rig.facing
+		_route_side = -1 if _rng.randf() < 0.5 else 1
+	_opponent = attacker
+	set_physics_process(true)
+
+
+func can_witness_melee(attacker: CharacterRig) -> bool:
+	return (not _remembers_player
+			and behavior in [Behavior.CALM, Behavior.RETURNING, Behavior.WARY, Behavior.WATCHING]
+			and can_see(attacker, NOTICE_RADIUS))
+
+
+func notice_melee(attacker: CharacterRig, intervene: bool) -> void:
+	_notice(attacker)
+	behavior = Behavior.COUNTER if intervene else Behavior.WATCHING
+	_attention = 6.0 if intervene else 2.5
+	rig.velocity = Vector2.ZERO
+	rig.advance_walk(0)
+	var toward := attacker.global_position - rig.global_position
+	if not toward.is_zero_approx():
+		rig.facing = Contact.facing(toward)
+
+
+func notice_weapon(attacker: CharacterRig, targeted: bool) -> void:
+	if fallen() or _shot_panic or behavior == Behavior.POLICE_DUTY:
+		return
+	if behavior == Behavior.FLEE:
+		if targeted:
+			_attention = maxf(_attention, 2.0)
+			_panic_distance = maxf(_panic_distance,AIM_RADIUS+50)
+		return
+	if behavior == Behavior.STARTLED:
+		return
+	if not targeted and behavior == Behavior.COUNTER:
+		return
+	_notice(attacker)
+	if targeted:
+		_stop_action()
+		behavior = Behavior.STARTLED
+		_startle_time = 0.42
+		_panic_distance = AIM_RADIUS+50
+		_attention = 5.0
+	else:
+		behavior = Behavior.WARY
+		_attention = 0.7
+	var toward := attacker.global_position-rig.global_position
+	if not toward.is_zero_approx():
+		rig.facing = Contact.facing(toward)
+
+
+func hear_shot(attacker: CharacterRig) -> void:
+	if fallen() or behavior == Behavior.POLICE_DUTY:
+		return
+	_notice(attacker)
+	if current == Action.MELEE:
+		_stop_action()
+	if not _shot_panic:
+		_shot_panic = true
+		_quiet_seconds = _rng.randf_range(SHOT_QUIET_SECONDS, SHOT_QUIET_SECONDS + 18.0)
+		_escape_speed = _rng.randf_range(62.0, 128.0)
+		_panic_distance = SHOT_RADIUS + _rng.randf_range(75.0, 190.0)
+		_stumble_after = _rng.randf_range(30.0, 135.0) if _rng.randf() < 0.10 else INF
+		if behavior != Behavior.FLEE:
+			behavior = Behavior.STARTLED
+			_startle_time = _rng.randf_range(0.06, 1.35)
+			rig.advance_walk(0)
+	_shot_origin = attacker.global_position
+	_attention = _quiet_seconds
+
+
+func _apply_damage(damage: int, minimum_health: int) -> void:
+	var previous := health
+	health = maxi(minimum_health, health - damage)
+	rig.flash_on_hit()
+	if previous > 0 and health == 0:
+		get_tree().call_group(&"npc_death_feedback", &"flash")
+
+
+func take_hit(attacker: CharacterRig, damage: int, gunshot := false) -> void:
+	if damage <= 0 or behavior == Behavior.DEAD or (fallen() and not gunshot):
+		return
+	# Melee leaves at least one HP.
+	_apply_damage(damage, 0 if gunshot else 1)
+	if behavior == Behavior.DOWN:
+		if health == 0:
+			behavior = Behavior.DEAD
+			_draw_fall()
+		return
+	if behavior == Behavior.STUMBLING:
+		_finish_stumble()
+	_lower_flee_hands()
+	var was_calm := behavior in [Behavior.CALM, Behavior.RETURNING, Behavior.WARY, Behavior.WATCHING]
+	if gunshot:
+		hear_shot(attacker)
+	else:
+		rig.play_action_sound(PUNCH_HIT)
+		_notice(attacker)
+		if was_calm:
+			behavior = Behavior.COUNTER if _rng.randf() < counter_chance else Behavior.FLEE
+			_panic_distance = 210
+	var toward := attacker.global_position - rig.global_position
+	if not toward.is_zero_approx():
+		rig.facing = Contact.facing(toward)
+	rig.velocity = Vector2.ZERO
+	if health * 5 <= max_health:
+		_fall_side = -1.0 if toward.x > 0 else 1.0
+		_knock_out(false, gunshot and health == 0)
+		_drop_cash()
+		return
+	play(Action.HIT)
+	_attention = maxf(_attention, 6.0)
+	_recover = 0.06
+
+
+func _drop_cash() -> void:
+	if carried_cash <= 0:
+		return
+	var pickup := CashPickup.instantiate()
+	pickup.amount = carried_cash
+	carried_cash = 0
+	pickup.position = rig.position + Vector2(0, 10)
+	rig.get_parent().add_child(pickup)
+
+
+# Return time airborne so the striking vehicle can recognize the same pass on landing.
+func vehicle_contact(vehicle: PhysicsBody2D, incoming: Vector2, outward: Vector2,
+		remaining: Vector2, previous_peak: float) -> float:
+	if behavior == Behavior.DEAD or _flight_duration > 0.0:
+		return 0.0
+	var speed := incoming.length() if fallen() else maxf(0.0, incoming.dot(outward))
+	if speed <= 0.0:
+		return 0.0
+	if behavior == Behavior.STUMBLING:
+		_finish_stumble()
+	var damage := _vehicle_damage(speed) - _vehicle_damage(previous_peak)
+	if damage > 0:
+		_apply_damage(damage, 0)
+	if fallen():
+		if health == 0:
+			behavior = Behavior.DEAD
+			_draw_fall()
+		return 0.0
+	if speed >= LAUNCH_SPEED or health == 0:
+		var impulse := outward * speed * 0.9 + incoming.slide(outward) * 0.25
+		_fall_side = -1.0 if impulse.x < 0 else 1.0
+		if speed >= LAUNCH_SPEED:
+			_flight_duration = clampf(speed * 0.0026, 0.34, 0.65)
+			impulse = _deflect_launch(vehicle, incoming, outward, impulse)
+		rig.facing = Contact.facing(-impulse)
+		_knock_out(false, health == 0)
+		_drop_cash()
+		if speed >= LAUNCH_SPEED:
+			rig.velocity = impulse
+			_flight_elapsed = 0.0
+			_launch_vehicle = vehicle
+			rig.add_collision_exception_with(vehicle)
+			rig.collision_mask = 1
+			rig.collision_layer = 0
+			rig.z_index = 3
+		return _flight_duration
+	if behavior == Behavior.CALM:
+		_notice(null)
+	_lower_flee_hands()
+	behavior = Behavior.FLEE if _shot_panic else Behavior.RETURNING
+	if current != Action.HIT:
+		play(Action.HIT)
+	var push := maxf(0.0, remaining.dot(outward))
+	if push > 0.0:
+		rig.add_collision_exception_with(vehicle)
+		rig.move_and_collide(outward * push)
+		rig.remove_collision_exception_with(vehicle)
+		if rig.global_position.distance_to(_trail[-1]) > 12.0:
+			_trail.append(rig.global_position)
+	return 0.0
+
+
+func _deflect_launch(vehicle: PhysicsBody2D, incoming: Vector2, outward: Vector2,
+		impulse: Vector2) -> Vector2:
+	var forward := incoming.normalized()
+	var side := forward.orthogonal()
+	var offset := (rig.global_position - vehicle.global_position).dot(side)
+	var bias := offset
+	if absf(bias) < 0.5:
+		bias = outward.dot(side)
+	if absf(bias) < 0.001:
+		bias = -1.0 if _rng.randi_range(0, 1) == 0 else 1.0
+	side *= signf(bias)
+	# Clear the swept silhouette even on a square hit or a wide diagonal vehicle.
+	var footprint: CollisionPolygon2D = vehicle.get_node("Footprint")
+	var edge := 0.0
+	for point in footprint.polygon:
+		edge = maxf(edge, (footprint.to_global(point) - vehicle.global_position).dot(side))
+	# Roll toward the roadside so the reclining torso also clears the lane.
+	if absf(side.x) > 0.25:
+		_fall_side = signf(side.x)
+	var body_clearance := absf(rig.body_offset.y * rig.global_scale.y) * 0.40
+	var gap := edge - offset * signf(bias) + body_clearance
+	var along := impulse.dot(forward)
+	var lateral := maxf(impulse.dot(side), along * 0.26)
+	return forward * along + side * maxf(lateral, gap / _flight_duration)
+
+
+func _vehicle_damage(speed: float) -> int:
+	return roundi(speed * speed / 780.0)
+
+
+func _advance_flight(delta: float) -> void:
+	var step := minf(delta, _flight_duration - _flight_elapsed)
+	var hit := rig.move_and_collide(rig.velocity * step)
+	if hit:
+		rig.velocity = rig.velocity.slide(hit.get_normal())
+		rig.move_and_collide(hit.get_remainder().slide(hit.get_normal()))
+	_flight_elapsed += step
+	var height := 0.5 * FLIGHT_GRAVITY * _flight_elapsed * (_flight_duration - _flight_elapsed)
+	rig.body.position.y = -roundf(height) / rig.global_scale.y
+	if _flight_elapsed >= _flight_duration:
+		if is_instance_valid(_launch_vehicle):
+			rig.remove_collision_exception_with(_launch_vehicle)
+		_launch_vehicle = null
+		_flight_duration = 0.0
+		rig.velocity = Vector2.ZERO
+		rig.collision_mask = 0
+		rig.collision_layer = PRONE_LAYER
+		rig.z_index = 1
+
+
+func _show_body(row: int) -> void:
+	var pose := 3 if current == Action.HIT else int(_punch)
+	rig.body.hframes = 1
+	rig.body.vframes = 1
+	rig.body.texture = _art.frame(rig, pose, row, _frame)
+	rig.body.flip_h = rig.facing == CharacterRig.Facing.LEFT
+
+
+func _fit_hands(key: Vector4) -> Vector4:
+	var width := rig.front_hand_offset.x / 26.0
+	var height := absf(rig.front_hand_offset.y) / 20.0
+	return key * Vector4(width, height, width, height)
+
+
+func _physics_process(delta: float) -> void:
+	if _dodge_remaining > 0.0:
+		if current == Action.IDLE and not fallen() and behavior != Behavior.STUMBLING:
+			_dodge_remaining = maxf(0.0, _dodge_remaining - delta)
+			var start := rig.global_position
+			rig.move_and_collide((_dodge_goal - start).limit_length(DODGE_SPEED * delta))
+			var moved := rig.global_position - start
+			if not moved.is_zero_approx():
+				rig.facing = Contact.walking_facing(moved, rig.facing)
+			rig.advance_walk(moved.length(), true)
+			return
+		_dodge_remaining = 0.0
+	if behavior == Behavior.POLICE_DUTY:
+		advance(delta)
+		return
+	if fallen():
+		if _fall_time < FALL_DURATION or _flight_duration > 0.0:
+			if _flight_duration > 0.0:
+				_advance_flight(delta)
+			_fall_time = minf(FALL_DURATION, _fall_time + delta)
+			_draw_fall()
+			if _fall_time >= FALL_DURATION and _flight_duration == 0.0:
+				_fit_prone_shape()
+		if behavior == Behavior.DEAD:
+			set_physics_process(_fall_time < FALL_DURATION or _flight_duration > 0.0)
+		else:
+			_wake_in -= delta
+			if _wake_in <= 0.0 and _flight_duration == 0.0:
+				_wake_up()
+		return
+	if behavior == Behavior.STUMBLING:
+		_advance_stumble(delta)
+		return
+	if _remembers_player and not _shot_panic:
+		_sight_check_in -= delta
+		if _sight_check_in <= 0.0:
+			_sight_check_in = 0.2
+			_watch_for_player()
+		if behavior == Behavior.CALM:
+			return
+	var acting := current != Action.IDLE
+	advance(delta)
+	if acting:
+		return
+	if behavior == Behavior.RETURNING:
+		_return_home(delta)
+		return
+	_attention -= delta
+	var sees_opponent := is_instance_valid(_opponent) and _opponent.is_visible_in_tree()
+	if _attention <= 0 or (not _shot_panic and not sees_opponent):
+		_shot_panic = false
+		_lower_flee_hands()
+		behavior = Behavior.RETURNING
+		return
+	var toward := _shot_origin - rig.global_position if _shot_panic else _opponent.global_position - rig.global_position
+	if _shot_panic and sees_opponent:
+		var to_player := _opponent.global_position - rig.global_position
+		if to_player.length_squared() < toward.length_squared():
+			toward = to_player
+	if behavior == Behavior.STARTLED:
+		_startle_time -= delta
+		if _startle_time <= 0:
+			behavior = Behavior.FLEE
+		return
+	if behavior == Behavior.WATCHING:
+		if not toward.is_zero_approx():
+			rig.facing = Contact.facing(toward)
+		return
+	if behavior == Behavior.WARY:
+		if toward.length() < NOTICE_RADIUS-15:
+			_step(-toward, 23.0, delta)
+			rig.facing = Contact.facing(toward)
+		else:
+			rig.advance_walk(0)
+		return
+	if behavior == Behavior.FLEE:
+		if toward.length() > _panic_distance:
+			rig.advance_walk(0)
+		else:
+			var away := Vector2.RIGHT if toward.is_zero_approx() else -toward
+			var moved := _step(away, _escape_speed if _shot_panic else 102.0, delta)
+			if _shot_panic:
+				_stumble_after -= moved
+				if _stumble_after <= 0:
+					_stumble_after = INF
+					behavior = Behavior.STUMBLING
+					_stumble_elapsed = 0.0
+					_fall_side = signf(away.x) if absf(away.x) > 0.01 else _route_side
+					_begin_fall(false)
+					return
+		_raise_flee_hands(delta)
+		return
+	if toward.length() > 210:
+		behavior = Behavior.RETURNING
+		return
+	if not toward.is_zero_approx():
+		rig.facing = Contact.facing(toward)
+	if Contact.distance_to_target(rig, _opponent) == INF:
+		_step(toward, 74.0, delta, _opponent)
+		return
+	rig.advance_walk(0)
+	_recover = maxf(0, _recover - delta)
+	if _recover == 0:
+		play(Action.MELEE)
+		var taps := _rng.randi_range(0, 2)
+		for i in taps:
+			queue_punch()
+		_recover = _rng.randf_range(0.48, 0.88)
+
+
+func _raise_flee_hands(delta: float) -> void:
+	_flee_lift = minf(1.0, _flee_lift + delta / 0.12)
+	var lift := smoothstep(0.0, 1.0, _flee_lift)
+	var profile := rig.facing in [CharacterRig.Facing.RIGHT, CharacterRig.Facing.LEFT]
+	var left_on_right := rig.facing == CharacterRig.Facing.FRONT
+	var spread := clampf(rig.front_hand_offset.x * 0.72, 19.0, 27.0)
+	var height := rig.front_hand_offset.y * 2.4 - 16.0
+	var swing := 0.0
+	if rig.body.hframes == CharacterRig.ARM_SWING.size():
+		swing = CharacterRig.ARM_SWING[rig.body.frame_coords.x]
+	for which: CharacterRig.Hand in [CharacterRig.Hand.LEFT, CharacterRig.Hand.RIGHT]:
+		var left := which == CharacterRig.Hand.LEFT
+		var side := 1.0 if left == left_on_right else -1.0
+		var behind := profile and (left == (rig.facing == CharacterRig.Facing.RIGHT))
+		var raised := Vector2(side * spread, height + side * swing * 2.0)
+		if profile:
+			raised.x *= 0.82
+			raised.y -= 4.0 if behind else 0.0
+		if lift < 1.0:
+			rig.rest_hand(which)
+			raised = rig.hands[which].position.lerp(raised, lift)
+		rig.pose_hand(which, raised.snapped(Vector2(2, 2)), 0, behind)
+
+
+func _lower_flee_hands() -> void:
+	if _flee_lift > 0:
+		_flee_lift = 0.0
+		rig.rest_hand(CharacterRig.Hand.LEFT)
+		rig.rest_hand(CharacterRig.Hand.RIGHT)
+
+
+func _counter_contact(_punch_kind: int) -> void:
+	if behavior in [Behavior.COUNTER, Behavior.POLICE_DUTY] and is_instance_valid(_opponent) and _opponent.is_visible_in_tree():
+		if Contact.distance_to_target(rig, _opponent) < INF:
+			_opponent.play_action_sound(PUNCH_HIT)
+			_opponent.melee_hit.emit()
+
+
+func start_police_duty(player: CharacterRig) -> void:
+	_lower_flee_hands()
+	_shot_panic = false
+	_notice(player)
+	behavior = Behavior.POLICE_DUTY
+	rig.interacting = true
+
+
+func end_police_duty(boarding := false) -> void:
+	rig.interacting = false
+	if behavior == Behavior.POLICE_DUTY:
+		_stop_action()
+		behavior = Behavior.CALM if boarding else Behavior.RETURNING
+		_opponent = null
+		if boarding:
+			_dodge_remaining = 0.0
+			_trail.clear()
+			set_physics_process(false)
+
+
+func ready_to_engage() -> bool:
+	return behavior == Behavior.POLICE_DUTY and current == Action.IDLE and _dodge_remaining <= 0.0
+
+
+func patrol_step(destination: Vector2, speed: float, delta: float, engage: bool, target: PhysicsBody2D = null, running := false) -> void:
+	if not ready_to_engage():
+		return
+	var toward := destination - rig.global_position
+	_recover = maxf(0, _recover - delta)
+	if engage and is_instance_valid(_opponent) and _opponent.is_visible_in_tree():
+		var offset := _opponent.global_position - rig.global_position
+		if offset.length_squared() < 32 * 32:
+			rig.facing = Contact.facing(offset)
+			if Contact.distance_to_target(rig, _opponent) < INF:
+				rig.advance_walk(0)
+				if _recover == 0:
+					play(Action.MELEE)
+					_recover = 1.0
+				return
+	_step(toward, speed, delta, target, running or engage)
+
+
+func _step(vector: Vector2, speed: float, delta: float, target: PhysicsBody2D = null, running := false) -> float:
+	if behavior in [Behavior.COUNTER, Behavior.POLICE_DUTY, Behavior.RETURNING]:
+		vector = _path.next_step(rig, rig.global_position + vector, delta, target)
+	var direction := vector.normalized()
+	var travel := minf(vector.length(), speed*delta)
+	var before := rig.global_position
+	for turn: float in [0.0, 0.65, -0.65, 1.22, -1.22, 1.57, -1.57]:
+		var step := direction.rotated(turn*_route_side) * travel
+		if not rig.test_move(rig.global_transform,step):
+			rig.move_and_collide(step)
+			break
+	var moved := rig.global_position-before
+	if moved.length_squared() > 0.0001:
+		rig.facing = Contact.walking_facing(moved, rig.facing)
+		if behavior != Behavior.RETURNING and rig.global_position.distance_to(_trail[-1]) >= 12:
+			_trail.append(rig.global_position)
+	rig.advance_walk(moved.length(), running)
+	return moved.length()
+
+
+func _return_home(delta: float) -> void:
+	var remaining := _trail[-1] - rig.global_position
+	if remaining.length() <= 0.5:
+		_trail.resize(_trail.size()-1)
+		if _trail.is_empty():
+			rig.advance_walk(0)
+			rig.facing = _home_facing
+			behavior = Behavior.CALM
+			_opponent = null
+			set_physics_process(_remembers_player)
+	else:
+		_step(remaining, 51.0, delta)
+
+
+func _stop_action() -> void:
+	current = Action.IDLE
+	_queued = 0
+	_grace = 0
+	rig.velocity = Vector2.ZERO
+	rig.advance_walk(0)
+	for hand in rig.hands:
+		hand.scale = Vector2.ONE
+	rig.rest_hand(CharacterRig.Hand.LEFT)
+	rig.rest_hand(CharacterRig.Hand.RIGHT)
+	rig.refresh_artwork()
+
+
+func _knock_out(settled: bool, dead := false) -> void:
+	behavior = Behavior.DEAD if dead else Behavior.DOWN
+	_wake_in = KNOCKOUT_SECONDS
+	_shot_panic = false
+	_opponent = null
+	_trail.clear()
+	_begin_fall(settled)
+	set_physics_process(not settled or not dead)
+
+
+func _begin_fall(settled: bool) -> void:
+	_flee_lift = 0.0
+	_stop_action()
+	rig.z_index = 1
+	rig.collision_layer = PRONE_LAYER
+	rig.collision_mask = 0
+	rig.get_node("SunShadow").hide()
+	_fall_art = FallArt.new(rig)
+	_fall_time = FALL_DURATION if settled else 0.0
+	_draw_fall()
+	if settled:
+		_fit_prone_shape()
+
+
+func _restore_standing_pose() -> void:
+	_feet.shape = _standing_shape
+	rig.collision_layer = _standing_layer
+	rig.collision_mask = _standing_mask
+	rig.z_index = _standing_z
+	_shadow.polygon = _standing_shadow
+	_core.polygon = _standing_core
+	_shadow.scale = _standing_shadow_scale
+	_core.scale = _standing_core_scale
+	rig.get_node("SunShadow").show()
+	_fall_art = null
+	_stop_action()
+
+
+func _advance_stumble(delta: float) -> void:
+	var was_falling := _stumble_elapsed < FALL_DURATION
+	_stumble_elapsed += delta
+	var rising := _stumble_elapsed - FALL_DURATION - STUMBLE_PAUSE
+	if rising >= GET_UP_SECONDS:
+		_finish_stumble()
+		return
+	_fall_time = minf(_stumble_elapsed, FALL_DURATION) * (1.0 - maxf(0.0, rising) / GET_UP_SECONDS)
+	_draw_fall()
+	if was_falling and _stumble_elapsed >= FALL_DURATION:
+		_fit_prone_shape()
+
+
+func _finish_stumble() -> void:
+	_restore_standing_pose()
+	behavior = Behavior.FLEE
+
+
+func _wake_up() -> void:
+	_restore_standing_pose()
+	behavior = Behavior.CALM
+	_remembers_player = true
+	_sight_check_in = 0.0
+	_watch_for_player()
+
+
+func can_see(player: PhysicsBody2D, radius: float) -> bool:
+	if rig.global_position.distance_squared_to(player.global_position) > radius * radius:
+		return false
+	var sight := PhysicsRayQueryParameters2D.create(rig.global_position, player.global_position, 1,
+			[rig.get_rid(), player.get_rid()])
+	sight.hit_from_inside = true
+	return rig.get_world_2d().direct_space_state.intersect_ray(sight).is_empty()
+
+
+func _watch_for_player() -> void:
+	var player := get_tree().get_first_node_in_group(&"player") as CharacterRig
+	if not player or not player.is_visible_in_tree() or player.get_world_2d() != rig.get_world_2d():
+		return
+	if not can_see(player, NOTICE_RADIUS):
+		return
+	if current == Action.MELEE:
+		_stop_action()
+	_notice(player)
+	behavior = Behavior.FLEE
+	_panic_distance = maxf(_panic_distance, 210.0)
+	_attention = maxf(_attention, 6.0)
+
+
+func _draw_fall() -> void:
+	_fall_art.draw(rig, _fall_side, _fall_time, behavior == Behavior.DEAD)
+
+
+# The final shadow follows the reclining silhouette, including its offset from the feet.
+func _fit_prone_shape() -> void:
+	var shadow: Polygon2D = rig.get_node("ContactShadow")
+	var shape := ConvexPolygonShape2D.new()
+	shape.set_point_cloud(shadow.transform * shadow.polygon)
+	rig.get_node("Feet").shape = shape
+
+
+func save_condition() -> Dictionary:
+	return {"health":health, "cash":carried_cash, "down":fallen(), "dead":behavior == Behavior.DEAD, "side":_fall_side,
+			"wake_in":_wake_in, "remembers_player":_remembers_player,
+			"shot_wait":_attention if _shot_panic else 0.0,
+			"position":rig.global_position, "facing":int(rig.facing)}
+
+
+func restore_condition(condition: Dictionary) -> void:
+	health = condition.health
+	_remembers_player = condition.get("remembers_player", false)
+	set_physics_process(_remembers_player)
+	carried_cash = condition.get("cash", 0 if condition.down else carried_cash)
+	if condition.down:
+		rig.facing = condition.facing
+		_fall_side = condition.side
+		var dead: bool = condition.get("dead", false)
+		health = 0 if dead else maxi(1, health)
+		_knock_out(true, dead)
+		_wake_in = condition.get("wake_in", KNOCKOUT_SECONDS)

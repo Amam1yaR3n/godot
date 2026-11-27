@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://vehicles/VehicleChassis.tscn" id="chassis"]
+[ext_resource type="Texture2D" path="res://vehicles/beach_atv/rolling.png" id="rolling"]
+[ext_resource type="Texture2D" path="res://vehicles/beach_atv/shadow.png" id="shadow"]
+[ext_resource type="Texture2D" path="res://vehicles/beach_atv/lenses.png" id="lenses"]
+[ext_resource type="PackedScene" path="res://vehicles/beach_atv/PatrolRider.tscn" id="custom_driver"]
+
+[node name="BeachATV" instance=ExtResource("chassis")]
+left_lenses = Array[Vector2]([Vector2(20, -10), Vector2(14, -2), Vector2(0, 1), Vector2(-14, -2), Vector2(-20, -10), Vector2(-14, -19), Vector2(0, -22), Vector2(14, -19)])
+right_lenses = Array[Vector2]([Vector2(20, -10), Vector2(14, -2), Vector2(0, 1), Vector2(-14, -2), Vector2(-20, -10), Vector2(-14, -19), Vector2(0, -22), Vector2(14, -19)])
+door_offsets = Array[Vector2]([Vector2(0, -15), Vector2(18, -11), Vector2(25, 0), Vector2(18, 11), Vector2(0, 15), Vector2(-18, 11), Vector2(-25, 0), Vector2(-18, -11)])
+body_extents = Array[Vector2]([Vector2(22, 23), Vector2(24, 27), Vector2(16, 27), Vector2(24, 27), Vector2(22, 23), Vector2(24, 25), Vector2(16, 24), Vector2(24, 25)])
+ground_outline = Array[Vector2]([Vector2(-20, -11), Vector2(-16, -14), Vector2(16, -14), Vector2(20, -11), Vector2(20, 11), Vector2(16, 14), Vector2(-16, 14), Vector2(-20, 11)])
+cabin_forward = -1
+wheel_radius = 6.7
+drive_speed = 184
+acceleration = 355
+braking = 600
+turn_speed = 170
+lateral_settle_time = 0.0
+combustion_engine = true
+enclosed_doors = false
+single_headlamp = true
+
+[node name="Sprite" parent="." index="1"]
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("rolling")
+
+[node name="SunShadow" parent="Sprite" index="0"]
+texture = ExtResource("shadow")
+frame = 0
+hframes = 1
+vframes = 8
+directional_sheet = ExtResource("shadow")
+
+[node name="Lenses" parent="Sprite" index="1"]
+texture = ExtResource("lenses")
+
+[node name="DriverView" parent="Sprite" instance=ExtResource("custom_driver")]

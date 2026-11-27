@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/minimap/minimap.gd" id="minimap"]
+
+[node name="Minimap" type="Control"]
+process_mode = 3
+offset_left = 8.0
+offset_top = 8.0
+offset_right = 116.0
+offset_bottom = 86.0
+mouse_filter = 2
+texture_filter = 4
+script = ExtResource("minimap")
+
+[node name="MapSurface" type="Control" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+clip_contents = true
+mouse_filter = 2
+
+[node name="FrameRate" type="Label" parent="."]
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = 2.0
+mouse_filter = 2
+theme_override_colors/font_outline_color = Color(0.08, 0.08, 0.08, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 11
+
+[node name="FrameRateTimer" type="Timer" parent="."]
+wait_time = 1.0
+autostart = true
+ignore_time_scale = true
+
+[connection signal="draw" from="MapSurface" to="." method="_draw_map"]
+[connection signal="timeout" from="FrameRateTimer" to="." method="_update_frame_rate"]

@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://vehicles/VehicleChassis.tscn" id="chassis"]
+[ext_resource type="Texture2D" path="res://vehicles/island_bus/rolling.png" id="rolling"]
+[ext_resource type="Texture2D" path="res://vehicles/island_bus/shadow.png" id="shadow"]
+[ext_resource type="Texture2D" path="res://vehicles/island_bus/lenses.png" id="lenses"]
+
+[node name="IslandBus" instance=ExtResource("chassis")]
+left_lenses = Array[Vector2]([Vector2(57, -22), Vector2(50, 5), Vector2(14, 21), Vector2(-31, 17), Vector2(-57, -5), Vector2(-50, -31), Vector2(-14, -47), Vector2(31, -43)])
+right_lenses = Array[Vector2]([Vector2(57, -5), Vector2(31, 17), Vector2(-14, 21), Vector2(-50, 5), Vector2(-57, -22), Vector2(-31, -43), Vector2(14, -47), Vector2(50, -31)])
+door_offsets = Array[Vector2]([Vector2(0, -19), Vector2(22, -13), Vector2(31, 0), Vector2(22, 13), Vector2(0, 19), Vector2(-22, 13), Vector2(-31, 0), Vector2(-22, -13)])
+body_extents = Array[Vector2]([Vector2(58, 47), Vector2(54, 66), Vector2(23, 70), Vector2(54, 66), Vector2(58, 47), Vector2(54, 66), Vector2(23, 70), Vector2(54, 66)])
+ground_outline = Array[Vector2]([Vector2(-57, -17), Vector2(-53, -20), Vector2(54, -20), Vector2(58, -17), Vector2(58, 17), Vector2(54, 20), Vector2(-53, 20), Vector2(-57, 17)])
+cabin_forward = 44
+wheel_radius = 8
+drive_speed = 172
+acceleration = 217
+braking = 425
+turn_speed = 89
+lateral_settle_time = 0.0
+combustion_engine = true
+enclosed_doors = true
+single_headlamp = false
+
+[node name="Sprite" parent="." index="1"]
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("rolling")
+
+[node name="SunShadow" parent="Sprite" index="0"]
+texture = ExtResource("shadow")
+frame = 0
+hframes = 1
+vframes = 8
+directional_sheet = ExtResource("shadow")
+
+[node name="Lenses" parent="Sprite" index="1"]
+texture = ExtResource("lenses")

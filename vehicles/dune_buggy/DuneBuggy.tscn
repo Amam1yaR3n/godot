@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://vehicles/VehicleChassis.tscn" id="chassis"]
+[ext_resource type="Texture2D" path="res://vehicles/dune_buggy/rolling.png" id="rolling"]
+[ext_resource type="Texture2D" path="res://vehicles/dune_buggy/shadow.png" id="shadow"]
+[ext_resource type="Texture2D" path="res://vehicles/dune_buggy/lenses.png" id="lenses"]
+[ext_resource type="PackedScene" path="res://vehicles/dune_buggy/BuggyDriver.tscn" id="custom_driver"]
+
+[node name="DuneBuggy" instance=ExtResource("chassis")]
+left_lenses = Array[Vector2]([Vector2(24, -17), Vector2(22, -6), Vector2(8, 2), Vector2(-12, 1), Vector2(-24, -8), Vector2(-22, -20), Vector2(-8, -28), Vector2(12, -26)])
+right_lenses = Array[Vector2]([Vector2(24, -8), Vector2(12, 1), Vector2(-8, 2), Vector2(-22, -6), Vector2(-24, -17), Vector2(-12, -26), Vector2(7, -28), Vector2(22, -20)])
+door_offsets = Array[Vector2]([Vector2(0, -18), Vector2(21, -13), Vector2(30, 0), Vector2(21, 13), Vector2(0, 18), Vector2(-21, 13), Vector2(-30, 0), Vector2(-21, -13)])
+body_extents = Array[Vector2]([Vector2(27, 31), Vector2(32, 35), Vector2(21, 33), Vector2(33, 35), Vector2(27, 31), Vector2(33, 29), Vector2(21, 29), Vector2(32, 29)])
+ground_outline = Array[Vector2]([Vector2(-26.2, -16), Vector2(-22.2, -19), Vector2(22.2, -19), Vector2(26.2, -16), Vector2(26.2, 16), Vector2(22.2, 19), Vector2(-22.2, 19), Vector2(-26.2, 16)])
+cabin_forward = -2
+wheel_radius = 7.6
+drive_speed = 249
+acceleration = 445
+braking = 555
+turn_speed = 169
+lateral_settle_time = 0.16
+combustion_engine = true
+enclosed_doors = false
+single_headlamp = false
+
+[node name="Sprite" parent="." index="1"]
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("rolling")
+
+[node name="SunShadow" parent="Sprite" index="0"]
+texture = ExtResource("shadow")
+frame = 0
+hframes = 1
+vframes = 8
+directional_sheet = ExtResource("shadow")
+
+[node name="Lenses" parent="Sprite" index="1"]
+texture = ExtResource("lenses")
+
+[node name="DriverView" parent="Sprite" instance=ExtResource("custom_driver")]

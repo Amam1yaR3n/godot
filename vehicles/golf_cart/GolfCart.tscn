@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://vehicles/VehicleChassis.tscn" id="chassis"]
+[ext_resource type="Texture2D" path="res://vehicles/golf_cart/rolling.png" id="rolling"]
+[ext_resource type="Texture2D" path="res://vehicles/golf_cart/shadow.png" id="shadow"]
+[ext_resource type="Texture2D" path="res://vehicles/golf_cart/lenses.png" id="lenses"]
+[ext_resource type="PackedScene" path="res://vehicles/golf_cart/GolfDriver.tscn" id="custom_driver"]
+
+[node name="GolfCart" instance=ExtResource("chassis")]
+left_lenses = Array[Vector2]([Vector2(20, -13), Vector2(20, -3), Vector2(8, 4), Vector2(-9, 3), Vector2(-20, -4), Vector2(-20, -14), Vector2(-8, -21), Vector2(9, -21)])
+right_lenses = Array[Vector2]([Vector2(20, -4), Vector2(9, 3), Vector2(-8, 4), Vector2(-20, -3), Vector2(-20, -13), Vector2(-9, -21), Vector2(8, -21), Vector2(20, -14)])
+door_offsets = Array[Vector2]([Vector2(0, -14), Vector2(17, -10), Vector2(24, 0), Vector2(17, 10), Vector2(0, 14), Vector2(-17, 10), Vector2(-24, 0), Vector2(-17, -10)])
+body_extents = Array[Vector2]([Vector2(25, 36), Vector2(23, 45), Vector2(14, 46), Vector2(24, 43), Vector2(26, 35), Vector2(23, 37), Vector2(14, 35), Vector2(24, 37)])
+ground_outline = Array[Vector2]([Vector2(-24, -9.6), Vector2(-20, -12.6), Vector2(17.3, -12.6), Vector2(21.3, -9.6), Vector2(21.3, 9.6), Vector2(17.3, 12.6), Vector2(-20, 12.6), Vector2(-24, 9.6)])
+cabin_forward = 2
+wheel_radius = 5.4
+drive_speed = 129
+acceleration = 257
+braking = 525
+turn_speed = 176
+lateral_settle_time = 0.0
+combustion_engine = false
+enclosed_doors = false
+single_headlamp = false
+
+[node name="Sprite" parent="." index="1"]
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("rolling")
+
+[node name="SunShadow" parent="Sprite" index="0"]
+texture = ExtResource("shadow")
+frame = 0
+hframes = 1
+vframes = 8
+directional_sheet = ExtResource("shadow")
+
+[node name="Lenses" parent="Sprite" index="1"]
+texture = ExtResource("lenses")
+
+[node name="DriverView" parent="Sprite" instance=ExtResource("custom_driver")]

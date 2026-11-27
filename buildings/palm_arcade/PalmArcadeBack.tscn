@@ -1,0 +1,88 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://buildings/palm_arcade/back.png" id="art"]
+
+[ext_resource type="PackedScene" path="res://vegetation/royal_palm/RoyalPalm.tscn" id="CourtPalm"]
+
+[node name="PalmArcadeBack" type="Node2D"]
+texture_filter = 1
+y_sort_enabled = true
+z_index = 2
+
+[node name="ServiceWalk" type="Sprite2D" parent="."]
+position = Vector2(0,168)
+z_index = -2
+centered = false
+offset = Vector2(-36,-104)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0,0,73,105)
+
+[node name="Pavement" type="Sprite2D" parent="."]
+position = Vector2(0,65)
+z_index = -2
+centered = false
+offset = Vector2(-226,-127)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0,107,434,128)
+
+[node name="Shade" type="Sprite2D" parent="."]
+position = Vector2(0,53)
+z_index = -1
+centered = false
+offset = Vector2(-214,-96)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0,237,420,101)
+
+[node name="WestWing" type="Sprite2D" parent="."]
+position = Vector2(0,53)
+z_index = 0
+centered = false
+offset = Vector2(41,-201)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0,340,162,202)
+
+[node name="EastWing" type="Sprite2D" parent="."]
+position = Vector2(0,53)
+z_index = 0
+centered = false
+offset = Vector2(-198,-201)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0,544,158,202)
+
+[node name="EastStairs" type="Sprite2D" parent="."]
+position = Vector2(0,36)
+z_index = 0
+centered = false
+offset = Vector2(-219,-90)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0,748,23,91)
+
+[node name="Footbridge" type="Sprite2D" parent="."]
+position = Vector2(0,7)
+z_index = 0
+centered = false
+offset = Vector2(-44,-75)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0,841,88,29)
+
+[node name="CourtPalm" parent="." instance=ExtResource("CourtPalm")]
+position = Vector2(28,24)
+z_index = 0
+
+[node name="Footprint" type="StaticBody2D" parent="."]
+
+[node name="WestWing" type="CollisionPolygon2D" parent="Footprint"]
+polygon = PackedVector2Array(43,-43,200,-43,200,53,43,53)
+
+[node name="EastWing" type="CollisionPolygon2D" parent="Footprint"]
+polygon = PackedVector2Array(-196,-43,-43,-43,-43,53,-196,53)
+
+[node name="EastStairs" type="CollisionPolygon2D" parent="Footprint"]
+polygon = PackedVector2Array(-219,-47,-197,-47,-197,36,-219,36)

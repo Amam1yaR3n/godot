@@ -1,0 +1,98 @@
+[gd_scene format=4]
+
+[ext_resource type="Texture2D" path="res://vegetation/hedgerow/modules.png" id="art"]
+[ext_resource type="Texture2D" path="res://vegetation/hedgerow/shadows.png" id="shadows"]
+[ext_resource type="Script" path="res://vegetation/hedgerow/hedge_module.gd" id="module"]
+
+[sub_resource type="TileSetAtlasSource" id="canopy_atlas"]
+texture = ExtResource("art")
+texture_region_size = Vector2i(32, 36)
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+3:0/0 = 0
+4:0/0 = 0
+5:0/0 = 0
+6:0/0 = 0
+7:0/0 = 0
+8:0/0 = 0
+9:0/0 = 0
+0:1/0 = 0
+1:1/0 = 0
+2:1/0 = 0
+3:1/0 = 0
+4:1/0 = 0
+5:1/0 = 0
+6:1/0 = 0
+7:1/0 = 0
+8:1/0 = 0
+9:1/0 = 0
+
+[sub_resource type="TileSet" id="canopy_tiles"]
+tile_size = Vector2i(32, 20)
+sources/0 = SubResource("canopy_atlas")
+
+[sub_resource type="TileSetAtlasSource" id="shadow_atlas"]
+texture = ExtResource("shadows")
+texture_region_size = Vector2i(32, 20)
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+3:0/0 = 0
+4:0/0 = 0
+5:0/0 = 0
+6:0/0 = 0
+7:0/0 = 0
+8:0/0 = 0
+9:0/0 = 0
+0:1/0 = 0
+1:1/0 = 0
+2:1/0 = 0
+3:1/0 = 0
+4:1/0 = 0
+5:1/0 = 0
+6:1/0 = 0
+7:1/0 = 0
+8:1/0 = 0
+9:1/0 = 0
+
+[sub_resource type="TileSet" id="shadow_tiles"]
+tile_size = Vector2i(32, 20)
+sources/0 = SubResource("shadow_atlas")
+
+[node name="HedgeModule" type="StaticBody2D" groups=["standalone_walls"]]
+texture_filter = 1
+z_index = 2
+script = ExtResource("module")
+
+[node name="Shade" type="Sprite2D" parent="."]
+z_index = -1
+texture = ExtResource("shadows")
+centered = false
+offset = Vector2(-16, -10)
+hframes = 10
+vframes = 2
+
+[node name="Art" type="Sprite2D" parent="."]
+texture = ExtResource("art")
+centered = false
+offset = Vector2(-16, -25)
+hframes = 10
+vframes = 2
+
+[node name="RunShade" type="TileMapLayer" parent="."]
+position = Vector2(-16, -10)
+y_sort_origin = 0
+tile_set = SubResource("shadow_tiles")
+z_index = -1
+
+[node name="RunArt" type="TileMapLayer" parent="."]
+position = Vector2(-16, -17)
+y_sort_origin = 7
+tile_set = SubResource("canopy_tiles")
+
+[node name="Across" type="CollisionPolygon2D" parent="."]
+z_index = -1
+
+[node name="Along" type="CollisionPolygon2D" parent="."]
+z_index = -1

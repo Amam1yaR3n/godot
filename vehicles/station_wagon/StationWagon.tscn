@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://vehicles/VehicleChassis.tscn" id="chassis"]
+[ext_resource type="Texture2D" path="res://vehicles/station_wagon/rolling.png" id="rolling"]
+[ext_resource type="Texture2D" path="res://vehicles/station_wagon/shadow.png" id="shadow"]
+[ext_resource type="Texture2D" path="res://vehicles/station_wagon/lenses.png" id="lenses"]
+
+[node name="StationWagon" instance=ExtResource("chassis")]
+left_lenses = Array[Vector2]([Vector2(40, -18), Vector2(37, 1), Vector2(12, 13), Vector2(-20, 11), Vector2(-38.5, -0.5), Vector2(-37, -23), Vector2(-12, -35), Vector2(20, -33)])
+right_lenses = Array[Vector2]([Vector2(39.5, -0.5), Vector2(20, 11), Vector2(-12, 13), Vector2(-37, 1), Vector2(-40, -18), Vector2(-20, -33), Vector2(12, -35), Vector2(37, -23)])
+door_offsets = Array[Vector2]([Vector2(0, -17), Vector2(21, -12), Vector2(29, 0), Vector2(21, 12), Vector2(0, 17), Vector2(-21, 12), Vector2(-29, 0), Vector2(-21, -12)])
+body_extents = Array[Vector2]([Vector2(44, 35), Vector2(42, 46), Vector2(21, 47), Vector2(43, 46), Vector2(45, 35), Vector2(43, 36), Vector2(21, 37), Vector2(42, 36)])
+ground_outline = Array[Vector2]([Vector2(-44, -15), Vector2(-40, -18), Vector2(37, -18), Vector2(41, -15), Vector2(41, 15), Vector2(37, 18), Vector2(-40, 18), Vector2(-44, 15)])
+cabin_forward = 4
+wheel_radius = 6.8
+drive_speed = 230
+acceleration = 295
+braking = 575
+turn_speed = 124
+lateral_settle_time = 0.0
+combustion_engine = true
+enclosed_doors = true
+single_headlamp = false
+
+[node name="Sprite" parent="." index="1"]
+texture = ExtResource("rolling")
+
+[node name="SunShadow" parent="Sprite" index="0"]
+texture = ExtResource("shadow")
+frame = 0
+hframes = 1
+vframes = 8
+directional_sheet = ExtResource("shadow")
+
+[node name="Lenses" parent="Sprite" index="1"]
+texture = ExtResource("lenses")

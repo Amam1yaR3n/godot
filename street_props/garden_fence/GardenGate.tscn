@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://street_props/garden_fence/garden_gate.gd" id="gate"]
+[ext_resource type="Texture2D" path="res://street_props/garden_fence/gate.png" id="art"]
+
+[sub_resource type="RectangleShape2D" id="post"]
+size = Vector2(6, 4)
+
+[node name="GardenGate" type="StaticBody2D" groups=["standalone_walls"]]
+texture_filter = 1
+z_index = 2
+script = ExtResource("gate")
+
+[node name="Art" type="Sprite2D" parent="."]
+texture = ExtResource("art")
+centered = false
+offset = Vector2(-3, -51)
+hframes = 2
+
+[node name="Hinge" type="CollisionShape2D" parent="."]
+shape = SubResource("post")
+
+[node name="Latch" type="CollisionShape2D" parent="."]
+shape = SubResource("post")
+position = Vector2(48, 0)
+
+[node name="Leaf" type="CollisionPolygon2D" parent="."]

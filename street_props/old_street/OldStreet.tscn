@@ -1,0 +1,95 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://street_props/old_street/UtilityPole.tscn" id="pole"]
+[ext_resource type="PackedScene" path="res://street_props/old_street/OverheadWires.tscn" id="wires"]
+[ext_resource type="PackedScene" path="res://street_props/old_street/PowerCabinet.tscn" id="box"]
+[ext_resource type="PackedScene" path="res://street_props/old_street/ConstructionDrum.tscn" id="barrel"]
+[ext_resource type="PackedScene" path="res://street_props/old_street/ChainLinkGate.tscn" id="gate"]
+[ext_resource type="PackedScene" path="res://street_props/residential/ChainLinkPanel.tscn" id="fence"]
+
+[node name="OldStreet" type="Node2D"]
+texture_filter = 1
+y_sort_enabled = true
+
+[node name="CottagePole" parent="." instance=ExtResource("pole")]
+position = Vector2(0, 0)
+facing = 4
+
+[node name="GardenPole" parent="." instance=ExtResource("pole")]
+position = Vector2(185, 0)
+facing = 4
+transformer = true
+
+[node name="CourtPole" parent="." instance=ExtResource("pole")]
+position = Vector2(361, 0)
+facing = 4
+
+[node name="CornerPole" parent="." instance=ExtResource("pole")]
+position = Vector2(603, 0)
+facing = 4
+
+[node name="ShopPole" parent="." instance=ExtResource("pole")]
+position = Vector2(779, 0)
+facing = 4
+transformer = true
+
+[node name="EndPole" parent="." instance=ExtResource("pole")]
+position = Vector2(955, 0)
+facing = 4
+
+[node name="OverheadWires" parent="." instance=ExtResource("wires")]
+position = Vector2(0, 0)
+poles = Array[NodePath]([NodePath("../CottagePole"), NodePath("../GardenPole"), NodePath("../CourtPole"), NodePath("../CornerPole"), NodePath("../ShopPole"), NodePath("../EndPole")])
+
+[node name="CourtCabinet" parent="." instance=ExtResource("box")]
+position = Vector2(339, 21)
+
+[node name="RepairCabinet" parent="." instance=ExtResource("box")]
+position = Vector2(592, -166)
+
+[node name="WestDrum" parent="." instance=ExtResource("barrel")]
+position = Vector2(617, -112)
+
+[node name="EastDrum" parent="." instance=ExtResource("barrel")]
+position = Vector2(641, -123)
+
+[node name="RepairGate" parent="." instance=ExtResource("gate")]
+position = Vector2(535, -119)
+own_posts = 0
+
+[node name="RepairFrontFence" parent="." instance=ExtResource("fence")]
+position = Vector2(583, -119)
+
+[node name="WestFence1" parent="." instance=ExtResource("fence")]
+position = Vector2(535, -119)
+facing = 3
+
+[node name="WestFence2" parent="." instance=ExtResource("fence")]
+position = Vector2(535, -147.8)
+facing = 3
+
+[node name="EastFence1" parent="." instance=ExtResource("fence")]
+position = Vector2(631, -119)
+facing = 3
+
+[node name="EastFence2" parent="." instance=ExtResource("fence")]
+position = Vector2(631, -147.8)
+facing = 3
+
+[node name="BackFence1" parent="." instance=ExtResource("fence")]
+position = Vector2(535, -176.6)
+
+[node name="BackFence2" parent="." instance=ExtResource("fence")]
+position = Vector2(583, -176.6)
+
+[node name="CourtWestFence" parent="." instance=ExtResource("fence")]
+position = Vector2(657, 28)
+
+[node name="CourtSideGate" parent="." instance=ExtResource("gate")]
+position = Vector2(753, 28)
+facing = 1
+open = true
+own_posts = 0
+
+[node name="CourtEastFence" parent="." instance=ExtResource("fence")]
+position = Vector2(753, 28)

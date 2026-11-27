@@ -1,0 +1,338 @@
+[gd_scene format=4]
+
+[ext_resource type="Script" path="res://street_props/nightlife/street_evening.gd" id="evening_clock"]
+[ext_resource type="Script" path="res://buildings/lighting/window_lighting.gd" id="window_lighting"]
+[ext_resource type="Script" path="res://world/building_light_occlusion.gd" id="building_occlusion"]
+[ext_resource type="Script" path="res://world/vehicle_avoidance.gd" id="vehicle_avoidance"]
+[ext_resource type="Script" path="res://ui/npc_death_flash.gd" id="death_flash"]
+[ext_resource type="Script" path="res://characters/polo_man/wallet.gd" id="wallet"]
+[ext_resource type="Texture2D" path="res://characters/items/cash/banknotes.png" id="banknotes"]
+[ext_resource type="PackedScene" path="res://vehicles/compact_sedan/CompactSedan.tscn" id="starter_sedan"]
+[ext_resource type="AudioStreamWAV" path="res://vehicles/hatchback/engine_start.wav" id="engine_start"]
+[ext_resource type="AudioStreamWAV" path="res://vehicles/hatchback/door_close.wav" id="door_close"]
+[ext_resource type="AudioStreamWAV" path="res://vehicles/hatchback/door_open.wav" id="door_open"]
+[ext_resource type="AudioStreamOggVorbis" path="res://vehicles/beach_cruiser/pedal_loop.ogg" id="pedal_loop"]
+[ext_resource type="Script" path="res://vehicles/beach_cruiser/pedal_audio.gd" id="pedal_mix"]
+[ext_resource type="Script" path="res://vehicles/dirt_bike/motorcycle_audio.gd" id="motorcycle_mix"]
+[ext_resource type="AudioStreamOggVorbis" path="res://vehicles/dirt_bike/single_cylinder_idle.ogg" id="motorcycle_idle"]
+[ext_resource type="AudioStreamOggVorbis" path="res://vehicles/dirt_bike/single_cylinder_ride.ogg" id="motorcycle_ride"]
+[ext_resource type="Script" path="res://vehicles/hatchback/engine_audio.gd" id="engine_mix"]
+[ext_resource type="AudioStreamWAV" path="res://vehicles/hatchback/engine_idle.wav" id="engine_idle"]
+[ext_resource type="AudioStreamWAV" path="res://vehicles/hatchback/engine_drive.wav" id="engine_drive"]
+[ext_resource type="PackedScene" path="res://characters/polo_man/PoloMan.tscn" id="3_man"]
+[ext_resource type="Script" path="res://street_props/street_props_test.gd" id="6_test"]
+[ext_resource type="Script" path="res://world/follow_camera.gd" id="follow_camera"]
+[ext_resource type="Script" path="res://ui/aim_cursor.gd" id="aim_cursor_script"]
+[ext_resource type="Texture2D" path="res://ui/aim_hit_marker.png" id="hit_marker"]
+[ext_resource type="Texture2D" path="res://ui/aim_cursor.png" id="aim_cursor"]
+[ext_resource type="Script" path="res://characters/items/muzzle_flash.gd" id="8_flash"]
+[ext_resource type="AudioStreamWAV" path="res://characters/items/pistol_shot.wav" id="9_shot"]
+[ext_resource type="AudioStreamWAV" path="res://characters/items/revolver_shot.wav" id="10_revolver_shot"]
+[ext_resource type="AudioStreamWAV" path="res://characters/items/revolver_reload.wav" id="11_revolver_reload"]
+[ext_resource type="AudioStreamWAV" path="res://characters/items/uzi_shot.wav" id="12_uzi_shot"]
+[ext_resource type="AudioStreamWAV" path="res://characters/items/uzi_reload.wav" id="13_uzi_reload"]
+[ext_resource type="AudioStreamWAV" path="res://characters/items/carbine_shot.wav" id="carbine_shot"]
+[ext_resource type="AudioStreamWAV" path="res://characters/items/carbine_reload.wav" id="carbine_reload"]
+[ext_resource type="AudioStreamWAV" path="res://characters/items/ak47_shot.wav" id="ak47_shot"]
+[ext_resource type="AudioStreamWAV" path="res://characters/items/ak47_reload.wav" id="ak47_reload"]
+[ext_resource type="Texture2D" path="res://characters/items/shotgun_pump.png" id="shotgun_pump"]
+[ext_resource type="AudioStreamWAV" path="res://characters/items/shotgun_cycle.wav" id="shotgun_cycle"]
+[ext_resource type="AudioStreamWAV" path="res://characters/items/shotgun_shot.wav" id="shotgun_shot"]
+[ext_resource type="AudioStreamWAV" path="res://characters/items/shotgun_shell.wav" id="shotgun_shell"]
+[ext_resource type="Texture2D" path="res://characters/items/shotgun_loading_gate.png" id="loading_gate"]
+[ext_resource type="Texture2D" path="res://characters/items/shotgun_live_shell.png" id="live_shell"]
+[ext_resource type="AudioStreamOggVorbis" path="res://characters/polo_man/footsteps/footstep04.ogg" id="step04"]
+[ext_resource type="AudioStreamOggVorbis" path="res://characters/polo_man/footsteps/footstep05.ogg" id="step05"]
+[ext_resource type="AudioStreamOggVorbis" path="res://characters/polo_man/footsteps/footstep06.ogg" id="step06"]
+[ext_resource type="AudioStreamOggVorbis" path="res://characters/polo_man/footsteps/footstep09.ogg" id="step09"]
+
+[sub_resource type="AudioStreamRandomizer" id="FootstepVariations"]
+random_pitch = 1.015
+streams_count = 4
+stream_0/stream = ExtResource("step04")
+stream_1/stream = ExtResource("step05")
+stream_2/stream = ExtResource("step06")
+stream_3/stream = ExtResource("step09")
+
+[sub_resource type="AudioStreamRandomizer" id="UziShots"]
+random_pitch = 1.025
+streams_count = 1
+stream_0/stream = ExtResource("12_uzi_shot")
+
+[node name="PlayableWorld" type="Node2D"]
+script = ExtResource("6_test")
+
+[node name="Sidearm" type="Sprite2D" parent="."]
+visible = false
+centered = false
+
+[node name="Muzzle" type="Marker2D" parent="Sidearm"]
+script = ExtResource("8_flash")
+
+[node name="Pump" type="Sprite2D" parent="Sidearm"]
+visible = false
+texture = ExtResource("shotgun_pump")
+
+[node name="LoadingGate" type="Sprite2D" parent="Sidearm"]
+visible = false
+position = Vector2(-1, -9)
+centered = false
+texture = ExtResource("loading_gate")
+hframes = 4
+
+[node name="ReloadMagazine" type="Sprite2D" parent="."]
+visible = false
+centered = false
+region_enabled = true
+
+[node name="LiveShell" type="Sprite2D" parent="."]
+visible = false
+centered = false
+texture = ExtResource("live_shell")
+region_enabled = true
+region_rect = Rect2(0, 0, 11, 5)
+
+[node name="ShotgunShot" type="AudioStreamPlayer" parent="Sidearm"]
+stream = ExtResource("shotgun_shot")
+volume_db = -5.5
+max_polyphony = 2
+metadata/source = "Mossberg 500A - 1 shot and echo by AnthonyChan0, CC0, https://freesound.org/s/159706/. Trimmed attack and shortened outdoor tail."
+
+[node name="ShotgunCycle" type="AudioStreamPlayer" parent="Sidearm"]
+stream = ExtResource("shotgun_cycle")
+volume_db = -8.0
+metadata/source = "Pump Action Shotgun by awrmacd, CC0, https://freesound.org/s/387190/. First pull and return aligned to the fore-end stops."
+
+[node name="ShotgunShell" type="AudioStreamPlayer" parent="Sidearm"]
+stream = ExtResource("shotgun_shell")
+volume_db = -13.0
+metadata/source = "Inserting Shell by morganpurkis, CC0, https://freesound.org/s/379976/. Trimmed and aligned to hand contact."
+
+[node name="ShotSound" type="AudioStreamPlayer" parent="Sidearm"]
+stream = ExtResource("9_shot")
+volume_db = -11.0
+max_polyphony = 4
+metadata/source = "Pistol Shot — LeMudCrab, CC0, https://freesound.org/people/LeMudCrab/sounds/163456/"
+
+[node name="RevolverShot" type="AudioStreamPlayer" parent="Sidearm"]
+stream = ExtResource("10_revolver_shot")
+volume_db = -8.0
+metadata/source = "DarkShroom, CC0, https://freesound.org/people/DarkShroom/sounds/645316/"
+
+[node name="RevolverReload" type="AudioStreamPlayer" parent="Sidearm"]
+stream = ExtResource("11_revolver_reload")
+volume_db = -7.5
+metadata/source = "Revolver Reload Break 2 — tkane0512, CC0, https://freesound.org/people/tkane0512/sounds/722902/"
+
+[node name="UziShot" type="AudioStreamPlayer" parent="Sidearm"]
+stream = SubResource("UziShots")
+volume_db = -6.0
+max_polyphony = 2
+metadata/source = "Uzi-single_96kHz-24bit.wav by ermfilm, https://freesound.org/s/162435/, CC BY 4.0 https://creativecommons.org/licenses/by/4.0/. Single shot excerpt, downmixed, filtered and faded."
+
+[node name="UziReload" type="AudioStreamPlayer" parent="Sidearm"]
+stream = ExtResource("13_uzi_reload")
+volume_db = -12.0
+metadata/source = "UZI Reloading by KeshaFilm, https://freesound.org/s/628693/, CC0. Edited to match the hand animation."
+
+[node name="CarbineShot" type="AudioStreamPlayer" parent="Sidearm"]
+stream = ExtResource("carbine_shot")
+volume_db = -1.5
+metadata/source = "Rifle Gun Shot 02 by LilMati, CC0, https://freesound.org/s/484036/. Short-tail game edit A."
+
+[node name="CarbineReload" type="AudioStreamPlayer" parent="Sidearm"]
+stream = ExtResource("carbine_reload")
+volume_db = -11.0
+metadata/source = "Assault Rifle Reload by qubodup, CC0, https://freesound.org/s/815879/. Pauses shortened to match the hand animation."
+
+[node name="AK47Shot" type="AudioStreamPlayer" parent="Sidearm"]
+stream = ExtResource("ak47_shot")
+volume_db = -6.0
+max_polyphony = 2
+metadata/source = "AK47 Shot by LeMudCrab, CC0, https://freesound.org/s/163457/"
+
+[node name="AK47Reload" type="AudioStreamPlayer" parent="Sidearm"]
+stream = ExtResource("ak47_reload")
+volume_db = -10.0
+metadata/source = "AK-47 Assault Rifle being unloaded and reloaded, CC0, https://freesound.org/s/674742/"
+
+[node name="Objects" type="Node2D" parent="." node_paths=PackedStringArray("window_lighting")]
+script = ExtResource("building_occlusion")
+window_lighting = NodePath("../WindowLighting")
+texture_filter = 1
+y_sort_enabled = true
+
+[node name="StarterCar" parent="Objects" instance=ExtResource("starter_sedan")]
+position = Vector2(131, 57)
+heading = 6
+
+[node name="PoloMan" parent="Objects" groups=["player"] instance=ExtResource("3_man")]
+position = Vector2(165, 61)
+
+[node name="FollowCamera" type="Camera2D" parent="Objects/PoloMan"]
+script = ExtResource("follow_camera")
+position = Vector2(0, -32)
+process_callback = 1
+limit_smoothed = true
+position_smoothing_enabled = true
+position_smoothing_speed = 8.0
+
+[node name="Wallet" type="Node" parent="Objects/PoloMan"]
+script = ExtResource("wallet")
+
+[node name="ShotEffects" type="Node2D" parent="."]
+z_index = 2
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="RevolverAmmo" type="Label" parent="HUD"]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -72.0
+offset_top = -31.0
+offset_right = -12.0
+offset_bottom = -8.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.08, 0.08, 0.08, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 2
+
+[node name="VehicleHint" type="Label" parent="HUD"]
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = -31.0
+offset_bottom = -8.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.08, 0.08, 0.08, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 13
+text = "E 上车"
+
+[node name="AimCursor" type="Sprite2D" parent="HUD"]
+visible = false
+texture_filter = 1
+texture = ExtResource("aim_cursor")
+centered = false
+offset = Vector2(-14, -14)
+script = ExtResource("aim_cursor_script")
+
+[node name="HitMarker" type="Sprite2D" parent="HUD/AimCursor"]
+visible = false
+texture = ExtResource("hit_marker")
+centered = false
+offset = Vector2(-14, -14)
+
+[node name="MarkerTimer" type="Timer" parent="HUD/AimCursor"]
+wait_time = 0.28
+one_shot = true
+
+[node name="Cash" type="HBoxContainer" parent="HUD"]
+anchor_left = 1.0
+anchor_right = 1.0
+offset_top = 8.0
+offset_right = -12.0
+offset_left = -12.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="Icon" type="TextureRect" parent="HUD/Cash"]
+texture_filter = 1
+mouse_filter = 2
+texture = ExtResource("banknotes")
+stretch_mode = 3
+
+[node name="Balance" type="Label" parent="HUD/Cash"]
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.83, 0.94, 0.72, 1)
+theme_override_colors/font_outline_color = Color(0.14, 0.21, 0.17, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 14
+
+[node name="NpcDeathFlash" type="ColorRect" parent="HUD" groups=["npc_death_feedback"]]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.79, 0.13, 0.12, 0)
+script = ExtResource("death_flash")
+
+[node name="StreetEvening" type="CanvasModulate" parent="."]
+script = ExtResource("evening_clock")
+
+[node name="VehicleAudio" type="Node" parent="."]
+
+[node name="Ignition" type="Timer" parent="VehicleAudio"]
+process_callback = 0
+wait_time = 0.9
+one_shot = true
+
+[node name="DoorClose" type="AudioStreamPlayer" parent="VehicleAudio"]
+stream = ExtResource("door_close")
+volume_db = -22.0
+metadata/source = "Car Door open and close 2.wav by NachtmahrTV, CC0, https://freesound.org/people/NachtmahrTV/sounds/556691/ (closing)."
+
+[node name="DoorOpen" type="AudioStreamPlayer" parent="VehicleAudio"]
+stream = ExtResource("door_open")
+volume_db = -21.0
+metadata/source = "Car Door open and close 2.wav by NachtmahrTV, CC0, https://freesound.org/people/NachtmahrTV/sounds/556691/ (opening)."
+
+[node name="EngineStart" type="AudioStreamPlayer" parent="VehicleAudio"]
+stream = ExtResource("engine_start")
+bus = &"CarEngine"
+volume_db = -5.0
+metadata/source = "SFX_Car_Engine_Outside_Start.wav by GiocoSound, CC0, https://freesound.org/people/GiocoSound/sounds/401558/ (BMW 120d exterior, edited HQ preview)."
+
+[node name="PedalAudio" type="AudioStreamPlayer" parent="VehicleAudio"]
+stream = ExtResource("pedal_loop")
+volume_db = -29.0
+script = ExtResource("pedal_mix")
+metadata/source = "Bicycle Pedalling Rolling Braking_01 by Rudmer_Rotteveel, CC0. https://freesound.org/s/719482/ Edited pedaling excerpt."
+
+[node name="MotorcycleAudio" type="Node" parent="VehicleAudio"]
+script = ExtResource("motorcycle_mix")
+metadata/source = "Single Cylinder Motorcycle by richwise, CC0. https://freesound.org/s/361407/ Honda CRF250, edited onboard recording."
+
+[node name="Idle" type="AudioStreamPlayer" parent="VehicleAudio/MotorcycleAudio"]
+stream = ExtResource("motorcycle_idle")
+
+[node name="Ride" type="AudioStreamPlayer" parent="VehicleAudio/MotorcycleAudio"]
+stream = ExtResource("motorcycle_ride")
+
+[node name="EngineAudio" type="Node" parent="VehicleAudio"]
+script = ExtResource("engine_mix")
+
+[node name="Idle" type="AudioStreamPlayer" parent="VehicleAudio/EngineAudio"]
+stream = ExtResource("engine_idle")
+bus = &"CarEngine"
+metadata/source = "BMW 120d exterior idle, GiocoSound, CC0, https://freesound.org/people/GiocoSound/sounds/401552/ (edited loop)."
+
+[node name="Drive" type="AudioStreamPlayer" parent="VehicleAudio/EngineAudio"]
+stream = ExtResource("engine_drive")
+bus = &"CarEngine"
+metadata/source = "BMW 120d exterior low RPM, GiocoSound, CC0, https://freesound.org/people/GiocoSound/sounds/401556/ (edited loop)."
+
+[node name="Footsteps" type="AudioStreamPlayer" parent="."]
+stream = SubResource("FootstepVariations")
+max_polyphony = 2
+metadata/source = "RPG Audio by Kenney, CC0. https://kenney.nl/assets/rpg-audio"
+
+[node name="WindowLighting" type="Node" parent="." groups=["street_beacons"]]
+script = ExtResource("window_lighting")
+
+[node name="VehicleAvoidance" type="Node2D" parent="."]
+script = ExtResource("vehicle_avoidance")
+
+[connection signal="foot_planted" from="Objects/PoloMan" to="." method="_play_footstep"]
+[connection signal="timeout" from="HUD/AimCursor/MarkerTimer" to="HUD/AimCursor" method="clear_hit_result"]
+[connection signal="timeout" from="VehicleAudio/Ignition" to="." method="_start_vehicle_engine"]

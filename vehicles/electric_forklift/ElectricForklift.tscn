@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://vehicles/VehicleChassis.tscn" id="chassis"]
+[ext_resource type="Texture2D" path="res://vehicles/electric_forklift/rolling.png" id="rolling"]
+[ext_resource type="Texture2D" path="res://vehicles/electric_forklift/shadow.png" id="shadow"]
+[ext_resource type="Texture2D" path="res://vehicles/electric_forklift/lenses.png" id="lenses"]
+[ext_resource type="PackedScene" path="res://vehicles/electric_forklift/ForkliftDriver.tscn" id="custom_driver"]
+
+[node name="ElectricForklift" instance=ExtResource("chassis")]
+left_lenses = Array[Vector2]([Vector2(6, -15), Vector2(12.25, -10.25), Vector2(10, -5), Vector2(2, -2), Vector2(-6, -3), Vector2(-11, -8), Vector2(-10, -13), Vector2(-2, -16)])
+right_lenses = Array[Vector2]([Vector2(6, -3), Vector2(-2, -2), Vector2(-10, -5), Vector2(-11.75, -10.25), Vector2(-6, -15), Vector2(2, -16), Vector2(10, -13), Vector2(11, -8)])
+door_offsets = Array[Vector2]([Vector2(0, -14), Vector2(17, -10), Vector2(24, 0), Vector2(17, 10), Vector2(0, 14), Vector2(-17, 10), Vector2(-24, 0), Vector2(-17, -10)])
+body_extents = Array[Vector2]([Vector2(30, 36), Vector2(27, 44), Vector2(15, 44), Vector2(28, 44), Vector2(30, 36), Vector2(28, 38), Vector2(15, 36), Vector2(27, 38)])
+ground_outline = Array[Vector2]([Vector2(-29, -8.8), Vector2(-26, -12.9), Vector2(4, -12.9), Vector2(7, -9), Vector2(8, -7.7), Vector2(25.9, -7.7), Vector2(25.9, -5), Vector2(9, -5), Vector2(9, 5), Vector2(25.9, 5), Vector2(25.9, 7.7), Vector2(8, 7.7), Vector2(7, 9), Vector2(4, 12.9), Vector2(-26, 12.9), Vector2(-29, 8.8)])
+cabin_forward = -10.5
+wheel_radius = 5.8
+drive_speed = 106
+acceleration = 215
+braking = 390
+turn_speed = 210
+combustion_engine = false
+enclosed_doors = false
+
+[node name="Sprite" parent="." index="1"]
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("rolling")
+
+[node name="SunShadow" parent="Sprite" index="0"]
+texture = ExtResource("shadow")
+frame = 0
+hframes = 1
+vframes = 8
+directional_sheet = ExtResource("shadow")
+
+[node name="Lenses" parent="Sprite" index="1"]
+texture = ExtResource("lenses")
+
+[node name="DriverView" parent="Sprite" instance=ExtResource("custom_driver")]

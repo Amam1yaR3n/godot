@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://street_props/neighborhood_lights/wall_cap.png" id="art"]
+[ext_resource type="Texture2D" path="res://street_props/neighborhood_lights/wall_cap_shadow.png" id="shadow"]
+
+[ext_resource type="PackedScene" path="res://street_props/StreetLampLight.tscn" id="light"]
+[ext_resource type="Texture2D" path="res://street_props/neighborhood_lights/wall_cap_glass.png" id="glass"]
+
+[sub_resource type="CanvasItemMaterial" id="emissive"]
+light_mode = 1
+
+[node name="WallCapLamp" type="Node2D"]
+texture_filter = 1
+z_index = 1
+
+[node name="SunShadow" type="Sprite2D" parent="."]
+z_index = -1
+centered = false
+offset = Vector2(-7, -11)
+texture = ExtResource("shadow")
+
+[node name="Art" type="Sprite2D" parent="."]
+centered = false
+offset = Vector2(-7, -11)
+texture = ExtResource("art")
+
+[node name="Glow" type="Sprite2D" parent="."]
+visible = false
+material = SubResource("emissive")
+texture = ExtResource("glass")
+centered = false
+offset = Vector2(-7, -11)
+
+[node name="Pool" parent="." node_paths=PackedStringArray("emission", "day_shadow") instance=ExtResource("light")]
+shadow_item_cull_mask = 13
+position = Vector2(0, 16)
+texture_scale = 0.47
+peak_energy = 0.48
+emission = NodePath("../Glow")
+day_shadow = NodePath("../SunShadow")

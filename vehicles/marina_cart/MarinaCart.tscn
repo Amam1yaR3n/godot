@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://vehicles/VehicleChassis.tscn" id="chassis"]
+[ext_resource type="Texture2D" path="res://vehicles/marina_cart/rolling.png" id="rolling"]
+[ext_resource type="Texture2D" path="res://vehicles/marina_cart/shadow.png" id="shadow"]
+[ext_resource type="Texture2D" path="res://vehicles/marina_cart/lenses.png" id="lenses"]
+[ext_resource type="PackedScene" path="res://vehicles/marina_cart/CartDriver.tscn" id="custom_driver"]
+
+[node name="MarinaCart" instance=ExtResource("chassis")]
+left_lenses = Array[Vector2]([Vector2(24, -15), Vector2(23, -3), Vector2(9, 5), Vector2(-11, 4), Vector2(-23.25, -4.75), Vector2(-23, -16), Vector2(-9, -24), Vector2(11, -23)])
+right_lenses = Array[Vector2]([Vector2(23.75, -4.75), Vector2(11, 4), Vector2(-9, 5), Vector2(-23, -3), Vector2(-23.25, -15.25), Vector2(-11, -23), Vector2(9, -24), Vector2(23, -16)])
+door_offsets = Array[Vector2]([Vector2(0, -15), Vector2(18, -11), Vector2(25, 0), Vector2(18, 11), Vector2(0, 15), Vector2(-18, 11), Vector2(-25, 0), Vector2(-18, -11)])
+body_extents = Array[Vector2]([Vector2(25, 41), Vector2(26, 46), Vector2(16, 44), Vector2(26, 46), Vector2(25, 41), Vector2(26, 46), Vector2(16, 45), Vector2(26, 46)])
+ground_outline = Array[Vector2]([Vector2(-24, -11), Vector2(-20, -14), Vector2(20, -14), Vector2(24, -11), Vector2(24, 11), Vector2(20, 14), Vector2(-20, 14), Vector2(-24, 11)])
+cabin_forward = 3
+wheel_radius = 5.5
+drive_speed = 140
+acceleration = 275
+braking = 540
+turn_speed = 155
+lateral_settle_time = 0.0
+combustion_engine = false
+enclosed_doors = false
+single_headlamp = false
+
+[node name="Sprite" parent="." index="1"]
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("rolling")
+
+[node name="SunShadow" parent="Sprite" index="0"]
+texture = ExtResource("shadow")
+frame = 0
+hframes = 1
+vframes = 8
+directional_sheet = ExtResource("shadow")
+
+[node name="Lenses" parent="Sprite" index="1"]
+texture = ExtResource("lenses")
+
+[node name="DriverView" parent="Sprite" instance=ExtResource("custom_driver")]

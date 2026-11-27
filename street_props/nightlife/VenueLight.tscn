@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://street_props/nightlife/venue_light.gd" id="lamp"]
+
+[sub_resource type="Gradient" id="falloff"]
+offsets = PackedFloat32Array(0, 0.3, 0.65, 1)
+colors = PackedColorArray(1, 1, 1, 1, 0.84, 0.84, 0.84, 1, 0.29, 0.29, 0.29, 1, 0, 0, 0, 1)
+
+[sub_resource type="GradientTexture2D" id="pool"]
+gradient = SubResource("falloff")
+width = 192
+height = 136
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[node name="VenueLight" type="PointLight2D"]
+enabled = false
+energy = 0.0
+texture = SubResource("pool")
+texture_filter = 2
+shadow_enabled = true
+shadow_item_cull_mask = 5
+range_item_cull_mask = 5
+script = ExtResource("lamp")

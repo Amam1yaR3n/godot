@@ -1,0 +1,96 @@
+[gd_scene format=4]
+
+[ext_resource type="PackedScene" path="res://street_props/gooseneck_lamp/GooseneckLamp.tscn" id="StreetScenery_GooseneckLamp"]
+
+[ext_resource type="PackedScene" path="res://vegetation/red_mangrove/MangroveSeedling.tscn" id="StreetScenery_MangroveSeedling"]
+
+[ext_resource type="PackedScene" path="res://vegetation/red_mangrove/RedMangrove.tscn" id="StreetScenery_RedMangrove"]
+
+[ext_resource type="PackedScene" path="res://vegetation/sea_grape/SeaGrape.tscn" id="StreetScenery_SeaGrape"]
+
+[ext_resource type="PackedScene" path="res://vegetation/lagoon/SeagrassBed.tscn" id="StreetScenery_SeagrassBed"]
+
+[ext_resource type="Texture2D" path="res://ground/surface_joins/gravel_concrete/edge.png" id="SurfaceJoins_gravel_concrete"]
+
+[ext_resource type="Shader" path="res://world/main_island/join_tint.gdshader" id="SurfaceJoins_tint"]
+
+[sub_resource type="ShaderMaterial" id="SurfaceJoins_mat_sand_concrete"]
+shader = ExtResource("SurfaceJoins_tint")
+shader_parameter/first_shift = Vector3(0.10980, 0.07059, 0.03529)
+shader_parameter/second_shift = Vector3(0.00000, 0.00000, 0.00000)
+
+[sub_resource type="ShaderMaterial" id="SurfaceJoins_mat_wet_sand_concrete"]
+shader = ExtResource("SurfaceJoins_tint")
+shader_parameter/first_shift = Vector3(-0.01569, -0.05098, -0.05490)
+shader_parameter/second_shift = Vector3(0.00000, 0.00000, 0.00000)
+
+[node name="Cell" type="Node"]
+
+[node name="Batch0" type="Node" parent="."]
+metadata/target = NodePath("Objects/StreetScenery/BridgeApproach")
+
+[node name="GooseneckLamp3" parent="Batch0" instance=ExtResource("StreetScenery_GooseneckLamp")]
+position = Vector2(-17480, 10100)
+metadata/placement_order = 70
+
+[node name="SeaGrape15" parent="Batch0" instance=ExtResource("StreetScenery_SeaGrape")]
+position = Vector2(-17450, 9983)
+metadata/placement_order = 85
+
+[node name="Batch1" type="Node" parent="."]
+metadata/target = NodePath("Objects/StreetScenery/MangroveShore")
+
+[node name="MangroveSeedling154" parent="Batch1" instance=ExtResource("StreetScenery_MangroveSeedling")]
+position = Vector2(-17537, 9217)
+metadata/placement_order = 320
+
+[node name="RedMangrove40" parent="Batch1" instance=ExtResource("StreetScenery_RedMangrove")]
+position = Vector2(-17567, 9252)
+metadata/placement_order = 321
+
+[node name="MangroveSeedling155" parent="Batch1" instance=ExtResource("StreetScenery_MangroveSeedling")]
+position = Vector2(-17568, 9495)
+metadata/placement_order = 322
+
+[node name="RedMangrove41" parent="Batch1" instance=ExtResource("StreetScenery_RedMangrove")]
+position = Vector2(-17581, 9540)
+metadata/placement_order = 323
+
+[node name="SeagrassBed131" parent="Batch1" instance=ExtResource("StreetScenery_SeagrassBed")]
+position = Vector2(-17595, 9584)
+metadata/placement_order = 324
+
+[node name="MangroveSeedling156" parent="Batch1" instance=ExtResource("StreetScenery_MangroveSeedling")]
+position = Vector2(-17536, 9761)
+metadata/placement_order = 325
+
+[node name="RedMangrove42" parent="Batch1" instance=ExtResource("StreetScenery_RedMangrove")]
+position = Vector2(-17552, 9804)
+metadata/placement_order = 326
+
+[node name="SeagrassBed132" parent="Batch1" instance=ExtResource("StreetScenery_SeagrassBed")]
+position = Vector2(-17569, 9848)
+metadata/placement_order = 327
+
+[node name="MangroveSeedling157" parent="Batch1" instance=ExtResource("StreetScenery_MangroveSeedling")]
+position = Vector2(-17539, 10031)
+metadata/placement_order = 328
+
+[node name="Batch2" type="Node" parent="."]
+metadata/target = NodePath("City/StreetSurfaces/SurfaceJoins")
+
+[node name="sand_concrete_-9_4" type="Polygon2D" parent="Batch2"]
+texture = ExtResource("SurfaceJoins_gravel_concrete")
+material = SubResource("SurfaceJoins_mat_sand_concrete")
+polygon = PackedVector2Array(-17485.079485, 10015.867606, -17481.501775, 10023.023024, -17481.58075, 10014.118238, -17478.00304, 10021.273656)
+uv = PackedVector2Array(0, 4, 0, 12, 3.911705, 4, 3.911705, 12)
+polygons = [PackedInt32Array(0, 2, 3), PackedInt32Array(0, 3, 1)]
+metadata/placement_order = 1046
+
+[node name="wet_sand_concrete_-9_4" type="Polygon2D" parent="Batch2"]
+texture = ExtResource("SurfaceJoins_gravel_concrete")
+material = SubResource("SurfaceJoins_mat_wet_sand_concrete")
+polygon = PackedVector2Array(-17495.830013, 10120.764974, -17495.829817, 10120.764934, -17500.700099, 10097.300014, -17500.699901, 10097.299986, -17506.400105, 10030.999941, -17506.399895, 10031.000059, -17486.868339, 10012.289897, -17479.712921, 10026.600733)
+uv = PackedVector2Array(0, 7.9999, 0, 8.0001, 23.965012, 7.9999, 23.965012, 8.0001, 90.509583, 7.9999, 90.509583, 8.0001, 116.346645, 0, 116.346645, 16)
+polygons = [PackedInt32Array(0, 2, 3), PackedInt32Array(0, 3, 1), PackedInt32Array(2, 4, 5), PackedInt32Array(2, 5, 3), PackedInt32Array(4, 6, 7), PackedInt32Array(4, 7, 5)]
+metadata/placement_order = 1065

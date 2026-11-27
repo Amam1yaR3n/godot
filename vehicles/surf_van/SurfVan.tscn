@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://vehicles/VehicleChassis.tscn" id="chassis"]
+[ext_resource type="Texture2D" path="res://vehicles/surf_van/rolling.png" id="rolling"]
+[ext_resource type="Texture2D" path="res://vehicles/surf_van/shadow.png" id="shadow"]
+[ext_resource type="Texture2D" path="res://vehicles/surf_van/lenses.png" id="lenses"]
+
+[node name="SurfVan" instance=ExtResource("chassis")]
+left_lenses = Array[Vector2]([Vector2(41, -19), Vector2(38, 0), Vector2(12, 13), Vector2(-21, 10), Vector2(-41, -5), Vector2(-38, -25), Vector2(-12, -37), Vector2(21, -35)])
+right_lenses = Array[Vector2]([Vector2(41, -5), Vector2(21, 10), Vector2(-12, 13), Vector2(-38, 0), Vector2(-41, -19), Vector2(-21, -35), Vector2(12, -37), Vector2(38, -25)])
+door_offsets = Array[Vector2]([Vector2(0, -17), Vector2(21, -12), Vector2(29, 0), Vector2(21, 12), Vector2(0, 17), Vector2(-21, 12), Vector2(-29, 0), Vector2(-21, -12)])
+body_extents = Array[Vector2]([Vector2(42, 42), Vector2(41, 52), Vector2(22, 53), Vector2(41, 51), Vector2(43, 42), Vector2(41, 50), Vector2(22, 53), Vector2(41, 49)])
+ground_outline = Array[Vector2]([Vector2(-42, -15), Vector2(-38, -18), Vector2(38, -18), Vector2(42, -15), Vector2(42, 15), Vector2(38, 18), Vector2(-38, 18), Vector2(-42, 15)])
+cabin_forward = 22
+wheel_radius = 6.6
+drive_speed = 209
+acceleration = 278
+braking = 553
+turn_speed = 113
+lateral_settle_time = 0.0
+combustion_engine = true
+enclosed_doors = true
+single_headlamp = false
+
+[node name="Sprite" parent="." index="1"]
+texture = ExtResource("rolling")
+
+[node name="SunShadow" parent="Sprite" index="0"]
+texture = ExtResource("shadow")
+frame = 0
+hframes = 1
+vframes = 8
+directional_sheet = ExtResource("shadow")
+
+[node name="Lenses" parent="Sprite" index="1"]
+texture = ExtResource("lenses")

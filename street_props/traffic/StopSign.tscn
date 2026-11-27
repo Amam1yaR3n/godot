@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://street_props/traffic/traffic_prop.gd" id="direction"]
+[ext_resource type="Texture2D" path="res://street_props/traffic/stop_shadow.png" id="SunShadow"]
+[ext_resource type="Texture2D" path="res://street_props/traffic/stop.png" id="Art"]
+
+[sub_resource type="CircleShape2D" id="Foot"]
+radius = 2.4
+
+[node name="StopSign" type="StaticBody2D"]
+z_index = 2
+texture_filter = 1
+script = ExtResource("direction")
+
+[node name="Foot" type="CollisionShape2D" parent="."]
+shape = SubResource("Foot")
+
+[node name="SunShadow" type="Sprite2D" parent="."]
+z_index = -1
+texture = ExtResource("SunShadow")
+hframes = 4
+centered = false
+offset = Vector2(-24, -58)
+
+[node name="Art" type="Sprite2D" parent="."]
+z_index = 0
+texture = ExtResource("Art")
+hframes = 4
+centered = false
+offset = Vector2(-24, -58)

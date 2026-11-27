@@ -1,0 +1,169 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://buildings/harbor_ice_plant/side.png" id="art"]
+
+[sub_resource type="AtlasTexture" id="Fan0"]
+atlas = ExtResource("art")
+region = Rect2(0, 272, 31, 62)
+
+[sub_resource type="AtlasTexture" id="Fan1"]
+atlas = ExtResource("art")
+region = Rect2(0, 336, 31, 62)
+
+[sub_resource type="AtlasTexture" id="Fan2"]
+atlas = ExtResource("art")
+region = Rect2(0, 400, 31, 62)
+
+[sub_resource type="AtlasTexture" id="Fan3"]
+atlas = ExtResource("art")
+region = Rect2(0, 464, 31, 62)
+
+[sub_resource type="AtlasTexture" id="Fan4"]
+atlas = ExtResource("art")
+region = Rect2(0, 528, 31, 62)
+
+[sub_resource type="AtlasTexture" id="Fan5"]
+atlas = ExtResource("art")
+region = Rect2(0, 592, 31, 62)
+
+[sub_resource type="AtlasTexture" id="Fan6"]
+atlas = ExtResource("art")
+region = Rect2(0, 656, 31, 62)
+
+[sub_resource type="AtlasTexture" id="Fan7"]
+atlas = ExtResource("art")
+region = Rect2(0, 720, 31, 62)
+
+[sub_resource type="SpriteFrames" id="FanCycle"]
+animations = [{"frames": [{"duration": 1.0, "texture": SubResource("Fan0")}, {"duration": 1.0, "texture": SubResource("Fan1")}, {"duration": 1.0, "texture": SubResource("Fan2")}, {"duration": 1.0, "texture": SubResource("Fan3")}, {"duration": 1.0, "texture": SubResource("Fan4")}, {"duration": 1.0, "texture": SubResource("Fan5")}, {"duration": 1.0, "texture": SubResource("Fan6")}, {"duration": 1.0, "texture": SubResource("Fan7")}], "loop": true, "name": &"turn", "speed": 8.0}]
+
+[node name="HarborIcePlantSide" type="Node2D"]
+texture_filter = 1
+y_sort_enabled = true
+z_index = 2
+
+[node name="Shade" type="Sprite2D" parent="."]
+position = Vector2(0, 65)
+z_index = -1
+centered = false
+offset = Vector2(-100, -112)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0, 0, 180, 100)
+
+[node name="Plant" type="Sprite2D" parent="."]
+position = Vector2(0, 49)
+z_index = 0
+centered = false
+offset = Vector2(-48, -167)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0, 102, 133, 168)
+
+[node name="FanRotors" type="AnimatedSprite2D" parent="Plant"]
+position = Vector2(-1, -164)
+centered = false
+sprite_frames = SubResource("FanCycle")
+animation = &"turn"
+autoplay = "turn"
+
+[node name="IceMachine" type="Sprite2D" parent="."]
+position = Vector2(0, 4)
+z_index = 0
+centered = false
+offset = Vector2(-58, -85)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0, 784, 15, 86)
+
+[node name="DeliveryChute" type="Sprite2D" parent="."]
+position = Vector2(0, -8)
+z_index = 0
+centered = false
+offset = Vector2(-78, -48)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0, 872, 23, 36)
+
+[node name="IceTote" type="Sprite2D" parent="."]
+position = Vector2(0, -6)
+z_index = 0
+centered = false
+offset = Vector2(-96, -38)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0, 910, 22, 37)
+
+[node name="LoadingPlatform" type="Sprite2D" parent="."]
+position = Vector2(0, 64)
+z_index = 0
+centered = false
+offset = Vector2(-27, -28)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0, 949, 67, 29)
+
+[node name="Tread0" type="Sprite2D" parent="."]
+position = Vector2(0, 62)
+z_index = 0
+centered = false
+offset = Vector2(-33, -22)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0, 980, 7, 23)
+
+[node name="Tread1" type="Sprite2D" parent="."]
+position = Vector2(0, 62)
+z_index = 0
+centered = false
+offset = Vector2(-39, -19)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0, 1005, 7, 20)
+
+[node name="Tread2" type="Sprite2D" parent="."]
+position = Vector2(0, 62)
+z_index = 0
+centered = false
+offset = Vector2(-45, -16)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0, 1027, 7, 17)
+
+[node name="DockGuard0" type="Sprite2D" parent="."]
+position = Vector2(0, 64)
+z_index = 0
+centered = false
+offset = Vector2(32, -28)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0, 1046, 6, 17)
+
+[node name="DockGuard1" type="Sprite2D" parent="."]
+position = Vector2(0, 64)
+z_index = 0
+centered = false
+offset = Vector2(-29, -28)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0, 1065, 6, 17)
+
+[node name="Exterior" type="StaticBody2D" parent="."]
+
+[node name="ExteriorWalls" type="CollisionPolygon2D" parent="Exterior"]
+polygon = PackedVector2Array(81, -49, 81, 49, -45, 49, -45, -49)
+
+[node name="Dispenser" type="CollisionPolygon2D" parent="Exterior"]
+polygon = PackedVector2Array(-45, -37, -45, 4, -56, 4, -56, -37)
+
+[node name="Chute" type="CollisionPolygon2D" parent="Exterior"]
+polygon = PackedVector2Array(-55, -28, -55, -8, -78, -8, -78, -28)
+
+[node name="IceTote" type="CollisionPolygon2D" parent="Exterior"]
+polygon = PackedVector2Array(-75, -30, -75, -6, -96, -6, -96, -30)
+
+[node name="LoadingPlatform" type="CollisionPolygon2D" parent="Exterior"]
+polygon = PackedVector2Array(39, 49, 39, 64, -27, 64, -27, 49)
+
+[node name="StairBase" type="CollisionPolygon2D" parent="Exterior"]
+polygon = PackedVector2Array(-27, 49, -27, 62, -45, 62, -45, 49)

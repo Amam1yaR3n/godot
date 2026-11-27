@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://vehicles/VehicleChassis.tscn" id="chassis"]
+[ext_resource type="Texture2D" path="res://vehicles/pedicab/rolling.png" id="rolling"]
+[ext_resource type="Texture2D" path="res://vehicles/pedicab/shadow.png" id="shadow"]
+[ext_resource type="Texture2D" path="res://vehicles/pedicab/lenses.png" id="lenses"]
+[ext_resource type="PackedScene" path="res://vehicles/pedicab/PedicabRider.tscn" id="custom_driver"]
+
+[node name="Pedicab" groups=["pedal_cycles"] instance=ExtResource("chassis")]
+left_lenses = Array[Vector2]([Vector2(21, -16), Vector2(15, -7), Vector2(0, -4), Vector2(-15, -7), Vector2(-21, -16), Vector2(-15, -25), Vector2(0, -28), Vector2(15, -25)])
+right_lenses = Array[Vector2]([Vector2(21, -16), Vector2(15, -7), Vector2(0, -4), Vector2(-15, -7), Vector2(-21, -16), Vector2(-15, -25), Vector2(0, -28), Vector2(15, -25)])
+door_offsets = Array[Vector2]([Vector2(0, -13), Vector2(16, -9), Vector2(22, 0), Vector2(16, 9), Vector2(0, 13), Vector2(-16, 9), Vector2(-22, 0), Vector2(-16, -9)])
+body_extents = Array[Vector2]([Vector2(30, 37), Vector2(29, 46), Vector2(16, 48), Vector2(30, 46), Vector2(30, 37), Vector2(30, 33), Vector2(16, 30), Vector2(29, 33)])
+ground_outline = Array[Vector2]([Vector2(-27, -11), Vector2(-22, -15), Vector2(-6, -15), Vector2(7, -5), Vector2(30, -2), Vector2(30, 2), Vector2(7, 5), Vector2(-6, 15), Vector2(-22, 15), Vector2(-27, 11)])
+cabin_forward = 6
+wheel_radius = 7.5
+drive_speed = 127
+acceleration = 174
+braking = 402
+turn_speed = 127
+single_headlamp = true
+combustion_engine = false
+enclosed_doors = false
+
+[node name="Sprite" parent="." index="1"]
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("rolling")
+
+[node name="SunShadow" parent="Sprite" index="0"]
+texture = ExtResource("shadow")
+frame = 0
+hframes = 1
+vframes = 8
+directional_sheet = ExtResource("shadow")
+
+[node name="Lenses" parent="Sprite" index="1"]
+texture = ExtResource("lenses")
+
+[node name="DriverView" parent="Sprite" instance=ExtResource("custom_driver")]

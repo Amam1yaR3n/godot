@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://vehicles/VehicleChassis.tscn" id="chassis"]
+[ext_resource type="Texture2D" path="res://vehicles/postal_step_van/rolling.png" id="rolling"]
+[ext_resource type="Texture2D" path="res://vehicles/postal_step_van/shadow.png" id="shadow"]
+[ext_resource type="Texture2D" path="res://vehicles/postal_step_van/lenses.png" id="lenses"]
+[ext_resource type="PackedScene" path="res://vehicles/postal_step_van/PostalDriver.tscn" id="custom_driver"]
+
+[node name="PostalStepVan" instance=ExtResource("chassis")]
+left_lenses = Array[Vector2]([Vector2(32, -19), Vector2(30, -4), Vector2(11, 6), Vector2(-15, 5), Vector2(-32, -6), Vector2(-30, -22), Vector2(-11, -32), Vector2(15, -31)])
+right_lenses = Array[Vector2]([Vector2(32, -6), Vector2(15, 5), Vector2(-11, 6), Vector2(-30, -4), Vector2(-32, -19), Vector2(-15, -31), Vector2(11, -32), Vector2(30, -22)])
+door_offsets = Array[Vector2]([Vector2(0, -17), Vector2(20, -12), Vector2(28, 0), Vector2(20, 12), Vector2(0, 17), Vector2(-20, 12), Vector2(-28, 0), Vector2(-20, -12)])
+body_extents = Array[Vector2]([Vector2(34, 39), Vector2(34, 49), Vector2(19, 49), Vector2(34, 49), Vector2(35, 39), Vector2(34, 45), Vector2(19, 44), Vector2(34, 46)])
+ground_outline = Array[Vector2]([Vector2(-33.5, -13.899999999999999), Vector2(-29.5, -16.9), Vector2(28, -16.9), Vector2(32, -13.899999999999999), Vector2(32, 13.899999999999999), Vector2(28, 16.9), Vector2(-29.5, 16.9), Vector2(-33.5, 13.899999999999999)])
+cabin_forward = 7
+wheel_radius = 6.5
+drive_speed = 178
+acceleration = 310
+braking = 525
+turn_speed = 145
+lateral_settle_time = 0.0
+combustion_engine = true
+enclosed_doors = false
+single_headlamp = false
+
+[node name="Sprite" parent="." index="1"]
+texture = ExtResource("rolling")
+
+[node name="SunShadow" parent="Sprite" index="0"]
+texture = ExtResource("shadow")
+frame = 0
+hframes = 1
+vframes = 8
+directional_sheet = ExtResource("shadow")
+
+[node name="Lenses" parent="Sprite" index="1"]
+texture = ExtResource("lenses")
+
+[node name="DriverView" parent="Sprite" instance=ExtResource("custom_driver")]

@@ -1,0 +1,115 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://buildings/citrus_market/side.png" id="art"]
+
+[ext_resource type="Script" path="res://buildings/citrus_market/market_entry.gd" id="entry"]
+
+[sub_resource type="CircleShape2D" id="range"]
+radius = 55.0
+
+[sub_resource type="RectangleShape2D" id="threshold"]
+size = Vector2(3,29)
+
+[node name="CitrusMarketSide" type="Node2D"]
+texture_filter = 1
+y_sort_enabled = true
+z_index = 2
+
+[node name="Pavement" type="Sprite2D" parent="."]
+position = Vector2(0,124)
+z_index = -2
+centered = false
+offset = Vector2(-102,-216)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0,0,221,217)
+
+[node name="Shade" type="Sprite2D" parent="."]
+position = Vector2(0,86)
+z_index = -1
+centered = false
+offset = Vector2(-72,-168)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0,219,156,173)
+
+[node name="MarketHall" type="Sprite2D" parent="."]
+position = Vector2(0,86)
+z_index = 0
+centered = false
+offset = Vector2(-79,-242)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0,394,160,243)
+
+[node name="MarketAwning" type="Sprite2D" parent="."]
+position = Vector2(0,86)
+z_index = 0
+centered = false
+offset = Vector2(-94,-220)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0,639,20,178)
+
+[node name="CartShelter" type="Sprite2D" parent="."]
+position = Vector2(0,117)
+z_index = 0
+centered = false
+offset = Vector2(-65,-69)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0,819,62,68)
+
+[node name="LoadingDock" type="Sprite2D" parent="."]
+position = Vector2(0,61)
+z_index = 0
+centered = false
+offset = Vector2(78,-72)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0,889,36,73)
+
+[node name="Footprint" type="StaticBody2D" parent="."]
+
+[node name="Stockroom" type="CollisionPolygon2D" parent="Footprint"]
+polygon = PackedVector2Array(-33,-86,78,-86,78,86,-33,86)
+
+[node name="LeftShop" type="CollisionPolygon2D" parent="Footprint"]
+polygon = PackedVector2Array(-77,-86,-33,-86,-33,-16,-77,-16)
+
+[node name="Deli" type="CollisionPolygon2D" parent="Footprint"]
+polygon = PackedVector2Array(-77,16,-33,16,-33,86,-77,86)
+
+[node name="RackPost150_7" type="CollisionPolygon2D" parent="Footprint"]
+polygon = PackedVector2Array(-9,89,-5,89,-5,91,-9,91)
+
+[node name="RackPost150_62" type="CollisionPolygon2D" parent="Footprint"]
+polygon = PackedVector2Array(-64,89,-60,89,-60,91,-64,91)
+
+[node name="RackPost191_7" type="CollisionPolygon2D" parent="Footprint"]
+polygon = PackedVector2Array(-9,113,-5,113,-5,116,-9,116)
+
+[node name="RackPost191_62" type="CollisionPolygon2D" parent="Footprint"]
+polygon = PackedVector2Array(-64,113,-60,113,-60,116,-64,116)
+
+[node name="ShoppingCarts" type="CollisionPolygon2D" parent="Footprint"]
+polygon = PackedVector2Array(-52,94,-17,94,-17,107,-52,107)
+
+[node name="LoadingDock" type="CollisionPolygon2D" parent="Footprint"]
+polygon = PackedVector2Array(78,-1,110,-1,110,61,78,61)
+
+[node name="MarketEntry" type="StaticBody2D" parent="."]
+position = Vector2(-78,0)
+script = ExtResource("entry")
+span = Vector2(0,29)
+
+[node name="Threshold" type="CollisionShape2D" parent="MarketEntry"]
+shape = SubResource("threshold")
+
+[node name="Approach" type="Area2D" parent="MarketEntry"]
+collision_layer = 0
+collision_mask = 3
+monitorable = false
+
+[node name="Range" type="CollisionShape2D" parent="MarketEntry/Approach"]
+shape = SubResource("range")
