@@ -1,0 +1,76 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://buildings/bay_pantry/interior/BayPantryInterior.tscn" id="parent"]
+[ext_resource type="Texture2D" path="res://buildings/bay_pantry/interior/south_bank/ceiling_light.png" id="ceiling_light"]
+[ext_resource type="Texture2D" path="res://buildings/bay_pantry/interior/south_bank/fitting_shadows.png" id="fitting_shadows"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/furniture/BaseCabinet.tscn" id="BaseCabinet"]
+[ext_resource type="PackedScene" path="res://buildings/citrus_market/interior/fittings/LabelScale.tscn" id="scale"]
+[ext_resource type="Texture2D" path="res://buildings/bay_pantry/interior/flour_bag.png" id="bagged_flour"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/service/BottleCrates.tscn" id="BottleCrates"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/service/EmptyCrate.tscn" id="EmptyCrate"]
+
+[node name="SouthBankPantry" instance=ExtResource("parent")]
+register_area = Rect2(54,155,93,27)
+customer_spot = Vector2(97,170)
+greetings = PackedStringArray("米面在这边称，空瓶筐在门旁。")
+ceiling_lamps = PackedVector2Array(87,122,169,134,263,98,301,163,254,203)
+
+[node name="CeilingLight" parent="."]
+texture = ExtResource("ceiling_light")
+
+[node name="FittingShadows" parent="Room"]
+texture = ExtResource("fitting_shadows")
+
+[node name="PantryShelf" parent="Room"]
+position = Vector2(214, 103)
+
+[node name="BreadShelf" parent="Room"]
+position = Vector2(310, 104)
+
+[node name="StockDoor" parent="Room"]
+position = Vector2(67, 77)
+
+[node name="ShopBoard" parent="Room"]
+position = Vector2(127, 57)
+
+[node name="WallClock" parent="Room"]
+position = Vector2(100, 50)
+
+[node name="Till" parent="Room"]
+position = Vector2(76, 154)
+
+[node name="PackCounter" parent="Room"]
+position = Vector2(124, 154)
+
+[node name="Clerk" parent="Room"]
+position = Vector2(89, 119)
+
+[node name="SoapTable" parent="Room"]
+position = Vector2(313, 159)
+
+[node name="LinenTable" parent="Room"]
+position = Vector2(230, 159)
+
+[node name="Baskets" parent="Room"]
+position = Vector2(239, 214)
+
+[node name="WeighCounter" parent="Room" instance=ExtResource("BaseCabinet")]
+position = Vector2(172, 154)
+
+[node name="Scale" parent="Room/WeighCounter/Top" instance=ExtResource("scale")]
+position = Vector2(5, 0)
+
+[node name="Flour" parent="Room/WeighCounter/Top" type="Sprite2D"]
+position = Vector2(-15, 1)
+texture = ExtResource("bagged_flour")
+centered = false
+offset = Vector2(-7, -18)
+
+[node name="ReturnedBottles" parent="Room" instance=ExtResource("BottleCrates")]
+position = Vector2(339, 211)
+
+[node name="ReturnCrate" parent="Room" instance=ExtResource("EmptyCrate")]
+position = Vector2(310, 201)
+
+[node name="SecurityCamera" parent="Room"]
+position = Vector2(345, 40)

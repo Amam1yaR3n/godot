@@ -1,0 +1,58 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://buildings/marlin_liquors/front.png" id="art"]
+
+[ext_resource type="PackedScene" path="res://buildings/marlin_liquors/entrance/BottleShopDoor.tscn" id="Entrance"]
+
+[node name="MarlinLiquorsFront" type="Node2D"]
+texture_filter = 1
+y_sort_enabled = true
+z_index = 2
+
+[node name="Pavement" type="Sprite2D" parent="."]
+position = Vector2(0,41)
+z_index = -2
+centered = false
+offset = Vector2(-92,-76)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0,0,186,77)
+
+[node name="Shade" type="Sprite2D" parent="."]
+position = Vector2(0,25)
+z_index = -1
+centered = false
+offset = Vector2(-81,-50)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0,79,173,55)
+
+[node name="Shop" type="Sprite2D" parent="."]
+position = Vector2(0,25)
+z_index = 0
+centered = false
+offset = Vector2(-88,-114)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0,136,177,115)
+
+[node name="DeliveryCase" type="Sprite2D" parent="."]
+position = Vector2(0,35)
+z_index = 0
+centered = false
+offset = Vector2(-78,-19)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0,253,25,20)
+
+[node name="Entrance" parent="." instance=ExtResource("Entrance")]
+position = Vector2(23,26)
+z_index = 0
+
+[node name="Footprint" type="StaticBody2D" parent="."]
+
+[node name="Shop" type="CollisionPolygon2D" parent="Footprint"]
+polygon = PackedVector2Array(-86,-29,86,-29,86,25,-86,25)
+
+[node name="DeliveryCase" type="CollisionPolygon2D" parent="Footprint"]
+polygon = PackedVector2Array(-78,27,-54,27,-54,35,-78,35)

@@ -22,6 +22,53 @@ def lane_centers(name, width):
     return (width/4,) if width >= MIN_TWO_LANE_WIDTH else (0,)
 
 
+CROSSINGS = [
+    ('HarborRoad',(337,750),True),('HarborRoad',(251,751),True),
+    ('MarketCross',(296,770),False),('Highway',(299,775),True),
+    ('Highway',(623,609),False),('RetailCross',(657,620),True),
+    ('CivicRoad',(690,648),True),('Highway',(918,300),False),
+    ('BeachStreet',(998,289),True),('StrandRoad',(1006.8,313),True),
+    ('BayGardens',(472,714),True),('LighthouseLane',(944,247),True),
+]
+# Level crossings surveyed between existing public sidewalks, clear of parking
+# bays, corner furniture and planted verges. True means the road runs east-west.
+SIDEWALK_CROSSINGS = [(road, point, horizontal) for road, horizontal, sites in [
+    ('Highway', True, [(171,775), (196.875,775), (317.5,775), (349.625,775),
+            (367,775), (428.125,775), (443.125,775), (559.875,700),
+            (583,700), (773,448), (824.875,448), (865,448),
+            (890,448), (945.375,226)]),
+    ('Highway', False, [(623,538.125), (623,574), (623,628), (623,656),
+            (623,689.375), (918,244.5), (918,262), (918,283.5),
+            (918,333.5), (918,394.25)]),
+    ('NorthGardens', False, [(680,469)]),
+    ('StrandRoad', True, [(926,313), (974,313), (1055.25,313)]),
+    ('HarborRoad', True, [(183.5,751), (231,760), (270.75,729)]),
+    ('HarborRoad', False, [(168,759.375), (359,758.625)]),
+    ('MarketCross', False, [(296,737), (296,809.125)]),
+    ('OrchardLane', True, [(320.375,811)]),
+    ('MarshRoad', True, [(547.5,664)]),
+    ('MarshRoad', False, [(558,610.625)]),
+    ('RetailCross', True, [(679,620), (720.5,620)]),
+    ('CivicRoad', True, [(642.375,648), (675.125,648), (705.625,648)]),
+    ('CivicMews', True, [(672.125,672)]),
+    ('BayTerrace', True, [(729.5,420), (767.5,420)]),
+    ('CapeRoad', False, [(857,392.5)]),
+    ('BeachStreet', True, [(1012.875,289)]),
+    ('LighthouseLane', True, [(1005.5,268)]),
+    ('SlipwayRow', True, [(180,818)]),
+    ('SaltmeadowRoad', True, [(320.375,837)]),
+    ('CitrusRoad', True, [(457.375,672)]),
+    ('SouthMarketStreet', True, [(676.875,708)]),
+    ('LibraryAvenue', True, [(649,577)]),
+    ('CollegeDrive', False, [(742,500.5)]),
+    ('LagoonRoad', True, [(868.125,485), (950.5,488)]),
+    ('RidgeRoad', False, [(831,318.125)]),
+    ('HeadlandRoad', True, [(883.375,197)]),
+    ('WindwardRoad', False, [(1080,223.5)]),
+    ('PalmBeachLane', True, [(1041.375,221)]),
+] for point in sites]
+
+
 # Streets terminate on the next centerline. District courts and quays supply their
 # own service aisles and share these mouths with the public network.
 STREETS = [
@@ -92,6 +139,19 @@ STRAND_SOUTH_APRON = [(967,379),(986,377),(1015,382),(1040,390),(1066,398),
                       (1063,402.8),(1055,407),(1048,410.5),(1041.5,416),
                       (1036.8,423.5),(1033.5,434),(1029.5,445),(1024,448),
                       (1017,437),(1018,418),(1002,407),(982,403),(968,394)]
+
+# Enter the existing bank below the bathing launch on its southwest tangent.
+# A sheltered bight opens into the long lagoon beach. At the far end the
+# sand turns south again, meeting the mangrove bank before its fishing pier.
+LAGOON_STRAND = [(1038,406),(1046,410.4),(1044.6,413),(1041.5,417.5),
+                 (1040.3,425),(1042.3,438),(1047.1,457),(1047.8,475),
+                 (1042.8,494),(1032.8,514),(1017.7,534.2),(995,547.6),
+                 (970,556.8),(946,561.2),(920,562.7),(893,564.0),
+                 (870,569.4),(847,577.6),(825,587.2),(805,599.1),
+                 (787,608.2),(768,614.2),(754,619.1),(746,625.5),
+                 (742.2,633.7),(741,638.5),(737,640),
+                 (736,586),(749,560),(775,534),(799,515),(829,507),
+                 (880,506),(923,501),(966,493),(994,478),(1015,452)]
 
 # Full street segments, including their corner returns, are the units for frontage,
 # lighting, planting and review. Adjacent segments read the same public-road geometry.
@@ -265,7 +325,8 @@ GREENS = [
     ('NurseryCourt','BayGardens',(480,714),1,'gravel',[
         ('Kumquat',-99,71),('Kumquat',-53,110),('Hibiscus',79,92),
         ('Hibiscus',116,97),('GardenHose',107,133),('TimberFlowerBox',-91,22),
-        ('PicnicTable',78,41),('GlobeLamp',-43,19)]),
+        ('PicnicTable',78,41),('GlobeLamp',-43,19),
+        ('TimberBollard',-22,12),('TimberBollard',22,12)]),
     ('CanalCommon','CanalLane',(560,677),1,'lawn',[
         ('SilkTree',98,110),('PicnicTable',72,49),('DrinkingFountain',-52,27),
         ('CrossBraceRail',-99,165), ('CrossBraceRail',-33,165), ('CrossBraceRail',33,165), ('CrossBraceRail',99,165),
@@ -276,10 +337,10 @@ GREENS = [
         ('TripleHoopRack',-42,128),('DualStreamBin',125,118)]),
     ('OrchardGreen','GroveLane',(803,472),1,'lawn',[
         ('LiveOak',-97,91),('Kumquat',80,118),('Kumquat',118,78),('PicnicTable',70,43),
-        ('ShortBench',-89,48),('PicketFence',-115,165),('PicketFence',-50,165),
+        ('ShortBench',-21,48),('PicketFence',-115,165),('PicketFence',-50,165),
         ('PicketFence',50,165),('PicketFence',115,165)]),
     ('BeachBusCourt','BeachStreet',(1022,289),1,'stone',[
-        ('BusStopFlag',-101,19),('PerforatedBench',-79,55),('CycleAFrame',87,36),
+        ('BusStopFlag',-101,19),('PerforatedBench',-79,55),('CycleAFrame',6,57),
         ('CoconutPalm',98,119),('StreetLitterBin',-119,59),('FootRinse',-64,131),
         ('LowSeaOats',103,69),('GooseneckLamp',49,20)]),
     ('CapePicnicGreen','LighthouseLane',(935,247),1,'lawn',[
@@ -295,7 +356,7 @@ PUBLIC_PARCELS = {
     'SlipwayStore': dict(road='SlipwayRow', gate=(168,818), side=-1, half=10, depth=13, floor='gravel',
         paths=[('concrete',2.5,[(0,-1),(0,9),(6,9)]), ('wood',2,[(-8,4),(-3,4),(-1,3)])],
         beds=[],
-        objects=[('EmptyBoatTrailer',-6,8),('EmptyBoatTrailer',-3.5,8),('TrailerWinch',-6,6),
+        objects=[('TrailerWinch',-6,6),
                  ('TrailerWinch',-3.5,6),('StackedCrabPots',-8,2),('StackedCrabPots',-6.4,2),
                  ('HandTruck',-4,2),('WeatheredPile',3,1),('WeatheredPile',8,1),
                  ('GooseneckLamp',2,4),('CoiledHawser',4,7),('FishCleaningTable',6,7),
@@ -401,7 +462,7 @@ BEACH_COURTS = {
                ('StreetLitterBin',975.8,368.35),('DrinkingFountain',971,371.3),
                ('CourtyardLamp',977.15,372.15)]),
     'SouthShellWalk': dict(
-        buildings=[('ShellGallery','Front',(1051.5,381))],
+        buildings=[],
         walks=[[(1054,386.4),(1051.2,386.4),(1051.2,382.25)],
                [(1054,386.4),(1055,384),(1055,377.8),(1051.4,377.8),(1051.4,379.5)]],
         decks=[(1048.65,378.3,1054.35,382.95)],
@@ -444,12 +505,12 @@ BEACH_COURTS = {
         decks=[],
         props=[('LifebuoyStand',1103.6,186.75),('RescueBoard',1101.2,186.9)]),
     'DuneCoffeeCourt': dict(
-        buildings=[('WalkupCoffee','Front',(1119.3,277.5)),
+        buildings=[('PalmPress','Front',(1119.3,277.5)),
                    ('BeachPicnicPavilion','Front',(1114.4,280.5))],
         walks=[[(1123.2,279.8),(1119.9,279.8),(1119.9,278.75)],
                [(1119.9,279.8),(1118.1,279.8),(1117.3,282.2),(1114.9,282.2),(1114.9,281.15)]],
         decks=[(1116.9,278.55,1121.8,280.25),(1112.8,281.15,1116.9,282.65)],
-        props=[('ChalkMenu',1122.4,278.75),('PicnicTable',1112.4,283.45),
+        props=[('ChalkMenu',1124.03,279.0),('PicnicTable',1112.4,283.45),
                ('DrinkingFountain',1117.9,281.95)]),
     'EastSwimCourt': dict(
         buildings=[('BeachBathhouse','Front',(1102.8,345.6))],
@@ -532,7 +593,7 @@ BEACH_POCKETS = {
     'RentalRigging': dict(
         pads=[('wood',(1083,334.15,1086.6,336.9))],
         walks=[[(1092.9,336),(1090,336),(1087.4,337.5),(1084.3,339.5)]],
-        props=[('EmptyBoatTrailer',1088,334.5),('CoiledHawser',1089.55,334.9),
+        props=[('CoiledHawser',1089.55,334.9),
                ('BeachGearWagon',1085.8,336.1),('PaddleboardRack',1083.6,336.3),
                ('TowelRail',1082.8,338),('CoiledHawser',1085.7,334.95)]),
     'BathingTerraceRefreshments': dict(
@@ -556,8 +617,48 @@ BEACH_POCKETS = {
     'PatrolService': dict(
         pads=[('gravel',(1084.05,372.8,1088.95,375))],
         walks=[[(1083,375.4),(1085.5,375.4),(1087.2,377.3)]],
-        props=[('BeachPatrolATV',1086.25,373.9),('BeachGearWagon',1088.3,374.3),
+        props=[('BeachGearWagon',1088.3,374.3),
                ('RescueBoard',1088.1,375.75),('DrinkCrates',1084.6,373.85)]),
+    'ShelterDuneWalk': dict(
+        walks=[[(1030.55,434.65),(1028.2,440),(1028.7,447.3),(1025,456),
+                (1020.5,463),(1019,469.5),(1014.5,475.8)]],
+        props=[('ShortBench',1026.7,448),('WindsweptShrub',1025.1,447),
+               ('LowSeaOats',1024,448.3),('SandstoneLedge',1018.7,463.1)]),
+    'LagoonSwimWatch': dict(
+        walks=[[(1014.5,475.8),(1017,483),(1016.5,491),(1010,499.6),
+                (1011,509),(1016.3,517.5),(1016.7,524.5),(1014,530.8),
+                (1012.8,534.8)]],
+        props=[('LifeguardChair',1018.8,526),('RescueFlag',1020.1,525.4),
+               ('RescueBoard',1019,527.1),('LifebuoyStand',1017.5,526.8),
+               ('FootRinse',1013.7,508.3),('TowelRail',1014.9,509.2)]),
+    'LagoonPalmPicnic': dict(
+        pads=[('wood',(941.4,536.4,948,540.7))],
+        walks=[[(936.2,511.5),(937.6,518.3),(935.4,525),(939,531.2),
+                (945.6,536.5),(945.6,540.7),(944.2,547.5),(938.7,554.3),
+                (938,558.8)]],
+        props=[('CoconutPalm',940.9,535.4),('PicnicTable',943.2,538.4),
+               ('PortableCooler',942.3,539.6),('ShortBench',947.2,537.25),
+               ('StreetLitterBin',947.45,540.1),('CoconutPalm',949.5,536.7),
+               ('BroadSaltScrub',939.9,536.9)]),
+    'LagoonPaddleBeach': dict(
+        walks=[[(884,516),(886.2,525.2),(884.6,535.4),(888.3,543.5),
+                (886.8,550.6),(887.9,556.4),(891,560.1),(891.06,562.6)]],
+        props=[('PaddleboardRack',888.1,559.7),('BeachGearWagon',885.8,558.7),
+               ('CoiledHawser',886.8,561),('LifebuoyStand',892.6,560.9)]),
+    'LagoonShoreCourt': dict(
+        walks=[[(842.1,520.2),(839.3,528.8),(841.1,537),(838.5,544.3),
+                (837.8,548.7),(838.8,554.6),(834.5,563),(835.2,570.5),
+                (832.8,578.7)]],
+        props=[('BeachActivityArea',844,549),('ShortBench',849,547.6),
+               ('PortableCooler',849.3,548.9),('TowelRail',849,550.1),
+               ('CoconutPalm',835.3,545.4),('CompactSaltScrub',834.2,546.5)]),
+    'SouthPointFishing': dict(
+        walks=[[(757,561.3),(762.6,568.2),(768,572.3),(772.3,580.6),
+                (778.5,585),(781.3,591.3),(785.5,596.3),(787.5,601.8),
+                (789.3,604.5)]],
+        props=[('SandstoneLedge',791.1,601),('WindsweptShrub',789.2,600.1),
+               ('FishingRodBucket',792.5,601.9),('FoldingPatioChair',791.5,602.4),
+               ('BaitBucket',792.8,602.8),('HalfDrySaltScrub',788.5,601.3)]),
 }
 
 # Native scrub grows in small colonies between the more intensively used areas.

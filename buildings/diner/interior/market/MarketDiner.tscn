@@ -1,0 +1,90 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://buildings/diner/interior/EggRyeInterior.tscn" id="parent"]
+[ext_resource type="Texture2D" path="res://buildings/diner/interior/market/ceiling_light.png" id="ceiling_light"]
+[ext_resource type="Texture2D" path="res://buildings/diner/interior/market/fitting_shadows.png" id="fitting_shadows"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/furniture/GlassCase.tscn" id="GlassCase"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/furniture/MagazineRack.tscn" id="MagazineRack"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/goods/Croissant.tscn" id="Croissant"]
+
+[node name="MarketDiner" instance=ExtResource("parent")]
+register_area = Rect2(133,124,116,40)
+cash_tier = 2
+customer_spot = Vector2(191,152)
+greetings = PackedStringArray("赶早市的，先来份早餐？")
+ceiling_lamps = PackedVector2Array(71,102,191,104,277,110,88,171,254,179)
+
+[node name="CeilingLight" parent="."]
+texture = ExtResource("ceiling_light")
+
+[node name="FittingShadows" parent="Room"]
+texture = ExtResource("fitting_shadows")
+
+[node name="LunchCounter" parent="Room"]
+position = Vector2(235, 122)
+
+[node name="CounterBase" parent="Room/Solids"]
+polygon = PackedVector2Array(145, 109, 325, 109, 325, 122, 145, 122)
+
+[node name="Stool1" parent="Room"]
+position = Vector2(171, 143)
+
+[node name="Stool1" parent="Room/Solids"]
+polygon = PackedVector2Array(165, 137, 177, 137, 177, 144, 165, 144)
+
+[node name="Stool2" parent="Room"]
+position = Vector2(213, 143)
+
+[node name="Stool2" parent="Room/Solids"]
+polygon = PackedVector2Array(207, 137, 219, 137, 219, 144, 207, 144)
+
+[node name="Stool3" parent="Room"]
+position = Vector2(255, 143)
+
+[node name="Stool3" parent="Room/Solids"]
+polygon = PackedVector2Array(249, 137, 261, 137, 261, 144, 249, 144)
+
+[node name="Stool4" parent="Room"]
+position = Vector2(299, 143)
+
+[node name="Stool4" parent="Room/Solids"]
+polygon = PackedVector2Array(293, 137, 305, 137, 305, 144, 293, 144)
+
+[node name="NorthBooth" parent="Room"]
+position = Vector2(67, 119)
+
+[node name="NorthBooth" parent="Room/Solids"]
+polygon = PackedVector2Array(26, 105, 108, 105, 108, 119, 26, 119)
+
+[node name="SouthBooth" parent="Room"]
+position = Vector2(67, 183)
+
+[node name="SouthBooth" parent="Room/Solids"]
+polygon = PackedVector2Array(26, 169, 108, 169, 108, 183, 26, 183)
+
+[node name="Clerk" parent="Room"]
+position = Vector2(180, 94)
+
+[node name="KitchenDoor" parent="Room"]
+position = Vector2(38, 78)
+
+[node name="FlatTopStand" parent="Room"]
+position = Vector2(239, 90)
+
+[node name="CoffeeStand" parent="Room"]
+position = Vector2(182, 86)
+
+[node name="KitchenClock" parent="Room"]
+position = Vector2(215, 52)
+
+[node name="PastryCase" parent="Room" instance=ExtResource("GlassCase")]
+position = Vector2(272, 192)
+
+[node name="MorningPaper" parent="Room" instance=ExtResource("MagazineRack")]
+position = Vector2(338, 160)
+
+[node name="BreadBasket" parent="Room/PastryCase/TrayLeft" instance=ExtResource("Croissant")]
+position = Vector2(0, 0)
+
+[node name="BreakfastRoll" parent="Room/PastryCase/TrayMiddle" instance=ExtResource("Croissant")]
+position = Vector2(0, 0)

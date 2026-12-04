@@ -31,7 +31,8 @@ def godot_color(rgb):
 
 def add_beacons(directory,name,bar,siren=None):
     y,z,width,second = bar
-    body = Image.open(directory/"rolling.png").convert("RGBA")
+    rolling = directory/"rolling.png"
+    body = Image.open(rolling if rolling.exists() else directory/"art"/"rolling.png").convert("RGBA")
     w,h=body.width//12,body.height//8
     masks=Image.new("RGBA",(w*2,h*8))
     for phase,palette in enumerate((RED,second)):
@@ -49,16 +50,20 @@ def add_beacons(directory,name,bar,siren=None):
                '[ext_resource type="Script" path="res://vehicles/beacon.gd" id="beacon_script"]\n'
                '[ext_resource type="PackedScene" path="res://street_props/nightlife/VenueLight.tscn" id="spill"]\n\n'
                '[sub_resource type="CanvasItemMaterial" id="beacon_material"]\nlight_mode = 1\n\n')
+    dispatch_setting = "siren_requires_dispatch = true\n" if siren else ""
     audio_node = ""
     if siren:
-        resources = f'[ext_resource type="AudioStream" path="res://vehicles/{directory.name}/{siren}" id="siren"]\n' + resources
+        siren_path = siren if siren.startswith("res://") else f"res://vehicles/{directory.name}/{siren}"
+        resources = f'[ext_resource type="AudioStream" path="{siren_path}" id="siren"]\n' + resources
         audio_node = ('\n[node name="Siren" type="AudioStreamPlayer2D" parent="Sprite/Beacon"]\n'
-                      'stream = ExtResource("siren")\nmax_distance = 720.0\n')
+                      'stream = ExtResource("siren")\nplayback_type = 1\nmax_distance = 1600.0\nattenuation = 1.6\n')
+    if '[sub_resource' in text[:at]:
+        at = text.index('[sub_resource')
     scene.write_text(text[:at]+resources+text[at:]+
                      '\n[node name="Beacon" type="Sprite2D" parent="Sprite" groups=["street_beacons"]]\nvisible = false\n'
                      'material = SubResource("beacon_material")\ntexture = ExtResource("beacons")\n'
                      'hframes = 2\nvframes = 8\nscript = ExtResource("beacon_script")\n'
-                     f'lamp_mount = Vector3({width*.29:g}, {y:g}, {z+3.7:g})\n'
+                     f'{dispatch_setting}lamp_mount = Vector3({width*.29:g}, {y:g}, {z+3.7:g})\n'
                      f'red_light = {godot_color(FLASH[RED][1])}\n'
                      f'second_light = {godot_color(FLASH[second][1])}\n'
                      f'red_energy = {FLASH[RED][2]}\nsecond_energy = {FLASH[second][2]}\n'

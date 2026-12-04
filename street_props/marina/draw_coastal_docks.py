@@ -157,6 +157,7 @@ def net_wharf():
         a.rect(x,-97,x+6,-85,'#786e59','#5d5e50')
     a.boards(1,GRAY,True,10,7)
     a.boards(0,WOOD,False,7,5)
+    a.img.crop(a.img.getbbox()).save(OUT / "NetWharf_BareDeck.png")
     for x in (-99,-50):
         a.oval(x-8,-98,x+8,-83,'#515755','#494b48')
         a.oval(x-4,-95,x+4,-87,'#827e6c','#3e4947')

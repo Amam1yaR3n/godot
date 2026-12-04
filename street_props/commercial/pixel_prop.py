@@ -98,7 +98,12 @@ class Prop:
             nodes.extend([f'[node name="Foot{i}" type="CollisionShape2D" parent="."]',
                           f'position = Vector2({x}, {y})',f'shape = SubResource("foot{i}")',''])
         kind = 'StaticBody2D' if feet else 'Node2D'
+        prop_group = {
+            "EmptyCycleDock": "available_cycle_docks", "DockWithBike": "occupied_cycle_docks",
+            "DeliveryScooterEast": "motor_scooters", "DeliveryScooterSouth": "motor_scooters",
+        }.get(name)
+        groups = f' groups=["{prop_group}"]' if prop_group else ''
         scene = ['[gd_scene format=3]','',*resources,'',*shapes,
-                 f'[node name="{name}" type="{kind}"]','texture_filter = 1',
+                 f'[node name="{name}" type="{kind}"{groups}]','texture_filter = 1',
                  f'z_index = {1 if ground else 2}','',*nodes]
         (HERE/f'{name}.tscn').write_text('\n'.join(scene))

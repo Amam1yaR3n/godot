@@ -1,0 +1,78 @@
+[gd_scene format=4]
+
+[ext_resource type="PackedScene" path="res://street_props/commercial/PickupCurbMark.tscn" id="CommercialDistricts_PickupCurbMark"]
+
+[ext_resource type="Texture2D" path="res://ground/surface_joins/concrete_concrete/edge.png" id="CommercialSurfaceJoins_concrete_concrete"]
+
+[ext_resource type="Texture2D" path="res://ground/surface_joins/grass_concrete/edge.png" id="CommercialSurfaceJoins_grass_concrete"]
+
+[ext_resource type="Shader" path="res://world/main_island/join_tint.gdshader" id="CommercialSurfaceJoins_tint"]
+
+[ext_resource type="PackedScene" path="res://vegetation/blue_fescue/BlueFescue.tscn" id="StreetScenery_BlueFescue"]
+
+[ext_resource type="PackedScene" path="res://vegetation/agapanthus/DoubleAgapanthus.tscn" id="StreetScenery_DoubleAgapanthus"]
+
+[ext_resource type="Texture2D" path="res://ground/surface_joins/gravel_concrete/edge.png" id="SurfaceJoins_gravel_concrete"]
+
+[sub_resource type="ShaderMaterial" id="CommercialSurfaceJoins_mat_concrete_promenade"]
+shader = ExtResource("CommercialSurfaceJoins_tint")
+shader_parameter/first_shift = Vector3(0.00000, 0.00000, 0.00000)
+shader_parameter/second_shift = Vector3(-0.01569, -0.02353, -0.01961)
+
+[sub_resource type="ShaderMaterial" id="CommercialSurfaceJoins_mat_grass_promenade"]
+shader = ExtResource("CommercialSurfaceJoins_tint")
+shader_parameter/first_shift = Vector3(0.00000, 0.00000, 0.00000)
+shader_parameter/second_shift = Vector3(-0.01569, -0.02353, -0.01961)
+
+[node name="Cell" type="Node"]
+
+[node name="Batch0" type="Node" parent="."]
+metadata/target = NodePath("Objects/StreetScenery/CollegeGardens")
+
+[node name="BlueFescue233" parent="Batch0" instance=ExtResource("StreetScenery_BlueFescue")]
+position = Vector2(-1305, 3141)
+metadata/placement_order = 24
+
+[node name="BlueFescue234" parent="Batch0" instance=ExtResource("StreetScenery_BlueFescue")]
+position = Vector2(-1305, 3182)
+metadata/placement_order = 25
+
+[node name="DoubleAgapanthus221" parent="Batch0" instance=ExtResource("StreetScenery_DoubleAgapanthus")]
+position = Vector2(-1305, 3305)
+metadata/placement_order = 26
+
+[node name="Batch1" type="Node" parent="."]
+metadata/target = NodePath("Objects/CommercialDistricts/HeadlandExchange")
+
+[node name="PickupCurbMark" parent="Batch1" instance=ExtResource("CommercialDistricts_PickupCurbMark")]
+position = Vector2(-1576, 3913)
+metadata/placement_order = 8
+
+[node name="Batch2" type="Node" parent="."]
+metadata/target = NodePath("City/StreetSurfaces/SurfaceJoins")
+
+[node name="gravel_concrete_-1_1" type="Polygon2D" parent="Batch2"]
+texture = ExtResource("SurfaceJoins_gravel_concrete")
+polygon = PackedVector2Array(-1725, 3416, -1725, 3400, -1755, 3416, -1755, 3400, -1654, 3146, -1670, 3130, -1654, 3350, -1670, 3366, -1502, 3350, -1486, 3366, -1502, 3146, -1486, 3130, -1654, 3146, -1670, 3130)
+uv = PackedVector2Array(0, 0, 0, 16, 30, 0, 30, 16, 0, 0, 0, 16, 217.731959, 0, 217.731959, 16, 384, 0, 384, 16, 601.731959, 0, 601.731959, 16, 768, 0, 768, 16)
+polygons = [PackedInt32Array(0, 2, 3), PackedInt32Array(0, 3, 1), PackedInt32Array(4, 6, 7), PackedInt32Array(4, 7, 5), PackedInt32Array(6, 8, 9), PackedInt32Array(6, 9, 7), PackedInt32Array(8, 10, 11), PackedInt32Array(8, 11, 9), PackedInt32Array(10, 12, 13), PackedInt32Array(10, 13, 11)]
+metadata/placement_order = 699
+
+[node name="Batch3" type="Node" parent="."]
+metadata/target = NodePath("City/CommercialPaving/SurfaceJoins")
+
+[node name="concrete_promenade_-1_1" type="Polygon2D" parent="Batch3"]
+texture = ExtResource("CommercialSurfaceJoins_concrete_concrete")
+material = SubResource("CommercialSurfaceJoins_mat_concrete_promenade")
+polygon = PackedVector2Array(-2032, 3910, -2016, 3910, -2032, 3879, -2016, 3879, -2032, 3847, -2016, 3847, -2032, 3815, -2016, 3815, -2032, 3810, -2016, 3810, -1504, 3810, -1520, 3810, -1504, 3815, -1520, 3815, -1504, 3847, -1520, 3847, -1504, 3879, -1520, 3879, -1504, 3910, -1520, 3910)
+uv = PackedVector2Array(0, 0, 0, 16, 31, 0, 31, 16, 63, 0, 63, 16, 95, 0, 95, 16, 100, 0, 100, 16, 0, 0, 0, 16, 5, 0, 5, 16, 37, 0, 37, 16, 69, 0, 69, 16, 100, 0, 100, 16)
+polygons = [PackedInt32Array(0, 2, 3), PackedInt32Array(0, 3, 1), PackedInt32Array(2, 4, 5), PackedInt32Array(2, 5, 3), PackedInt32Array(4, 6, 7), PackedInt32Array(4, 7, 5), PackedInt32Array(6, 8, 9), PackedInt32Array(6, 9, 7), PackedInt32Array(10, 12, 13), PackedInt32Array(10, 13, 11), PackedInt32Array(12, 14, 15), PackedInt32Array(12, 15, 13), PackedInt32Array(14, 16, 17), PackedInt32Array(14, 17, 15), PackedInt32Array(16, 18, 19), PackedInt32Array(16, 19, 17)]
+metadata/placement_order = 8
+
+[node name="grass_promenade_-1_1" type="Polygon2D" parent="Batch3"]
+texture = ExtResource("CommercialSurfaceJoins_grass_concrete")
+material = SubResource("CommercialSurfaceJoins_mat_grass_promenade")
+polygon = PackedVector2Array(-2032, 3810, -2016, 3810, -2032, 3775, -2016, 3791, -1992, 3775, -1992, 3791, -1960, 3775, -1960, 3791, -1928, 3775, -1928, 3791, -1896, 3775, -1896, 3791, -1864, 3775, -1864, 3791, -1832, 3775, -1832, 3791, -1800, 3775, -1800, 3791, -1768, 3775, -1768, 3791, -1736, 3775, -1736, 3791, -1704, 3775, -1704, 3791, -1672, 3775, -1672, 3791, -1640, 3775, -1640, 3791, -1608, 3775, -1608, 3791, -1576, 3775, -1576, 3791, -1544, 3775, -1544, 3791, -1504, 3775, -1520, 3791, -1504, 3810, -1520, 3810)
+uv = PackedVector2Array(0, 0, 0, 16, 27, 0, 27, 16, 59, 0, 59, 16, 91, 0, 91, 16, 123, 0, 123, 16, 155, 0, 155, 16, 187, 0, 187, 16, 219, 0, 219, 16, 251, 0, 251, 16, 283, 0, 283, 16, 315, 0, 315, 16, 347, 0, 347, 16, 379, 0, 379, 16, 411, 0, 411, 16, 443, 0, 443, 16, 475, 0, 475, 16, 507, 0, 507, 16, 539, 0, 539, 16, 566, 0, 566, 16)
+polygons = [PackedInt32Array(0, 2, 3), PackedInt32Array(0, 3, 1), PackedInt32Array(2, 4, 5), PackedInt32Array(2, 5, 3), PackedInt32Array(4, 6, 7), PackedInt32Array(4, 7, 5), PackedInt32Array(6, 8, 9), PackedInt32Array(6, 9, 7), PackedInt32Array(8, 10, 11), PackedInt32Array(8, 11, 9), PackedInt32Array(10, 12, 13), PackedInt32Array(10, 13, 11), PackedInt32Array(12, 14, 15), PackedInt32Array(12, 15, 13), PackedInt32Array(14, 16, 17), PackedInt32Array(14, 17, 15), PackedInt32Array(16, 18, 19), PackedInt32Array(16, 19, 17), PackedInt32Array(18, 20, 21), PackedInt32Array(18, 21, 19), PackedInt32Array(20, 22, 23), PackedInt32Array(20, 23, 21), PackedInt32Array(22, 24, 25), PackedInt32Array(22, 25, 23), PackedInt32Array(24, 26, 27), PackedInt32Array(24, 27, 25), PackedInt32Array(26, 28, 29), PackedInt32Array(26, 29, 27), PackedInt32Array(28, 30, 31), PackedInt32Array(28, 31, 29), PackedInt32Array(30, 32, 33), PackedInt32Array(30, 33, 31), PackedInt32Array(32, 34, 35), PackedInt32Array(32, 35, 33), PackedInt32Array(34, 36, 37), PackedInt32Array(34, 37, 35)]
+metadata/placement_order = 27

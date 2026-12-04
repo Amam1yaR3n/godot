@@ -1,0 +1,104 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://vehicles/VehicleChassis.tscn" id="chassis"]
+[ext_resource type="Script" path="res://vehicles/witch_broom/witch_broom.gd" id="flight"]
+[ext_resource type="Texture2D" path="res://vehicles/witch_broom/broom.png" id="birch"]
+[ext_resource type="Texture2D" path="res://vehicles/witch_broom/shadow.png" id="shadow"]
+[ext_resource type="Texture2D" path="res://vehicles/witch_broom/palette.png" id="palette"]
+[ext_resource type="PackedScene" path="res://characters/polo_man/PoloMan.tscn" id="rider"]
+[ext_resource type="Script" path="res://vehicles/witch_broom/broom_rider.gd" id="balance"]
+
+[ext_resource type="Shader" path="res://vehicles/chocobo/plumage.gdshader" id="ink"]
+
+[ext_resource type="PackedScene" path="res://vehicles/flying_nimbus/FlightWind.tscn" id="wind"]
+
+[sub_resource type="ShaderMaterial" id="body_ink"]
+shader = ExtResource("ink")
+shader_parameter/indices = ExtResource("birch")
+shader_parameter/palette = ExtResource("palette")
+
+[sub_resource type="ShaderMaterial" id="cover_ink"]
+shader = ExtResource("ink")
+shader_parameter/indices = ExtResource("birch")
+shader_parameter/palette = ExtResource("palette")
+shader_parameter/in_front_of_rider = true
+
+[node name="WitchBroom" groups=["saddle_vehicles"] instance=ExtResource("chassis")]
+script = ExtResource("flight")
+combustion_engine = false
+enclosed_doors = false
+single_headlamp = true
+flight_phases = 6
+atlas_columns = 12
+bank_levels = 1
+drive_speed = 385.0
+cruise_speed_ratio = 0.62
+acceleration = 880.0
+deceleration = 1010.0
+impact_mass = 0.22
+ground_outline = Array[Vector2]([Vector2(-34,-4),Vector2(-28,-8),Vector2(-14,-7),Vector2(23,-3),Vector2(28,0),Vector2(23,3),Vector2(-14,7),Vector2(-28,8),Vector2(-34,4)])
+body_extents = Array[Vector2]([Vector2(49,33),Vector2(42,49),Vector2(15,54),Vector2(43,47),Vector2(49,32),Vector2(42,40),Vector2(15,48),Vector2(43,41)])
+door_offsets = Array[Vector2]([Vector2(0,-16),Vector2(20,-14),Vector2(25,0),Vector2(20,14),Vector2(0,19),Vector2(-20,14),Vector2(-25,0),Vector2(-20,-14)])
+
+[node name="Sprite" parent="." index="1"]
+scale = Vector2(0.5,0.5)
+texture = ExtResource("birch")
+material = SubResource("body_ink")
+offset = Vector2(0,-33)
+region_enabled = true
+region_rect = Rect2(0,0,200,1232)
+hframes = 1
+vframes = 8
+frame = 2
+
+[node name="SunShadow" parent="Sprite" index="0"]
+texture = ExtResource("shadow")
+self_modulate = Color(0.270588,0.227451,0.243137,1)
+scale = Vector2(2,2)
+texture_filter = 2
+offset = Vector2(3,2)
+region_enabled = true
+region_rect = Rect2(0,0,104,520)
+directional_sheet = ExtResource("shadow")
+hframes = 1
+vframes = 8
+
+[node name="DriverView" type="Node2D" parent="Sprite"]
+visible = false
+script = ExtResource("balance")
+seat = Vector3(0,-4,40)
+driver_scale = 1.0
+
+[node name="Driver" parent="Sprite/DriverView" instance=ExtResource("rider")]
+scale = Vector2(1,1)
+z_index = 0
+collision_layer = 0
+collision_mask = 0
+seated_texture = null
+
+[node name="Feet" parent="Sprite/DriverView/Driver" index="0"]
+disabled = true
+
+[node name="SunShadow" parent="Sprite/DriverView/Driver" index="1"]
+visible = false
+
+[node name="ContactShadow" parent="Sprite/DriverView/Driver" index="2"]
+visible = false
+
+[node name="Foreground" type="Sprite2D" parent="Sprite/DriverView"]
+material = SubResource("cover_ink")
+texture = ExtResource("birch")
+offset = Vector2(0,-33)
+region_enabled = true
+region_rect = Rect2(0,0,200,1232)
+vframes = 8
+
+[node name="LeftHeadlight" parent="." index="2"]
+visible = false
+
+[node name="VisibilitySensor" type="VisibleOnScreenNotifier2D" parent="."]
+rect = Rect2(-62,-75,124,119)
+
+[node name="FlightWind" parent="." instance=ExtResource("wind")]
+
+[editable path="Sprite/DriverView/Driver"]

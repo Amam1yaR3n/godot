@@ -1,0 +1,36 @@
+[gd_scene format=4]
+
+[ext_resource type="PackedScene" path="res://vegetation/blue_fescue/BlueFescue.tscn" id="StreetScenery_BlueFescue"]
+
+[ext_resource type="Texture2D" path="res://ground/surface_joins/gravel_concrete/edge.png" id="SurfaceJoins_gravel_concrete"]
+
+[ext_resource type="Shader" path="res://world/main_island/join_tint.gdshader" id="SurfaceJoins_tint"]
+
+[sub_resource type="ShaderMaterial" id="SurfaceJoins_mat_gravel_stone"]
+shader = ExtResource("SurfaceJoins_tint")
+shader_parameter/first_shift = Vector3(0.00000, 0.00000, 0.00000)
+shader_parameter/second_shift = Vector3(0.02353, 0.01569, -0.00784)
+
+[node name="Cell" type="Node"]
+
+[node name="Batch0" type="Node" parent="."]
+metadata/target = NodePath("Objects/StreetScenery/CanalGardens")
+
+[node name="BlueFescue766" parent="Batch0" instance=ExtResource("StreetScenery_BlueFescue")]
+position = Vector2(-3549, 5255)
+metadata/placement_order = 106
+
+[node name="BlueFescue767" parent="Batch0" instance=ExtResource("StreetScenery_BlueFescue")]
+position = Vector2(-3718, 5552)
+metadata/placement_order = 116
+
+[node name="Batch1" type="Node" parent="."]
+metadata/target = NodePath("City/StreetSurfaces/SurfaceJoins")
+
+[node name="gravel_stone_-2_2" type="Polygon2D" parent="Batch1"]
+texture = ExtResource("SurfaceJoins_gravel_concrete")
+material = SubResource("SurfaceJoins_mat_gravel_stone")
+polygon = PackedVector2Array(-3342, 5158, -3326, 5158, -3342, 5142, -3326, 5126, -3393, 5142, -3409, 5126, -3393, 5158, -3409, 5158)
+uv = PackedVector2Array(0, 0, 0, 16, 24, 0, 24, 16, 91, 0, 91, 16, 115, 0, 115, 16)
+polygons = [PackedInt32Array(0, 2, 3), PackedInt32Array(0, 3, 1), PackedInt32Array(2, 4, 5), PackedInt32Array(2, 5, 3), PackedInt32Array(4, 6, 7), PackedInt32Array(4, 7, 5)]
+metadata/placement_order = 887

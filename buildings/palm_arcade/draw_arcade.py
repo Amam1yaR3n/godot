@@ -3,6 +3,8 @@ import sys
 sys.path.insert(0,str(Path(__file__).resolve().parents[2]/'art_tools'))
 from commercial_pixel import Building, Facade, draw_views, LIGHT, CREAM, TRIM, INK, SAND, CORAL, GOLD, FRAME, JADE
 
+import seam
+
 WEST=(-200,-89,-43,72)
 EAST=(43,-89,196,72)
 STAIR=(197,-60,219,78)
@@ -17,11 +19,17 @@ def wing(b,rect,east):
     if b.view=='Front':
         for i in range(2):
             start=6+i*(f.width//2)
-            f.window(start,start+42,8,45,3)
-            f.door(start+43,23,h=47)
+            clothing = not east and i==0
+            if clothing:
+                seam.display(f,start)
+            else:
+                f.window(start,start+42,8,45,3)
+                f.door(start+43,23,h=47)
             f.window(start,start+65,74,111,4)
             for z in (52,113): f.awning(start-1,start+66,z,CORAL if i==0 else GOLD)
             # Display pedestals and jewellery/garments give each window a tenant.
+            if clothing:
+                continue
             for j in range(2):
                 x=start+7+19*j
                 f.rect(x,10,x+9,13,SAND)
@@ -30,6 +38,9 @@ def wing(b,rect,east):
                 else: f.rect(x+1,14,x+8,21,GOLD,TRIM)
         b.box((l-1,front,r+1,front+10),60,65)
         b.rail((l,front+10),(r,front+10),65)
+        if not east:
+            seam.fascia(b,f)
+            b.instance("SeamEntrance","res://buildings/palm_arcade/entrance/SeamDoor.tscn",l+61,front+2)
     elif b.view=='Back':
         if east: f.door(12,21,h=46); f.window(50,128,18,40,4)
         else:
@@ -70,4 +81,6 @@ def draw(b: Building):
     b.instance('CourtPalm','res://vegetation/royal_palm/RoyalPalm.tscn',-28,-40)
 
 
-if __name__=='__main__': draw_views(__file__,'PalmArcade',draw)
+if __name__=='__main__':
+    seam.draw_leaf()
+    draw_views(__file__,'PalmArcade',draw)

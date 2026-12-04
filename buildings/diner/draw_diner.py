@@ -7,6 +7,7 @@ from PIL import Image, ImageDraw
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "art_tools"))
 from pixel_outline import ink_silhouette
+from mounted_sign import paint_sign
 
 
 OUT = Path(__file__).resolve().parent
@@ -127,11 +128,10 @@ def elevation(view,width):
         a=49
         panel(d,(a-2,9,a+27,63),IVORY,'#b49a84')
         panel(d,(a,11,a+25,61),DARK)
-        panel(d,(a+2,13,a+23,59),'#62877d',None)
-        panel(d,(a+4,15,a+21,45),TURQUOISE,DARK)
-        d.line((a+6,33,a+15,23),fill='#adccba',width=2)
-        panel(d,(a+20,35,a+23,44),CREAM,INK,1)
-        d.line((a+3,56,a+22,56),fill='#536f68')
+        panel(d,(a+2,13,a+23,59),'#4f6056',DARK)
+        panel(d,(a+3,35,a+22,39),'#a28e72',INK)
+        d.rectangle((a+6,32,a+9,34),fill='#f3dfb8')
+        d.line((a+1,61,a+24,61),fill=IVORY)
     elif view=='Back':
         for a in (78,111):
             panel(d,(a,12,a+16,34),CREAM,'#a99785',1)
@@ -140,11 +140,9 @@ def elevation(view,width):
                 d.line((a+3,y+2,a+13,y+2),fill='#dad5c2')
         a=151
         panel(d,(a,15,a+27,63),'#a8aba1',INK)
-        panel(d,(a+2,17,a+25,61),'#bbbdb2',None)
-        panel(d,(a+5,20,a+19,33),TURQUOISE,DARK,1)
-        d.line((a+9,29,a+14,24),fill='#bcd0bb')
-        d.line((a+22,39,a+22,45),fill=INK,width=2)
-        d.line((a+3,55,a+24,55),fill='#e6ddc9')
+        panel(d,(a+2,17,a+25,61),'#526254',DARK)
+        d.line((a+4,41,a+23,41),fill='#aa906f',width=2)
+        d.line((a+1,62,a+25,62),fill=IVORY)
         panel(d,(a+6,7,a+21,11),IVORY,INK,2)
         panel(d,(214,22,241,38),STEEL,INK,2)
         for y in (26,29,32):
@@ -184,6 +182,9 @@ def roof(v,d):
 
 
 FONT={
+    'G':['0111','1000','1011','1001','0111'],
+    '&':['0110','1010','0100','1011','0111'],
+    'Y':['1001','1001','0110','0010','0010'],
     'D':['1110','1001','1001','1001','1110'],
     'I':['111','010','010','010','111'],
     'N':['1001','1101','1111','1011','1001'],
@@ -192,41 +193,49 @@ FONT={
 }
 
 
-def sign(v,d):
+def sign(v,image):
+    front = View('Front')
+    mount = (-70, 32)
+    paint_sign(image, v.project(*mount), front.project(*mount), lambda d: draw_face(front,d))
+
+
+def draw_face(v,d):
     for a in (-95,-45):
         v.path(d,[(a,32,86),(a,32,102)],INK,3)
         v.path(d,[(a-1,32,86),(a-1,32,99)],'#d9cbb4')
-    pts=[v.project(x,y,z) for x in (-113,-27) for y in (30,35) for z in (96,119)]
+    pts=[v.project(x,y,z) for x in (-128,-12) for y in (30,35) for z in (96,132)]
     xs,ys=zip(*pts)
     a,t,r,b=min(xs),min(ys),max(xs),max(ys)
     panel(d,(a+1,t+1,r+1,b+1),'#987966',INK,3)
-    if v.name=='Side':
-        panel(d,(a,t,r,b),RED,INK,2)
-        d.line((a+1,t+2,a+1,b-3),fill=IVORY)
-        return
     panel(d,(a,t,r,b),IVORY,INK,4)
-    panel(d,(a+2,t+2,r-2,b-2),RED if v.name=='Front' else '#af7464',None,3)
-    if v.name=='Back':
-        for j in (a+17,r-17):
-            panel(d,(j,b-7,j+3,b+2),STEEL,INK,1)
-        return
+    panel(d,(a+2,t+2,r-2,b-2),RED,None,3)
     # Irregular white and off-center yolk remain legible at native scale.
-    cx,cy=a+15,(t+b)//2
+    cx,cy=a+14,(t+b)//2
     d.ellipse((cx-8,cy-4,cx+6,cy+5),fill='#945f50')
     d.ellipse((cx-8,cy-5,cx+5,cy+4),fill=IVORY)
     d.ellipse((cx-3,cy-6,cx+7,cy+2),fill=IVORY)
     d.ellipse((cx-3,cy-3,cx+3,cy+3),fill='#eab457')
     d.point((cx-1,cy-2),fill='#fff1b4')
-    cursor=a+27
-    for letter in 'DINER':
+    cursor=a+28
+    for letter in 'EGG&RYE':
+
         glyph=FONT[letter]
         for j,bits in enumerate(glyph):
             for i,bit in enumerate(bits):
                 if bit=='1':
                     x=cursor+i*2
-                    y=cy-5+j*2
+                    y=cy-10+j*2
                     d.rectangle((x,y,x+1,y+1),fill=IVORY)
         cursor+=len(glyph[0])*2+3
+    cursor=a+45
+    for letter in 'DINER':
+        for j,bits in enumerate(FONT[letter]):
+            for i,bit in enumerate(bits):
+                if bit=='1':
+                    d.point((cursor+i,cy+4+j),fill='#ffe4b8')
+        cursor+=len(FONT[letter][0])+2
+    for lo,hi in ((a+28,a+40),(a+76,r-8)):
+        d.line((lo,cy+6,hi,cy+6),fill='#eab457')
     for x in (a+4,r-4):
         d.point((x,t+5),fill='#efba99')
 
@@ -257,13 +266,12 @@ def structure(v,depths):
     d=ImageDraw.Draw(im)
     steps(v,d)
     if v.name=='Back':
-        sign(v,d)
         awning(v,d)
     facade(v,im,depths)
     roof(v,d)
     if v.name!='Back':
         awning(v,d)
-        sign(v,d)
+    sign(v,im)
     return im
 
 
@@ -282,6 +290,11 @@ def ground(v):
     v.deck(d,(-110,48,-42,138),0,'#d7c9b0')
     for y in (77,109):
         v.path(d,[(-109,y,0),(-43,y,0)],'#c7baa2')
+    if v.name=='Back':
+        for plan in ((-162,-69,-136,60),(-161,-75,-16,-47)):
+            v.deck(d,plan,0,'#cdbfa6','#ad9e87')
+        for x in range(-150,-18,23):
+            v.path(d,[(x,-74,0),(x,-49,0)],'#b9aa92')
     return floor
 
 
@@ -317,6 +330,12 @@ def build(name):
     path=f'res://buildings/diner/{name.lower()}.png'
     nodes=['[gd_scene format=3]','',f'[ext_resource type="Texture2D" path="{path}" id="atlas"]','',
            f'[node name="Diner{name}" type="Node2D"]','texture_filter = 1','y_sort_enabled = true','z_index = 2','']
+    if name in ('Front','Back'):
+        resource=f'res://buildings/diner/entrance/{name}Door.tscn'
+        nodes[4:4]=[f'[ext_resource type="PackedScene" path="{resource}" id="door"]','']
+        door_x=-76 if name=='Front' else 29
+        nodes.extend(['[node name="Entrance" parent="." instance=ExtResource("door")]',
+                      f'position = Vector2({door_x},30)',''])
     tiles=[]
     row=0
 
@@ -352,6 +371,32 @@ def build(name):
     (OUT/f'Diner{name}.tscn').write_text('\n'.join(nodes))
 
 
+def diner_door(side):
+    height = 48 if side=='Front' else 43
+    width = 22 if side=='Front' else 23
+    sheet=Image.new('RGBA',(30*7,65))
+    for frame in range(7):
+        leaf=Image.new('RGBA',(30,65))
+        pen=ImageDraw.Draw(leaf)
+        angle=pi*frame/14
+        def pt(x,y):
+            return 3+round(x*cos(angle)),12+y-round(x*.43*sin(angle))
+        def panel(l,t,r,b,tone,edge):
+            pen.polygon([pt(l,t),pt(r,t),pt(r,b),pt(l,b)],tone,edge)
+        panel(0,0,width,height,'#9caaa1',INK)
+        panel(2,2,width-2,height-4,'#77978b' if side=='Front' else '#b8b6a5',DARK)
+        bottom=height-13 if side=='Front' else 20
+        panel(3,3,width-3,bottom,TURQUOISE,DARK)
+        pen.line([pt(5,16),pt(12,6)],'#bcd0bb',2)
+        panel(3,height-10,width-3,height-5,'#a4aea3','#7f8980')
+        pen.line([pt(width-4,26),pt(width-4,33)],INK,3)
+        pen.line([pt(width-4,26),pt(width-4,32)],IVORY)
+        sheet.paste(leaf,(frame*30,0))
+    sheet.save(OUT/'entrance'/f'{side.lower()}_leaf.png')
+
+
 if __name__=='__main__':
+    for face in ('Front','Back'):
+        diner_door(face)
     for direction in ('Front','Back','Side'):
         build(direction)

@@ -43,9 +43,10 @@ var resting_body_material: Material:
 			body.material = value
 
 var interacting := false
+var exposed_mount: PhysicsBody2D
 var _ejection_left := 0.0
 var _ejection_car: PhysicsBody2D
-var _ejection_direction := Vector2.ZERO
+var _ejection_velocity := Vector2.ZERO
 
 var _stride_phase := 0.0
 var _seated := false
@@ -73,36 +74,44 @@ func _update_light_anchor() -> void:
 		receiver.set_shader_parameter("feet_world_y", global_position.y)
 
 
-func play_action_sound(stream: AudioStream) -> void:
+func play_action_sound(stream: AudioStream, gain_db := 0.0) -> void:
 	var sound := AudioStreamPlayer2D.new()
 	sound.stream = stream
+	sound.volume_db = gain_db
 	sound.max_distance = 340.0
 	add_child(sound)
 	sound.finished.connect(sound.queue_free)
 	sound.play()
 
 
-func eject_from_vehicle(car: PhysicsBody2D) -> void:
+func eject_from_vehicle(car: PhysicsBody2D, launch := Vector2.ZERO) -> void:
 	play_action_sound(preload("res://characters/sounds/vehicle_ejection.wav"))
 	_ejection_car = car
 	car.add_collision_exception_with(self)
-	_ejection_direction = car.global_position.direction_to(global_position)
+	_ejection_velocity = launch if not launch.is_zero_approx() else car.global_position.direction_to(global_position) * 125.0
 	_ejection_left = EJECTION_TIME
-	facing = preload("res://characters/melee_range.gd").facing(-_ejection_direction)
+	facing = preload("res://characters/melee_range.gd").facing(-_ejection_velocity)
 	advance_walk(0)
 	for hand: Hand in [Hand.LEFT, Hand.RIGHT]:
 		var raised := hands[hand].position + Vector2(-5 if hand == Hand.LEFT else 5, -14)
 		pose_hand(hand, raised, 0, false)
 
 
+func exposed_to_attack() -> bool:
+	return is_visible_in_tree() or (is_instance_valid(exposed_mount) and exposed_mount.is_visible_in_tree())
+
+
 func ejecting() -> bool:
 	return _ejection_left > 0
 
 
-func advance_ejection(delta: float) -> void:
+func advance_ejection(delta: float, bounds := Rect2()) -> void:
 	var step := minf(_ejection_left, delta)
 	var strength := _ejection_left / EJECTION_TIME
-	move_and_collide(_ejection_direction * 125.0 * strength * step)
+	var target := global_position + _ejection_velocity * strength * step
+	if bounds.has_area():
+		target = target.clamp(bounds.position, bounds.end)
+	move_and_collide(target - global_position)
 	_ejection_left -= step
 	body.position.y = -roundf(8.0 * sin(PI * _ejection_left / EJECTION_TIME)) / global_scale.y
 	if not ejecting():

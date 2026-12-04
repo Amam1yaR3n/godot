@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://street_props/traffic/vehicle_signal.gd" id="control"]
+[ext_resource type="Texture2D" path="res://street_props/traffic/curb_signal.png" id="art"]
+[ext_resource type="Texture2D" path="res://street_props/traffic/curb_signal_shadow.png" id="shadow"]
+
+[ext_resource type="Texture2D" path="res://street_props/traffic/curb_signal_emission.png" id="lens"]
+
+[sub_resource type="CanvasItemMaterial" id="lit"]
+light_mode = 1
+
+[sub_resource type="CircleShape2D" id="foot"]
+radius = 5
+
+[node name="CurbSignal" type="StaticBody2D"]
+texture_filter = 1
+script = ExtResource("control")
+
+[node name="Foot" type="CollisionShape2D" parent="."]
+shape = SubResource("foot")
+
+[node name="SunShadow" type="Sprite2D" parent="."]
+z_index = -1
+texture = ExtResource("shadow")
+centered = false
+offset = Vector2(-13,-63)
+
+[node name="Art" type="Sprite2D" parent="."]
+texture = ExtResource("art")
+hframes = 3
+centered = false
+offset = Vector2(-13,-63)
+
+[node name="Lens" type="Sprite2D" parent="Art"]
+material = SubResource("lit")
+texture = ExtResource("lens")
+hframes = 3
+centered = false
+offset = Vector2(-3, -55)

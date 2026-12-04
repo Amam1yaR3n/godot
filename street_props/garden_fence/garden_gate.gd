@@ -3,7 +3,7 @@ extends StaticBody2D
 
 @export var open := false:
 	set(value):
-		open = value
+		open = value or has_meta(&"structural_damage")
 		if is_node_ready():
 			_apply()
 

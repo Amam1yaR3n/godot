@@ -1,0 +1,57 @@
+[gd_scene format=4]
+
+[ext_resource type="PackedScene" path="res://vegetation/blue_fescue/BlueFescue.tscn" id="StreetScenery_BlueFescue"]
+
+[ext_resource type="PackedScene" path="res://vegetation/agapanthus/DoubleAgapanthus.tscn" id="StreetScenery_DoubleAgapanthus"]
+
+[ext_resource type="Texture2D" path="res://ground/surface_joins/gravel_concrete/edge.png" id="SurfaceJoins_gravel_concrete"]
+
+[ext_resource type="Texture2D" path="res://ground/surface_joins/soil_concrete/edge.png" id="SurfaceJoins_soil_concrete"]
+
+[ext_resource type="Shader" path="res://world/main_island/join_tint.gdshader" id="SurfaceJoins_tint"]
+
+[sub_resource type="ShaderMaterial" id="SurfaceJoins_mat_gravel_entrywalk"]
+shader = ExtResource("SurfaceJoins_tint")
+shader_parameter/first_shift = Vector3(0.00000, 0.00000, 0.00000)
+shader_parameter/second_shift = Vector3(-0.00392, -0.01176, -0.01176)
+
+[sub_resource type="ShaderMaterial" id="SurfaceJoins_mat_mulch_stone"]
+shader = ExtResource("SurfaceJoins_tint")
+shader_parameter/first_shift = Vector3(-0.12157, -0.10980, -0.09020)
+shader_parameter/second_shift = Vector3(0.02353, 0.01569, -0.00784)
+
+[node name="Cell" type="Node"]
+
+[node name="Batch0" type="Node" parent="."]
+metadata/target = NodePath("Objects/StreetScenery/LagoonRoad")
+
+[node name="BlueFescue493" parent="Batch0" instance=ExtResource("StreetScenery_BlueFescue")]
+position = Vector2(7594, 462)
+metadata/placement_order = 163
+
+[node name="DoubleAgapanthus489" parent="Batch0" instance=ExtResource("StreetScenery_DoubleAgapanthus")]
+position = Vector2(7594, 585)
+metadata/placement_order = 166
+
+[node name="DoubleAgapanthus490" parent="Batch0" instance=ExtResource("StreetScenery_DoubleAgapanthus")]
+position = Vector2(7594, 626)
+metadata/placement_order = 167
+
+[node name="Batch1" type="Node" parent="."]
+metadata/target = NodePath("City/StreetSurfaces/SurfaceJoins")
+
+[node name="gravel_entrywalk_3_0" type="Polygon2D" parent="Batch1"]
+texture = ExtResource("SurfaceJoins_gravel_concrete")
+material = SubResource("SurfaceJoins_mat_gravel_entrywalk")
+polygon = PackedVector2Array(7210, 298, 7226, 298, 7210, 278.079149, 7226, 278.079149, 7266, 42.628542, 7282, 42.628542, 7266, 6, 7282, 6, 7308, 6, 7292, 6, 7308, 43.088958, 7292, 43.088958, 7310, 279.203397, 7294, 279.203397, 7310, 298, 7294, 298, 7641, 60.521839, 7657, 60.521839, 7641, 49, 7657, 49, 7741, 49, 7725, 49, 7741, 68.069038, 7725, 68.069038)
+uv = PackedVector2Array(0, 0, 0, 16, 19.920851, 0, 19.920851, 16, 0, 0, 0, 16, 36.628542, 0, 36.628542, 16, 0, 0, 0, 16, 37.088958, 0, 37.088958, 16, 0, 0, 0, 16, 18.796603, 0, 18.796603, 16, 0, 0, 0, 16, 11.521839, 0, 11.521839, 16, 0, 0, 0, 16, 19.069038, 0, 19.069038, 16)
+polygons = [PackedInt32Array(0, 2, 3), PackedInt32Array(0, 3, 1), PackedInt32Array(4, 6, 7), PackedInt32Array(4, 7, 5), PackedInt32Array(8, 10, 11), PackedInt32Array(8, 11, 9), PackedInt32Array(12, 14, 15), PackedInt32Array(12, 15, 13), PackedInt32Array(16, 18, 19), PackedInt32Array(16, 19, 17), PackedInt32Array(20, 22, 23), PackedInt32Array(20, 23, 21)]
+metadata/placement_order = 790
+
+[node name="mulch_stone_3_0" type="Polygon2D" parent="Batch1"]
+texture = ExtResource("SurfaceJoins_soil_concrete")
+material = SubResource("SurfaceJoins_mat_mulch_stone")
+polygon = PackedVector2Array(7598.5, 539, 7614.5, 539, 7598.5, 463.582601, 7614.5, 460.417399, 7596.871741, 459.628259, 7609.128259, 447.371741, 7594.5, 458.651659, 7594.5, 441.348341, 7592.128259, 459.628259, 7579.871741, 447.371741, 7590.5, 463.582601, 7574.5, 460.417399, 7590.5, 539, 7574.5, 539)
+uv = PackedVector2Array(0, 0, 0, 16, 77, 0, 77, 16, 86.192388, 0, 86.192388, 16, 95.384776, 0, 95.384776, 16, 104.577164, 0, 104.577164, 16, 113.769553, 0, 113.769553, 16, 190.769553, 0, 190.769553, 16)
+polygons = [PackedInt32Array(0, 2, 3), PackedInt32Array(0, 3, 1), PackedInt32Array(2, 4, 5), PackedInt32Array(2, 5, 3), PackedInt32Array(4, 6, 7), PackedInt32Array(4, 7, 5), PackedInt32Array(6, 8, 9), PackedInt32Array(6, 9, 7), PackedInt32Array(8, 10, 11), PackedInt32Array(8, 11, 9), PackedInt32Array(10, 12, 13), PackedInt32Array(10, 13, 11)]
+metadata/placement_order = 1112

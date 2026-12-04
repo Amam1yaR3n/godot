@@ -5,6 +5,7 @@ import re
 import struct
 
 import numpy as np
+from PIL import Image, ImageDraw
 from shapely import (STRtree, box, get_parts, intersection, line_merge, make_valid,
                      points, unary_union)
 from shapely.geometry import LineString, MultiLineString, Polygon
@@ -20,6 +21,7 @@ NATIVE_EDGES = {'Ocean','Shelf','Shoal','Swash','DuneEdge','Shoulder','RoadEdge'
 BRIDGE_PARTS = {'Pier','PierShadow','Deck','DeckShadow','DeckJoint','Parapet','Cap'}
 NATIVE_EDGES.update(BRIDGE_PARTS, ('Southwest'+k for k in BRIDGE_PARTS))
 MATERIAL = {'Grass':'grass','Sand':'sand','WetSand':'wet_sand',
+            'sandmargin':'sand','sandtrail':'sand','DuneEdge':'sand',
             'walk':'entrywalk','yard':'entryyard','deck':'entrydeck',
             'curb':TRIM,'gutter':TRIM,'paint':TRIM,'parking':'parking'}
 BASE = {'grass':'grass','gravel':'gravel','soil':'soil','concrete':'concrete',
@@ -39,7 +41,7 @@ SCENE_POLYGON = re.compile(r'\[node name="([^"]+)" type="Polygon2D" parent="([^"
 CELL = 1024
 
 
-def polygon_layers(path):
+def polygon_layers(path, native_edges=NATIVE_EDGES):
     # Nodes are serialized phase by phase, but Godot draws the children of each
     # block together. Reassemble the hierarchy before resolving overlaps.
     text = path.read_text()
@@ -50,12 +52,12 @@ def polygon_layers(path):
         if not coords:
             continue
         raw = np.fromstring(coords[1],sep=',').reshape(-1,2)
-        mat = re.search(r'material = SubResource\("mat_([^"]+)"\)',props)
+        mat = re.search(r'material = (?:Sub|Ext)Resource\("mat_([^"]+)"\)',props)
         if path.name == 'MainIsland.tscn':
             base_name = re.sub(r'[\d_]+$','',name)
             if base_name == 'SandRelief':
                 continue  # Transparent wind marks on the original dry sand.
-            kind = TRIM if base_name in NATIVE_EDGES else MATERIAL[base_name]
+            kind = TRIM if base_name in native_edges else MATERIAL[base_name]
         elif mat:
             tag = mat[1]
             kind = MATERIAL.get(tag,tag)
@@ -64,8 +66,8 @@ def polygon_layers(path):
             if tag is None:
                 raise ValueError(f'Missing material on {path.name}/{parent}/{name}')
             kind = MATERIAL[tag[1]]
-        if kind in ('sandmargin','sandtrail','litter'):
-            continue  # Tinted sand and leaf decals do not need a constructed edge.
+        if kind == 'litter':
+            continue  # The transparent scattered leaves retain the floor below.
         parents.setdefault(parent,[]).append((kind,Polygon(raw)))
     phases = list(dict.fromkeys(p.split('/')[0] for p in parents))
     for phase in phases:
@@ -84,7 +86,7 @@ def polygon_parts(shape):
             yield from polygon_parts(child)
 
 
-def all_layers():
+def all_layers(native_edges=NATIVE_EDGES):
     layers = []
     def add(kind, shape, commercial=False):
         if kind not in BASE and kind!=TRIM:
@@ -92,7 +94,7 @@ def all_layers():
         for part in polygon_parts(make_valid(shape)):
             layers.append((kind,part,commercial))
     for file in ('MainIsland.tscn','FrontagePaving.tscn','StreetSurfaces.tscn'):
-        for kind,shape in polygon_layers(ROOT/file):
+        for kind,shape in polygon_layers(ROOT/file, native_edges):
             add(kind,shape)
     # Read the floor cells that Godot actually instantiates, including the
     # calculated boardwalk corners. Tile overlays (paint, drains, mats) retain
@@ -120,12 +122,20 @@ def all_layers():
 
 
 def pair_style(a,b):
+    timber = {'wood','boardwalk','entrydeck'}
     def rank(k):
-        return ORDER.index(BASE[k]),k
+        return ORDER.index(BASE[k]),k=='parking',k in timber,k
     a,b = sorted((a,b),key=rank)
     first,second = BASE[a],BASE[b]
-    if first == second:
-        first,second = {'concrete':('soil','concrete'),'grass':('grass','concrete')}.get(first,('gravel','soil'))
+    if b in timber and a in ('sand','wet_sand'):
+        first,second = 'sand','wood'
+    elif first == second == 'concrete':
+        if b=='parking':
+            second = 'parking'
+        elif b in timber and a not in timber:
+            second = 'wood'
+    elif first==second and first!='grass':
+        first,second = 'gravel','soil'
     return (a,b),f'{first}_{second}'
 
 
@@ -265,8 +275,62 @@ def rgb_delta(source,destination):
     return ', '.join(f'{(v-u)/255:.5f}' for u,v in zip(a,b))
 
 
+def write_footing_mask(footing, path):
+    tiles = {}
+    tile_ids = bytearray()
+    for y in range(0, footing.height, 32):
+        for x in range(0, footing.width, 32):
+            bits = footing.crop((x, y, x + 32, y + 32)).tobytes()
+            index = tiles.setdefault(bits, len(tiles))
+            tile_ids.extend(struct.pack("<H", index))
+
+    def packed(data):
+        return 'PackedByteArray("' + base64.b64encode(data).decode("ascii") + '")'
+
+    path.write_text('\n'.join([
+        '[gd_resource type="Resource" format=4]', '',
+        '[ext_resource type="Script" path="res://world/main_island/footing_mask.gd" id="mask"]', '',
+        '[resource]', 'script = ExtResource("mask")',
+        f'size = Vector2i({footing.width}, {footing.height})',
+        f'tile_ids = {packed(tile_ids)}', f'tiles = {packed(b"".join(tiles))}', ''
+    ]))
+
+
+def write_footing(layers, filename, materials, cell_size=4):
+    # The ocean bounds also define the playable world's coordinate system.
+    x0, y0, x1, y1 = layers[0][1].bounds
+    size = (round((x1 - x0) / cell_size), round((y1 - y0) / cell_size))
+    footing = Image.new('1', size)
+    pen = ImageDraw.Draw(footing)
+
+    def ring_pixels(ring):
+        return [((x - x0) / cell_size, (y - y0) / cell_size) for x, y in ring.coords]
+
+    for material, shape, _ in layers:
+        covered = material in materials
+        if shape.interiors:
+            # A boardwalk can surround a patch of lawn. Paint only the deck.
+            stencil = Image.new('1', size)
+            draw = ImageDraw.Draw(stencil)
+            draw.polygon(ring_pixels(shape.exterior), fill=1)
+            for hole in shape.interiors:
+                draw.polygon(ring_pixels(hole), fill=0)
+            footing.paste(int(covered), (0, 0, *size), stencil)
+        else:
+            pen.polygon(ring_pixels(shape.exterior), fill=int(covered))
+    footing.save(ROOT / filename, optimize=True)
+    write_footing_mask(footing, (ROOT / filename).with_suffix(".tres"))
+
+
 def build_joins():
-    segments = interfaces(all_layers())
+    layers = all_layers()
+    write_footing(layers, 'grass_footing.png', {k for k in BASE if BASE[k] == 'grass'})
+    # The narrow dune fringe has sand underfoot, but retains its own visual seam.
+    footing_layers = all_layers(NATIVE_EDGES - {'DuneEdge'})
+    write_footing(footing_layers, 'sand_footing.png', {'sand', 'wet_sand'})
+    write_footing(footing_layers, 'soft_footing.png',
+                  {k for k, base in BASE.items() if base in {'grass', 'soil', 'gravel'}}, cell_size=8)
+    segments = interfaces(layers)
     for commercial in (False,True):
         write_edges(segments,commercial)
     from build_chunks import bake as bake_chunks

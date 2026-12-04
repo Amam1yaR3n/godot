@@ -5,15 +5,17 @@ const OfficerScene := preload("res://characters/police/lean/LeanOfficer.tscn")
 const PLAYER := preload("res://characters/polo_man/seated.png")
 const GLASS := [Color("#718894"), Color("#8ba3af"), Color("#a4b9bd")]
 const VIEWS := [2, 0, 0, 0, 2, 1, 1, 1]
-static var _player_texture: Texture2D
+@export var seat_chin := Vector3(7, 6, 15.5)
+static var _player_textures: Dictionary[String, Texture2D] = {}
 var officer: Officer
 var passenger: Officer
+var _passenger_shot: AudioStreamPlayer2D
 
 
-func assign_officer(driver_seed: int, passenger_seat := false) -> void:
+func assign_officer(driver_seed: int, passenger_seat := false, stars := 0) -> void:
 	var recruit := OfficerScene.instantiate()
 	recruit.appearance_seed = driver_seed
-	recruit.prepare_appearance()
+	recruit.prepare_appearance(stars)
 	seat_officer(recruit, passenger_seat)
 
 
@@ -42,6 +44,23 @@ func release_officer(passenger_seat := false) -> Officer:
 	return departing
 
 
+func passenger_window(car: VehicleChassis) -> Vector2:
+	var offset := car.door_offset() - 2.0 * car.door_offsets[car.heading]
+	return car.to_global(offset + Vector2.UP * seat_chin.z * 0.8)
+
+
+func play_passenger_shot(loadout: Officer.Weapons, at: Vector2) -> void:
+	if not _passenger_shot:
+		_passenger_shot = AudioStreamPlayer2D.new()
+		_passenger_shot.volume_db = -11.0
+		_passenger_shot.max_distance = 900.0
+		add_child(_passenger_shot)
+	_passenger_shot.global_position = at
+	_passenger_shot.stream = Officer.Weapons.SOUND[loadout.gun]
+	_passenger_shot.pitch_scale = 0.72 if loadout.gun == Officer.Guns.SNIPER else 1.0
+	_passenger_shot.play()
+
+
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
 		if is_instance_valid(officer):
@@ -60,17 +79,27 @@ func roll(_phase: int, _steering := 0) -> void:
 	pass
 
 
+func wear_armor(model: String) -> void:
+	if not officer and not passenger:
+		texture = _player_view() if model.is_empty() else _seated_view(load("res://characters/armor/%s/seated.png" % model))
+
+
 func _player_view() -> Texture2D:
-	if _player_texture == null:
-		var seated := PLAYER.get_image()
-		var poses: Array[Image] = []
-		for row in 3:
-			# Match the officer card's centreline (24) and chin (22).
-			var pose := seated.get_region(Rect2i(row * 80 + 8, 2, 64, 72))
-			pose.resize(48, 54, Image.INTERPOLATE_NEAREST)
-			poses.append(pose)
-		_player_texture = _window_portraits(poses)
-	return _player_texture
+	var shell_path: String = get_parent().texture.resource_path
+	if not _player_textures.has(shell_path):
+		_player_textures[shell_path] = _seated_view(PLAYER)
+	return _player_textures[shell_path]
+
+
+func _seated_view(sheet: Texture2D) -> Texture2D:
+	var seated := sheet.get_image()
+	var poses: Array[Image] = []
+	for row in 3:
+		# Match the officer card's centreline (24) and chin (22).
+		var pose := seated.get_region(Rect2i(row * 80 + 8, 2, 64, 72))
+		pose.resize(48, 54, Image.INTERPOLATE_NEAREST)
+		poses.append(pose)
+	return _window_portraits(poses)
 
 
 func _officer_poses(parts: Image) -> Array[Image]:
@@ -89,7 +118,7 @@ func _officer_poses(parts: Image) -> Array[Image]:
 func _window_portraits(poses: Array[Image]) -> ImageTexture:
 	var car: Sprite2D = get_parent()
 	var shell := car.texture.get_image()
-	var size := shell.get_size() / Vector2i(car.hframes, car.vframes)
+	var size := Vector2i(car.get_rect().size)
 	var sheet := Image.create_empty(size.x, size.y * 8, false, Image.FORMAT_RGBA8)
 	for heading in 8:
 		var seated := poses[VIEWS[heading]]
@@ -97,8 +126,8 @@ func _window_portraits(poses: Array[Image]) -> ImageTexture:
 			seated = seated.duplicate()
 			seated.flip_x()
 		# Left front seat. Register the chin to the same point for every build.
-		var ground := Vector2(7, 6).rotated((heading - 2) * PI / 4)
-		var chin := Vector2(ground.x, ground.y * 0.6 - 15.5 * 0.8)
+		var ground := Vector2(seat_chin.x, seat_chin.y).rotated((heading - 2) * PI / 4)
+		var chin := Vector2(ground.x, ground.y * 0.6 - seat_chin.z * 0.8)
 		var at := size / 2 + Vector2i((2 * chin).round()) - Vector2i(24,22)
 		for pixel_y in seated.get_height():
 			for pixel_x in seated.get_width():

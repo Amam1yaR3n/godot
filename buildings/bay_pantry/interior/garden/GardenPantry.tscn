@@ -1,0 +1,103 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://buildings/bay_pantry/interior/BayPantryInterior.tscn" id="parent"]
+[ext_resource type="Texture2D" path="res://buildings/bay_pantry/interior/garden/ceiling_light.png" id="ceiling_light"]
+[ext_resource type="Texture2D" path="res://buildings/bay_pantry/interior/garden/fitting_shadows.png" id="fitting_shadows"]
+[ext_resource type="Texture2D" path="res://buildings/bay_pantry/interior/garden/room.png" id="shell"]
+[ext_resource type="Texture2D" path="res://buildings/fresh_supermarket/interior/flower_bucket.png" id="flowers"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/walls/FloorPlant.tscn" id="FloorPlant"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/furniture/PostcardRack.tscn" id="PostcardRack"]
+
+[node name="GardenPantry" instance=ExtResource("parent")]
+exit_point = Vector2(121,231)
+register_area = Rect2(249,148,100,35)
+customer_spot = Vector2(294,166)
+greetings = PackedStringArray("今天的花放在窗边了。")
+ceiling_lamps = PackedVector2Array(65,128,148,99,237,102,314,127,130,183,259,187)
+
+[node name="CeilingLight" parent="."]
+texture = ExtResource("ceiling_light")
+
+[node name="FittingShadows" parent="Room"]
+texture = ExtResource("fitting_shadows")
+
+[node name="Shell" parent="Room"]
+texture = ExtResource("shell")
+
+[node name="Till" parent="Room"]
+position = Vector2(324, 146)
+
+[node name="PackCounter" parent="Room"]
+position = Vector2(277, 146)
+
+[node name="Clerk" parent="Room"]
+position = Vector2(308, 114)
+
+[node name="StockDoor" parent="Room"]
+position = Vector2(351, 80)
+
+[node name="WallClock" parent="Room"]
+position = Vector2(293, 54)
+
+[node name="ShopBoard" parent="Room"]
+position = Vector2(248, 62)
+
+[node name="PantryShelf" parent="Room"]
+position = Vector2(150, 110)
+
+[node name="BreadShelf" parent="Room"]
+position = Vector2(244, 106)
+
+[node name="SoapTable" parent="Room"]
+position = Vector2(269, 186)
+
+[node name="LinenTable" parent="Room"]
+position = Vector2(202, 185)
+
+[node name="StreetWindow" parent="Room"]
+position = Vector2(170, 225)
+
+[node name="Baskets" parent="Room"]
+position = Vector2(151, 200)
+
+[node name="Player" parent="Room"]
+position = Vector2(121, 205)
+
+[node name="BackWall" parent="Room/Solids"]
+polygon = PackedVector2Array(48, 19, 380, 19, 380, 76, 48, 76)
+
+[node name="LeftWall" parent="Room/Solids"]
+polygon = PackedVector2Array(14, 58, 55, 18, 76, 25, 76, 119, 54, 123, 18, 149, 14, 149)
+
+[node name="RightWall" parent="Room/Solids"]
+polygon = PackedVector2Array(376, 20, 382, 20, 382, 196, 348, 235, 342, 229, 375, 191)
+
+[node name="FrontLeft" parent="Room/Solids"]
+polygon = PackedVector2Array(13, 145, 19, 145, 19, 194, 54, 226, 95, 226, 95, 237, 51, 237, 13, 200)
+
+[node name="FrontRight" parent="Room/Solids"]
+polygon = PackedVector2Array(147, 226, 346, 226, 346, 238, 147, 238)
+
+[node name="DoorSill" parent="Room/Solids"]
+polygon = PackedVector2Array(95, 238, 148, 238, 148, 245, 95, 245)
+
+[node name="WindowBase" parent="Room/Solids"]
+polygon = PackedVector2Array(170, 215, 298, 215, 298, 226, 170, 226)
+
+[node name="WindowFlowers" parent="Room" type="Sprite2D"]
+position = Vector2(48, 160)
+texture = ExtResource("flowers")
+centered = false
+offset = Vector2(-13, -29)
+
+[node name="WindowFlowers" parent="Room/Solids" type="CollisionPolygon2D"]
+polygon = PackedVector2Array(39, 151, 57, 151, 57, 160, 39, 160)
+
+[node name="WindowPalm" parent="Room" instance=ExtResource("FloorPlant")]
+position = Vector2(77, 143)
+
+[node name="GardenCards" parent="Room" instance=ExtResource("PostcardRack")]
+position = Vector2(70, 190)
+
+[node name="SecurityCamera" parent="Room"]
+position = Vector2(208, 48)

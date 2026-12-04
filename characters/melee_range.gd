@@ -2,6 +2,7 @@ extends RefCounted
 
 const DIRECTIONS := [Vector2.DOWN, Vector2.UP, Vector2.RIGHT, Vector2.LEFT]
 const DAMAGE := [14, 17, 23]
+const MAX_REACH := 32.0
 
 
 static func facing(delta: Vector2) -> CharacterRig.Facing:
@@ -19,16 +20,25 @@ static func walking_facing(direction: Vector2, current: CharacterRig.Facing) -> 
 	return CharacterRig.Facing.BACK if direction.y < 0 else CharacterRig.Facing.FRONT
 
 
-# Feet are the common ground-plane anchor, including on tall and short sprites.
-static func distance_to_target(source: CharacterRig, target: CharacterRig) -> float:
-	var offset := target.global_position - source.global_position
+static func target_position(target: PhysicsBody2D) -> Vector2:
+	var mount := target as VehicleChassis
+	if target is CharacterRig:
+		mount = target.exposed_mount as VehicleChassis
+	return mount.rider_ground_position() if mount else target.global_position
+
+
+static func distance_to_target(source: CharacterRig, target: PhysicsBody2D) -> float:
+	var contact := target_position(target)
+	var offset := contact - source.global_position
 	offset.y /= 0.78
 	var forward: Vector2 = DIRECTIONS[source.facing]
 	var depth := offset.dot(forward)
-	if depth < 0 or depth > 30 or absf(offset.cross(forward)) > 15 or offset.length() > 32:
+	if depth < 0 or depth > 30 or absf(offset.cross(forward)) > 15 or offset.length() > MAX_REACH:
 		return INF
-	var ray := PhysicsRayQueryParameters2D.create(source.global_position, target.global_position, 1,
-			[source.get_rid(), target.get_rid()])
+	var excluded: Array[RID] = [source.get_rid(), target.get_rid()]
+	if target is CharacterRig and target.exposed_mount:
+		excluded.append(target.exposed_mount.get_rid())
+	var ray := PhysicsRayQueryParameters2D.create(source.global_position, contact, 1, excluded)
 	if not source.get_world_2d().direct_space_state.intersect_ray(ray).is_empty():
 		return INF
 	return offset.length()

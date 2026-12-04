@@ -8,11 +8,12 @@ from PIL import Image, ImageDraw
 OUT = Path(__file__).resolve().parent
 sys.path.insert(0, str(OUT.parents[1] / "art_tools"))
 from pixel_outline import ink_silhouette
+from mounted_sign import draw_mounted_sign
 
 SIZE = (225, 210)
 ORIGIN = (112, 127)
 WALL = (-58,-28,58,26)
-RACK = (-54,46,-4,55)
+RACK = (-54,46,-4,52)
 INK, DARK, GLASS = "#65645a", "#49645f", "#708e89"
 PALE, SEA, CREAM, CORAL = "#b7c9b8", "#8daa98", "#efe1c1", "#ce836a"
 SIDING, LAP, GOLD = "#b7b2bf", "#9893a4", "#c79d67"
@@ -157,7 +158,10 @@ class BikeRental:
         return [(x+r*cos(i*tau/64),y,z+r*sin(i*tau/64)) for i in range(65)]
 
     def sign(self):
-        self.layer("WheelSign",(12,29,50,32))
+        draw_mounted_sign(self, "WheelSign", (12, 29, 50, 32), (31, 31),
+                          BikeRental._paint_sign)
+
+    def _paint_sign(self):
         for x in (23,39):
             self.box((x-1,29,x+1,32),56,73,GOLD,"#937c5e")
         ring=self.rim(31,31,84,17)
@@ -166,39 +170,22 @@ class BikeRental:
         self.line(ring,"#806c50",3)
         self.line(ring,GOLD)
         self.box((12,29,50,33),78,90,"#87a598",DARK)
-        if self.view=="Front":
-            cx,cy=self.project(31,33,84)
-            glyphs=("110/101/110/101/110","111/010/010/010/111","101/110/100/110/101",
-                    "111/100/110/100/111","111/100/111/001/111")
-            for n,glyph in enumerate(glyphs):
-                for j,row in enumerate(glyph.split("/")):
-                    for i,c in enumerate(row):
-                        if c=="1":
-                            self.pen.point((cx-9+4*n+i,cy-2+j),CREAM)
+        cx,cy=self.project(31,33,84)
+        glyphs=("110/101/110/101/110","111/010/010/010/111","101/110/100/110/101",
+                "111/100/110/100/111","111/100/111/001/111")
+        for n,glyph in enumerate(glyphs):
+            for j,row in enumerate(glyph.split("/")):
+                for i,c in enumerate(row):
+                    if c=="1":
+                        self.pen.point((cx-9+4*n+i,cy-2+j),CREAM)
 
-    def display_bike(self):
-        self.layer("CruiserAndStand",RACK)
+    def bike_stand(self):
+        self.layer("BikeStand",RACK)
         self.box((-54,46,-4,52),1,2,"#ada99a","#827f75")
         for x in (-51,-40,-29):
             hoop=[(x,48,2),(x,48,13),(x+2,48,16),(x+5,48,16),(x+7,48,13),(x+7,48,2)]
             self.line(hoop,INK,3)
             self.line(hoop,"#c6c8b7")
-        # Left wheel leads. The basket, swept bars and offset hubs also read end-on.
-        for x,y in [(-16,51),(-43,54)]:
-            ring=self.rim(x,y,11,9)
-            for i in (0,10,21,32,42,53):
-                self.line([(x,y,11),ring[i]],"#a9a99a")
-            self.line(ring,"#625e58",3)
-            self.line(ring,CREAM)
-        frame=[(-43,54,11),(-39,54,23),(-34,53,15),(-29,52,12),(-23,52,22),
-               (-16,51,11),(-29,52,12)]
-        self.line(frame,"#985e50",3)
-        self.line(frame,CORAL)
-        self.line([(-23,52,21),(-22,52,26)],INK,2)
-        self.line([(-26,52,26),(-18,52,26)],"#84684f",3)
-        self.line([(-39,54,22),(-40,54,28),(-38,58,30),(-35,59,30)],DARK,2)
-        self.box((-49,51,-42,57),21,27,"#d6b580","#ba965f")
-        self.line([(-49,57,25),(-42,57,25)],"#e4c698")
         self.solids.append(("BikeRack",RACK))
 
     def save(self):
@@ -241,5 +228,5 @@ if __name__ == "__main__":
         shop.shop()
         shop.awning()
         shop.sign()
-        shop.display_bike()
+        shop.bike_stand()
         shop.save()

@@ -1,0 +1,76 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://buildings/red_roost/interior/RedRoostInterior.tscn" id="parent"]
+[ext_resource type="Texture2D" path="res://buildings/red_roost/interior/boardwalk/ceiling_light.png" id="ceiling_light"]
+[ext_resource type="Texture2D" path="res://buildings/red_roost/interior/boardwalk/fitting_shadows.png" id="fitting_shadows"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/furniture/BaseCabinet.tscn" id="BaseCabinet"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/counter/OpenBag.tscn" id="OpenBag"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/goods/RolledPaperBag.tscn" id="RolledPaperBag"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/walls/PrintWave.tscn" id="PrintWave"]
+
+[node name="BoardwalkRoost" instance=ExtResource("parent")]
+register_area = Rect2(175,140,77,32)
+cash_tier = 2
+customer_spot = Vector2(205,155)
+greetings = PackedStringArray("外带的炸鸡在窗边取。")
+ceiling_lamps = PackedVector2Array(74,109,187,112,319,114,263,189,110,192)
+
+[node name="CeilingLight" parent="."]
+texture = ExtResource("ceiling_light")
+
+[node name="FittingShadows" parent="Room"]
+texture = ExtResource("fitting_shadows")
+
+[node name="ServiceLine" parent="Room"]
+position = Vector2(131, 139)
+
+[node name="CounterFeet" parent="Room/Solids"]
+polygon = PackedVector2Array(132, 127, 370, 127, 370, 139, 132, 139)
+
+[node name="StaffDoor" parent="Room"]
+position = Vector2(357, 77)
+
+[node name="PackingCabinet" parent="Room"]
+position = Vector2(300, 99)
+
+[node name="Clock" parent="Room"]
+position = Vector2(48, 47)
+
+[node name="MenuBoard" parent="Room"]
+position = Vector2(103, 51)
+
+[node name="TwinFryer" parent="Room"]
+position = Vector2(195, 52)
+
+[node name="Clerk" parent="Room"]
+position = Vector2(213, 103)
+
+[node name="NorthSeat" parent="Room"]
+position = Vector2(70, 97)
+
+[node name="NorthTable" parent="Room"]
+position = Vector2(70, 124)
+
+[node name="WindowSeat" parent="Room"]
+position = Vector2(152, 183)
+
+[node name="WindowTable" parent="Room"]
+position = Vector2(152, 209)
+
+[node name="TrayReturn" parent="Room"]
+position = Vector2(337, 204)
+
+[node name="PickupShelf" parent="Room" instance=ExtResource("BaseCabinet")]
+position = Vector2(262, 207)
+
+[node name="BaggedOrders" parent="Room/PickupShelf/Top" instance=ExtResource("OpenBag")]
+position = Vector2(7, 0)
+
+[node name="SmallBag" parent="Room/PickupShelf/Top" instance=ExtResource("RolledPaperBag")]
+position = Vector2(-11, 0)
+
+[node name="BeachScene" parent="Room" instance=ExtResource("PrintWave")]
+position = Vector2(276, 58)
+
+[node name="Camera" parent="Room"]
+position = Vector2(252, 39)

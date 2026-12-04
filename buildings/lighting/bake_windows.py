@@ -2,6 +2,7 @@
 import json
 import re
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import numpy as np
 from PIL import Image, ImageEnhance, ImageFilter, ImageOps
@@ -17,7 +18,7 @@ SHARED = "789791 668783 789a90 738f89 81a095"
 GLASS = {
     "auto_repair": "789d9d", "bait_charter_shack": "506363 405353",
     "bay_aquarium": "759da0 6f9299", "bay_exchange": "5f817d 70928a 587974",
-    "beach_bathhouse": "648782", "beach_snack_kiosk": "485a50",
+    "bay_pantry": "78978c", "beach_bathhouse": "648782", "beach_snack_kiosk": "485a50",
     "bike_rental": "708e89", "boat_repair_shed": "638385",
     "business_hotel": "718b9c", "canal_stilt_house": "527779",
     "canal_villa": "618581", "carport_bungalow": "658481", "city_bank": "8398a7",
@@ -30,6 +31,13 @@ GLASS = {
     "diner": "698e87 62877d 5b7971 79998c", "dock_fish_market": "59797a",
     "ferry_terminal": "98a8a3", "fire_rescue_station": "658482",
     "fresh_supermarket": "8f9a8b", "gas_station": "709995",
+    "reworn": "88998a",
+    "dayshift": "7b8a7f",
+    "marlin_liquors": "647c79",
+    "palm_rx": "607874",
+    "palm_press": "81978a",
+    "red_roost": "80948d",
+    "gull_burger": "758b88",
     "harbor_ice_plant": "506e70 ebca91", "hardware_flats": "5e7777 aa9275",
     "ibis_club": "637d78 77918c", "island_bus_station": "698780",
     "island_post_office": "708e89", "kayak_rental": "506969 86a5a2",
@@ -304,9 +312,14 @@ def bake():
     atlas = Image.new("RGBA", (width, y+row_height))
     for image, record in patches:
         atlas.paste(image, tuple(record[2:4]))
-    atlas.save(OUT / "windows.png", optimize=True)
     lines = [json.dumps(k) + ": " + json.dumps(v, separators=(",", ":")) for k, v in layouts.items()]
-    (OUT / "windows.json").write_text("{\n" + ",\n".join(lines) + "\n}\n")
+    # An open Godot editor watches the atlas and can import it during PNG encoding.
+    with TemporaryDirectory(prefix=".lighting-", dir=OUT) as directory:
+        stage = Path(directory)
+        atlas.save(stage / "windows.png", optimize=True)
+        (stage / "windows.json").write_text("{\n" + ",\n".join(lines) + "\n}\n")
+        (stage / "windows.png").replace(OUT / "windows.png")
+        (stage / "windows.json").replace(OUT / "windows.json")
     print(f"{len(layouts)} elevations, {len(patches)} layers, atlas {atlas.size}")
 
 

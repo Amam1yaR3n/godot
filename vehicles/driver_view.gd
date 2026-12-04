@@ -23,15 +23,20 @@ func project(point: Vector3, heading: int) -> Vector2:
 	return Vector2(ground.x, 0.6 * ground.y - 0.8 * point.z).round()
 
 func turn(heading: int) -> void:
+	var cross := Vector3(wheel_grips.x, 0, 0)
+	var center := Vector3(seat.x, wheel_grips.y, wheel_grips.z)
+	_pose(heading, cos(heading * TAU / 8.0) * forward_lean, center + cross, center - cross)
+
+
+func _pose(heading: int, tilt: float, left_grip: Vector3, right_grip: Vector3) -> void:
 	rig.position = project(seat, heading)
 	const FACES := [CharacterRig.Facing.RIGHT, CharacterRig.Facing.FRONT, CharacterRig.Facing.FRONT,
 		CharacterRig.Facing.FRONT, CharacterRig.Facing.LEFT, CharacterRig.Facing.BACK,
 		CharacterRig.Facing.BACK, CharacterRig.Facing.BACK]
 	rig.facing = FACES[heading]
-	rig.body.rotation = cos(heading * TAU / 8.0) * forward_lean
+	rig.body.rotation = tilt
 	for hand: CharacterRig.Hand in [CharacterRig.Hand.LEFT, CharacterRig.Hand.RIGHT]:
-		var sign_x := 1 if hand == CharacterRig.Hand.LEFT else -1
-		var target := Vector3(seat.x + sign_x * wheel_grips.x, wheel_grips.y, wheel_grips.z)
+		var target := left_grip if hand == CharacterRig.Hand.LEFT else right_grip
 		rig.pose_hand(hand, rig.body.to_local(to_global(project(target, heading))).round(), 0, heading >= 5)
 	foreground.frame_coords.y = heading
 	roll(foreground.frame_coords.x)

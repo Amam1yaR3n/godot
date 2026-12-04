@@ -62,6 +62,7 @@ if __name__=="__main__":
 [ext_resource type="PackedScene" path="res://vehicles/harbor_tug/HarborTractor.tscn" id="tractor"]
 
 [node name="HarborTug" instance=ExtResource("tractor")]
+impact_mass = 1.7
 drive_speed = 141.0
 acceleration = 235.0
 braking = 389.0

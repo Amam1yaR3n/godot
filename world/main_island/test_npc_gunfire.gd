@@ -29,6 +29,7 @@ func spawn(offset: Vector2, appearance_seed: int) -> Combat:
 
 func run() -> void:
 	game = load("res://world/IslandGame.tscn").instantiate()
+	game.arsenal.ammo_upgrade_path = ""
 	root.add_child(game)
 	current_scene = game
 	game.get_node("Pedestrians").set_physics_process(false)
@@ -140,6 +141,9 @@ func run() -> void:
 	# its spread before applying damage, so adjacent residents can share a shot.
 	player.position += Vector2(1000,0)
 	for weapon: Texture2D in [game.PISTOL, game.REVOLVER, game.UZI, game.CARBINE, game.AK47, game.SHOTGUN]:
+		if not game.arsenal.owned.has(weapon):
+			game.arsenal.wallet.collect(game.arsenal.GUNS[weapon].price)
+			check(game.arsenal.buy_weapon(weapon), "Purchase test weapon")
 		game._equip(weapon)
 		var victim := spawn(Vector2(220,0),11)
 		var neighbor: Combat
@@ -151,6 +155,72 @@ func run() -> void:
 			check(neighbor.health < neighbor.max_health,"Pellets can hit separate residents")
 			neighbor.rig.free()
 		victim.rig.free()
+	# Verify the shop changes the live hit trace, damage and nearby witness response.
+	player.position += Vector2(1000,0)
+	game._equip(game.PISTOL)
+	game._shot_cooldown[game.PISTOL] = 0
+	await create_timer(0.8).timeout
+	var far_target := spawn(Vector2(425,0),88)
+	var far_center := far_target.rig.to_global(far_target.rig.aim_center)
+	game._try_fire(far_center)
+	check(far_target.health == far_target.max_health, "Factory pistol cannot reach this target")
+	for part in [game.Arsenal.Part.OPTIC, game.Arsenal.Part.SLIDE, game.Arsenal.Part.SUPPRESSOR]:
+		game.arsenal.wallet.collect(game.Arsenal.PARTS[part].price)
+		check(game.arsenal.install(part,true), "Buy performance fixture part")
+	await create_timer(0.8).timeout
+	var quiet_witness := spawn(Vector2(0,225),99)
+	var close_witness := spawn(Vector2(0,75),101)
+	game._shot_cooldown[game.PISTOL] = 0
+	game._try_fire(far_center)
+	check(far_target.health == far_target.max_health - 28, "Equipped pistol reaches target and deals upgraded damage")
+	check(quiet_witness.behavior == Combat.Behavior.CALM and close_witness.behavior == Combat.Behavior.STARTLED, "Suppressor narrows witness hearing")
+	player.position += Vector2(1000,0)
+	game._equip(game.REVOLVER)
+	var long_barrel: int = game.Rev.Part.LONG
+	game.arsenal.wallet.collect(game.Rev.PARTS[long_barrel].price)
+	check(game.arsenal.install(long_barrel,true,game.REVOLVER), "Buy long revolver barrel")
+	var revolver_target := spawn(Vector2(140,0), 58)
+	game._shot_cooldown[game.REVOLVER] = 0.0
+	game._try_fire(revolver_target.rig.to_global(revolver_target.rig.aim_center))
+	check(revolver_target.health == revolver_target.max_health - 35, "Long barrel changes actual revolver hit damage")
+	# At full burst, a round can miss the reticle center and hit the resident on its ray.
+	player.position += Vector2(1000,0)
+	game._equip(game.UZI)
+	await create_timer(0.8).timeout
+	var burst_center := player.to_global(player.aim_center) + Vector2.RIGHT * 345.0
+	for i in 5:
+		game._try_fire(burst_center)
+		await create_timer(0.13).timeout
+	game.aim_at(burst_center)
+	var origin: Vector2 = game.muzzle.global_position
+	var spread: float = game._spread_angle()
+	var sample := RandomNumberGenerator.new()
+	# This seed places the next sample near the edge, clear of the center resident.
+	sample.seed = 14
+	game._spread_rng.seed = sample.seed
+	var offset := sample.randf_range(-spread, spread)
+	var impact := origin + (burst_center-origin).rotated(offset)
+	var centered := spawn(Vector2.ZERO, 81)
+	var off_center := spawn(Vector2.ZERO, 82)
+	centered.rig.global_position = burst_center - centered.rig.aim_center
+	off_center.rig.global_position = impact - off_center.rig.aim_center
+	game._try_fire(burst_center)
+	check(centered.health == centered.max_health and off_center.health == off_center.max_health - 15, "Burst deviation changes actual contact")
+	var tracer: Node2D = game.shot_effects.get_child(-1)
+	check(absf(tracer.global_transform.x.angle_to(impact-origin)) < 0.001, "Tracer follows the same ray as damage")
+	# Exercise all three carbine barrels against actual contacts, with their live tracer origins.
+	game._equip(game.CARBINE)
+	for i in 3:
+		player.position += Vector2(1000,0)
+		var part: int = game.CarbineParts.Part.SHORT_BARREL + i
+		game.arsenal.wallet.collect(game.CarbineParts.PARTS[part].price)
+		check(game.arsenal.install(part,true,game.CARBINE),"Install carbine barrel fixture")
+		var victim := spawn(Vector2(150,0), 75+i)
+		game._shot_cooldown[game.CARBINE] = 0
+		game._burst.erase(game.CARBINE)
+		game._try_fire(victim.rig.to_global(victim.rig.aim_center))
+		var line: Node2D = game.shot_effects.get_child(-1)
+		check(victim.max_health-victim.health == [24,29,26][i] and line.global_position.distance_to(game.muzzle.global_position)<0.1, "Selected barrel sets real damage and tracer start")
 	for sound: AudioStreamPlayer in [game.shot_sound,game.revolver_shot,game.uzi_shot,game.carbine_shot,game.ak47_shot,game.shotgun_shot,game.shotgun_cycle]:
 		sound.stop()
 	await create_timer(0.25).timeout

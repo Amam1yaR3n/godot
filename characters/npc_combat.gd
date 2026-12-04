@@ -1,9 +1,15 @@
 extends "res://characters/polo_man/action_poses.gd"
 
+const Armor := preload("res://characters/armor/body_armor.gd")
+const VehicleCondition := preload("res://vehicles/damage/vehicle_condition.gd")
 const Contact := preload("res://characters/melee_range.gd")
 const Art := preload("res://characters/npc_action_art.gd")
-const CashPickup := preload("res://characters/items/cash/CashPickup.tscn")
+const LootPickup := preload("res://characters/items/LootPickup.tscn")
+const CASH_DROP_CHANCE := 0.60
+const AMMO_DROP_CHANCE := 0.60
 const PUNCH_HIT := preload("res://characters/sounds/punch_hit.wav")
+# CartoonPunch by nicholasdaryl (CC0), https://freesound.org/s/563356/
+const VEHICLE_HIT := preload("res://characters/sounds/vehicle_hit.wav")
 enum Behavior { CALM, COUNTER, FLEE, RETURNING, DOWN, WARY, STARTLED, DEAD, STUMBLING, WATCHING, POLICE_DUTY }
 const NOTICE_RADIUS := 150.0
 const AIM_RADIUS := 300.0
@@ -15,13 +21,21 @@ const KNOCKOUT_SECONDS := 15.0
 const SHOT_QUIET_SECONDS := 35.0
 const STUMBLE_PAUSE := 0.28
 const GET_UP_SECONDS := 0.58
-const DODGE_SPEED := 134.0
+const DODGE_SPEED := 84.0
+const DODGE_BRAKING := 240.0
+const RUN_ACCELERATION := 145.0
+const FIRST_STEP_SPEED := 28.0
+const RUN_GAIT_SPEED := 56.0
 
 @export_range(0, 1) var counter_chance := 0.2
 var behavior := Behavior.CALM
 var max_health: int
-var health: int
+var health: float
+var armor: Armor
 var carried_cash: int
+var carried_ammo_kind := -1
+var _loot_dropped := false
+var vehicle_reaction_time := randf_range(0.46, 0.70)
 var _rng := RandomNumberGenerator.new()
 var _art := Art.new()
 var _opponent: CharacterRig
@@ -38,6 +52,8 @@ var _stumble_after := INF
 var _stumble_elapsed := 0.0
 var _quiet_seconds := SHOT_QUIET_SECONDS
 var _recover := 0.0
+var _stride_speed := 0.0
+var _last_stride_tick := -2
 var _dodge_goal := Vector2.ZERO
 var _dodge_remaining := 0.0
 var _route_side := 1.0
@@ -66,12 +82,20 @@ var _sight_check_in := 0.0
 @onready var _standing_core_scale := _core.scale
 
 
+static func roll_health(rng: RandomNumberGenerator) -> int:
+	return rng.randi_range(50, 100)
+
+
+static func incapacitated(remaining: float, maximum: float) -> bool:
+	return remaining <= maximum * 0.2
+
+
 func _ready() -> void:
 	if "appearance_seed" in rig:
 		_rng.seed = rig.get("appearance_seed")
 	else:
 		_rng.seed = hash([rig.scene_file_path, rig.position, rig.name])
-	max_health = _rng.randi_range(50, 100)
+	max_health = roll_health(_rng)
 	health = max_health
 	carried_cash = randi_range(1, 50)
 	strike.connect(_counter_contact)
@@ -156,7 +180,7 @@ func notice_weapon(attacker: CharacterRig, targeted: bool) -> void:
 		rig.facing = Contact.facing(toward)
 
 
-func hear_shot(attacker: CharacterRig) -> void:
+func hear_shot(attacker: CharacterRig, origin := Vector2.INF) -> void:
 	if fallen() or behavior == Behavior.POLICE_DUTY:
 		return
 	_notice(attacker)
@@ -172,23 +196,24 @@ func hear_shot(attacker: CharacterRig) -> void:
 			behavior = Behavior.STARTLED
 			_startle_time = _rng.randf_range(0.06, 1.35)
 			rig.advance_walk(0)
-	_shot_origin = attacker.global_position
+	_shot_origin = origin if origin.is_finite() else attacker.global_position
 	_attention = _quiet_seconds
 
 
-func _apply_damage(damage: int, minimum_health: int) -> void:
+func _apply_damage(damage: float, minimum_health: int) -> void:
 	var previous := health
-	health = maxi(minimum_health, health - damage)
+	health = maxf(minimum_health, health - damage)
 	rig.flash_on_hit()
 	if previous > 0 and health == 0:
 		get_tree().call_group(&"npc_death_feedback", &"flash")
 
 
-func take_hit(attacker: CharacterRig, damage: int, gunshot := false) -> void:
+func take_hit(attacker: CharacterRig, damage: int, gunshot := false, gun: Texture2D = null) -> void:
 	if damage <= 0 or behavior == Behavior.DEAD or (fallen() and not gunshot):
 		return
 	# Melee leaves at least one HP.
-	_apply_damage(damage, 0 if gunshot else 1)
+	var received := armor.damage_after_hit(damage, gun) if gunshot and armor else float(damage)
+	_apply_damage(received, 0 if gunshot else 1)
 	if behavior == Behavior.DOWN:
 		if health == 0:
 			behavior = Behavior.DEAD
@@ -210,24 +235,31 @@ func take_hit(attacker: CharacterRig, damage: int, gunshot := false) -> void:
 	if not toward.is_zero_approx():
 		rig.facing = Contact.facing(toward)
 	rig.velocity = Vector2.ZERO
-	if health * 5 <= max_health:
+	if incapacitated(health, max_health):
 		_fall_side = -1.0 if toward.x > 0 else 1.0
 		_knock_out(false, gunshot and health == 0)
-		_drop_cash()
 		return
 	play(Action.HIT)
 	_attention = maxf(_attention, 6.0)
 	_recover = 0.06
 
 
-func _drop_cash() -> void:
-	if carried_cash <= 0:
+func _drop_loot() -> void:
+	if _loot_dropped:
 		return
-	var pickup := CashPickup.instantiate()
-	pickup.amount = carried_cash
+	_loot_dropped = true
+	var parent := rig.get_parent()
+	if carried_cash > 0 and randf() < CASH_DROP_CHANCE:
+		var cash := LootPickup.instantiate()
+		cash.amount = carried_cash
+		cash.position = rig.position + Vector2(0, 10)
+		parent.add_child(cash)
 	carried_cash = 0
-	pickup.position = rig.position + Vector2(0, 10)
-	rig.get_parent().add_child(pickup)
+	if carried_ammo_kind >= 0 and randf() < AMMO_DROP_CHANCE:
+		var ammo := LootPickup.instantiate()
+		ammo.set_ammo(carried_ammo_kind, randi_range(4, 12))
+		ammo.position = rig.position + Vector2(18, 10)
+		parent.add_child(ammo)
 
 
 # Return time airborne so the striking vehicle can recognize the same pass on landing.
@@ -240,8 +272,11 @@ func vehicle_contact(vehicle: PhysicsBody2D, incoming: Vector2, outward: Vector2
 		return 0.0
 	if behavior == Behavior.STUMBLING:
 		_finish_stumble()
-	var damage := _vehicle_damage(speed) - _vehicle_damage(previous_peak)
+	var previous_damage := _vehicle_damage(previous_peak)
+	var damage := _vehicle_damage(speed) - previous_damage
 	if damage > 0:
+		if previous_damage == 0:
+			rig.play_action_sound(VEHICLE_HIT, lerpf(-6.0, 0.0, smoothstep(20.0, LAUNCH_SPEED, speed)))
 		_apply_damage(damage, 0)
 	if fallen():
 		if health == 0:
@@ -256,15 +291,8 @@ func vehicle_contact(vehicle: PhysicsBody2D, incoming: Vector2, outward: Vector2
 			impulse = _deflect_launch(vehicle, incoming, outward, impulse)
 		rig.facing = Contact.facing(-impulse)
 		_knock_out(false, health == 0)
-		_drop_cash()
 		if speed >= LAUNCH_SPEED:
-			rig.velocity = impulse
-			_flight_elapsed = 0.0
-			_launch_vehicle = vehicle
-			rig.add_collision_exception_with(vehicle)
-			rig.collision_mask = 1
-			rig.collision_layer = 0
-			rig.z_index = 3
+			launch_fallen(vehicle, impulse, _flight_duration)
 		return _flight_duration
 	if behavior == Behavior.CALM:
 		_notice(null)
@@ -280,6 +308,17 @@ func vehicle_contact(vehicle: PhysicsBody2D, incoming: Vector2, outward: Vector2
 		if rig.global_position.distance_to(_trail[-1]) > 12.0:
 			_trail.append(rig.global_position)
 	return 0.0
+
+
+func launch_fallen(vehicle: PhysicsBody2D, impulse: Vector2, duration: float) -> void:
+	rig.velocity = impulse
+	_flight_duration = duration
+	_flight_elapsed = 0.0
+	_launch_vehicle = vehicle
+	rig.add_collision_exception_with(vehicle)
+	rig.collision_mask = 1
+	rig.collision_layer = 0
+	rig.z_index = 3
 
 
 func _deflect_launch(vehicle: PhysicsBody2D, incoming: Vector2, outward: Vector2,
@@ -351,11 +390,13 @@ func _physics_process(delta: float) -> void:
 		if current == Action.IDLE and not fallen() and behavior != Behavior.STUMBLING:
 			_dodge_remaining = maxf(0.0, _dodge_remaining - delta)
 			var start := rig.global_position
-			rig.move_and_collide((_dodge_goal - start).limit_length(DODGE_SPEED * delta))
+			var remaining := _dodge_goal - start
+			var speed := minf(DODGE_SPEED, sqrt(2.0 * DODGE_BRAKING * remaining.length()))
+			rig.move_and_collide(remaining.limit_length(_next_speed(speed, delta) * delta))
 			var moved := rig.global_position - start
 			if not moved.is_zero_approx():
 				rig.facing = Contact.walking_facing(moved, rig.facing)
-			rig.advance_walk(moved.length(), true)
+			advance_gait(moved.length(), delta, true)
 			return
 		_dodge_remaining = 0.0
 	if behavior == Behavior.POLICE_DUTY:
@@ -394,13 +435,13 @@ func _physics_process(delta: float) -> void:
 		_return_home(delta)
 		return
 	_attention -= delta
-	var sees_opponent := is_instance_valid(_opponent) and _opponent.is_visible_in_tree()
+	var sees_opponent := is_instance_valid(_opponent) and _opponent.exposed_to_attack()
 	if _attention <= 0 or (not _shot_panic and not sees_opponent):
 		_shot_panic = false
 		_lower_flee_hands()
 		behavior = Behavior.RETURNING
 		return
-	var toward := _shot_origin - rig.global_position if _shot_panic else _opponent.global_position - rig.global_position
+	var toward := _shot_origin - rig.global_position if _shot_panic else Contact.target_position(_opponent) - rig.global_position
 	if _shot_panic and sees_opponent:
 		var to_player := _opponent.global_position - rig.global_position
 		if to_player.length_squared() < toward.length_squared():
@@ -426,7 +467,7 @@ func _physics_process(delta: float) -> void:
 			rig.advance_walk(0)
 		else:
 			var away := Vector2.RIGHT if toward.is_zero_approx() else -toward
-			var moved := _step(away, _escape_speed if _shot_panic else 102.0, delta)
+			var moved := _step(away, _escape_speed if _shot_panic else 102.0, delta, null, true)
 			if _shot_panic:
 				_stumble_after -= moved
 				if _stumble_after <= 0:
@@ -444,7 +485,7 @@ func _physics_process(delta: float) -> void:
 	if not toward.is_zero_approx():
 		rig.facing = Contact.facing(toward)
 	if Contact.distance_to_target(rig, _opponent) == INF:
-		_step(toward, 74.0, delta, _opponent)
+		_step(toward, 74.0, delta, _opponent, true)
 		return
 	rig.advance_walk(0)
 	_recover = maxf(0, _recover - delta)
@@ -488,7 +529,7 @@ func _lower_flee_hands() -> void:
 
 
 func _counter_contact(_punch_kind: int) -> void:
-	if behavior in [Behavior.COUNTER, Behavior.POLICE_DUTY] and is_instance_valid(_opponent) and _opponent.is_visible_in_tree():
+	if behavior in [Behavior.COUNTER, Behavior.POLICE_DUTY] and is_instance_valid(_opponent) and _opponent.exposed_to_attack():
 		if Contact.distance_to_target(rig, _opponent) < INF:
 			_opponent.play_action_sound(PUNCH_HIT)
 			_opponent.melee_hit.emit()
@@ -518,14 +559,15 @@ func ready_to_engage() -> bool:
 	return behavior == Behavior.POLICE_DUTY and current == Action.IDLE and _dodge_remaining <= 0.0
 
 
-func patrol_step(destination: Vector2, speed: float, delta: float, engage: bool, target: PhysicsBody2D = null, running := false) -> void:
+func patrol_step(destination: Vector2, speed: float, delta: float, engage: bool, target: PhysicsBody2D = null,
+		running := false, record_trail := true) -> void:
 	if not ready_to_engage():
 		return
 	var toward := destination - rig.global_position
 	_recover = maxf(0, _recover - delta)
-	if engage and is_instance_valid(_opponent) and _opponent.is_visible_in_tree():
-		var offset := _opponent.global_position - rig.global_position
-		if offset.length_squared() < 32 * 32:
+	if engage and is_instance_valid(_opponent) and _opponent.exposed_to_attack():
+		var offset := Contact.target_position(_opponent) - rig.global_position
+		if offset.length_squared() <= Contact.MAX_REACH ** 2:
 			rig.facing = Contact.facing(offset)
 			if Contact.distance_to_target(rig, _opponent) < INF:
 				rig.advance_walk(0)
@@ -533,14 +575,30 @@ func patrol_step(destination: Vector2, speed: float, delta: float, engage: bool,
 					play(Action.MELEE)
 					_recover = 1.0
 				return
-	_step(toward, speed, delta, target, running or engage)
+	_step(toward, speed, delta, target, running or engage, record_trail)
 
 
-func _step(vector: Vector2, speed: float, delta: float, target: PhysicsBody2D = null, running := false) -> float:
+# Use the last voluntary step, including a sidewalk or patrol step. After a pause
+# start at walking pace again, independently of impact and ejection velocity.
+func _next_speed(target: float, delta: float) -> float:
+	var previous := FIRST_STEP_SPEED
+	if Engine.get_physics_frames() - _last_stride_tick <= 1 and _stride_speed > 0.0:
+		previous = _stride_speed
+	return minf(target, previous + RUN_ACCELERATION * delta)
+
+
+func advance_gait(distance: float, delta: float, running := false) -> void:
+	_stride_speed = distance / delta
+	_last_stride_tick = Engine.get_physics_frames()
+	rig.advance_walk(distance, running and _stride_speed >= RUN_GAIT_SPEED)
+
+
+func _step(vector: Vector2, speed: float, delta: float, target: PhysicsBody2D = null,
+		running := false, record_trail := true) -> float:
 	if behavior in [Behavior.COUNTER, Behavior.POLICE_DUTY, Behavior.RETURNING]:
 		vector = _path.next_step(rig, rig.global_position + vector, delta, target)
 	var direction := vector.normalized()
-	var travel := minf(vector.length(), speed*delta)
+	var travel := minf(vector.length(), _next_speed(speed, delta) * delta)
 	var before := rig.global_position
 	for turn: float in [0.0, 0.65, -0.65, 1.22, -1.22, 1.57, -1.57]:
 		var step := direction.rotated(turn*_route_side) * travel
@@ -550,9 +608,9 @@ func _step(vector: Vector2, speed: float, delta: float, target: PhysicsBody2D = 
 	var moved := rig.global_position-before
 	if moved.length_squared() > 0.0001:
 		rig.facing = Contact.walking_facing(moved, rig.facing)
-		if behavior != Behavior.RETURNING and rig.global_position.distance_to(_trail[-1]) >= 12:
+		if record_trail and behavior != Behavior.RETURNING and rig.global_position.distance_to(_trail[-1]) >= 12:
 			_trail.append(rig.global_position)
-	rig.advance_walk(moved.length(), running)
+	advance_gait(moved.length(), delta, running)
 	return moved.length()
 
 
@@ -590,6 +648,8 @@ func _knock_out(settled: bool, dead := false) -> void:
 	_opponent = null
 	_trail.clear()
 	_begin_fall(settled)
+	if not settled:
+		_drop_loot()
 	set_physics_process(not settled or not dead)
 
 
@@ -650,15 +710,26 @@ func _wake_up() -> void:
 func can_see(player: PhysicsBody2D, radius: float) -> bool:
 	if rig.global_position.distance_squared_to(player.global_position) > radius * radius:
 		return false
-	var sight := PhysicsRayQueryParameters2D.create(rig.global_position, player.global_position, 1,
-			[rig.get_rid(), player.get_rid()])
+	var rider := player as CharacterRig
+	return sight_clear(rig, rider.exposed_mount if rider and rider.exposed_mount else player)
+
+
+static func sight_clear(observer: PhysicsBody2D, subject: PhysicsBody2D, obstacle_mask := 1) -> bool:
+	var excluded: Array[RID] = [observer.get_rid(), subject.get_rid()]
+	var sight := PhysicsRayQueryParameters2D.create(observer.global_position, subject.global_position, obstacle_mask, excluded)
 	sight.hit_from_inside = true
-	return rig.get_world_2d().direct_space_state.intersect_ray(sight).is_empty()
+	var space := observer.get_world_2d().direct_space_state
+	var hit := space.intersect_ray(sight)
+	while not hit.is_empty() and VehicleCondition.is_cycle(hit.collider):
+		excluded.append(hit.rid)
+		sight.exclude = excluded
+		hit = space.intersect_ray(sight)
+	return hit.is_empty()
 
 
 func _watch_for_player() -> void:
 	var player := get_tree().get_first_node_in_group(&"player") as CharacterRig
-	if not player or not player.is_visible_in_tree() or player.get_world_2d() != rig.get_world_2d():
+	if not player or not player.exposed_to_attack() or player.get_world_2d() != rig.get_world_2d():
 		return
 	if not can_see(player, NOTICE_RADIUS):
 		return
@@ -684,20 +755,24 @@ func _fit_prone_shape() -> void:
 
 func save_condition() -> Dictionary:
 	return {"health":health, "cash":carried_cash, "down":fallen(), "dead":behavior == Behavior.DEAD, "side":_fall_side,
+			"loot_dropped":_loot_dropped, "ammo_kind":carried_ammo_kind,
 			"wake_in":_wake_in, "remembers_player":_remembers_player,
 			"shot_wait":_attention if _shot_panic else 0.0,
-			"position":rig.global_position, "facing":int(rig.facing)}
+			"position":rig.global_position, "facing":int(rig.facing), "vehicle_reaction_time":vehicle_reaction_time}
 
 
 func restore_condition(condition: Dictionary) -> void:
 	health = condition.health
+	vehicle_reaction_time = condition.get("vehicle_reaction_time", vehicle_reaction_time)
 	_remembers_player = condition.get("remembers_player", false)
 	set_physics_process(_remembers_player)
 	carried_cash = condition.get("cash", 0 if condition.down else carried_cash)
+	_loot_dropped = condition.get("loot_dropped", condition.down or carried_cash == 0)
+	carried_ammo_kind = condition.get("ammo_kind", carried_ammo_kind)
 	if condition.down:
 		rig.facing = condition.facing
 		_fall_side = condition.side
 		var dead: bool = condition.get("dead", false)
-		health = 0 if dead else maxi(1, health)
+		health = 0 if dead else maxf(1, health)
 		_knock_out(true, dead)
 		_wake_in = condition.get("wake_in", KNOCKOUT_SECONDS)

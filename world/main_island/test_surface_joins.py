@@ -5,6 +5,7 @@ import re
 import numpy as np
 from shapely import (STRtree, box, difference, get_parts, intersection, points,
                      unary_union)
+from PIL import Image
 from shapely.geometry import LineString, MultiLineString, Polygon
 from build_commercial import districts, travel_surface
 from build_map import ROOT
@@ -66,9 +67,50 @@ def verify_native_bands():
         inside = unary_union([p.buffer(0) for p in groups[inner]])
         assert not inside.is_empty and inside.difference(outside.buffer(.15)).area<1, (outer,inner)
 
+    # Match each shoreline ribbon to its actual substrate, including all islands.
+    for ribbon,landward in [('OuterSoundings','Shelf'),('InnerSoundings','Shoal'),
+                            ('DryingSand','Sand'),('DuneRoots','Grass')]:
+        bands = []
+        for props in re.findall(r'\[node name="'+ribbon+r'\d+" type="Line2D" parent="Ground"\]([^\[]+)',scene):
+            assert 'closed = true' in props and 'SubResource("CoastalMargin")' in props
+            coords = arrays('points',props)
+            bands.append(LineString([*coords,coords[0]]))
+        expected = unary_union([p.buffer(0) for p in groups[landward]]).boundary
+        assert bands and unary_union(bands).hausdorff_distance(expected)<.2, ribbon
+
+
+def verify_public_paving():
+    streets = (ROOT/'StreetSurfaces.tscn').read_text()
+    phases = re.findall(r'\[node name="([^"]+)" type="Node2D" parent="\."\]',streets)
+    assert phases[-3:]==['Footways','Pullouts','Markings'], phases
+    public = defaultdict(set)
+    for parent,props in re.findall(r'\[node name="[^"]+" type="Polygon2D" parent="([^"]+)"\]([^\[]+)',streets):
+        phase = parent.split('/')[0]
+        if phase in ('Footways','Pullouts'):
+            kind = re.search(r'(?:(?:Sub|Ext)Resource\("mat_|ground_material = &")([^"]+)',props)[1]
+            public[phase].add(kind)
+    assert public['Footways']=={'concrete','curb','gutter','lawn'}, public
+    assert public['Pullouts']=={'concrete','parking','paint'}, public
+    # A transparent edge cell used as a repeating floor exposes the material
+    # underneath every 32 pixels, even where all polygon edges fit perfectly.
+    for scene,kinds in [(streets,('concrete','stone','parking')),
+                        ((ROOT/'FrontagePaving.tscn').read_text(),('walk','deck','yard'))]:
+        for kind in kinds:
+            texture = re.search(r'path="res://([^"]+)" id="'+kind+r'"',scene)[1]
+            props = re.search(r'id="mat_'+kind+r'"\]([^\[]+)',scene)[1]
+            x,y = map(int,re.search(r'tile_origin = Vector2\((\d+), (\d+)\)',props).groups())
+            size = re.search(r'repeat_size = Vector2\((\d+), (\d+)\)',props)
+            w,h = map(int,size.groups()) if size else (32,32)
+            if kind in ('concrete','stone','walk','deck'):
+                assert (w,h)==(64,64), kind
+            with Image.open(ROOT.parents[1]/texture) as atlas:
+                alpha = atlas.convert('RGBA').getchannel('A').crop((x,y,x+w,y+h))
+                assert alpha.getextrema()==(255,255), (kind,texture,x,y,w,h)
+
 
 def verify():
     verify_native_bands()
+    verify_public_paving()
     layers = all_layers()
     # A rectangular plaza tile can visually narrow a lane even when every
     # collision sweep succeeds. Allow for the 0.1 px scene serialization.

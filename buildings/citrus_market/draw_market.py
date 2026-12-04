@@ -103,6 +103,16 @@ monitorable = false
 shape = SubResource("range")
 ''')
 
+    if view == "Front":
+        scene = p.read_text().replace('[sub_resource type="CircleShape2D"',
+                                      '[ext_resource type="Script" path="res://buildings/citrus_market/shop_threshold.gd" id="shop_threshold"]\n\n[sub_resource type="CircleShape2D"', 1)
+        p.write_text(scene.rstrip() + '\n\n' + '''[node name="ShopThreshold" type="Marker2D" parent="MarketEntry" groups=["storefront_doors"]]
+script = ExtResource("shop_threshold")
+reach = 30.0
+threshold_half_width = 18.0
+interior_scene = "res://buildings/citrus_market/interior/CitrusMarketInterior.tscn"
+''')
+
 
 if __name__=='__main__':
     draw_views(__file__,'CitrusMarket',draw)

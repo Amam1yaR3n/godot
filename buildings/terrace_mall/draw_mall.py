@@ -6,6 +6,8 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1] / "art_tools"))
 from commercial_pixel import Building, Facade, corners, VIEWS, INK, TRIM, FRAME
 
+import oriel
+
 STONE, IVORY, LIP = "#dec8a9", "#f0dfbd", "#faf0d4"
 SHADE, GROUT, TILE = "#ad9984", "#c7b49b", "#e3d4b9"
 TEAL, PATINA, GLASS = "#527b74", "#79a197", "#6e9490"
@@ -255,7 +257,11 @@ def paint(b):
     stonework(f,DECK)
     if b.view == "Front":
         for i,(x,w) in enumerate(((12,87),(109,86),(297,86),(393,87))):
-            shop(f,x,w,0,i)
+            if i == 3:
+                oriel.storefront(f,x)
+                b.instance("OrielEntrance","res://buildings/terrace_mall/entrance/OrielDoor.tscn",x+74+BASE[0],117)
+            else:
+                shop(f,x,w,0,i)
         for x in (104,204,288,388):
             lantern(f,x,40)
     elif b.view == "Back":
@@ -385,6 +391,7 @@ def paint(b):
 
 
 if __name__ == "__main__":
+    oriel.draw_leaf()
     for view in VIEWS:
         building = Building(view)
         paint(building)

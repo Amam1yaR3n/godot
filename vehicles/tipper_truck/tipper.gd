@@ -12,9 +12,6 @@ var _occupied := false
 var _clock := -1.0
 @onready var loading_bay := global_position
 
-func driving_hint() -> String:
-	return "E 下车　Q 停车装卸"
-
 func show_driver(occupied: bool) -> void:
 	super(occupied)
 	_occupied = occupied
@@ -35,6 +32,7 @@ func operate() -> bool:
 		return false
 	if loaded:
 		_clock = 0
+		set_physics_process(true)
 		park()
 		sprite.texture = UNLOAD
 		$Sprite/SunShadow.texture = UNLOAD_SHADOW
@@ -57,8 +55,10 @@ func _show_stage(stage: int) -> void:
 	$Sprite/SunShadow.frame_coords = sprite.frame_coords
 
 func _physics_process(delta: float) -> void:
+	super(delta)
 	if _clock < 0:
 		return
+	set_physics_process(true)
 	_clock += delta
 	var stage := floori(_clock / STAGE_TIME)
 	if stage < 12:
@@ -72,5 +72,4 @@ func _physics_process(delta: float) -> void:
 	sprite.frame_coords = Vector2i(0,heading)
 
 func drive(movement: Vector2, bounds: Rect2, delta: float, full_speed := false) -> void:
-	if _clock < 0:
-		super(movement,bounds,delta,full_speed)
+	super(Vector2.ZERO if _clock >= 0 else movement, bounds, delta, full_speed)

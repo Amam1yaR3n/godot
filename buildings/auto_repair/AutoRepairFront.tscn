@@ -1,14 +1,29 @@
 [gd_scene format=3]
 
 [ext_resource type="Texture2D" path="res://buildings/auto_repair/front.png" id="atlas"]
-[ext_resource type="Script" path="res://buildings/auto_repair/roller_door.gd" id="roller"]
+[ext_resource type="Script" path="res://buildings/auto_repair/paint_bay.gd" id="roller"]
+[ext_resource type="PackedScene" path="res://buildings/auto_repair/entrance/HueDoor.tscn" id="entry"]
 [ext_resource type="Texture2D" path="res://buildings/auto_repair/shutter.png" id="slats"]
+
+[ext_resource type="Texture2D" path="res://vegetation/bougainvillea/lintel.png" id="vine"]
 
 [sub_resource type="RectangleShape2D" id="OfficeWall"]
 size = Vector2(71,43)
 
 [sub_resource type="RectangleShape2D" id="RearBench"]
-size = Vector2(232,15)
+size = Vector2(133,15)
+
+[sub_resource type="RectangleShape2D" id="BoothBack"]
+size = Vector2(78,4)
+
+[sub_resource type="RectangleShape2D" id="BoothLeft"]
+size = Vector2(5,70)
+
+[sub_resource type="RectangleShape2D" id="BoothRight"]
+size = Vector2(6,70)
+
+[sub_resource type="RectangleShape2D" id="RearCorner"]
+size = Vector2(25,15)
 
 [sub_resource type="RectangleShape2D" id="WestWall"]
 size = Vector2(12,63)
@@ -40,19 +55,19 @@ z_index = 2
 position = Vector2(0,0)
 z_index = -2
 centered = false
-offset = Vector2(-157,-59)
+offset = Vector2(-157,-116)
 texture = ExtResource("atlas")
 region_enabled = true
-region_rect = Rect2(0,0,313,149)
+region_rect = Rect2(0,0,313,206)
 
 [node name="Shadow" type="Sprite2D" parent="."]
 position = Vector2(0,0)
 z_index = -1
 centered = false
-offset = Vector2(-153,-53)
+offset = Vector2(-153,-112)
 texture = ExtResource("atlas")
 region_enabled = true
-region_rect = Rect2(0,151,322,91)
+region_rect = Rect2(0,208,322,150)
 
 [node name="Interior" type="Sprite2D" parent="."]
 position = Vector2(0,-53)
@@ -61,7 +76,7 @@ centered = false
 offset = Vector2(-70,18)
 texture = ExtResource("atlas")
 region_enabled = true
-region_rect = Rect2(0,244,208,61)
+region_rect = Rect2(0,360,208,61)
 
 [node name="Workshop" type="Sprite2D" parent="."]
 position = Vector2(0,25)
@@ -70,7 +85,7 @@ centered = false
 offset = Vector2(-87,-171)
 texture = ExtResource("atlas")
 region_enabled = true
-region_rect = Rect2(0,307,243,172)
+region_rect = Rect2(0,423,243,172)
 
 [node name="Office" type="Sprite2D" parent="."]
 position = Vector2(0,25)
@@ -79,7 +94,45 @@ centered = false
 offset = Vector2(-156,-100)
 texture = ExtResource("atlas")
 region_enabled = true
-region_rect = Rect2(0,481,76,101)
+region_rect = Rect2(0,597,76,101)
+
+[node name="BayFloor" type="Sprite2D" parent="."]
+position = Vector2(0,-111)
+z_index = -1
+centered = false
+offset = Vector2(-81,-3)
+texture = ExtResource("atlas")
+region_enabled = true
+region_rect = Rect2(0,700,232,140)
+
+[node name="BayWall" type="Sprite2D" parent="."]
+visible = false
+position = Vector2(0,-51)
+z_index = 0
+centered = false
+offset = Vector2(-81,-42)
+texture = ExtResource("atlas")
+region_enabled = true
+region_rect = Rect2(0,842,231,55)
+
+[node name="BoothWall" type="Sprite2D" parent="."]
+visible = false
+position = Vector2(0,-111)
+z_index = 0
+centered = false
+offset = Vector2(51,-42)
+texture = ExtResource("atlas")
+region_enabled = true
+region_rect = Rect2(0,899,77,49)
+
+[node name="BoothRoof" type="Sprite2D" parent="."]
+position = Vector2(0,-46)
+z_index = 0
+centered = false
+offset = Vector2(48,-115)
+texture = ExtResource("atlas")
+region_enabled = true
+region_rect = Rect2(0,950,83,116)
 
 [node name="Walls" type="StaticBody2D" parent="."]
 
@@ -88,8 +141,24 @@ position = Vector2(-117.5,3.5)
 shape = SubResource("OfficeWall")
 
 [node name="RearBench" type="CollisionShape2D" parent="Walls"]
-position = Vector2(34.0,-45.5)
+position = Vector2(-15.5,-45.5)
 shape = SubResource("RearBench")
+
+[node name="BoothBack" type="CollisionShape2D" parent="Walls"]
+position = Vector2(90.0,-110.0)
+shape = SubResource("BoothBack")
+
+[node name="BoothLeft" type="CollisionShape2D" parent="Walls"]
+position = Vector2(50.5,-73.0)
+shape = SubResource("BoothLeft")
+
+[node name="BoothRight" type="CollisionShape2D" parent="Walls"]
+position = Vector2(128.0,-73.0)
+shape = SubResource("BoothRight")
+
+[node name="RearCorner" type="CollisionShape2D" parent="Walls"]
+position = Vector2(137.5,-45.5)
+shape = SubResource("RearCorner")
 
 [node name="WestWall" type="CollisionShape2D" parent="Walls"]
 position = Vector2(-76.0,-6.5)
@@ -111,10 +180,16 @@ shape = SubResource("LeftLift")
 position = Vector2(27.0,4.5)
 shape = SubResource("RightLift")
 
+[node name="HueEntrance" parent="." instance=ExtResource("entry")]
+position = Vector2(-95,26)
+
 [node name="RollerDoor" type="StaticBody2D" parent="."]
 position = Vector2(90,25)
 script = ExtResource("roller")
-approach = Rect2(-66,-61,133,137)
+approach = Rect2(-66,-66,133,197)
+paint_bay = Rect2(-46,-63,93,61)
+deep_bay = Rect2(-38,-133,74,71)
+open_bay = Rect2(-160,-63,102,58)
 
 [node name="Barrier" type="CollisionShape2D" parent="RollerDoor"]
 position = Vector2(0.5,0.5)
@@ -135,3 +210,9 @@ monitorable = false
 [node name="Clearance" type="CollisionShape2D" parent="RollerDoor/Threshold"]
 position = Vector2(0.5,0.0)
 shape = SubResource("Clearance")
+
+[node name="LintelVine" type="Sprite2D" parent="."]
+position = Vector2(-81, 27)
+centered = false
+offset = Vector2(-37, -50)
+texture = ExtResource("vine")

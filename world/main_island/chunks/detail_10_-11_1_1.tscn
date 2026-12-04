@@ -1,0 +1,53 @@
+[gd_scene format=4]
+
+[ext_resource type="PackedScene" path="res://vegetation/dwarf_agave/DwarfAgave.tscn" id="StreetScenery_DwarfAgave"]
+
+[ext_resource type="PackedScene" path="res://vegetation/lagoon/SeagrassBed.tscn" id="StreetScenery_SeagrassBed"]
+
+[ext_resource type="Texture2D" path="res://ground/surface_joins/grass_concrete/edge.png" id="SurfaceJoins_grass_concrete"]
+
+[ext_resource type="Shader" path="res://world/main_island/join_tint.gdshader" id="SurfaceJoins_tint"]
+
+[sub_resource type="ShaderMaterial" id="SurfaceJoins_mat_grass_stone"]
+shader = ExtResource("SurfaceJoins_tint")
+shader_parameter/first_shift = Vector3(0.00000, 0.00000, 0.00000)
+shader_parameter/second_shift = Vector3(0.02353, 0.01569, -0.00784)
+
+[node name="Cell" type="Node"]
+
+[node name="Batch0" type="Node" parent="."]
+metadata/target = NodePath("Objects/StreetScenery/MangroveShore")
+
+[node name="SeagrassBed8" parent="Batch0" instance=ExtResource("StreetScenery_SeagrassBed")]
+position = Vector2(11143, -10851)
+metadata/placement_order = 13
+
+[node name="SeagrassBed9" parent="Batch0" instance=ExtResource("StreetScenery_SeagrassBed")]
+position = Vector2(10904, -10793)
+metadata/placement_order = 15
+
+[node name="SeagrassBed10" parent="Batch0" instance=ExtResource("StreetScenery_SeagrassBed")]
+position = Vector2(10662, -10694)
+metadata/placement_order = 17
+
+[node name="SeagrassBed11" parent="Batch0" instance=ExtResource("StreetScenery_SeagrassBed")]
+position = Vector2(10427, -10663)
+metadata/placement_order = 19
+
+[node name="Batch1" type="Node" parent="."]
+metadata/target = NodePath("Objects/StreetScenery/CapeGroves")
+
+[node name="DwarfAgave1" parent="Batch1" instance=ExtResource("StreetScenery_DwarfAgave")]
+position = Vector2(10262, -10470)
+metadata/placement_order = 7
+
+[node name="Batch2" type="Node" parent="."]
+metadata/target = NodePath("City/StreetSurfaces/SurfaceJoins")
+
+[node name="grass_stone_5_-6" type="Polygon2D" parent="Batch2"]
+texture = ExtResource("SurfaceJoins_grass_concrete")
+material = SubResource("SurfaceJoins_mat_grass_stone")
+polygon = PackedVector2Array(10943, -10379, 10959, -10363, 11009, -10379, 10993, -10363, 11009, -10309, 10993, -10325, 10943, -10309, 10959, -10325, 10943, -10379, 10959, -10363)
+uv = PackedVector2Array(0, 0, 0, 16, 46.153846, 0, 46.153846, 16, 96, 0, 96, 16, 142.153846, 0, 142.153846, 16, 192, 0, 192, 16)
+polygons = [PackedInt32Array(0, 2, 3), PackedInt32Array(0, 3, 1), PackedInt32Array(2, 4, 5), PackedInt32Array(2, 5, 3), PackedInt32Array(4, 6, 7), PackedInt32Array(4, 7, 5), PackedInt32Array(6, 8, 9), PackedInt32Array(6, 9, 7)]
+metadata/placement_order = 659

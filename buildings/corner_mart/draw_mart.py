@@ -12,6 +12,22 @@ DEEP="#985e52"
 GLASS="#769594"
 
 
+def wordmark(pen, x, y):
+    letters = {
+        "S": (15,16,16,14,1,1,30), "U": (17,17,17,17,17,17,14),
+        "N": (17,25,25,21,19,19,17), "M": (17,27,27,21,17,17,17),
+        "A": (14,17,17,31,17,17,17), "R": (30,17,17,30,20,18,17),
+        "T": (31,4,4,4,4,4,4),
+    }
+    for char in "SUNMART":
+        for row, bits in enumerate(letters[char]):
+            for col in range(5):
+                if bits & (16 >> col):
+                    left, top = x + 2*col, y + 2*row
+                    pen.rectangle((left,top,left+1,top+1),"#613e36")
+        x += 12
+
+
 def display(b,a,c):
     def p(u,z):
         return a[0]+(c[0]-a[0])*u,a[1]+(c[1]-a[1])*u,z
@@ -40,27 +56,42 @@ def draw(b):
     if b.view=="Front":
         for a,c in visible_walls(b,PLAN):
             if a[1]!=c[1]: display(b,a,c)
-        f.door(65,24,h=49)
-        f.rect(69,30,84,35,LIGHT,TRIM)
+        door_x, door_mount = 77, (0,50)
     elif b.view=="Back":
-        f.door(17,22,h=47,glass=False)
+        door_x, door_mount = 28, (49,-53)
         f.window(56,106,32,52,3)
         for x in (116,130):
             f.rect(x,8,x+11,31,SAND,TRIM)
             for h in range(12,29,3): f.line(x+2,h,x+9,h,INK)
     else:
         display(b,(77,-47),(77,19))
+        door_x, door_mount = 78, (79,-30)
+    f.rect(door_x-12,0,door_x+12,51,"#c0b197",INK)
+    f.rect(door_x-10,2,door_x+10,48,"#434f4a",FRAME)
+    f.rect(door_x-9,16,door_x+8,27,"#697664","#556151")
+    for x,tone in ((-7,GOLD),(-2,CORAL),(4,"#99aca2")):
+        f.rect(door_x+x,18,door_x+x+3,23,tone)
+    f.line(door_x-10,16,door_x+9,16,"#baa88b")
+    f.line(door_x-11,1,door_x+11,1,LIGHT)
     slab(b,PLAN,56,61,LIGHT,LIGHT)
     slab(b,PLAN,61,71,CORAL,CORAL,DEEP)
     inset=[(round(x*.94),round(y*.92)) for x,y in PLAN]
     b.face([(*p,71) for p in inset],"#b8ada1",TRIM)
     b.unit((-61,-39,-34,-16),72)
     b.unit((37,-34,57,-18),72)
-    if b.view=="Front":
-        f.poly([(58,59),(96,59),(96,69),(89,76),(65,76),(58,69)],LIGHT,DEEP)
-        f.poly([(69,70),(85,70),(82,64),(72,64)],CORAL)
-        f.line(67,72,71,72,DEEP,2)
-        for x in (73,80):f.rect(x,60,x+2,62,DEEP)
+    # Raised enamel box on two roof brackets. The printed face faces the camera.
+    mount = (0,31)
+    sx, sy = b.project(*mount,87)
+    for dx in (-26,25):
+        b.pen.rectangle((sx+dx,sy+7,sx+dx+3,sy+14), "#857e6a", INK)
+    plate = [(-54,-8),(-50,-13),(50,-13),(54,-8),(54,6),(50,11),(-50,11),(-54,6)]
+    b.pen.polygon([(sx+x,sy+y) for x,y in plate], "#944e42", "#603e38")
+    b.pen.rounded_rectangle((sx-52,sy-11,sx+52,sy+8),radius=3,fill="#f8e3b8",outline="#bb775e")
+    b.pen.rounded_rectangle((sx-50,sy-8,sx-35,sy+5),radius=2,fill="#ad594b")
+    b.pen.line([(sx-48,sy-5),(sx-46,sy-5),(sx-44,sy),(sx-39,sy),(sx-37,sy-4),(sx-45,sy-4)],fill="#fff0cc")
+    for dx in (-44,-39):
+        b.pen.point((sx+dx,sy+2),"#fff0cc")
+    wordmark(b.pen,sx-31,sy-8)
     cooler=(38,42,68,58)
     b.layer("IceChest",cooler,solid=True)
     b.box(cooler,0,17,CREAM,CREAM)
@@ -71,6 +102,7 @@ def draw(b):
     b.layer("Planter",r,solid=True)
     b.box(r,0,10,LIGHT,SAND)
     shrub(b,-58,43,16,9)
+    b.instance("Entrance","res://buildings/corner_mart/entrance/ShopEntrance.tscn",*door_mount)
 
 
 if __name__=="__main__":

@@ -1,0 +1,121 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://vehicles/VehicleChassis.tscn" id="chassis"]
+[ext_resource type="Script" path="res://vehicles/red_hare/red_hare.gd" id="horse"]
+[ext_resource type="Texture2D" path="res://vehicles/red_hare/coat.png" id="coat"]
+[ext_resource type="Texture2D" path="res://vehicles/red_hare/shadow.png" id="shadow"]
+[ext_resource type="Texture2D" path="res://vehicles/red_hare/palette.png" id="palette"]
+[ext_resource type="PackedScene" path="res://characters/polo_man/PoloMan.tscn" id="rider"]
+[ext_resource type="Script" path="res://vehicles/driver_view.gd" id="balance"]
+[ext_resource type="Script" path="res://vehicles/red_hare/calls/horse_voice.gd" id="voice"]
+
+[ext_resource type="Shader" path="res://vehicles/chocobo/plumage.gdshader" id="ink"]
+
+[sub_resource type="ShaderMaterial" id="body_ink"]
+shader = ExtResource("ink")
+shader_parameter/indices = ExtResource("coat")
+shader_parameter/palette = ExtResource("palette")
+
+[sub_resource type="ShaderMaterial" id="cover_ink"]
+shader = ExtResource("ink")
+shader_parameter/indices = ExtResource("coat")
+shader_parameter/palette = ExtResource("palette")
+shader_parameter/in_front_of_rider = true
+
+[sub_resource type="CircleShape2D" id="greeting_radius"]
+radius = 70.0
+
+[node name="RedHare" groups=["saddle_vehicles"] instance=ExtResource("chassis")]
+script = ExtResource("horse")
+combustion_engine = false
+enclosed_doors = false
+single_headlamp = true
+drive_speed = 272.0
+cruise_speed_ratio = 0.38
+acceleration = 345.0
+deceleration = 405.0
+braking = 600.0
+reversal_deceleration = 610.0
+turn_speed = 235.0
+impact_mass = 0.55
+ground_outline = Array[Vector2]([Vector2(-26,-6),Vector2(-19,-11),Vector2(16,-11),Vector2(24,-6),Vector2(24,6),Vector2(16,11),Vector2(-19,11),Vector2(-26,6)])
+body_extents = Array[Vector2]([Vector2(60,60),Vector2(48,65),Vector2(20,63),Vector2(48,65),Vector2(60,60),Vector2(48,72),Vector2(20,78),Vector2(48,72)])
+
+[node name="Sprite" parent="." index="1"]
+scale = Vector2(0.5,0.5)
+texture = ExtResource("coat")
+material = SubResource("body_ink")
+offset = Vector2(0,-47)
+region_enabled = true
+region_rect = Rect2(0,0,240,1664)
+hframes = 1
+vframes = 8
+frame = 2
+
+[node name="SunShadow" parent="Sprite" index="0"]
+texture = ExtResource("shadow")
+self_modulate = Color(0.270588,0.227451,0.243137,1)
+scale = Vector2(2,2)
+texture_filter = 2
+offset = Vector2(3.5,2.5)
+region_enabled = true
+region_rect = Rect2(0,0,124,608)
+directional_sheet = ExtResource("shadow")
+hframes = 1
+vframes = 8
+
+[node name="DriverView" type="Node2D" parent="Sprite"]
+visible = false
+script = ExtResource("balance")
+seat = Vector3(0,-6,90)
+wheel_grips = Vector3(13.6,13.6,92)
+driver_scale = 1.0
+forward_lean = 0.045
+
+[node name="Driver" parent="Sprite/DriverView" instance=ExtResource("rider")]
+scale = Vector2(1,1)
+z_index = 0
+collision_layer = 0
+collision_mask = 0
+seated_texture = null
+
+[node name="Feet" parent="Sprite/DriverView/Driver" index="0"]
+disabled = true
+
+[node name="SunShadow" parent="Sprite/DriverView/Driver" index="1"]
+visible = false
+
+[node name="ContactShadow" parent="Sprite/DriverView/Driver" index="2"]
+visible = false
+
+[node name="Foreground" type="Sprite2D" parent="Sprite/DriverView"]
+material = SubResource("cover_ink")
+texture = ExtResource("coat")
+offset = Vector2(0,-47)
+region_enabled = true
+region_rect = Rect2(0,0,240,1664)
+vframes = 8
+
+[node name="LeftHeadlight" parent="." index="2"]
+visible = false
+
+[node name="VisibilitySensor" type="VisibleOnScreenNotifier2D" parent="."]
+rect = Rect2(-64,-92,128,129)
+
+[node name="Voice" type="AudioStreamPlayer2D" parent="."]
+volume_db = -26.0
+max_distance = 320.0
+script = ExtResource("voice")
+
+[node name="GreetingRange" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="Shape" type="CollisionShape2D" parent="GreetingRange"]
+shape = SubResource("greeting_radius")
+
+[connection signal="body_entered" from="GreetingRange" to="Voice" method="_on_body_entered"]
+[connection signal="finished" from="Voice" to="Voice" method="_on_call_finished"]
+
+[editable path="Sprite/DriverView/Driver"]

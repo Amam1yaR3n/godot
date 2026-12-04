@@ -8,6 +8,7 @@ from PIL import Image, ImageDraw
 OUT = Path(__file__).resolve().parent
 sys.path.insert(0, str(OUT.parents[1] / "art_tools"))
 from pixel_outline import ink_silhouette
+from mounted_sign import draw_mounted_sign
 
 SIZE = (225, 210)
 ORIGIN = (112, 127)
@@ -157,7 +158,10 @@ class Laundromat:
         self.line([(-65,42,56),(65,42,56)],"#efbea2")
 
     def drum_sign(self):
-        self.layer("DrumSign",(-60,30,-26,36))
+        draw_mounted_sign(self, "DrumSign", (-60, 30, -26, 36), (-43, 33),
+                          Laundromat._paint_sign)
+
+    def _paint_sign(self):
         for x in (-51,-35):
             self.box((x-1,31,x+1,35),57,71,CREAM,"#928f7d")
         def ring(y):
@@ -166,13 +170,7 @@ class Laundromat:
         for i in range(48):
             j=(i+1)%48
             self.face([front[i],front[j],back[j],back[i]],"#ad7968")
-        if self.view=="Side":
-            return
-        self.face(back if self.view=="Back" else front,CORAL,INK)
-        if self.view=="Back":
-            for x in (-51,-35):
-                self.line([(x,32,62),(x,32,72)],"#baab91",3)
-            return
+        self.face(front,CORAL,INK)
         cx,cy=self.project(-43,36,78)
         letters=("1000100110011101001","1000101001010001001","1010101111011001111",
                  "1010101001000101001","0101001001011001001")

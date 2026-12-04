@@ -1,0 +1,36 @@
+[gd_scene format=4]
+
+[ext_resource type="PackedScene" path="res://ground/shore_transition/WrackLine.tscn" id="StreetScenery_WrackLine"]
+
+[ext_resource type="Texture2D" path="res://ground/surface_joins/sand_wood/edge.png" id="SurfaceJoins_sand_wood"]
+
+[ext_resource type="Shader" path="res://world/main_island/join_tint.gdshader" id="SurfaceJoins_tint"]
+
+[sub_resource type="ShaderMaterial" id="SurfaceJoins_mat_wet_sand_wood"]
+shader = ExtResource("SurfaceJoins_tint")
+shader_parameter/first_shift = Vector3(-0.12549, -0.12157, -0.09020)
+shader_parameter/second_shift = Vector3(0.00000, 0.00000, 0.00000)
+
+[node name="Cell" type="Node"]
+
+[node name="Batch0" type="Node" parent="."]
+metadata/target = NodePath("Objects/StreetScenery/HighTideLine")
+
+[node name="WrackLine14" parent="Batch0" instance=ExtResource("StreetScenery_WrackLine")]
+position = Vector2(15471, -5874)
+metadata/placement_order = 13
+
+[node name="WrackLine15" parent="Batch0" instance=ExtResource("StreetScenery_WrackLine")]
+position = Vector2(15460, -5751)
+metadata/placement_order = 14
+
+[node name="Batch1" type="Node" parent="."]
+metadata/target = NodePath("City/StreetSurfaces/SurfaceJoins")
+
+[node name="wet_sand_wood_7_-3" type="Polygon2D" parent="Batch1"]
+texture = ExtResource("SurfaceJoins_sand_wood")
+material = SubResource("SurfaceJoins_mat_wet_sand_wood")
+polygon = PackedVector2Array(15508.963894, -5589.70031, 15494.364044, -5583.15475, 15536.776859, -5527.663592, 15515.623141, -5535.736408, 15492.287292, -5514.356954, 15494.312708, -5519.643046, 15488.812037, -5522.164378, 15492.466363, -5523.790998)
+uv = PackedVector2Array(0, 0, 0, 16, 59.97599, 0, 59.97599, 16, 96.010695, 6, 96.010695, 10, 102.55383, 6, 102.55383, 10)
+polygons = [PackedInt32Array(0, 2, 3), PackedInt32Array(0, 3, 1), PackedInt32Array(2, 4, 5), PackedInt32Array(2, 5, 3), PackedInt32Array(4, 6, 7), PackedInt32Array(4, 7, 5)]
+metadata/placement_order = 1153

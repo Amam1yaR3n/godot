@@ -2,7 +2,7 @@
 
 from pathlib import Path
 from PIL import Image, ImageDraw
-from draw_border import rosette
+from draw_border import pressed_rosette, rosette
 
 OUT = Path(__file__).parent
 CELL = (48, 40)
@@ -10,20 +10,21 @@ ORIENTATIONS = ((1, -1), (1, 1), (-1, 1), (-1, -1))
 
 
 def make_piece(name, roots, orientations=ORIENTATIONS):
-    atlas = Image.new("RGBA", (CELL[0] * len(orientations), CELL[1] * 3))
-    for col, (sx, sy) in enumerate(orientations):
-        for phase in range(3):
-            im = Image.new("RGBA", CELL)
-            draw = ImageDraw.Draw(im)
-            locations = sorted(
-                [(24 + x * sx, 23 + y * sy, i) for i, (x, y) in enumerate(roots)],
-                key=lambda p: p[1],
-            )
-            for x, y, i in locations:
-                flowers = phase == 0 and i % 5 != 2 or phase == 1 and i % 3 == 0
-                rosette(draw, x, y, flowers, (-1, 1, 0)[i % 3])
-            atlas.paste(im, (col * 48, phase * 40))
-    atlas.save(OUT / (name + ".png"))
+    for suffix, painter in (("", rosette), ("_pressed", pressed_rosette)):
+        atlas = Image.new("RGBA", (CELL[0] * len(orientations), CELL[1] * 3))
+        for col, (sx, sy) in enumerate(orientations):
+            for phase in range(3):
+                im = Image.new("RGBA", CELL)
+                draw = ImageDraw.Draw(im)
+                locations = sorted(
+                    [(24 + x * sx, 23 + y * sy, i) for i, (x, y) in enumerate(roots)],
+                    key=lambda p: p[1],
+                )
+                for x, y, i in locations:
+                    flowers = phase == 0 and i % 5 != 2 or phase == 1 and i % 3 == 0
+                    painter(draw, x, y, flowers, (-1, 1, 0)[i % 3])
+                atlas.paste(im, (col * 48, phase * 40))
+        atlas.save(OUT / (name + suffix + ".png"))
 
 
 def inside():

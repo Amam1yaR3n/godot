@@ -73,7 +73,7 @@ def pickup():
     return m
 
 
-def trailer_winch():
+def trailer_winch(with_crank=True):
     """Roller faces +Y. The same assembly sits on the tongue facing the bunks."""
     m=Model()
     m.box(-3.4,-5.2,.1,6.8,6.4,1.8,STEEL)
@@ -90,6 +90,8 @@ def trailer_winch():
     m.cylinder((-3.5,6.1,7.3),2.2,1.35,3.5,"x",RUBBER)
     m.cylinder((0,6.1,7.3),1.35,2.2,3.5,"x",RUBBER)
     m.face([(-1.1,1.6,14.1),(1.1,1.6,14.1),(1.1,6.4,8.6),(-1.1,6.4,8.6)],"#ad7c54")
+    if not with_crank:
+        return m
     chain(m,[(3.8,0,11.6),(6,0,11.6),(6,3.6,8.9),(7.3,3.6,8.9)],.75,STEEL)
     tube(m,(7,3.6,8.9),(9.8,3.6,8.9),1.2,RUBBER)
     return m

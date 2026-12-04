@@ -134,7 +134,7 @@ func run() -> void:
 	test_roster()
 	await test_witnesses()
 
-	var spawn: Vector2 = game.get_node("City/PlayerStart").global_position + Vector2(50,-4)
+	var spawn := Vector2(-2600, -2200) # Outside randomized parking and active traffic.
 	player.global_position = spawn
 	var actor: CharacterRig = game.get_node("Objects/BakeryWorker")
 	var npc: Combat = actor.get_node("Combat")
@@ -202,6 +202,7 @@ func run() -> void:
 			"The shopkeeper stands and moves away")
 
 	# Exercise retirement and restoration through the real population manager.
+	spawn = game.get_node("City/PlayerStart").global_position
 	var stations: Array = population._nearby_stations(Rect2(spawn-Vector2(270,270),Vector2(540,540)))
 	population._spawn(stations[0],spawn)
 	var w = population.active.back()

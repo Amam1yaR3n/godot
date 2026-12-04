@@ -49,7 +49,21 @@ def rosette(d, x, y, flower, lean):
     d.point((cx, cy), fill=DISC)
 
 
-def piece(col, row):
+def pressed_rosette(d, x, y, flower, lean):
+    # Stems lie across the soil with a frayed end and a few loose petals.
+    direction = -1 if lean < 0 else 1
+    for dx, dy in ((-4,0),(-2,2),(5,1),(7,-1)):
+        tip = (x + dx*direction, y + dy)
+        d.line([(x,y-1),tip], fill=OUT, width=2)
+        d.point(tip, fill=LEAF)
+    d.line([(x,y),(x+direction*5,y-1)], fill=TIP)
+    if flower:
+        d.line([(x+direction*5,y-2),(x+direction*7,y-2)], fill=HEAD, width=2)
+        d.point((x+direction*6,y-2), fill=PETAL)
+        d.point((x-direction*3,y+2), fill=GOLD)
+
+
+def piece(col, row, painter=rosette):
     # Long, short, tapered left, tapered right. Pairs align on 48/24 px centers.
     lengths = (48, 24, 24, 24)
     width = lengths[col]
@@ -59,7 +73,7 @@ def piece(col, row):
     roots = [(x, 13 + (i % 3) - 1) for i, x in enumerate(range(start + 4, start + width, 8))]
     for i, (x, y) in enumerate(roots):
         end = (col == 2 and i == 0) or (col == 3 and i == len(roots) - 1)
-        rosette(
+        painter(
             d,
             x,
             y + (2 if end else 0),
@@ -67,13 +81,14 @@ def piece(col, row):
             1 if i % 2 else -1,
         )
     for i, (x, y) in enumerate(roots[:-1]):
-        rosette(d, x + 4, y + 4, row == 0 and i % 2 == 0, -1)
+        painter(d, x + 4, y + 4, row == 0 and i % 2 == 0, -1)
     return image
 
 
 if __name__ == "__main__":
-    atlas = Image.new("RGBA", (192, 60))
-    for row in range(3):
-        for col in range(4):
-            atlas.paste(piece(col, row), (48 * col, 20 * row))
-    atlas.save(HERE / "border.png")
+    for filename, painter in (("border.png", rosette), ("border_pressed.png", pressed_rosette)):
+        atlas = Image.new("RGBA", (192, 60))
+        for row in range(3):
+            for col in range(4):
+                atlas.paste(piece(col, row, painter), (48 * col, 20 * row))
+        atlas.save(HERE / filename)

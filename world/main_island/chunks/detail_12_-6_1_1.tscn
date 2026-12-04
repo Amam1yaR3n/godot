@@ -1,0 +1,174 @@
+[gd_scene format=4]
+
+[ext_resource type="PackedScene" path="res://vegetation/blue_fescue/BlueFescue.tscn" id="StreetScenery_BlueFescue"]
+
+[ext_resource type="PackedScene" path="res://vegetation/agapanthus/DoubleAgapanthus.tscn" id="StreetScenery_DoubleAgapanthus"]
+
+[ext_resource type="Texture2D" path="res://ground/surface_joins/concrete_concrete/edge.png" id="SurfaceJoins_concrete_concrete"]
+
+[ext_resource type="Texture2D" path="res://ground/surface_joins/concrete_parking/edge.png" id="SurfaceJoins_concrete_parking"]
+
+[ext_resource type="Texture2D" path="res://ground/surface_joins/concrete_wood/edge.png" id="SurfaceJoins_concrete_wood"]
+
+[ext_resource type="Texture2D" path="res://ground/surface_joins/grass_concrete/edge.png" id="SurfaceJoins_grass_concrete"]
+
+[ext_resource type="Texture2D" path="res://ground/surface_joins/grass_soil/edge.png" id="SurfaceJoins_grass_soil"]
+
+[ext_resource type="Texture2D" path="res://ground/surface_joins/gravel_concrete/edge.png" id="SurfaceJoins_gravel_concrete"]
+
+[ext_resource type="Texture2D" path="res://ground/surface_joins/soil_concrete/edge.png" id="SurfaceJoins_soil_concrete"]
+
+[ext_resource type="Shader" path="res://world/main_island/join_tint.gdshader" id="SurfaceJoins_tint"]
+
+[sub_resource type="ShaderMaterial" id="SurfaceJoins_mat_concrete_entrywalk"]
+shader = ExtResource("SurfaceJoins_tint")
+shader_parameter/first_shift = Vector3(0.00000, 0.00000, 0.00000)
+shader_parameter/second_shift = Vector3(-0.00392, -0.01176, -0.01176)
+
+[sub_resource type="ShaderMaterial" id="SurfaceJoins_mat_concrete_stone"]
+shader = ExtResource("SurfaceJoins_tint")
+shader_parameter/first_shift = Vector3(0.00000, 0.00000, 0.00000)
+shader_parameter/second_shift = Vector3(0.02353, 0.01569, -0.00784)
+
+[sub_resource type="ShaderMaterial" id="SurfaceJoins_mat_entrywalk_stone"]
+shader = ExtResource("SurfaceJoins_tint")
+shader_parameter/first_shift = Vector3(-0.00392, -0.01176, -0.01176)
+shader_parameter/second_shift = Vector3(0.02353, 0.01569, -0.00784)
+
+[sub_resource type="ShaderMaterial" id="SurfaceJoins_mat_grass_entrywalk"]
+shader = ExtResource("SurfaceJoins_tint")
+shader_parameter/first_shift = Vector3(0.00000, 0.00000, 0.00000)
+shader_parameter/second_shift = Vector3(-0.00392, -0.01176, -0.01176)
+
+[sub_resource type="ShaderMaterial" id="SurfaceJoins_mat_grass_mulch"]
+shader = ExtResource("SurfaceJoins_tint")
+shader_parameter/first_shift = Vector3(0.00000, 0.00000, 0.00000)
+shader_parameter/second_shift = Vector3(-0.12157, -0.10980, -0.09020)
+
+[sub_resource type="ShaderMaterial" id="SurfaceJoins_mat_grass_stone"]
+shader = ExtResource("SurfaceJoins_tint")
+shader_parameter/first_shift = Vector3(0.00000, 0.00000, 0.00000)
+shader_parameter/second_shift = Vector3(0.02353, 0.01569, -0.00784)
+
+[sub_resource type="ShaderMaterial" id="SurfaceJoins_mat_gravel_stone"]
+shader = ExtResource("SurfaceJoins_tint")
+shader_parameter/first_shift = Vector3(0.00000, 0.00000, 0.00000)
+shader_parameter/second_shift = Vector3(0.02353, 0.01569, -0.00784)
+
+[sub_resource type="ShaderMaterial" id="SurfaceJoins_mat_mulch_stone"]
+shader = ExtResource("SurfaceJoins_tint")
+shader_parameter/first_shift = Vector3(-0.12157, -0.10980, -0.09020)
+shader_parameter/second_shift = Vector3(0.02353, 0.01569, -0.00784)
+
+[node name="Cell" type="Node"]
+
+[node name="Batch0" type="Node" parent="."]
+metadata/target = NodePath("Objects/StreetScenery/StrandRoad")
+
+[node name="DoubleAgapanthus170" parent="Batch0" instance=ExtResource("StreetScenery_DoubleAgapanthus")]
+position = Vector2(12417, -5671)
+metadata/placement_order = 93
+
+[node name="DoubleAgapanthus171" parent="Batch0" instance=ExtResource("StreetScenery_DoubleAgapanthus")]
+position = Vector2(12417, -5630)
+metadata/placement_order = 94
+
+[node name="Batch1" type="Node" parent="."]
+metadata/target = NodePath("Objects/StreetScenery/BeachStreet")
+
+[node name="DoubleAgapanthus174" parent="Batch1" instance=ExtResource("StreetScenery_DoubleAgapanthus")]
+position = Vector2(12911, -5964)
+metadata/placement_order = 82
+
+[node name="DoubleAgapanthus175" parent="Batch1" instance=ExtResource("StreetScenery_DoubleAgapanthus")]
+position = Vector2(12911, -5923)
+metadata/placement_order = 83
+
+[node name="BlueFescue180" parent="Batch1" instance=ExtResource("StreetScenery_BlueFescue")]
+position = Vector2(12911, -5882)
+metadata/placement_order = 84
+
+[node name="BlueFescue181" parent="Batch1" instance=ExtResource("StreetScenery_BlueFescue")]
+position = Vector2(12911, -5841)
+metadata/placement_order = 85
+
+[node name="Batch2" type="Node" parent="."]
+metadata/target = NodePath("City/StreetSurfaces/SurfaceJoins")
+
+[node name="concrete_entrywalk_6_-3" type="Polygon2D" parent="Batch2"]
+texture = ExtResource("SurfaceJoins_concrete_concrete")
+material = SubResource("SurfaceJoins_mat_concrete_entrywalk")
+polygon = PackedVector2Array(12272.8, -5212, 12272.8, -5196, 12288, -5212, 12288, -5196, 12367.2, -5212, 12367.2, -5196, 12313, -5476, 12313, -5492, 12288, -5476, 12288, -5492, 12177, -5476, 12177, -5492, 12499.4, -5212, 12499.4, -5196, 12576.6, -5212, 12576.6, -5196, 12573.426347, -6096.707297, 12573.573653, -6096.909289, 12573.02832, -6096.997565, 12573.17168, -6097.202435, 12563.315825, -6098.848541, 12567.684175, -6105.551459, 12536.222633, -6111.257053, 12544.777367, -6124.778019, 12642.741732, -5668.040281, 12631.426572, -5656.728023, 12666.055746, -5644.720287, 12654.740586, -5633.408029, 12722.566252, -5701.266233, 12722.566394, -5701.266375, 12699.263672, -5724.563672, 12699.263814, -5724.563814, 12728.342583, -5952.938653, 12739.657417, -5964.251235, 12702.990796, -5978.295486, 12714.209204, -5989.704514, 12700.079843, -5981.109407, 12711.120157, -5992.690593, 12688.520398, -5991.97649, 12699.479602, -6003.633926, 12756.3, -5476, 12756.3, -5492, 12651.7, -5476, 12651.7, -5492, 12860, -5212, 12860, -5196, 12996, -5212, 12996, -5196, 13158.099955, -5407.800089, 13158.100045, -5407.799911, 13172.999955, -5415.238394, 13173.000045, -5415.238216, 13167.342583, -5513.851273, 13178.657417, -5525.163855, 13031.342583, -5649.878343, 13042.657417, -5661.190925, 13342.156854, -6083.456854, 13330.843146, -6072.143146, 13375.156854, -6050.456854, 13363.843146, -6039.143146, 13394.422291, -5356.005418, 13401.577709, -5341.694582, 13420.422291, -5369.005418, 13427.577709, -5354.694582, 13463.576946, -5640.996265, 13456.423054, -5655.307863, 13437.576946, -5627.999727, 13430.423054, -5642.311325, 13671.92736, -6063.707921, 13684.886434, -6073.092079, 13667.33309, -6070.052389, 13680.06691, -6079.747611, 13662.695981, -6075.848776, 13675.104019, -6085.951224, 13653.874113, -6086.495857, 13666.194459, -6096.704143)
+uv = PackedVector2Array(0, 0, 0, 16, 15.2, 0, 15.2, 16, 94.4, 0, 94.4, 16, 0, 0, 0, 16, 25, 0, 25, 16, 136, 0, 136, 16, 0, 0, 0, 16, 77.2, 0, 77.2, 16, 0, 7.875, 0, 8.125, 0.495069, 7.875, 0.495069, 8.125, 9.647664, 4, 9.647664, 12, 39.231349, 0, 39.231349, 16, 0, 0, 0, 16, 32.975224, 0, 32.975224, 16, 0, 7.9999, 0, 8.0001, 32.95119, 7.9999, 32.95119, 8.0001, 0, 0, 0, 16, 35.9246, 0, 35.9246, 16, 40.097129, 0, 40.097129, 16, 56.018296, 0, 56.018296, 16, 0, 0, 0, 16, 104.6, 0, 104.6, 16, 0, 0, 0, 16, 136, 0, 136, 16, 0, 7.9999, 0, 8.0001, 16.65348, 7.9999, 16.65348, 8.0001, 0, 0, 0, 16, 192.352187, 0, 192.352187, 16, 0, 0, 0, 16, 46.669048, 0, 46.669048, 16, 0, 0, 0, 16, 29.068884, 0, 29.068884, 16, 0, 0, 0, 16, 29.067336, 0, 29.067336, 16, 0, 0, 0, 16, 8.025265, 0, 8.025265, 16, 15.709014, 0, 15.709014, 16, 29.604729, 0, 29.604729, 16)
+polygons = [PackedInt32Array(0, 2, 3), PackedInt32Array(0, 3, 1), PackedInt32Array(2, 4, 5), PackedInt32Array(2, 5, 3), PackedInt32Array(6, 8, 9), PackedInt32Array(6, 9, 7), PackedInt32Array(8, 10, 11), PackedInt32Array(8, 11, 9), PackedInt32Array(12, 14, 15), PackedInt32Array(12, 15, 13), PackedInt32Array(16, 18, 19), PackedInt32Array(16, 19, 17), PackedInt32Array(18, 20, 21), PackedInt32Array(18, 21, 19), PackedInt32Array(20, 22, 23), PackedInt32Array(20, 23, 21), PackedInt32Array(24, 26, 27), PackedInt32Array(24, 27, 25), PackedInt32Array(28, 30, 31), PackedInt32Array(28, 31, 29), PackedInt32Array(32, 34, 35), PackedInt32Array(32, 35, 33), PackedInt32Array(34, 36, 37), PackedInt32Array(34, 37, 35), PackedInt32Array(36, 38, 39), PackedInt32Array(36, 39, 37), PackedInt32Array(40, 42, 43), PackedInt32Array(40, 43, 41), PackedInt32Array(44, 46, 47), PackedInt32Array(44, 47, 45), PackedInt32Array(48, 50, 51), PackedInt32Array(48, 51, 49), PackedInt32Array(52, 54, 55), PackedInt32Array(52, 55, 53), PackedInt32Array(56, 58, 59), PackedInt32Array(56, 59, 57), PackedInt32Array(60, 62, 63), PackedInt32Array(60, 63, 61), PackedInt32Array(64, 66, 67), PackedInt32Array(64, 67, 65), PackedInt32Array(68, 70, 71), PackedInt32Array(68, 71, 69), PackedInt32Array(70, 72, 73), PackedInt32Array(70, 73, 71), PackedInt32Array(72, 74, 75), PackedInt32Array(72, 75, 73)]
+metadata/placement_order = 80
+
+[node name="concrete_parking_6_-3" type="Polygon2D" parent="Batch2"]
+texture = ExtResource("SurfaceJoins_concrete_parking")
+polygon = PackedVector2Array(12386.613021, -5391.316619, 12387.386979, -5390.683381, 12387.840294, -5392.816619, 12388.614252, -5392.183381, 12387.99508, -5398.532951, 12394.186738, -5393.467049, 12385.308341, -5401.565902, 12397.691659, -5391.434098, 12385.962886, -5402.365901, 12398.346204, -5392.234099, 12428.208967, -5454, 12435.791033, -5438, 12563.791033, -5454, 12556.208967, -5438, 12606.037114, -5402.365901, 12593.653796, -5392.234099, 12606.691659, -5401.565902, 12594.308341, -5391.434098, 12604.00492, -5398.532951, 12597.813262, -5393.467049, 12604.159706, -5392.816619, 12603.385748, -5392.183381, 12605.386979, -5391.316619, 12604.613021, -5390.683381)
+uv = PackedVector2Array(0, 7.5, 0, 8.5, 1.938092, 7.5, 1.938092, 8.5, 6.460305, 4, 6.460305, 12, 7.106335, 0, 7.106335, 16, 8.139984, 0, 8.139984, 16, 71.063352, 0, 71.063352, 16, 199.063352, 0, 199.063352, 16, 261.98672, 0, 261.98672, 16, 263.020369, 0, 263.020369, 16, 263.666399, 4, 263.666399, 12, 268.188612, 7.5, 268.188612, 8.5, 270.126704, 7.5, 270.126704, 8.5)
+polygons = [PackedInt32Array(0, 2, 3), PackedInt32Array(0, 3, 1), PackedInt32Array(2, 4, 5), PackedInt32Array(2, 5, 3), PackedInt32Array(4, 6, 7), PackedInt32Array(4, 7, 5), PackedInt32Array(6, 8, 9), PackedInt32Array(6, 9, 7), PackedInt32Array(8, 10, 11), PackedInt32Array(8, 11, 9), PackedInt32Array(10, 12, 13), PackedInt32Array(10, 13, 11), PackedInt32Array(12, 14, 15), PackedInt32Array(12, 15, 13), PackedInt32Array(14, 16, 17), PackedInt32Array(14, 17, 15), PackedInt32Array(16, 18, 19), PackedInt32Array(16, 19, 17), PackedInt32Array(18, 20, 21), PackedInt32Array(18, 21, 19), PackedInt32Array(20, 22, 23), PackedInt32Array(20, 23, 21)]
+metadata/placement_order = 98
+
+[node name="concrete_stone_6_-3" type="Polygon2D" parent="Batch2"]
+texture = ExtResource("SurfaceJoins_concrete_concrete")
+material = SubResource("SurfaceJoins_mat_concrete_stone")
+polygon = PackedVector2Array(12296.817808, -5939.392696, 12291.182192, -5924.418056, 12310.362842, -5934.295103, 12304.237158, -5919.504897, 12347.062954, -5917.668533, 12339.937046, -5903.331467, 12378.952886, -5891.831645, 12378.447114, -5890.968355, 12381.18612, -5890.42289, 12380.65259, -5889.57711, 12432, -5491, 12432, -5507, 12412.906733, -5491, 12407.093267, -5507, 12394.990066, -5476, 12389.1766, -5492, 12313, -5476, 12313, -5492, 12943.342583, -5737.895859, 12954.657417, -5749.208441, 12867.342583, -5813.910986, 12878.657417, -5825.223568, 12996.884076, -5684.343709, 13008.19891, -5695.656291, 12951.893031, -5729.343709, 12963.207865, -5740.656291)
+uv = PackedVector2Array(0, 0, 0, 16, 14.210693, 0, 14.210693, 16, 53.952359, 0, 53.952359, 16, 94.000455, 7.5, 94.000455, 8.5, 96.624485, 7.5, 96.624485, 8.5, 0, 0, 0, 16, 22, 0, 22, 16, 45.366792, 0, 45.366792, 16, 124.450125, 0, 124.450125, 16, 0, 0, 0, 16, 107.490928, 0, 107.490928, 16, 0, 0, 0, 16, 63.633278, 0, 63.633278, 16)
+polygons = [PackedInt32Array(0, 2, 3), PackedInt32Array(0, 3, 1), PackedInt32Array(2, 4, 5), PackedInt32Array(2, 5, 3), PackedInt32Array(4, 6, 7), PackedInt32Array(4, 7, 5), PackedInt32Array(6, 8, 9), PackedInt32Array(6, 9, 7), PackedInt32Array(10, 12, 13), PackedInt32Array(10, 13, 11), PackedInt32Array(12, 14, 15), PackedInt32Array(12, 15, 13), PackedInt32Array(14, 16, 17), PackedInt32Array(14, 17, 15), PackedInt32Array(18, 20, 21), PackedInt32Array(18, 21, 19), PackedInt32Array(22, 24, 25), PackedInt32Array(22, 25, 23)]
+metadata/placement_order = 155
+
+[node name="concrete_wood_6_-3" type="Polygon2D" parent="Batch2"]
+texture = ExtResource("SurfaceJoins_concrete_wood")
+polygon = PackedVector2Array(12640, -5212, 12640, -5196, 12704, -5212, 12704, -5196)
+uv = PackedVector2Array(0, 0, 0, 16, 64, 0, 64, 16)
+polygons = [PackedInt32Array(0, 2, 3), PackedInt32Array(0, 3, 1)]
+metadata/placement_order = 159
+
+[node name="entrywalk_stone_6_-3" type="Polygon2D" parent="Batch2"]
+texture = ExtResource("SurfaceJoins_concrete_concrete")
+material = SubResource("SurfaceJoins_mat_entrywalk_stone")
+polygon = PackedVector2Array(12286, -5890, 12302, -5890, 12286, -5931.905376, 12302, -5931.905376, 12305, -5484, 12321, -5484, 12305, -5508, 12321, -5508, 13045, -5735, 13029, -5735, 13045, -5690, 13029, -5690, 13165, -5690, 13181, -5690, 13165, -5735, 13181, -5735)
+uv = PackedVector2Array(0, 0, 0, 16, 41.905376, 0, 41.905376, 16, 0, 0, 0, 16, 24, 0, 24, 16, 0, 0, 0, 16, 45, 0, 45, 16, 0, 0, 0, 16, 45, 0, 45, 16)
+polygons = [PackedInt32Array(0, 2, 3), PackedInt32Array(0, 3, 1), PackedInt32Array(4, 6, 7), PackedInt32Array(4, 7, 5), PackedInt32Array(8, 10, 11), PackedInt32Array(8, 11, 9), PackedInt32Array(12, 14, 15), PackedInt32Array(12, 15, 13)]
+metadata/placement_order = 214
+
+[node name="grass_entrywalk_6_-3" type="Polygon2D" parent="Batch2"]
+texture = ExtResource("SurfaceJoins_grass_concrete")
+material = SubResource("SurfaceJoins_mat_grass_entrywalk")
+polygon = PackedVector2Array(12169, -5508, 12185, -5508, 12169, -5541, 12185, -5525, 12288, -5541, 12288, -5525, 12321, -5541, 12305, -5525, 12321, -5508, 12305, -5508, 12302, -5890, 12286, -5890, 12302, -5857, 12286, -5873, 12288, -5857, 12288, -5873, 12150, -5857, 12166, -5873, 12150, -5890, 12166, -5890, 12375.2, -5204, 12359.2, -5204, 12375.2, -5184, 12359.2, -5200, 12288, -5184, 12288, -5200, 12264.8, -5184, 12280.8, -5200, 12264.8, -5204, 12280.8, -5204, 12573.5001, -5986.933333, 12573.4999, -5986.933333, 12573.5001, -5986.912857, 12573.4999, -5986.912857, 12584.6, -5204, 12568.6, -5204, 12584.6, -5135, 12568.6, -5151, 12491.4, -5135, 12507.4, -5151, 12491.4, -5204, 12507.4, -5204, 12643.7, -5484, 12659.7, -5484, 12643.7, -5504, 12659.7, -5488, 12764.3, -5504, 12748.3, -5488, 12764.3, -5484, 12748.3, -5484, 12666.056566, -5633.40885, 12654.739766, -5644.719466, 12545.234743, -5512.520968, 12534.165257, -5524.079032, 12543.502973, -5510.933512, 12533.497027, -5523.466488, 12541.641169, -5509.644571, 12532.758831, -5522.955429, 12539.482013, -5508.256542, 12532.117987, -5522.543458, 12537.271125, -5507.372186, 12531.328875, -5522.227814, 12535.267016, -5506.570543, 12530.332984, -5521.829457, 12532.671628, -5505.921696, 12529.728372, -5521.678304, 12530.346368, -5505.631038, 12528.853632, -5521.568962, 12528, -5505.48439, 12528, -5521.51561, 12525.653632, -5505.631038, 12527.146368, -5521.568962, 12523.328372, -5505.921696, 12526.271628, -5521.678304, 12520.732984, -5506.570543, 12525.667016, -5521.829457, 12518.728875, -5507.372186, 12524.671125, -5522.227814, 12516.517987, -5508.256542, 12523.882013, -5522.543458, 12514.358831, -5509.644571, 12523.241169, -5522.955429, 12512.497027, -5510.933512, 12522.502973, -5523.466488, 12510.637802, -5512.637802, 12521.962198, -5523.962198, 12508.933512, -5514.497027, 12521.466488, -5524.502973, 12507.644571, -5516.358831, 12520.955429, -5525.241169, 12506.256542, -5518.517987, 12520.543458, -5525.882013, 12505.372186, -5520.728875, 12520.227814, -5526.671125, 12504.570543, -5522.732984, 12519.829457, -5527.667016, 12503.921696, -5525.328372, 12519.678304, -5528.271628, 12503.631038, -5527.653632, 12519.568962, -5529.146368, 12503.5, -5529.750244, 12519.5, -5530.249756, 12503.5, -5586, 12519.5, -5570, 12548.5, -5582, 12540.5, -5574, 12547.051223, -5575.959197, 12541.948777, -5563.640803, 12631.427298, -5668.041006, 12642.741006, -5656.727298, 12686, -5997.805208, 12702, -5997.805208, 12686, -6028, 12702, -6012, 12742, -6028, 12726, -6012, 12742, -5958.594944, 12726, -5958.594944, 12696.435316, -5727.39217, 12702.09217, -5721.735316, 12696.471573, -5727.428427, 12702.128427, -5721.771573, 12725.429225, -5698.472371, 12719.770775, -5704.127629, 12725.395548, -5698.438675, 12719.737098, -5704.093933, 13004, -5204, 12988, -5204, 13004, -5184, 12988, -5200, 12852, -5184, 12868, -5200, 12852, -5204, 12868, -5204, 13029, -5735, 13045, -5735, 13029, -5768, 13045, -5752, 13181, -5768, 13165, -5752, 13181, -5735, 13165, -5735, 13029, -5655.534634, 13045, -5655.534634, 13029, -5690, 13045, -5690, 13181, -5690, 13165, -5690, 13181, -5519.507564, 13165, -5519.507564, 13377.5, -6044.8, 13361.5, -6044.8, 13377.5, -5951, 13361.5, -5967, 13328.5, -5951, 13344.5, -5967, 13328.5, -6077.8, 13344.5, -6077.8, 13432, -5331, 13416, -5331, 13432, -5303, 13416, -5319, 13390, -5303, 13406, -5319, 13390, -5331, 13406, -5331, 13426, -5730, 13442, -5730, 13426, -5758, 13442, -5742, 13468, -5758, 13452, -5742, 13468, -5730, 13452, -5730, 13426, -5635.155526, 13442, -5635.155526, 13426, -5684, 13442, -5684, 13468, -5684, 13452, -5684, 13468, -5648.152064, 13452, -5648.152064, 13660.034286, -6099.6, 13660.034286, -6083.6, 13749, -6099.6, 13733, -6083.6, 13749, -6060.4, 13733, -6076.4, 13678.406897, -6060.4, 13678.406897, -6076.4)
+uv = PackedVector2Array(0, 0, 0, 16, 25, 0, 25, 16, 136, 0, 136, 16, 161, 0, 161, 16, 186, 0, 186, 16, 0, 0, 0, 16, 25, 0, 25, 16, 31, 0, 31, 16, 161, 0, 161, 16, 186, 0, 186, 16, 0, 0, 0, 16, 12, 0, 12, 16, 91.2, 0, 91.2, 16, 106.4, 0, 106.4, 16, 118.4, 0, 118.4, 16, 0, 7.9999, 0, 8.0001, 0.020476, 7.9999, 0.020476, 8.0001, 0, 0, 0, 16, 61, 0, 61, 16, 138.2, 0, 138.2, 16, 199.2, 0, 199.2, 16, 0, 0, 0, 16, 12, 0, 12, 16, 116.6, 0, 116.6, 16, 128.6, 0, 128.6, 16, 0, 0, 0, 16, 170.739653, 0, 170.739653, 16, 172.367535, 0, 172.367535, 16, 173.948674, 0, 173.948674, 16, 175.613006, 0, 175.613006, 16, 177.228555, 0, 177.228555, 16, 178.844105, 0, 178.844105, 16, 180.493347, 0, 180.493347, 16, 182.105798, 0, 182.105798, 16, 183.70892, 0, 183.70892, 16, 185.312042, 0, 185.312042, 16, 186.924494, 0, 186.924494, 16, 188.573736, 0, 188.573736, 16, 190.189286, 0, 190.189286, 16, 191.804835, 0, 191.804835, 16, 193.469167, 0, 193.469167, 16, 195.050305, 0, 195.050305, 16, 196.678188, 0, 196.678188, 16, 198.30607, 0, 198.30607, 16, 199.887208, 0, 199.887208, 16, 201.55154, 0, 201.55154, 16, 203.16709, 0, 203.16709, 16, 204.782639, 0, 204.782639, 16, 206.431881, 0, 206.431881, 16, 208.044333, 0, 208.044333, 16, 209.647455, 0, 209.647455, 16, 257.647455, 0, 257.647455, 16, 290.647455, 4, 290.647455, 12, 298.847455, 4, 298.847455, 12, 429.781218, 0, 429.781218, 16, 0, 0, 0, 16, 22.194792, 0, 22.194792, 16, 62.194792, 0, 62.194792, 16, 123.599848, 0, 123.599848, 16, 0, 4, 0, 12, 0.051275, 4, 0.051275, 12, 0, 4, 0, 12, 0.04764, 4, 0.04764, 12, 0, 0, 0, 16, 12, 0, 12, 16, 148, 0, 148, 16, 160, 0, 160, 16, 0, 0, 0, 16, 25, 0, 25, 16, 161, 0, 161, 16, 186, 0, 186, 16, 0, 0, 0, 16, 34.465366, 0, 34.465366, 16, 0, 0, 0, 16, 170.492436, 0, 170.492436, 16, 0, 0, 0, 16, 85.8, 0, 85.8, 16, 118.8, 0, 118.8, 16, 237.6, 0, 237.6, 16, 0, 0, 0, 16, 20, 0, 20, 16, 46, 0, 46, 16, 66, 0, 66, 16, 0, 0, 0, 16, 20, 0, 20, 16, 46, 0, 46, 16, 66, 0, 66, 16, 0, 0, 0, 16, 48.844474, 0, 48.844474, 16, 0, 0, 0, 16, 35.847936, 0, 35.847936, 16, 0, 0, 0, 16, 80.965714, 0, 80.965714, 16, 104.165714, 0, 104.165714, 16, 166.758817, 0, 166.758817, 16)
+polygons = [PackedInt32Array(0, 2, 3), PackedInt32Array(0, 3, 1), PackedInt32Array(2, 4, 5), PackedInt32Array(2, 5, 3), PackedInt32Array(4, 6, 7), PackedInt32Array(4, 7, 5), PackedInt32Array(6, 8, 9), PackedInt32Array(6, 9, 7), PackedInt32Array(10, 12, 13), PackedInt32Array(10, 13, 11), PackedInt32Array(12, 14, 15), PackedInt32Array(12, 15, 13), PackedInt32Array(14, 16, 17), PackedInt32Array(14, 17, 15), PackedInt32Array(16, 18, 19), PackedInt32Array(16, 19, 17), PackedInt32Array(20, 22, 23), PackedInt32Array(20, 23, 21), PackedInt32Array(22, 24, 25), PackedInt32Array(22, 25, 23), PackedInt32Array(24, 26, 27), PackedInt32Array(24, 27, 25), PackedInt32Array(26, 28, 29), PackedInt32Array(26, 29, 27), PackedInt32Array(30, 32, 33), PackedInt32Array(30, 33, 31), PackedInt32Array(34, 36, 37), PackedInt32Array(34, 37, 35), PackedInt32Array(36, 38, 39), PackedInt32Array(36, 39, 37), PackedInt32Array(38, 40, 41), PackedInt32Array(38, 41, 39), PackedInt32Array(42, 44, 45), PackedInt32Array(42, 45, 43), PackedInt32Array(44, 46, 47), PackedInt32Array(44, 47, 45), PackedInt32Array(46, 48, 49), PackedInt32Array(46, 49, 47), PackedInt32Array(50, 52, 53), PackedInt32Array(50, 53, 51), PackedInt32Array(52, 54, 55), PackedInt32Array(52, 55, 53), PackedInt32Array(54, 56, 57), PackedInt32Array(54, 57, 55), PackedInt32Array(56, 58, 59), PackedInt32Array(56, 59, 57), PackedInt32Array(58, 60, 61), PackedInt32Array(58, 61, 59), PackedInt32Array(60, 62, 63), PackedInt32Array(60, 63, 61), PackedInt32Array(62, 64, 65), PackedInt32Array(62, 65, 63), PackedInt32Array(64, 66, 67), PackedInt32Array(64, 67, 65), PackedInt32Array(66, 68, 69), PackedInt32Array(66, 69, 67), PackedInt32Array(68, 70, 71), PackedInt32Array(68, 71, 69), PackedInt32Array(70, 72, 73), PackedInt32Array(70, 73, 71), PackedInt32Array(72, 74, 75), PackedInt32Array(72, 75, 73), PackedInt32Array(74, 76, 77), PackedInt32Array(74, 77, 75), PackedInt32Array(76, 78, 79), PackedInt32Array(76, 79, 77), PackedInt32Array(78, 80, 81), PackedInt32Array(78, 81, 79), PackedInt32Array(80, 82, 83), PackedInt32Array(80, 83, 81), PackedInt32Array(82, 84, 85), PackedInt32Array(82, 85, 83), PackedInt32Array(84, 86, 87), PackedInt32Array(84, 87, 85), PackedInt32Array(86, 88, 89), PackedInt32Array(86, 89, 87), PackedInt32Array(88, 90, 91), PackedInt32Array(88, 91, 89), PackedInt32Array(90, 92, 93), PackedInt32Array(90, 93, 91), PackedInt32Array(92, 94, 95), PackedInt32Array(92, 95, 93), PackedInt32Array(94, 96, 97), PackedInt32Array(94, 97, 95), PackedInt32Array(96, 98, 99), PackedInt32Array(96, 99, 97), PackedInt32Array(98, 100, 101), PackedInt32Array(98, 101, 99), PackedInt32Array(100, 102, 103), PackedInt32Array(100, 103, 101), PackedInt32Array(102, 104, 105), PackedInt32Array(102, 105, 103), PackedInt32Array(104, 106, 107), PackedInt32Array(104, 107, 105), PackedInt32Array(106, 108, 109), PackedInt32Array(106, 109, 107), PackedInt32Array(110, 112, 113), PackedInt32Array(110, 113, 111), PackedInt32Array(112, 114, 115), PackedInt32Array(112, 115, 113), PackedInt32Array(114, 116, 117), PackedInt32Array(114, 117, 115), PackedInt32Array(118, 120, 121), PackedInt32Array(118, 121, 119), PackedInt32Array(122, 124, 125), PackedInt32Array(122, 125, 123), PackedInt32Array(126, 128, 129), PackedInt32Array(126, 129, 127), PackedInt32Array(128, 130, 131), PackedInt32Array(128, 131, 129), PackedInt32Array(130, 132, 133), PackedInt32Array(130, 133, 131), PackedInt32Array(134, 136, 137), PackedInt32Array(134, 137, 135), PackedInt32Array(136, 138, 139), PackedInt32Array(136, 139, 137), PackedInt32Array(138, 140, 141), PackedInt32Array(138, 141, 139), PackedInt32Array(142, 144, 145), PackedInt32Array(142, 145, 143), PackedInt32Array(146, 148, 149), PackedInt32Array(146, 149, 147), PackedInt32Array(150, 152, 153), PackedInt32Array(150, 153, 151), PackedInt32Array(152, 154, 155), PackedInt32Array(152, 155, 153), PackedInt32Array(154, 156, 157), PackedInt32Array(154, 157, 155), PackedInt32Array(158, 160, 161), PackedInt32Array(158, 161, 159), PackedInt32Array(160, 162, 163), PackedInt32Array(160, 163, 161), PackedInt32Array(162, 164, 165), PackedInt32Array(162, 165, 163), PackedInt32Array(166, 168, 169), PackedInt32Array(166, 169, 167), PackedInt32Array(168, 170, 171), PackedInt32Array(168, 171, 169), PackedInt32Array(170, 172, 173), PackedInt32Array(170, 173, 171), PackedInt32Array(174, 176, 177), PackedInt32Array(174, 177, 175), PackedInt32Array(178, 180, 181), PackedInt32Array(178, 181, 179), PackedInt32Array(182, 184, 185), PackedInt32Array(182, 185, 183), PackedInt32Array(184, 186, 187), PackedInt32Array(184, 187, 185), PackedInt32Array(186, 188, 189), PackedInt32Array(186, 189, 187)]
+metadata/placement_order = 378
+
+[node name="grass_mulch_6_-3" type="Polygon2D" parent="Batch2"]
+texture = ExtResource("SurfaceJoins_grass_soil")
+material = SubResource("SurfaceJoins_mat_grass_mulch")
+polygon = PackedVector2Array(12891, -5841, 12907, -5841, 12891, -5965.582601, 12907, -5962.417399, 12896.371741, -5978.628259, 12908.628259, -5966.371741, 12911, -5984.651659, 12911, -5967.348341, 12925.628259, -5978.628259, 12913.371741, -5966.371741, 12931, -5965.582601, 12915, -5962.417399, 12931, -5841, 12915, -5841, 12397, -5672.582601, 12413, -5669.417399, 12402.371741, -5685.628259, 12414.628259, -5673.371741, 12417, -5691.651659, 12417, -5674.348341, 12431.628259, -5685.628259, 12419.371741, -5673.371741, 12437, -5672.582601, 12421, -5669.417399, 12437, -5628.417399, 12421, -5631.582601, 12428.564129, -5618.435871, 12422.435871, -5624.564129, 12417, -5613.67417, 12417, -5622.32583, 12405.435871, -5618.435871, 12411.564129, -5624.564129, 12397, -5628.417399, 12413, -5631.582601, 12397, -5672.582601, 12413, -5669.417399, 12625.5, -5592.582601, 12641.5, -5589.417399, 12630.871741, -5605.628259, 12643.128259, -5593.371741, 12645.5, -5611.651659, 12645.5, -5594.348341, 12660.128259, -5605.628259, 12647.871741, -5593.371741, 12665.5, -5592.582601, 12649.5, -5589.417399, 12665.5, -5548.417399, 12649.5, -5551.582601, 12660.128259, -5535.371741, 12647.871741, -5547.628259, 12645.5, -5529.348341, 12645.5, -5546.651659, 12630.871741, -5535.371741, 12643.128259, -5547.628259, 12625.5, -5548.417399, 12641.5, -5551.582601, 12625.5, -5592.582601, 12641.5, -5589.417399, 13272.848341, -5221, 13290.151659, -5221, 13278.871741, -5235.628259, 13291.128259, -5223.371741, 13293.5, -5241.651659, 13293.5, -5224.348341, 13308.128259, -5235.628259, 13295.871741, -5223.371741, 13314.151659, -5221, 13296.848341, -5221, 13308.128259, -5206.371741, 13295.871741, -5218.628259, 13293.5, -5200.348341, 13293.5, -5217.651659, 13278.871741, -5206.371741, 13291.128259, -5218.628259, 13272.848341, -5221, 13290.151659, -5221)
+uv = PackedVector2Array(0, 0, 0, 16, 123, 0, 123, 16, 132.192388, 0, 132.192388, 16, 141.384776, 0, 141.384776, 16, 150.577164, 0, 150.577164, 16, 159.769553, 0, 159.769553, 16, 282.769553, 0, 282.769553, 16, 0, 0, 0, 16, 7.564822, 0, 7.564822, 16, 15.129644, 0, 15.129644, 16, 22.694467, 0, 22.694467, 16, 30.259289, 0, 30.259289, 16, 64, 0, 64, 16, 71.564822, 4, 71.564822, 12, 79.129644, 4, 79.129644, 12, 86.694467, 4, 86.694467, 12, 94.259289, 0, 94.259289, 16, 128, 0, 128, 16, 0, 0, 0, 16, 7.564822, 0, 7.564822, 16, 15.129644, 0, 15.129644, 16, 22.694467, 0, 22.694467, 16, 30.259289, 0, 30.259289, 16, 64, 0, 64, 16, 71.564822, 0, 71.564822, 16, 79.129644, 0, 79.129644, 16, 86.694467, 0, 86.694467, 16, 94.259289, 0, 94.259289, 16, 128, 0, 128, 16, 0, 0, 0, 16, 8, 0, 8, 16, 16, 0, 16, 16, 24, 0, 24, 16, 32, 0, 32, 16, 40, 0, 40, 16, 48, 0, 48, 16, 56, 0, 56, 16, 64, 0, 64, 16)
+polygons = [PackedInt32Array(0, 2, 3), PackedInt32Array(0, 3, 1), PackedInt32Array(2, 4, 5), PackedInt32Array(2, 5, 3), PackedInt32Array(4, 6, 7), PackedInt32Array(4, 7, 5), PackedInt32Array(6, 8, 9), PackedInt32Array(6, 9, 7), PackedInt32Array(8, 10, 11), PackedInt32Array(8, 11, 9), PackedInt32Array(10, 12, 13), PackedInt32Array(10, 13, 11), PackedInt32Array(14, 16, 17), PackedInt32Array(14, 17, 15), PackedInt32Array(16, 18, 19), PackedInt32Array(16, 19, 17), PackedInt32Array(18, 20, 21), PackedInt32Array(18, 21, 19), PackedInt32Array(20, 22, 23), PackedInt32Array(20, 23, 21), PackedInt32Array(22, 24, 25), PackedInt32Array(22, 25, 23), PackedInt32Array(24, 26, 27), PackedInt32Array(24, 27, 25), PackedInt32Array(26, 28, 29), PackedInt32Array(26, 29, 27), PackedInt32Array(28, 30, 31), PackedInt32Array(28, 31, 29), PackedInt32Array(30, 32, 33), PackedInt32Array(30, 33, 31), PackedInt32Array(32, 34, 35), PackedInt32Array(32, 35, 33), PackedInt32Array(36, 38, 39), PackedInt32Array(36, 39, 37), PackedInt32Array(38, 40, 41), PackedInt32Array(38, 41, 39), PackedInt32Array(40, 42, 43), PackedInt32Array(40, 43, 41), PackedInt32Array(42, 44, 45), PackedInt32Array(42, 45, 43), PackedInt32Array(44, 46, 47), PackedInt32Array(44, 47, 45), PackedInt32Array(46, 48, 49), PackedInt32Array(46, 49, 47), PackedInt32Array(48, 50, 51), PackedInt32Array(48, 51, 49), PackedInt32Array(50, 52, 53), PackedInt32Array(50, 53, 51), PackedInt32Array(52, 54, 55), PackedInt32Array(52, 55, 53), PackedInt32Array(54, 56, 57), PackedInt32Array(54, 57, 55), PackedInt32Array(58, 60, 61), PackedInt32Array(58, 61, 59), PackedInt32Array(60, 62, 63), PackedInt32Array(60, 63, 61), PackedInt32Array(62, 64, 65), PackedInt32Array(62, 65, 63), PackedInt32Array(64, 66, 67), PackedInt32Array(64, 67, 65), PackedInt32Array(66, 68, 69), PackedInt32Array(66, 69, 67), PackedInt32Array(68, 70, 71), PackedInt32Array(68, 71, 69), PackedInt32Array(70, 72, 73), PackedInt32Array(70, 73, 71), PackedInt32Array(72, 74, 75), PackedInt32Array(72, 75, 73)]
+metadata/placement_order = 566
+
+[node name="grass_stone_6_-3" type="Polygon2D" parent="Batch2"]
+texture = ExtResource("SurfaceJoins_grass_concrete")
+material = SubResource("SurfaceJoins_mat_grass_stone")
+polygon = PackedVector2Array(12313, -5516, 12313, -5500, 12394, -5516, 12410, -5500, 12400, -5616, 12404, -5612, 12434, -5616, 12430, -5612, 12440, -5508, 12424, -5508, 12440, -5499, 12424, -5499, 12380.919355, -5882, 12380.919355, -5898, 12294, -5882, 12294, -5898, 12865, -5819.567277, 12881, -5819.567277, 12865, -5849, 12881, -5833, 12899, -5849, 12899, -5833, 12923, -5849, 12923, -5833, 12957, -5849, 12941, -5833, 12957, -5743.55215, 12941, -5743.55215, 12957.550448, -5743, 12957.550448, -5727, 13037, -5743, 13037, -5727, 13037, -5682, 13037, -5698, 13002.541493, -5682, 13002.541493, -5698, 13173, -5743, 13173, -5727, 13262, -5743, 13262, -5727, 13286, -5743, 13270, -5727, 13286, -5730, 13270, -5730, 13265, -5682, 13265, -5698, 13173, -5682, 13173, -5698)
+uv = PackedVector2Array(0, 0, 0, 16, 89, 0, 89, 16, 195, 6, 195, 10, 225, 6, 225, 10, 331, 0, 331, 16, 340, 0, 340, 16, 0, 0, 0, 16, 86.919355, 0, 86.919355, 16, 0, 0, 0, 16, 21.432723, 0, 21.432723, 16, 47.432723, 0, 47.432723, 16, 0, 0, 0, 16, 26, 0, 26, 16, 123.44785, 0, 123.44785, 16, 0, 0, 0, 16, 79.449552, 0, 79.449552, 16, 0, 0, 0, 16, 34.458507, 0, 34.458507, 16, 0, 0, 0, 16, 89, 0, 89, 16, 105, 0, 105, 16, 110, 0, 110, 16, 0, 0, 0, 16, 92, 0, 92, 16)
+polygons = [PackedInt32Array(0, 2, 3), PackedInt32Array(0, 3, 1), PackedInt32Array(2, 4, 5), PackedInt32Array(2, 5, 3), PackedInt32Array(4, 6, 7), PackedInt32Array(4, 7, 5), PackedInt32Array(6, 8, 9), PackedInt32Array(6, 9, 7), PackedInt32Array(8, 10, 11), PackedInt32Array(8, 11, 9), PackedInt32Array(12, 14, 15), PackedInt32Array(12, 15, 13), PackedInt32Array(16, 18, 19), PackedInt32Array(16, 19, 17), PackedInt32Array(18, 20, 21), PackedInt32Array(18, 21, 19), PackedInt32Array(22, 24, 25), PackedInt32Array(22, 25, 23), PackedInt32Array(24, 26, 27), PackedInt32Array(24, 27, 25), PackedInt32Array(28, 30, 31), PackedInt32Array(28, 31, 29), PackedInt32Array(32, 34, 35), PackedInt32Array(32, 35, 33), PackedInt32Array(36, 38, 39), PackedInt32Array(36, 39, 37), PackedInt32Array(38, 40, 41), PackedInt32Array(38, 41, 39), PackedInt32Array(40, 42, 43), PackedInt32Array(40, 43, 41), PackedInt32Array(44, 46, 47), PackedInt32Array(44, 47, 45)]
+metadata/placement_order = 667
+
+[node name="gravel_stone_6_-3" type="Polygon2D" parent="Batch2"]
+texture = ExtResource("SurfaceJoins_gravel_concrete")
+material = SubResource("SurfaceJoins_mat_gravel_stone")
+polygon = PackedVector2Array(13286, -5730, 13270, -5730, 13282, -5686, 13274, -5694, 13265, -5686, 13265, -5694)
+uv = PackedVector2Array(0, 0, 0, 16, 40, 4, 40, 12, 53, 4, 53, 12)
+polygons = [PackedInt32Array(0, 2, 3), PackedInt32Array(0, 3, 1), PackedInt32Array(2, 4, 5), PackedInt32Array(2, 5, 3)]
+metadata/placement_order = 910
+
+[node name="mulch_stone_6_-3" type="Polygon2D" parent="Batch2"]
+texture = ExtResource("SurfaceJoins_soil_concrete")
+material = SubResource("SurfaceJoins_mat_mulch_stone")
+polygon = PackedVector2Array(12906.397425, -5844.045998, 12891.602575, -5837.954002, 12908.628259, -5838.628259, 12896.371741, -5826.371741, 12911, -5837.651659, 12911, -5820.348341, 12913.371741, -5838.628259, 12925.628259, -5826.371741, 12915.602575, -5844.045998, 12930.397425, -5837.954002)
+uv = PackedVector2Array(0, 0, 0, 16, 9.192388, 0, 9.192388, 16, 18.384776, 0, 18.384776, 16, 27.577164, 0, 27.577164, 16, 36.769553, 0, 36.769553, 16)
+polygons = [PackedInt32Array(0, 2, 3), PackedInt32Array(0, 3, 1), PackedInt32Array(2, 4, 5), PackedInt32Array(2, 5, 3), PackedInt32Array(4, 6, 7), PackedInt32Array(4, 7, 5), PackedInt32Array(6, 8, 9), PackedInt32Array(6, 9, 7)]
+metadata/placement_order = 1123

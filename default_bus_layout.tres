@@ -1,4 +1,4 @@
-[gd_resource type="AudioBusLayout" format=3 uid="uid://dyto1lpjavt35"]
+[gd_resource type="AudioBusLayout" format=3 uid="uid://duobo3kj5c6jm"]
 
 [sub_resource type="AudioEffectEQ6" id="EngineEQ"]
 resource_name = "Engine low end"
@@ -9,6 +9,10 @@ band_db/3200_hz = -2.0
 [sub_resource type="AudioEffectHighPassFilter" id="EngineRumbleCut"]
 resource_name = "Engine rumble cut"
 cutoff_hz = 55.0
+
+[sub_resource type="AudioEffectHardLimiter" id="BlastCeiling"]
+resource_name = "Overlapping explosions"
+ceiling_db = -10.0
 
 [resource]
 bus/1/name = &"CarEngine"
@@ -21,3 +25,11 @@ bus/1/effect/0/effect = SubResource("EngineEQ")
 bus/1/effect/0/enabled = true
 bus/1/effect/1/effect = SubResource("EngineRumbleCut")
 bus/1/effect/1/enabled = true
+bus/2/name = &"Explosions"
+bus/2/solo = false
+bus/2/mute = false
+bus/2/bypass_fx = false
+bus/2/volume_db = 0.0
+bus/2/send = &"Master"
+bus/2/effect/0/effect = SubResource("BlastCeiling")
+bus/2/effect/0/enabled = true

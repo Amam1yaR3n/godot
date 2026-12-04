@@ -106,12 +106,13 @@ def write_prop(key,name,anchor,foot,directory=ROOT,animation_rows=1,
                script="res://street_props/beach/ground_footprint.gd"):
     def coords(points):
         return ", ".join(f"{v:g}" for point in points for v in point)
+    groups = ' groups=["camera_facing_signs"]' if name in ("AccessibleParkingSign", "BusStop") else ""
     path=f"res://street_props/{directory.name}/"
     scene=['[gd_scene format=3]','',
            f'[ext_resource type="Script" path="{script}" id="orient"]',
            f'[ext_resource type="Texture2D" path="{path}{key}_shadow.png" id="SunShadow"]',
            f'[ext_resource type="Texture2D" path="{path}{key}.png" id="Art"]','',
-           f'[node name="{name}" type="StaticBody2D"]','z_index = 2','texture_filter = 1',
+           f'[node name="{name}" type="StaticBody2D"{groups}]','z_index = 2','texture_filter = 1',
            'script = ExtResource("orient")',f'ground_outline = PackedVector2Array({coords(foot)})','',
            '[node name="Foot" type="CollisionPolygon2D" parent="."]',
            f'polygon = PackedVector2Array({coords([(x,.6*y) for x,y in foot])})','']

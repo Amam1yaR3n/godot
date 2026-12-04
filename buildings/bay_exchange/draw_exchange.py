@@ -3,7 +3,10 @@ import sys
 sys.path.insert(0,str(Path(__file__).resolve().parents[2]/'art_tools'))
 from commercial_pixel import Facade, draw_views, CREAM,LIGHT,SAND,TRIM,INK,FRAME,GLASS,GLINT,CORAL,GOLD
 
-BLOCK=(-104,-62,104,63)
+from shop_fittings import till, vault
+import bay_lobby
+
+BLOCK=(-139,-167,139,63)
 HEIGHT=309
 
 
@@ -19,12 +22,12 @@ def curtain(f,l,r,b,t,step):
 
 
 def draw(b):
-    b.ground((-111,-103,112,104))
+    b.ground((-145,-172,146,104))
     for x in (-90,-47,-4): b.line([(x,-100,1),(x,-65,1)],LIGHT,2)
     b.shadow(BLOCK)
     b.layer('Tower',BLOCK)
     # The eastern ATM alcove is six pixels behind its flanking piers.
-    b.solids.extend([('Office',(-104,-62,96,63)),('NorthPier',(96,-62,104,-36)),('SouthPier',(96,38,104,63))])
+    b.solids.extend([('Office',(-139,-167,131,63)),('NorthPier',(131,-167,139,-36)),('SouthPier',(131,38,139,63))])
     b.box(BLOCK,0,HEIGHT,CREAM,'#ded2bc')
     f=Facade(b,BLOCK)
     for i in range(4):
@@ -32,16 +35,20 @@ def draw(b):
         curtain(f,3,f.width-3,z+3,z+47,25)
         f.rect(0,z-2,f.width,z+3,LIGHT,TRIM)
     if b.view=='Front':
-        curtain(f,7,172,3,97,29)
-        f.line(7,56,172,56,FRAME,2)
-        for l in (26,132):
-            f.rect(l,10,l+20,21,'#bba88c',TRIM)
-            f.rect(l+3,21,l+17,28,SAND)
-        f.door(73,24,h=49); f.door(97,24,h=49)
-        f.rect(72,55,122,72,CORAL,TRIM)
-        f.poly([(88,64),(97,70),(106,64)],LIGHT)
-        for x in (90,96,102): f.line(x,59,x,64,LIGHT,2)
-        f.line(87,58,107,58,LIGHT,2)
+        curtain(f,6,242,4,97,28)
+        f.line(7,61,242,61,FRAME,2)
+        for x in (10,56,168,212):
+            f.rect(x,11,x+29,21,'#bba88c',TRIM)
+            f.line(x,21,x+29,21,LIGHT)
+            if x<200:
+                till(f,x+14,22)
+            else:
+                vault(f,x+16,22)
+            f.line(x+32,6,x+32,59,FRAME,2)
+        lobby=Facade(b,BLOCK)
+        lobby.x+=35
+        bay_lobby.entry(lobby)
+        b.instance("LobbyEntrance","res://buildings/bay_exchange/entrance/LobbyDoor.tscn",-7,65)
     elif b.view=='Back':
         f.door(14,24,h=48,glass=False)
         f.shutter(119,188,54)
@@ -61,7 +68,10 @@ def draw(b):
     for x in fins:
         f.poly([(x,59),(x+4,56),(x+4,HEIGHT-2),(x,HEIGHT-4)],'#d69e78',TRIM)
     b.roof(BLOCK,HEIGHT)
-    b.unit((-89,-46,-64,-31),HEIGHT+2)
+    b.box((-113,-146,76,-97),HEIGHT+1,HEIGHT+14,'#c4c2b0','#9da79a')
+    for vent in range(-106,69,19):
+        b.box((vent,-137,vent+13,-115),HEIGHT+14,HEIGHT+16,'#899c95',FRAME)
+    b.unit((-95,-46,-64,-31),HEIGHT+2)
     b.unit((62,-43,88,-28),HEIGHT+2)
     for x in (-27,-9,9):
         b.box((x,-15,x+16,13),HEIGHT+1,HEIGHT+5,'#8ea9a1',FRAME)
@@ -71,4 +81,10 @@ def draw(b):
     b.box(awning,49,53,LIGHT,CREAM)
 
 
-if __name__=='__main__': draw_views(__file__,'BayExchange',draw)
+    if b.view=='Front':
+        bay_lobby.canopy_sign(b)
+
+
+if __name__=='__main__':
+    bay_lobby.draw_leaf()
+    draw_views(__file__,'BayExchange',draw)

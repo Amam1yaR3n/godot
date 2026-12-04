@@ -4,6 +4,8 @@ import sys
 sys.path.insert(0,str(Path(__file__).resolve().parents[2]/'art_tools'))
 from commercial_pixel import Building, Facade, draw_views, CREAM, LIGHT, SAND, TRIM, INK, GLASS, FRAME, CORAL, JADE, GOLD
 
+from weapon_case import place_weapon_case
+
 WALL=(-164,-151,164,91)
 BAY=(-41,-151,41,51)
 
@@ -64,8 +66,6 @@ def draw(b):
             b.line([(x,y,197),(x,to,197)],GOLD,2)
             stop=y+3 if y<to else y-7
             b.box((x+8,stop,x+35,stop+3),197,199,LIGHT,TRIM)
-    b.parked_car(-84,-103,198,2)
-    b.parked_car(5,44,198,6)
     b.box((111,-142,152,-104),196,220,LIGHT,CREAM)
     b.unit((120,-136,142,-121),221)
 
@@ -106,6 +106,12 @@ monitorable = false
 [node name="Range" type="CollisionShape2D" parent="EntryGate/Approach"]
 shape = SubResource("trigger")
 '''
+    cx, cy = b.project(22, -137)
+    if view == "Back":
+        # The south-facing mouth is painted into the main facade sprite.
+        s = place_weapon_case(s, "Garage", cx-ORIGIN[0], cy-b.bounds(WALL)[3], 2, shelf=True)
+    else:
+        s = place_weapon_case(s, ".", cx-ORIGIN[0], cy-ORIGIN[1], 2, shelf=True)
     p.write_text(s)
 
 

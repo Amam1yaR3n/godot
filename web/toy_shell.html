@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+	<meta name="theme-color" content="#171b1e">
+	<title>Key Lento</title>
+	$GODOT_HEAD_INCLUDE
+
+	<style>
+		* { box-sizing: border-box; }
+		html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; }
+		body { background: #171b1e; color: #ede8de; font: 16px system-ui, sans-serif; }
+		#stage {
+			position: fixed;
+			inset: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+			touch-action: none;
+			-webkit-user-select: none;
+			user-select: none;
+		}
+		#canvas { width: 100%; height: 100%; display: block; outline: 0; image-rendering: pixelated; }
+		#launch, #rotate {
+			position: absolute;
+			inset: 0;
+			display: grid;
+			place-content: center;
+			justify-items: center;
+			gap: .8rem;
+			text-align: center;
+			background: #171b1e;
+			padding: 1rem;
+		}
+		#launch[hidden], #rotate { display: none; }
+		h1 { font-size: clamp(1.5rem, 5vw, 2.75rem); letter-spacing: .08em; margin: 0; }
+		button {
+			min-width: 9rem;
+			min-height: 44px;
+			border: 1px solid #ede8de;
+			border-radius: 0;
+			background: #ede8de;
+			color: #171b1e;
+			font: 650 1rem system-ui, sans-serif;
+			cursor: pointer;
+		}
+		button:focus-visible { outline: 2px solid #d5b67c; outline-offset: 4px; }
+		progress { width: min(16rem, 72vw); height: .45rem; accent-color: #d5b67c; }
+		#status-notice { max-width: 28rem; margin: 0; color: #e2c39d; }
+		#open-standalone { color: #ede8de; font-size: .875rem; }
+		@media (orientation: portrait) {
+			html.touch-device #rotate { display: grid; }
+		}
+	</style>
+</head>
+<body>
+	<main id="stage">
+		<canvas id="canvas" tabindex="0" aria-label="Key Lento 游戏画面"></canvas>
+		<section id="launch">
+			<h1>KEY LENTO</h1>
+			<button id="play" type="button">开始游戏</button>
+			<progress id="loading" aria-label="游戏加载进度" hidden></progress>
+			<p id="status-notice" role="alert" hidden></p>
+			<a id="open-standalone" target="_blank" rel="noopener" hidden>在浏览器新标签页打开</a>
+			<noscript>请启用 JavaScript 后重新打开页面。</noscript>
+		</section>
+		<div id="rotate" role="status">请将手机转为横屏</div>
+	</main>
+	<script src="$GODOT_URL"></script>
+	<script>
+		const query = new URLSearchParams(location.search);
+		window.keyLentoSafe = query.get("safe") === "1";
+		window.keyLentoTouch = query.get("touch") === "1"
+			|| matchMedia("(pointer: coarse) and (hover: none)").matches
+			|| /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)
+			|| (navigator.maxTouchPoints > 1 && /Macintosh/i.test(navigator.userAgent));
+		document.documentElement.classList.toggle("touch-device", window.keyLentoTouch);
+		const canvas = document.getElementById("canvas");
+		const launch = document.getElementById("launch");
+		const play = document.getElementById("play");
+		const loading = document.getElementById("loading");
+		const notice = document.getElementById("status-notice");
+		const standalone = document.getElementById("open-standalone");
+		const embedded = window.self !== window.top;
+		const wrappedByToy = location.hostname === "www.bilibilitoy.com";
+		standalone.href = location.href;
+		window.keyLentoStageReady = false;
+		let contextLost = false;
+		let retry = false;
+
+		let pixelRatio = 0;
+		let resolutionStep = 0;
+		const stepRatio = 0.84;
+
+		function sizeCanvas(stepChange = 0) {
+			const bounds = canvas.getBoundingClientRect();
+			pixelRatio = window.devicePixelRatio || 1;
+			const nativeShortEdge = Math.min(bounds.width, bounds.height) * pixelRatio;
+			if (nativeShortEdge <= 0) return false;
+
+			let scale = pixelRatio;
+			const previousStep = resolutionStep;
+			if (window.keyLentoTouch) {
+				const minScale = Math.min(1, 320 / nativeShortEdge);
+				const lastStep = Math.ceil(Math.log(minScale) / Math.log(stepRatio));
+				resolutionStep = window.keyLentoSafe ? lastStep
+					: Math.max(0, Math.min(lastStep, resolutionStep + stepChange));
+				scale *= Math.max(minScale, stepRatio ** resolutionStep);
+			}
+			const width = Math.max(1, Math.round(bounds.width * scale));
+			const height = Math.max(1, Math.round(bounds.height * scale));
+			if (canvas.width !== width) canvas.width = width;
+			if (canvas.height !== height) canvas.height = height;
+			return resolutionStep !== previousStep;
+		}
+
+		window.keyLentoStepResolution = change => sizeCanvas(change);
+		new ResizeObserver(() => sizeCanvas()).observe(canvas);
+		sizeCanvas();
+
+		// Some embedded browsers change DPR without sending a resize event.
+		setInterval(() => {
+			if (pixelRatio !== (window.devicePixelRatio || 1)) sizeCanvas();
+		}, 500);
+		canvas.addEventListener("contextmenu", (event) => event.preventDefault());
+		canvas.addEventListener("webglcontextlost", (event) => {
+			event.preventDefault();
+			// The engine's listener only opens a blocking alert. Keep the recovery UI usable.
+			event.stopImmediatePropagation();
+			contextLost = true;
+			showError("浏览器的 WebGL 画面已中断。");
+		}, { capture: true });
+
+		function showError(message, canUseSafeMode = true) {
+			retry = canUseSafeMode;
+			launch.hidden = false;
+			loading.hidden = true;
+			notice.textContent = message;
+			notice.hidden = false;
+			play.textContent = canUseSafeMode
+				? (window.keyLentoSafe ? "重新加载" : "用兼容模式重试")
+				: "重新检测";
+			play.disabled = false;
+			play.hidden = false;
+			standalone.hidden = !embedded || wrappedByToy;
+		}
+
+		function prepareWebGL() {
+			// Match the Godot Compatibility export's canvas before the WASM renderer starts.
+			const attributes = {
+				alpha: false, depth: true, stencil: false, antialias: false,
+				premultipliedAlpha: true, preserveDrawingBuffer: true,
+				failIfMajorPerformanceCaveat: false
+			};
+			const preferences = window.keyLentoSafe
+				? ["low-power", "default", "high-performance"]
+				: ["default", "low-power", "high-performance"];
+			for (const powerPreference of preferences) {
+				let context;
+				try {
+					context = canvas.getContext("webgl2", { ...attributes, powerPreference });
+				} catch (error) {
+					console.warn("WebGL 2 context creation failed", error);
+				}
+				if (!context || context.isContextLost()) continue;
+				if (powerPreference !== "default") {
+					window.keyLentoSafe = true;
+				}
+				return true;
+			}
+			return false;
+		}
+
+		async function startGame() {
+			if (play.disabled) return;
+			if (retry) {
+				const target = new URL(location.href);
+				target.searchParams.set("safe", "1");
+				location.replace(target);
+				return;
+			}
+			play.disabled = true;
+			play.hidden = true;
+			notice.hidden = true;
+			standalone.hidden = true;
+			loading.hidden = false;
+			try {
+				if (typeof Engine !== "function") throw new Error("缺少 index.js。请完整解压或重新上传网页包。");
+				if (!window.isSecureContext) {
+					showError("此页面需要通过 HTTPS 打开。", false);
+					return;
+				}
+				if (typeof WebAssembly !== "object" || typeof fetch !== "function") {
+					showError("当前浏览器缺少 WebAssembly 或 Fetch 支持，请更新浏览器后重试。", false);
+					return;
+				}
+				if (!prepareWebGL()) {
+					showError("当前页面无法创建 WebGL 2 图形环境。若从应用内打开，请复制试玩链接到系统浏览器。若已在 Chrome 或 Edge 中，请启用图形加速并重启浏览器。", false);
+					return;
+				}
+				sizeCanvas();
+				const engine = new Engine($GODOT_CONFIG);
+				const gameArgs = [];
+				if (query.get("benchmark") === "1") {
+					const start = performance.now();
+					const report = { browser: navigator.userAgent, resumes_ms: [], stages: [] };
+					window.keyLentoFirstFrame = () => {
+						report.start = { startup_ms: Math.round(performance.now() - start),
+							width: canvas.width, height: canvas.height, dpr: devicePixelRatio };
+						console.log("MOBILE_START", JSON.stringify(report.start));
+					};
+					window.keyLentoRecordStage = json => report.stages.push(JSON.parse(json));
+					window.keyLentoFinishBenchmark = () => {
+						const link = document.createElement("a");
+						link.textContent = "下载性能报告";
+						link.download = "key-lento-performance.json";
+						link.href = URL.createObjectURL(new Blob([JSON.stringify(report, null, 2)],
+							{ type: "application/json" }));
+						link.style.color = "inherit";
+						launch.replaceChildren(link);
+						launch.hidden = false;
+					};
+					let foregroundAt;
+					document.addEventListener("visibilitychange", () => {
+						foregroundAt = document.hidden ? undefined : performance.now();
+					});
+					window.keyLentoReportResume = () => {
+						if (foregroundAt !== undefined) {
+							const elapsed = Math.round(performance.now() - foregroundAt);
+							report.resumes_ms.push(elapsed);
+							console.log("MOBILE_RESUME", elapsed);
+							foregroundAt = undefined;
+						}
+					};
+					window.keyLentoWasmBytes = () => engine.rtenv?.HEAPU8?.byteLength || 0;
+					gameArgs.push("--mobile-benchmark");
+				}
+				if (window.keyLentoTouch) gameArgs.push("--touch-controls", "--mobile-web-budget");
+				if (window.keyLentoSafe) gameArgs.push("--web-safe");
+				await engine.startGame({
+					canvas,
+					args: gameArgs.length ? ["--", ...gameArgs] : [],
+					onProgress(loaded, total) {
+						if (total > 0) {
+							loading.max = total;
+							loading.value = Math.min(loaded, total);
+						}
+					}
+				});
+				loading.removeAttribute("value");
+				if (contextLost) return;
+				launch.hidden = true;
+				canvas.focus({ preventScroll: true });
+			} catch (error) {
+				console.error(error);
+				if (!contextLost) showError(error.message || String(error));
+			} finally {
+				loading.hidden = true;
+			}
+		}
+		if (location.protocol === "file:") {
+			play.hidden = true;
+			notice.textContent = "请通过 HTTPS 或本地 HTTP 服务打开游戏。";
+			notice.hidden = false;
+		} else {
+			play.addEventListener("click", startGame);
+		}
+	</script>
+</body>
+</html>
+

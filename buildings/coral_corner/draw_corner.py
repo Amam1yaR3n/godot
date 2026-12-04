@@ -3,6 +3,8 @@ import sys
 sys.path.insert(0,str(Path(__file__).resolve().parents[2]/'art_tools'))
 from commercial_pixel import Building, Facade, draw_views, CREAM, LIGHT, SAND, TRIM, INK, GLASS, FRAME, CORAL, JADE, GOLD
 
+import snap
+
 WALL=(-77,-38,77,38)
 
 
@@ -29,6 +31,10 @@ def draw(b,curve):
     f=Facade(b,WALL)
     if b.view=='Front':
         for i,(l,color) in enumerate(((5,'#b58664'),(54,GOLD),(103,CORAL))):
+            if i == 2 and curve:
+                snap.storefront(f,l)
+                b.instance("SnapEntrance","res://buildings/coral_corner/entrance/SnapDoor.tscn",36,40)
+                continue
             f.door(l,21,h=47)
             f.window(l+22,l+45,6,43,2)
             f.rect(l,49,l+45,61,color,TRIM)
@@ -60,6 +66,8 @@ def draw(b,curve):
             f.poly([(83,z+1),(105,z+29),(128,z+29),(128,z+34),(102,z+34),(79,z+5)],SAND,INK)
             f.line(81,z+11,103,z+40,FRAME,2)
         else: gallery(b,z-4,curve)
+    if curve and b.view == "Front":
+        snap.plate(f,103)
     b.roof(WALL,220)
     b.unit((-63,-25,-47,-11),222)
     for x in (-22,-8,6):
@@ -68,5 +76,6 @@ def draw(b,curve):
 
 
 if __name__=='__main__':
+    snap.draw_leaf()
     draw_views(__file__,'CoralCorner',lambda b:draw(b,True))
     draw_views(__file__,'CoralRow',lambda b:draw(b,False),'row_')

@@ -1,0 +1,20 @@
+from service_pixels import canvas, HERE, RED, WINE, PAPER, CREAM, GOLD, CRUST, TOAST
+
+img, d = canvas(24, 23)
+d.polygon([(0,8),(23,8),(20,20),(17,22),(6,22),(3,20)], RED, outline=WINE)
+d.polygon([(4,11),(19,11),(17,20),(7,20)], PAPER)
+d.ellipse((0,5,23,13), "#a47a54", outline=WINE)
+# The ivory bone sticks out past the two darker thigh pieces.
+d.line((13,8,20,2), CREAM, width=3)
+d.rounded_rectangle((18,0,21,3),1,fill=PAPER,outline="#af957a")
+d.polygon([(2,7),(3,4),(7,2),(10,2),(12,5),(10,9),(5,11),(2,10)], CRUST, outline=TOAST)
+d.line((4,6,8,3), GOLD, width=2)
+d.polygon([(13,8),(16,5),(20,5),(22,8),(21,11),(14,12)], CRUST, outline=TOAST)
+d.line((17,7,20,7), GOLD)
+d.polygon([(7,9),(9,6),(13,5),(17,2),(19,4),(15,8),(15,10),(12,12),(8,12)], CRUST, outline=TOAST)
+d.line((9,9,13,6), GOLD, width=2)
+d.arc((0,5,23,13), 0,180, fill=WINE, width=2)
+d.arc((1,5,22,12), 0,180, fill=PAPER)
+d.polygon([(6,14),(9,16),(12,16),(13,13),(15,13),(15,15),(17,15),(15,16),(14,18),(11,19),(9,18)], WINE)
+d.line((6,21,17,21), CREAM)
+img.save(HERE / "chicken_bucket.png")

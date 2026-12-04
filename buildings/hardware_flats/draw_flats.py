@@ -6,6 +6,7 @@ from PIL import Image, ImageDraw
 OUT = Path(__file__).resolve().parent
 sys.path.insert(0, str(OUT.parents[1] / 'art_tools'))
 from pixel_outline import ink_silhouette
+import tally
 
 SIZE, ORIGIN = (274, 316), (132, 215)
 BODY = (-89,-54,75,54)
@@ -143,7 +144,7 @@ class View:
                 self.polygon(d,[(*a,lo),(*c,lo),(*c,hi),(*a,hi)],side)
         self.polygon(d,[(*p,hi) for p in pts],cap)
 
-    def shell(self):
+    def shell(self,salvage=False):
         im=canvas()
         d=ImageDraw.Draw(im)
         left=min(self.p(*pt)[0] for pt in corners(BODY))
@@ -162,6 +163,15 @@ class View:
             for off,style in [(14,'shutter'),(66,'curtain'),(117,'shutter')]:
                 window(d,left+off,t+13,31,35,style)
             hardware(d,left,b)
+            if salvage:
+                panel(d,(left+3,b-63,left+161,b-45),'#97a38c',DEEP)
+                panel(d,(left+114,b-44,left+153,b),GREEN,DEEP)
+                # An old wooden crate tag spans the original trade sign at the left.
+                d.line((left+12,b-56,left+52,b-56),'#c4b18d',2)
+                for dx in (14,29,44):
+                    d.polygon([(left+dx,b-52),(left+dx+4,b-59),(left+dx+6,b-59),
+                               (left+dx+2,b-52)],'#ab8364')
+                tally.receiving(d,left+113,b)
         elif self.name=='Back':
             for a in range(left+5,right-2,9):
                 d.line((a,b-60,a,b-5),fill='#4a6e63')
@@ -254,7 +264,9 @@ class View:
         return im
 
 
-def build(name):
+def build(name,salvage=False):
+    model = 'TallySalvage' if salvage else 'HardwareFlats'
+    texture = 'tally_front' if salvage else name.lower()
     v=View(name)
     apron=canvas()
     d=ImageDraw.Draw(apron)
@@ -267,10 +279,13 @@ def build(name):
         for box in (BODY,STAIR):
             pts=[v.p(*pt) for pt in corners(box)]
             sd.polygon([(x+dx,y+round(dx*.65)) for x,y in pts],fill=(66,58,53,45))
-    layers=[('Pavement',apron,-2,0),('Shadow',shade,-1,0),('Building',v.shell(),0,v.depth(BODY)),
+    layers=[('Pavement',apron,-2,0),('Shadow',shade,-1,0),('Building',v.shell(salvage),0,v.depth(BODY)),
             ('OutsideStair',v.stairs(),0,v.depth(STAIR))]
-    nodes=['[gd_scene format=3]','',f'[ext_resource type="Texture2D" path="res://buildings/hardware_flats/{name.lower()}.png" id="art"]','',
-           f'[node name="HardwareFlats{name}" type="Node2D"]','texture_filter = 1','y_sort_enabled = true','z_index = 2','']
+    nodes=['[gd_scene format=3]','',f'[ext_resource type="Texture2D" path="res://buildings/hardware_flats/{texture}.png" id="art"]','',
+           f'[node name="{model}{name}" type="Node2D"]','texture_filter = 1','y_sort_enabled = true','z_index = 2','']
+    if salvage:
+        nodes[3:3]=['[ext_resource type="PackedScene" path="res://buildings/hardware_flats/entrance/TallyDoor.tscn" id="receiving"]','']
+        nodes.extend(['[node name="TallyEntrance" parent="." instance=ExtResource("receiving")]','position = Vector2(43,33)',''])
     row=0
     tiles=[]
     for label,im,z,depth in layers:
@@ -287,15 +302,17 @@ def build(name):
     atlas=Image.new('RGBA',(max(im.width for im,_ in tiles),row-2))
     for tile,y in tiles:
         atlas.paste(tile,(0,y))
-    atlas.save(OUT/f'{name.lower()}.png')
+    atlas.save(OUT/f'{texture}.png')
     nodes.extend(['[node name="Walls" type="StaticBody2D" parent="."]',''])
     for label,box in [('ShopFootprint',BODY),('StairFootprint',STAIR)]:
         points=[v.p(*pt) for pt in corners(box)]
         coords=', '.join(f'{x-ORIGIN[0]}, {y-ORIGIN[1]}' for x,y in points)
         nodes.extend([f'[node name="{label}" type="CollisionPolygon2D" parent="Walls"]',f'polygon = PackedVector2Array({coords})',''])
-    (OUT/f'HardwareFlats{name}.tscn').write_text('\n'.join(nodes))
+    (OUT/f'{model}{name}.tscn').write_text('\n'.join(nodes))
 
 
 if __name__=='__main__':
     for direction in ('Front','Back','Side'):
         build(direction)
+    tally.draw_leaf()
+    build("Front",salvage=True)

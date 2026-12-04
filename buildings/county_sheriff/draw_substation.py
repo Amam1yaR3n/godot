@@ -6,6 +6,7 @@ from PIL import Image, ImageDraw
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT.parents[1] / 'art_tools'))
 from pixel_outline import ink_silhouette
+from swing_door import swing_sheet
 
 ORIGIN = (120, 145)
 WALL = (-88, -32, 88, 32)
@@ -130,11 +131,12 @@ class Substation:
         if self.view=='Front':
             for l in (-79,36): window(l,l+43,15,36,3,True)
             rect(-16,1,16,39,LIGHT,TRIM)
-            rect(-14,1,14,37,GREEN,INK)
-            for l in (-12,2):
-                rect(l,8,l+10,34,GLASS)
-                line(l+2,17,l+8,23,GLINT)
-            for x in (-3,3): line(x,13,x,19,GOLD)
+            rect(-14,1,14,37,"#515d53",INK)
+            line(-11,16,11,16,"#a89578")
+            rect(17,19,26,31,SAND,TRIM)
+            rect(18,20,25,30,"#d9c9ab")
+            for h,stop in ((28,24),(25,23),(23,24)):
+                line(19,h,stop,h,GREEN)
         elif self.view=='Back':
             for l in (-76,40): window(l,l+34,24,38,3)
             rect(-13,1,8,39,CREAM,INK)
@@ -169,7 +171,9 @@ class Substation:
         self.box((-31,29,31,57),66,70,'#dccdb3',LIGHT)
         self.face([(*p,70) for p in corners((-28,32,28,55))],'#c7bba5',TRIM)
         if self.view=='Front':
-            x,y=self.project(-20,56,61)
+            x,y=self.project(-30,56,61)
+            self.draw.rounded_rectangle((x-11,y-9,x+69,y+9),2,fill=GREEN,outline=INK)
+            self.draw.line((x-8,y-7,x+66,y-7),fill='#9ca890')
             star=[(0,-5),(2,-2),(5,-3),(4,0),(5,3),(2,3),(0,5),(-2,3),(-5,3),(-4,0),(-5,-3),(-2,-2)]
             self.draw.polygon([(x+a,y+b) for a,b in star],GOLD)
             self.draw.point((x,y),TRIM)
@@ -179,7 +183,9 @@ class Substation:
             for i,c in enumerate('SHERIFF'):
                 for row,s in enumerate(letters[c].split('/')):
                     for j,value in enumerate(s):
-                        if value=='1': self.draw.point((x+9+i*4+j,y-2+row),LIGHT)
+                        if value=='1':
+                            px,py=x+10+i*8+j*2,y-4+row*2
+                            self.draw.rectangle((px,py,px+1,py+1),fill='#f2dfb0')
 
     def save(self):
         view=self.view.lower()
@@ -196,6 +202,9 @@ class Substation:
         atlas=Image.new('RGBA',(max(p.width for _,p in pieces),row-2))
         for y,p in pieces: atlas.paste(p,(0,y))
         atlas.save(ROOT/f'{view}.png')
+        if self.view=='Front':
+            scene.insert(2,'[ext_resource type="PackedScene" path="res://buildings/county_sheriff/entrance/PublicDoor.tscn" id="door"]')
+            scene.append('[node name="PublicEntrance" parent="." instance=ExtResource("door")]\nposition = Vector2(0,20)')
         scene.append('[node name="Footprint" type="StaticBody2D" parent="."]')
         for name,box in zip(('Wall','WestPost','EastPost'),(WALL,*POSTS)):
             l,t,r,b=self.bounds(box)
@@ -204,6 +213,15 @@ class Substation:
 
 
 if __name__=='__main__':
+    def leaf(s):
+        s.panel(0,0,12,35,GREEN,INK)
+        s.panel(2,3,10,24,GLASS,"#52695f")
+        s.line([(3,14),(8,8)],GLINT)
+        s.panel(2,27,10,32,"#648072","#53695f")
+        s.line([(10,17),(10,22)],GOLD,2)
+    sheet=swing_sheet((32,50),(3,11),leaf)
+    sheet.alpha_composite(swing_sheet((32,50),(29,11),leaf,True))
+    sheet.save(ROOT/"entrance/public_leaf.png")
     for view in ('Front','Back','Side'):
         building=Substation(view)
         building.forecourt()

@@ -1,0 +1,64 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://buildings/cuban_bakery/interior/LaMigaInterior.tscn" id="parent"]
+[ext_resource type="Texture2D" path="res://buildings/cuban_bakery/interior/exchange/ceiling_light.png" id="ceiling_light"]
+[ext_resource type="Texture2D" path="res://buildings/cuban_bakery/interior/exchange/fitting_shadows.png" id="fitting_shadows"]
+[ext_resource type="Texture2D" path="res://buildings/concha_bakery/interior/cooling_rack.png" id="rack"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/service/StackedCartons.tscn" id="StackedCartons"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/service/HandTruck.tscn" id="HandTruck"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/walls/Noticeboard.tscn" id="Noticeboard"]
+
+[node name="ExchangeBakery" instance=ExtResource("parent")]
+register_area = Rect2(246,152,62,29)
+cash_tier = 2
+customer_spot = Vector2(279,168)
+ceiling_lamps = PackedVector2Array(74,101,173,126,277,126,94,187,265,193)
+greetings = PackedStringArray("预订的面包在右边取。")
+
+[node name="CeilingLight" parent="."]
+texture = ExtResource("ceiling_light")
+
+[node name="FittingShadows" parent="Room"]
+texture = ExtResource("fitting_shadows")
+
+[node name="WestCase" parent="Room"]
+position = Vector2(107, 150)
+
+[node name="PastryCase" parent="Room"]
+position = Vector2(164, 150)
+
+[node name="Checkout" parent="Room"]
+position = Vector2(278, 151)
+
+[node name="Clerk" parent="Room"]
+position = Vector2(272, 115)
+
+[node name="Packing" parent="Room"]
+position = Vector2(221, 150)
+
+[node name="CoffeeCounter" parent="Room"]
+position = Vector2(65, 202)
+
+[node name="PickupCounter" parent="Room"]
+position = Vector2(322, 150)
+
+[node name="Plant" parent="Room"]
+position = Vector2(228, 209)
+
+[node name="CoolingRack" parent="Room" type="Sprite2D"]
+position = Vector2(65, 117)
+texture = ExtResource("rack")
+centered = false
+offset = Vector2(-21, -48)
+
+[node name="CoolingRack" parent="Room/Solids" type="CollisionPolygon2D"]
+polygon = PackedVector2Array(45, 103, 85, 103, 85, 117, 45, 117)
+
+[node name="WholesaleBoxes" parent="Room" instance=ExtResource("StackedCartons")]
+position = Vector2(119, 97)
+
+[node name="BreadDelivery" parent="Room" instance=ExtResource("HandTruck")]
+position = Vector2(158, 98)
+
+[node name="OrderSlips" parent="Room" instance=ExtResource("Noticeboard")]
+position = Vector2(268, 60)

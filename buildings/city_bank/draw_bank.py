@@ -5,8 +5,10 @@ HERE=Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE.parents[1]/"art_tools"))
 from commercial_pixel import Building, Facade, VIEWS, LIGHT, CREAM, SAND, INK, TRIM, FRAME, GOLD
 from urban_pixel import shrub
+from shop_fittings import clerestory, till, vault
+import civic_bronze
 
-WALL=(-155,-82,155,75)
+WALL=(-170,-215,170,75)
 STONE="#dfc9a9"
 BRONZE="#83735b"
 NAVY="#5a687b"
@@ -25,12 +27,9 @@ def doors(f,x):
     f.rect(x+2,49,x+42,58,BLUE,FRAME)
     for dx in (4,13,31,40):
         f.line(x+22,49,x+dx,58,BRONZE,2)
-    for k in (2,23):
-        f.rect(x+k,2,x+k+19,48,"#736c58",TRIM)
-        f.rect(x+k+2,6,x+k+17,19,"#847a62",BRONZE)
-        f.rect(x+k+2,23,x+k+17,44,"#867e68",GOLD)
-    for dx in (18,25):
-        f.line(x+dx,19,x+dx,26,GOLD,2)
+    f.rect(x+2,2,x+42,47,"#515e57","#666957")
+    f.rect(x+4,13,x+40,17,"#9d8971")
+    f.line(x+3,2,x+41,2,"#d7c6a3")
 
 
 def atm(f,x):
@@ -49,7 +48,7 @@ def pilaster(f,x,h):
 
 
 def draw(b):
-    b.ground((-166,-92,166,107))
+    b.ground((-175,-221,175,107))
     b.shadow(WALL)
     b.layer("BankingHall",WALL,solid=True)
     b.box(WALL,0,125,LIGHT,STONE)
@@ -70,18 +69,28 @@ def draw(b):
     f.rect(0,66,f.width,73,LIGHT,TRIM)
     for x in (2,f.width-16):pilaster(f,x,124)
     if b.view=="Front":
-        f.window(25,52,14,53,2,BLUE)
-        for x in (65,137): doors(f,x)
+        # The bronze doors keep their surveyed thresholds. The extended hall
+        # adds a cashier on the west side and private counters on the east.
+        f=Facade(b,(-155,WALL[1],185,WALL[3]))
+        f.window(3,55,8,53,2,BLUE)
+        f.rect(6,11,52,17,"#a48b71",TRIM)
+        till(f,21,18)
+        vault(f,42,18)
+        for x,entry in ((65,"WestEntrance"),(137,"EastEntrance")):
+            doors(f,x)
+            b.instance(entry,"res://buildings/city_bank/entrance/BronzeDoor.tscn",-155+x+22,77)
         pilaster(f,119,66)
         f.rect(99,66,185,79,NAVY,TRIM)
         f.poly([(116,79),(116,86),(124,94),(142,101),(160,94),(168,86),(168,79)],NAVY,TRIM)
         crest(f,142,80)
-        for i,col in enumerate(("110101110101110","010101111101101","101111111111101","101110100110101")):
-            for j,c in enumerate(col):
-                if c=="1": f.rect(124+i*10+(j%3)*2,69+(4-j//3)*1.5,125+i*10+(j%3)*2,70+(4-j//3)*1.5,GOLD)
-        for x in (210,232,254): atm(f,x)
-        f.poly([(205,38),(208,49),(273,49),(276,38)],NAVY,INK)
-        f.line(206,38,276,38,GOLD,2)
+        civic_bronze.inscription(f)
+        f.window(192,254,9,57,2,BLUE)
+        f.rect(194,12,252,18,"#ad9276",TRIM)
+        till(f,209,19)
+        till(f,238,19)
+        for x in (260,280,300): atm(f,x)
+        f.poly([(256,38),(260,49),(316,49),(320,38)],NAVY,INK)
+        f.line(257,38,318,38,GOLD,2)
         for x in (5,293):
             f.poly([(x,67),(x+12,67),(x+12,34),(x+6,30),(x,34)],NAVY,TRIM)
             f.line(x+2,61,x+10,61,GOLD,2)
@@ -97,10 +106,17 @@ def draw(b):
     else:
         for x in (24,66): f.window(x,x+32,15,55,2,BLUE)
         f.door(112,21,h=48,glass=False)
-    b.box((-159,-86,159,79),123,130,LIGHT,CREAM)
-    b.face([(x,y,130) for x,y in [(-154,-81),(154,-81),(154,74),(-154,74)]],"#b4a89f",TRIM)
-    for x in range(-138,150,44): b.line([(x,-80,130),(x,73,130)],"#a59b92")
-    for y in range(-58,74,31): b.line([(-152,y,130),(153,y,130)],"#a59b92")
+    b.box((-174,-219,174,79),123,130,LIGHT,CREAM)
+    b.face([(x,y,130) for x,y in [(-169,-214),(169,-214),(169,74),(-169,74)]],"#b4a89f",TRIM)
+    for x in range(-158,169,44): b.line([(x,-213,130),(x,73,130)],"#a59b92")
+    for y in range(-195,74,31): b.line([(-168,y,130),(168,y,130)],"#a59b92")
+    # A raised lantern follows the long public banking hall. Its stepped stone
+    # ends and copper glazing break up the roof at street scale.
+    clerestory(b,(-134,-197,74,-120),131,29,"#82969a")
+    b.box((-139,-201,79,-116),160,164,LIGHT,STONE,TRIM)
+    for x in range(-130,65,21):
+        b.box((x,-195,x+17,-123),164,167,"#8fa6a0",FRAME)
+    b.unit((103,-182,143,-143),131)
     b.unit((-126,-56,-88,-25),131)
     b.box((52,-48,111,-8),130,136,CREAM,SAND)
     b.box((56,-44,107,-12),136,140,BLUE,FRAME)
@@ -114,6 +130,7 @@ def draw(b):
 
 
 if __name__=="__main__":
+    civic_bronze.draw_leaf()
     for view in VIEWS:
         b=Building(view)
         draw(b)

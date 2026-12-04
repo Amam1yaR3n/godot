@@ -1,11 +1,12 @@
 """Redraw the ventanita from native pixel elevations and a shared chamfered footprint."""
-from math import hypot
+from math import hypot, cos, sin, radians
 from pathlib import Path
 import sys
 from PIL import Image, ImageDraw
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "art_tools"))
 from pixel_outline import ink_silhouette
+from mounted_sign import paint_sign
 
 
 OUT = Path(__file__).resolve().parent
@@ -57,6 +58,12 @@ def coffee_bar(d):
         d.polygon([(x,45-h),(x+6,45-h),(x+5,45),(x+1,45)],fill=CREAM)
         for y in range(45-h,45,3):
             d.line((x,y,x+6,y),fill=LIGHT)
+    # Place the bread at the counter so the bakery reads from across the street.
+    d.rounded_rectangle((79,34,105,46),2,fill='#af885f',outline=LINE)
+    for left,top in ((80,32),(86,29),(92,31)):
+        d.rounded_rectangle((left,top,left+11,top+5),2,fill=WHEAT,outline='#ad7b4c')
+        d.line((left+5,top+1,left+3,top+3),fill='#b28250')
+    d.line((80,42,103,42),fill='#d3a875')
     d.rectangle((18,47,138,49),fill='#779284')
 
 
@@ -93,11 +100,9 @@ def wall(face,w):
         coffee_bar(d)
     elif face=='entry':
         d.rectangle((8,11,w-8,71),fill=SAND,outline=LINE)
-        d.rectangle((11,14,w-11,70),fill=GREEN,outline=DEEP)
-        d.rectangle((14,17,w-14,61),fill='#50766f',outline=CREAM)
-        for x,y in [(15,39),(20,39),(18,57)]:
-            d.line((x,y,x+10,y-10),fill='#87a394')
-        d.rectangle((w-17,40,w-15,49),fill=LIGHT)
+        d.rectangle((11,14,w-11,70),fill='#4e6356',outline=DEEP)
+        d.rectangle((13,44,w-13,47),fill='#a68d6a')
+        d.rectangle((16,38,22,43),fill='#cead7b')
         d.rectangle((7,69,w-7,72),fill='#c7b4a0',outline=LINE)
         d.rectangle((6,10,w-6,13),fill=CREAM,outline='#9a816e')
     elif face=='east':
@@ -105,9 +110,8 @@ def wall(face,w):
             arch_window(d,x,48,i==1)
     elif face=='back':
         d.rectangle((145,16,179,72),fill=SAND,outline=LINE)
-        d.rectangle((148,19,176,69),fill=GREEN,outline=DEEP)
-        d.line((150,21,150,66),fill='#87a28e')
-        d.rectangle((151,43,155,45),fill=CREAM)
+        d.rectangle((148,19,176,69),fill='#516352',outline=DEEP)
+        d.line((149,48,174,48),fill='#9a8166',width=2)
         d.rectangle((143,15,181,18),fill=CREAM,outline='#947964')
         d.rectangle((144,69,180,72),fill='#bca996',outline=LINE)
         for x in (64,101):
@@ -126,11 +130,39 @@ def wall(face,w):
     return im
 
 
+def paint_entry_recess(body, anchor):
+    # Use the moving leaf's cutout so the sloped lintel and sill keep their pixels.
+    opening = Image.open(OUT / "entrance/frontdoor_opening.png").getchannel("A")
+    room = Image.new("RGBA", opening.size, "#715a4e")
+    d = ImageDraw.Draw(room)
+    # Viewed through the bevel, the far wall and its floor joint are horizontal.
+    d.rectangle((0, 27, 37, 36), fill="#4e685b")
+    d.line((0, 27, 37, 27), fill="#ad9980")
+    d.line((0, 36, 37, 36), fill="#473f36")
+    d.rectangle((0, 37, 37, 83), fill="#a09176")
+    for y in (43, 55, 67, 79):
+        d.line((0, y, 37, y), fill="#91836e")
+    for x in (10, 28):
+        d.line((x, 37, x, 83), fill="#998b72")
+    # One end of the bread display is visible to the left of the clear aisle.
+    d.rectangle((0, 33, 11, 42), fill="#846a4e", outline="#55483c")
+    d.rectangle((0, 32, 12, 34), fill="#b19873", outline="#665140")
+    d.rounded_rectangle((4, 28, 10, 32), radius=2, fill="#c79f65", outline="#8a6747")
+    d.line((7, 29, 6, 30), fill="#ead099")
+    # The indoor woven mat stops short of the stone threshold.
+    d.polygon([(1, 63), (23, 50), (28, 54), (6, 67)], fill="#647c69", outline="#505f51")
+    d.line((5, 64, 24, 53), fill="#89947b")
+    body.paste(room, anchor, opening)
+
+
 def canvas():
     return Image.new('RGBA',SIZE)
 
 
 class View:
+    elevation = staticmethod(wall)
+    stripes = ((WHEAT,GOLD),(LIGHT,"#ddc7a7"))
+
     def __init__(self, name):
         self.name=name
 
@@ -153,30 +185,41 @@ class View:
                 self.poly(d,[(*a,b),(*c,b),(*c,t),(*a,t)],side,LINE)
         self.ring(d,shape,t,top,LINE)
 
-    def sign(self,d):
+    def sign(self,image):
+        front = View('Front')
+        mount = (-25, 75)
+        paint_sign(image, self.p(*mount), front.p(*mount), front._paint_sign)
+
+    def _paint_sign(self,d):
         profile=[(-88,92),(-88,99),(-77,99),(-77,106),(-65,106),(-65,115),
                  (16,115),(16,106),(28,106),(28,99),(39,99),(39,92)]
         # A single inset panel lets the lettering run across the stepped crest.
-        for y in (72,77) if self.name=='Front' else (77,72):
+        for y in (72,77):
             self.poly(d,[(x,y,z) for x,z in profile],BRICK if y==77 else '#c69a83',LINE)
         for (x,z),(x1,z1) in zip(profile,profile[1:]):
             if z==z1:
                 self.poly(d,[(x,72,z),(x1,72,z),(x1,77,z),(x,77,z)],CREAM,LINE)
-        if self.name!='Front':
-            return
-        x,y=self.p(-62,77,110)
-        font={'C':['1111','1000','1000','1000','1111'],
-              'A':['0110','1001','1111','1001','1001'],
-              'F':['1111','1000','1110','1000','1000'],
-              'E':['1111','1000','1110','1000','1111']}
-        for n,ch in enumerate('CAFE'):
-            for row,bits in enumerate(font[ch]):
-                for col,bit in enumerate(bits):
-                    if bit=='1':
-                        a,b=x+13+n*11+col*2,y+row*2
+        x,y=self.p(-62,77,111)
+        letters={'L':(8,8,8,8,15),'A':(6,9,15,9,9),'M':(17,27,21,17,17),
+                 'I':(7,2,2,2,7),'G':(7,8,11,9,7)}
+        cursor=x+8
+        for ch in 'LA MIGA':
+            if ch==' ':
+                cursor+=5
+                continue
+            width={'I':3,'M':5}.get(ch,4)
+            for row,bits in enumerate(letters[ch]):
+                for col in range(width):
+                    if bits & (1<<(width-col-1)):
+                        a,b=cursor+col*2,y+row*2
                         d.rectangle((a,b,a+1,b+1),fill=LIGHT)
-        d.line((x+49,y-2,x+51,y-4),fill=LIGHT,width=2)
-        for a,b in [(-82,-57),(7,32)]:
+            cursor+=width*2+2
+        # A slashed loaf on the left end of the stepped fascia.
+        lx,ly=self.p(-74,77,102)
+        d.rounded_rectangle((lx-8,ly-3,lx+7,ly+3),3,fill=WHEAT,outline='#966947')
+        for dx in (-3,2):
+            d.line((lx+dx,ly-2,lx+dx-2,ly),fill='#b98751')
+        for a,b in [(-82,-59),(9,32)]:
             left,yy=self.p(a,77,96)
             right,_=self.p(b,77,96)
             d.line((left,yy,right,yy),fill=WHEAT)
@@ -202,7 +245,7 @@ class View:
             d.line([self.p(x,78,60),self.p(x,96,73)],fill=LINE,width=2)
         for i in range(13):
             x=-87+i*10
-            hi,lo=(WHEAT,GOLD) if i%2==0 else (LIGHT,'#ddc7a7')
+            hi,lo=self.stripes[i%2]
             self.poly(d,[(x,77,82),(x+10,77,82),(x+10,96,73),(x,96,73)],hi)
             self.poly(d,[(x,96,73),(x+10,96,73),(x+10,96,69),(x+8,96,66),(x+2,96,66),(x,96,69)],lo,LINE)
         for x in (-87,43):
@@ -221,11 +264,14 @@ class View:
             if x1<=x0:
                 continue
             w=round(hypot(a[0]-b[0],a[1]-b[1]))
-            elevation=wall(face,w)
+            elevation=self.elevation(face,w)
             for x in range(x0,x1+1):
                 t=(x-x0)/(x1-x0)
                 u=round(w*t)
                 im.paste(elevation.crop((u,0,u+1,HEIGHT+1)),(x,round(y0+(y1-y0)*t)-HEIGHT))
+            if face == 'entry' and self.name == 'Front':
+                # FrontDoor's leaf origin is (-13, -82) from its (81, 43) mount.
+                paint_entry_recess(im, (ORIGIN[0] + 81 - 13, ORIGIN[1] + 43 - 82))
             d.line((x0,y0-HEIGHT,x0,y0),fill=LINE)
             d.line((x1,y1-HEIGHT,x1,y1),fill=LINE)
         self.block(d,PLAN,86,92,CREAM,SAND)
@@ -247,10 +293,10 @@ class View:
         hood_shadow=[self.p(x,y,88) for x,y in [(-84,-69),(-43,-69),(-43,-50),(-84,-50)]]
         d.polygon([(x+4,y+3) for x,y in hood_shadow],fill='#a29488')
         if self.name=='Back':
-            self.sign(d)
+            self.sign(im)
         self.hood(d)
         if self.name!='Back':
-            self.sign(d)
+            self.sign(im)
         shelf=[(-85,77),(42,77),(42,86),(-85,86)]
         if self.name!='Back':
             self.block(d,shelf,27,31,'#839783',JADE)
@@ -258,8 +304,8 @@ class View:
         return im
 
 
-def scene(name):
-    view=View(name)
+def scene(name, view=None, model="CubanBakery", prefix=""):
+    view=view or View(name)
     footprint=[view.p(*p) for p in PLAN]
     mask=Image.new('1',SIZE)
     ImageDraw.Draw(mask).polygon(footprint,fill=1)
@@ -276,8 +322,20 @@ def scene(name):
     ink_silhouette(body, LINE, {DEEP: (JADE, GREEN), "#87574d": (BRICK, BLUSH, PINK)})
     l,t,r,b=body.getbbox()
     tiles=[]
-    nodes=['[gd_scene format=3]','',f'[ext_resource type="Texture2D" path="res://buildings/cuban_bakery/{name.lower()}.png" id="atlas"]','',
-           f'[node name="CubanBakery{name}" type="Node2D"]','texture_filter = 1','y_sort_enabled = true','z_index = 2','']
+    nodes=['[gd_scene format=3]','',f'[ext_resource type="Texture2D" path="res://buildings/cuban_bakery/{prefix}{name.lower()}.png" id="atlas"]','',
+           f'[node name="{model}{name}" type="Node2D"]','texture_filter = 1','y_sort_enabled = true','z_index = 2','']
+
+    if name in ('Front','Back'):
+        resource=f'res://buildings/cuban_bakery/entrance/{name}Door.tscn'
+        nodes[4:4]=[f'[ext_resource type="PackedScene" path="{resource}" id="door"]','']
+        interior = {
+            "CubanBakery": "res://buildings/cuban_bakery/interior/LaMigaInterior.tscn",
+            "ConchaBakery": "res://buildings/concha_bakery/interior/ConchaInterior.tscn",
+        }[model]
+        anchor=(81,43) if name=='Front' else (63,51)
+        nodes.extend(['[node name="Entrance" parent="." instance=ExtResource("door")]',
+                      f'interior_scene = "{interior}"',
+                      f'position = Vector2({anchor[0]}, {anchor[1]})',''])
 
     def sprite(label,bounds,level,depth,region):
         x,y,right,bottom=bounds
@@ -311,15 +369,42 @@ def scene(name):
     atlas=Image.new('RGBA',(max(im.width for im,_ in tiles),row+b-t))
     for im,y in tiles:
         atlas.paste(im,(0,y))
-    atlas.save(OUT/(name.lower()+'.png'))
+    atlas.save(OUT/(prefix+name.lower()+'.png'))
     nodes.extend(['[node name="Walls" type="StaticBody2D" parent="."]',''])
     for label,points in [('Footprint',PLAN),('Counter',[(-85,76),(42,76),(42,86),(-85,86)])]:
         points=[view.p(*pt) for pt in points]
         coords=', '.join(f'{x-ORIGIN[0]}, {y-ORIGIN[1]}' for x,y in points)
         nodes.extend([f'[node name="{label}" type="CollisionPolygon2D" parent="Walls"]',f'polygon = PackedVector2Array({coords})',''])
-    (OUT/f'CubanBakery{name}.tscn').write_text('\n'.join(nodes))
+    (OUT/f'{model}{name}.tscn').write_text('\n'.join(nodes))
+
+
+def leaf(side):
+    beveled=side=='Front'
+    sheet=Image.new('RGBA',(38*7,84))
+    for frame in range(7):
+        im=Image.new('RGBA',(38,84))
+        pen=ImageDraw.Draw(im)
+        # The public entrance is cut at 45 degrees into the street corner.
+        angle=radians(45+frame*7 if beveled else frame*13)
+        w,h=(27,54) if beveled else (26,48)
+        def pt(x,y):
+            return 3+round(x*cos(angle)),24+y-round(.6*x*sin(angle))
+        def panel(l,t,r,b,fill,edge):
+            pen.polygon([pt(l,t),pt(r,t),pt(r,b),pt(l,b)],fill,edge)
+        panel(0,0,w,h,GREEN,DEEP)
+        panel(3,3,w-3,h-12,'#64877b',JADE)
+        pen.line([pt(5,20),pt(13,6)],'#aac5ac',2)
+        if beveled:
+            panel(5,27,w-5,31,'#c5b18b','#92876c')
+            pen.line([pt(9,29),pt(16,29)],'#a47e53')
+        panel(3,h-10,w-3,h-3,GREEN,'#4d7362')
+        pen.line([pt(w-4,25),pt(w-4,33)],WHEAT,2)
+        sheet.paste(im,(frame*38,0))
+    sheet.save(OUT/'entrance'/f'{side.lower()}_leaf.png')
 
 
 if __name__=='__main__':
+    for direction in ('Front','Back'):
+        leaf(direction)
     for direction in ('Front','Back','Side'):
         scene(direction)

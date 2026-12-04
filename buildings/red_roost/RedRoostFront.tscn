@@ -1,0 +1,46 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://buildings/red_roost/front.png" id="art"]
+
+[ext_resource type="PackedScene" path="res://buildings/red_roost/entrance/RoostDoor.tscn" id="Entrance"]
+
+[node name="RedRoostFront" type="Node2D"]
+texture_filter = 1
+y_sort_enabled = true
+z_index = 2
+
+[node name="Pavement" type="Sprite2D" parent="."]
+position = Vector2(0,44)
+z_index = -2
+centered = false
+offset = Vector2(-88,-81)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0,0,178,82)
+
+[node name="Shade" type="Sprite2D" parent="."]
+position = Vector2(0,29)
+z_index = -1
+centered = false
+offset = Vector2(-77,-59)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0,84,165,64)
+
+[node name="Kitchen" type="Sprite2D" parent="."]
+position = Vector2(0,29)
+z_index = 0
+centered = false
+offset = Vector2(-84,-134)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0,150,169,135)
+
+[node name="Entrance" parent="." instance=ExtResource("Entrance")]
+position = Vector2(-55,31)
+z_index = 0
+
+[node name="Footprint" type="StaticBody2D" parent="."]
+
+[node name="Kitchen" type="CollisionPolygon2D" parent="Footprint"]
+polygon = PackedVector2Array(-82,-34,82,-34,82,29,-82,29)

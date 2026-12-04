@@ -11,7 +11,8 @@ func _ready() -> void:
 
 static func apply_paint(building: Node2D) -> void:
 	var paint: ShaderMaterial = building.get_meta(&"facade_paint")
-	var directory := building.scene_file_path.get_base_dir() + "/"
+	var facade_path: String = building.get_meta(&"host_facade", building.scene_file_path)
+	var directory := facade_path.get_base_dir() + "/"
 	for item in building.find_children("*", "Sprite2D", true, false):
 		var sprite := item as Sprite2D
 		if sprite.texture and sprite.texture.resource_path.begins_with(directory) and not sprite.material:

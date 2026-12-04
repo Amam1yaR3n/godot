@@ -1,0 +1,58 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://buildings/morrow_trinkets/front.png" id="art"]
+
+[ext_resource type="PackedScene" path="res://buildings/morrow_trinkets/entrance/MorrowDoor.tscn" id="Entrance"]
+
+[node name="MorrowTrinketsFront" type="Node2D"]
+texture_filter = 1
+y_sort_enabled = true
+z_index = 2
+
+[node name="Pavement" type="Sprite2D" parent="."]
+position = Vector2(0,9)
+z_index = -2
+centered = false
+offset = Vector2(-106,-121)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0,0,213,122)
+
+[node name="Shade" type="Sprite2D" parent="."]
+position = Vector2(0,0)
+z_index = -1
+centered = false
+offset = Vector2(-97,-105)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0,124,205,110)
+
+[node name="RepairRoom" type="Sprite2D" parent="."]
+position = Vector2(0,-5)
+z_index = 0
+centered = false
+offset = Vector2(-104,-131)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0,236,52,132)
+
+[node name="ResaleHall" type="Sprite2D" parent="."]
+position = Vector2(0,0)
+z_index = 0
+centered = false
+offset = Vector2(-56,-194)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0,370,161,195)
+
+[node name="Entrance" parent="." instance=ExtResource("Entrance")]
+position = Vector2(11,1)
+z_index = 0
+
+[node name="Footprint" type="StaticBody2D" parent="."]
+
+[node name="RepairRoom" type="CollisionPolygon2D" parent="Footprint"]
+polygon = PackedVector2Array(-102,-81,-54,-81,-54,-5,-102,-5)
+
+[node name="ResaleHall" type="CollisionPolygon2D" parent="Footprint"]
+polygon = PackedVector2Array(-54,-109,102,-109,102,0,-54,0)

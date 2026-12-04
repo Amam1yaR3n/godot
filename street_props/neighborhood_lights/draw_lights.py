@@ -30,7 +30,7 @@ def residential():
     lamp.shadow.ellipse((38, 67, 50, 71), fill=SUN)
     d.rounded_rectangle((4, 62, 14, 68), 2, fill=DARK, outline=EDGE)
     d.ellipse((4, 61, 14, 65), fill=METAL, outline=EDGE)
-    d.polygon([(7, 7), (10, 7), (11, 62), (7, 62)], fill=DARK, outline=EDGE)
+    d.rectangle((7, 7, 11, 62), fill=DARK, outline=EDGE)
     d.line((8, 9, 8, 60), fill=LIGHT)
     d.rounded_rectangle((6, 54, 12, 63), 2, fill=DARK, outline=EDGE)
     d.line((7, 56, 9, 56), fill=METAL)

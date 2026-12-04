@@ -52,7 +52,11 @@ func verify() -> void:
 			cars += 1
 	var folder := "res://street_props/yard_life/"
 	for file in DirAccess.get_files_at(folder):
-		if file.ends_with(".tscn") and not counts.has(folder+file):
+		if file == "ChildTricycle.tscn":
+			if counts.has(folder+file):
+				printerr("Decorative tricycle found in a residential yard")
+				failed = true
+		elif file.ends_with(".tscn") and not counts.has(folder+file):
 			printerr("Asset missing from residential yards: ",file)
 			failed = true
 	if cars==0 or themes.size()!=7:

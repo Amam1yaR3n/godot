@@ -5,6 +5,7 @@ from collections import defaultdict
 from shapely.geometry import LineString, Point
 from shapely.ops import substring
 
+from build_traffic_signals import bake_signals
 from island_blocks import HIGHWAY_MEDIAN_OFFSET, lane_centers
 from build_map import (ROOT, ROADS, SCALE, STREETS, coastal_bridge, contours,
                        main_street_lines, southwest_connection)
@@ -33,6 +34,7 @@ def bake():
                         cuts[other_name].add(b.project(point))
 
     lanes = []
+    road_names = []
     outgoing = defaultdict(list)
     for name, width, _ in [ROADS[0], *STREETS]:
         line = roads[name]
@@ -58,6 +60,7 @@ def bake():
                 inner = -width / 2 - offset
                 if name == 'Highway':
                     inner = HIGHWAY_MEDIAN_OFFSET - offset
+                road_names.append(name)
                 lanes.append((entry, exit_, points, [inner, width / 2 - offset]))
 
     # Only spawn on lanes with a continuing trip. Never need to turn around at a barrier.
@@ -70,6 +73,7 @@ def bake():
         live = continuing
     indices = {old: new for new, old in enumerate(sorted(live))}
     data = [[lanes[i][2], lanes[i][1], [indices[j] for j in links[i] if j in live], lanes[i][3]] for i in sorted(live)]
+    bake_signals(data, [road_names[i] for i in sorted(live)])
     (ROOT / 'traffic_lanes.json').write_text(json.dumps(data, separators=(',', ':')) + '\n')
 
 

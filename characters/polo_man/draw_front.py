@@ -129,7 +129,7 @@ def draw_side_head():
 
 
 
-def save_gait_cycle(running):
+def save_gait_cycle(running, directory=Path(__file__).parent):
     # Two contacts, weight transfers, passing poses and rises per full stride.
     # The head travels with the shoulders; the hem stays close to the ground.
     shoulder_drop = (0, 3, 0, -2, 0, 3, 0, -2)
@@ -142,7 +142,7 @@ def save_gait_cycle(running):
     pitch = {"front": 3, "back": -3, "side": 0}
     atlas = Image.new("RGBA", (80 * len(shoulder_drop), 80 * 3))
     for row, view in enumerate(("front", "back", "side")):
-        with Image.open(Path(__file__).with_name(view + ".png")) as idle:
+        with Image.open(directory / (view + ".png")) as idle:
             for phase, drop in enumerate(shoulder_drop):
                 lean = side_lean[phase] if view == "side" else 0
                 upper_shift = drop + (pitch[view] if running else 0)
@@ -156,7 +156,7 @@ def save_gait_cycle(running):
                     dx = round(lean * (1 - depth))
                     pose.paste(idle.crop((0, source_y, 80, source_y + 1)), (dx, y))
                 atlas.paste(pose, (phase * 80, row * 80))
-    atlas.save(Path(__file__).with_name("run.png" if running else "walk.png"))
+    atlas.save(directory / ("run.png" if running else "walk.png"))
 
 if __name__ == "__main__":
     draw_body()

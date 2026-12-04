@@ -12,12 +12,24 @@ var player: Node2D
 var opening := 0.0
 var requested_open := false
 
+
+func _access_allowed() -> bool:
+	return true
+
+
+func _player_requests_open(zone: Rect2, point: Vector2) -> bool:
+	return zone.has_point(point)
+
+
 func _physics_process(delta: float) -> void:
+	var allowed := _access_allowed()
+	if not allowed and opening == 0.0:
+		return
 	if not is_instance_valid(player):
 		player = get_tree().get_first_node_in_group(&"player") as Node2D
 	# A wider departure boundary prevents cycling at the edge of the approach.
 	var zone := approach.grow(16.0) if requested_open else approach
-	requested_open = is_instance_valid(player) and zone.has_point(to_local(player.global_position))
+	requested_open = allowed and is_instance_valid(player) and _player_requests_open(zone, to_local(player.global_position))
 	if not requested_open:
 		for body in threshold.get_overlapping_bodies():
 			if body is CharacterBody2D:

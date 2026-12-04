@@ -1,0 +1,61 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://buildings/reworn/front.png" id="art"]
+
+[ext_resource type="PackedScene" path="res://buildings/reworn/entrance/ThriftDoor.tscn" id="Entrance"]
+
+[node name="RewornFront" type="Node2D"]
+texture_filter = 1
+y_sort_enabled = true
+z_index = 2
+
+[node name="Pavement" type="Sprite2D" parent="."]
+position = Vector2(0,44)
+z_index = -2
+centered = false
+offset = Vector2(-76,-77)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0,0,153,78)
+
+[node name="Shade" type="Sprite2D" parent="."]
+position = Vector2(0,23)
+z_index = -1
+centered = false
+offset = Vector2(-65,-50)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0,80,141,55)
+
+[node name="ThriftShop" type="Sprite2D" parent="."]
+position = Vector2(0,23)
+z_index = 0
+centered = false
+offset = Vector2(-82,-144)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0,137,165,147)
+
+[node name="SewingTable" type="Sprite2D" parent="."]
+position = Vector2(0,42)
+z_index = 0
+centered = false
+offset = Vector2(29,-31)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0,286,39,29)
+
+[node name="Entrance" parent="." instance=ExtResource("Entrance")]
+position = Vector2(-15,25)
+z_index = 0
+
+[node name="Footprint" type="StaticBody2D" parent="."]
+
+[node name="ThriftShop" type="CollisionPolygon2D" parent="Footprint"]
+polygon = PackedVector2Array(-70,-31,70,-31,70,23,-70,23)
+
+[node name="WindowBay" type="CollisionPolygon2D" parent="Footprint"]
+polygon = PackedVector2Array(11,23,61,23,61,31,11,31)
+
+[node name="SewingTable" type="CollisionPolygon2D" parent="Footprint"]
+polygon = PackedVector2Array(29,35,67,35,67,42,29,42)

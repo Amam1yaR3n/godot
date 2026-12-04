@@ -198,7 +198,10 @@ func test_streets(game: Node) -> void:
 
 func run() -> void:
 	var game = load("res://world/main_island/FullIsland.tscn").instantiate()
+	var save_path := "user://test_commercial_access_%d.cfg" % OS.get_process_id()
+	game.vehicle_registry.save_path = save_path
 	# This sweep measures permanent obstacles, including every parked vehicle.
+	game.parking_vacancy_ratio = 0.0
 	game.get_node("Traffic").process_mode = Node.PROCESS_MODE_DISABLED
 	game.get_node("Pedestrians").process_mode = Node.PROCESS_MODE_DISABLED
 	root.add_child(game)
@@ -207,7 +210,8 @@ func run() -> void:
 		await physics_frame
 	game.set_physics_process(false)
 	player = game.get_node("Objects/PoloMan")
-	car = game.get_node("Objects/StarterCar")
+	car = preload("res://vehicles/compact_sedan/CompactSedan.tscn").instantiate()
+	game.get_node("Objects").add_child(car)
 	road_bounds = game._map_area()
 	walk("Market crossing", [Vector2(-10016, 8568), Vector2(-10016, 8699), Vector2(-9888, 8699)])
 	walk("Bus and cycle transfer", [Vector2(-9785, 8580), Vector2(-9701, 8580),
@@ -271,8 +275,9 @@ func run() -> void:
 		Vector2(11488,-4540), Vector2(11488,-4260), Vector2(11488,-2900)])
 	await physics_frame
 	await physics_frame
-	# The southern apron now reaches the bay near y = -55 at this longitude.
-	walk("Main beach to the bay", [Vector2(11488,-2900), Vector2(11512,-2852), Vector2(11488,-90)])
+	# Walk past the lagoon loungers to the waterline at the southern end of the shopping district.
+	walk("Main beach to the bay", [Vector2(11488,-2900), Vector2(11512,-2852), Vector2(11488,363),
+		Vector2(11540,1580), Vector2(11540,1740), Vector2(11488,1900)])
 	var beach_edge := player.move_and_collide(Vector2(0,80), true)
 	check(beach_edge != null and beach_edge.get_collider() == game.get_node("City/Waterline"),
 		"Main beach should end at the bay waterline")
@@ -337,6 +342,8 @@ func run() -> void:
 		check(stopped, "Could not park at charger %s" % bay_x)
 		check(car.exit_position(player, road_bounds) != Vector2.INF, "Blocked car door at charger %s" % bay_x)
 
+	game.arsenal.wallet.collect(game.vehicle_registry.Garages.LISTINGS.WaveGarageBack.price)
+	check(game.vehicle_registry.buy_garage("WaveGarageBack"), "Purchase the garage before testing its passage")
 	car.park()
 	car.position = Vector2(-1900, 3968)
 	car.heading = 2
@@ -350,4 +357,6 @@ func run() -> void:
 	check(gate.get_node("Arm").disabled, "Garage barrier stayed closed")
 	await drive_to(Vector2(-2100, 4327))
 	test_streets(game)
+	game.free()
+	DirAccess.remove_absolute(save_path)
 	quit(int(failed))

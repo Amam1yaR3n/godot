@@ -1,0 +1,79 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://buildings/bay_pantry/interior/BayPantryInterior.tscn" id="parent"]
+[ext_resource type="Texture2D" path="res://buildings/bay_pantry/interior/highway/ceiling_light.png" id="ceiling_light"]
+[ext_resource type="Texture2D" path="res://buildings/bay_pantry/interior/highway/fitting_shadows.png" id="fitting_shadows"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/furniture/BaseCabinet.tscn" id="BaseCabinet"]
+[ext_resource type="Texture2D" path="res://buildings/walkup_coffee/interior/copper_urn.png" id="urn"]
+[ext_resource type="Texture2D" path="res://buildings/walkup_coffee/interior/takeaway_cups.png" id="cups"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/furniture/PostcardRack.tscn" id="PostcardRack"]
+
+[node name="HighwayPantry" instance=ExtResource("parent")]
+register_area = Rect2(237,174,98,32)
+cash_tier = 1
+customer_spot = Vector2(269,194)
+greetings = PackedStringArray("路上喝的热饮在左边。")
+ceiling_lamps = PackedVector2Array(104,105,247,97,80,160,180,174,291,181)
+
+[node name="CeilingLight" parent="."]
+texture = ExtResource("ceiling_light")
+
+[node name="FittingShadows" parent="Room"]
+texture = ExtResource("fitting_shadows")
+
+[node name="PantryShelf" parent="Room"]
+position = Vector2(125, 105)
+
+[node name="BreadShelf" parent="Room"]
+position = Vector2(245, 110)
+
+[node name="Till" parent="Room"]
+position = Vector2(308, 173)
+
+[node name="PackCounter" parent="Room"]
+position = Vector2(261, 173)
+
+[node name="Clerk" parent="Room"]
+position = Vector2(282, 136)
+
+[node name="LinenTable" parent="Room"]
+position = Vector2(167, 149)
+
+[node name="SoapTable" parent="Room"]
+position = Vector2(164, 201)
+
+[node name="Baskets" parent="Room"]
+position = Vector2(331, 217)
+
+[node name="StreetWindow" parent="Room"]
+position = Vector2(48, 223)
+
+[node name="StockDoor" parent="Room"]
+position = Vector2(319, 79)
+
+[node name="ShopBoard" parent="Room"]
+position = Vector2(277, 61)
+
+[node name="WallClock" parent="Room"]
+position = Vector2(210, 55)
+
+[node name="WindowBase" parent="Room/Solids"]
+polygon = PackedVector2Array(48,215,175,215,175,225,48,225)
+
+[node name="TravelCoffee" parent="Room" instance=ExtResource("BaseCabinet")]
+position = Vector2(76, 171)
+
+[node name="HotWater" parent="Room/TravelCoffee/Top" type="Sprite2D"]
+position = Vector2(-8, 0)
+texture = ExtResource("urn")
+centered = false
+offset = Vector2(-14, -38)
+
+[node name="Cups" parent="Room/TravelCoffee/Top" type="Sprite2D"]
+position = Vector2(13, 1)
+texture = ExtResource("cups")
+centered = false
+offset = Vector2(-16, -22)
+
+[node name="RoadMaps" parent="Room" instance=ExtResource("PostcardRack")]
+position = Vector2(207, 206)

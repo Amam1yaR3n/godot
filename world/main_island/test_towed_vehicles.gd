@@ -3,6 +3,7 @@ extends SceneTree
 const RIGS := [
 	preload("res://vehicles/harbor_tug/HarborTug.tscn"),
 	preload("res://vehicles/boat_tow/BoatTow.tscn"),
+	preload("res://vehicles/optimus_prime/OptimusConvoy.tscn"),
 ]
 const BOUNDS := Rect2(-1000, -1000, 2000, 2000)
 const START := Vector2(100, 100)

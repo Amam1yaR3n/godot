@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/bullet_time/focus_effect.gd" id="effect"]
+[ext_resource type="Shader" path="res://ui/bullet_time/focus.gdshader" id="shader"]
+[ext_resource type="AudioStream" path="res://ui/bullet_time/enter.wav" id="enter"]
+
+[sub_resource type="ShaderMaterial" id="grade"]
+resource_local_to_scene = true
+shader = ExtResource("shader")
+
+[node name="FocusEffect" type="Control"]
+visible = false
+z_index = -100
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("effect")
+
+[node name="WorldFrame" type="BackBufferCopy" parent="."]
+copy_mode = 2
+
+[node name="Grade" type="ColorRect" parent="."]
+material = SubResource("grade")
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Entry" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("enter")
+metadata/source = "slowdown.wav by DarkoZL, CC0, https://freesound.org/people/DarkoZL/sounds/101118/. Trimmed decay and parallel harmonics."

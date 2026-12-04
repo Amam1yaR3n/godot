@@ -3,7 +3,7 @@ extends StaticBody2D
 
 @export var installed := true:
 	set(value):
-		installed = value
+		installed = value and not has_meta(&"post_displaced")
 		if is_node_ready():
 			_apply_state()
 

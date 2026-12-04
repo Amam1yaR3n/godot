@@ -1,0 +1,50 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://buildings/palm_rx/interior/MedicalCounter.tscn" id="base"]
+[ext_resource type="Texture2D" path="res://buildings/community_clinic/west/counter.png" id="counter"]
+[ext_resource type="Texture2D" path="res://buildings/community_clinic/west/room.png" id="room"]
+[ext_resource type="Texture2D" path="res://buildings/community_clinic/west/ceiling_light.png" id="ceiling_light"]
+[ext_resource type="Texture2D" path="res://buildings/community_clinic/west/fitting_shadows.png" id="fitting_shadows"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/counter/WaitingBench.tscn" id="seat"]
+
+[node name="CivicWest" instance=ExtResource("base")]
+register_area = Rect2(215, 135, 124, 31)
+cash_tier = 0
+customer_spot = Vector2(230, 152)
+exit_point = Vector2(193, 242)
+ceiling_lamps = PackedVector2Array(277, 103, 90, 160, 305, 173, 193, 207)
+
+[node name="Shell" parent="Room"]
+texture = ExtResource("room")
+
+[node name="CeilingLight" parent="."]
+texture = ExtResource("ceiling_light")
+
+[node name="FittingShadows" parent="Room"]
+texture = ExtResource("fitting_shadows")
+
+[node name="DispensingCounter" parent="Room"]
+position = Vector2(277, 135)
+texture = ExtResource("counter")
+
+[node name="Clerk" parent="Room"]
+position = Vector2(280, 97)
+
+[node name="Player" parent="Room"]
+position = Vector2(193, 207)
+
+[node name="Bench" parent="Room"]
+position = Vector2(72, 122)
+
+[node name="Palm" parent="Room"]
+position = Vector2(154, 122)
+
+[node name="WaitingRow" parent="Room" instance=ExtResource("seat")]
+position = Vector2(90, 158)
+
+[node name="Perimeter" type="CollisionPolygon2D" parent="Room/Solids"]
+build_mode = 1
+polygon = PackedVector2Array(25, 80, 372, 80, 372, 175, 242, 175, 242, 239, 214, 239, 214, 257, 172, 257, 172, 239, 146, 239, 146, 175, 25, 175)
+
+[node name="SecurityCamera" parent="Room"]
+position = Vector2(196, 51)

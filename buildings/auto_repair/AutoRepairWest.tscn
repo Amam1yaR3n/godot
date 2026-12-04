@@ -1,0 +1,194 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://buildings/auto_repair/west.png" id="atlas"]
+[ext_resource type="Script" path="res://buildings/auto_repair/paint_bay.gd" id="roller"]
+[ext_resource type="PackedScene" path="res://buildings/auto_repair/entrance/HueDoor.tscn" id="entry"]
+
+[sub_resource type="RectangleShape2D" id="OfficeWall"]
+size = Vector2(72,43)
+
+[sub_resource type="RectangleShape2D" id="RearBench"]
+size = Vector2(25,80)
+
+[sub_resource type="RectangleShape2D" id="BoothBack"]
+size = Vector2(7,46)
+
+[sub_resource type="RectangleShape2D" id="BoothLeft"]
+size = Vector2(117,3)
+
+[sub_resource type="RectangleShape2D" id="BoothRight"]
+size = Vector2(117,4)
+
+[sub_resource type="RectangleShape2D" id="RearCorner"]
+size = Vector2(25,15)
+
+[sub_resource type="RectangleShape2D" id="WestWall"]
+size = Vector2(105,7)
+
+[sub_resource type="RectangleShape2D" id="Divider"]
+size = Vector2(105,7)
+
+[sub_resource type="RectangleShape2D" id="EastWall"]
+size = Vector2(105,8)
+
+[sub_resource type="RectangleShape2D" id="LeftLift"]
+size = Vector2(7,3)
+
+[sub_resource type="RectangleShape2D" id="RightLift"]
+size = Vector2(7,4)
+
+[sub_resource type="RectangleShape2D" id="Barrier"]
+size = Vector2(8,56)
+
+[sub_resource type="RectangleShape2D" id="Clearance"]
+size = Vector2(20,56)
+
+[node name="AutoRepairWest" type="Node2D"]
+texture_filter = 1
+y_sort_enabled = true
+z_index = 2
+
+[node name="Apron" type="Sprite2D" parent="."]
+position = Vector2(0,0)
+z_index = -2
+centered = false
+offset = Vector2(-237,-93)
+texture = ExtResource("atlas")
+region_enabled = true
+region_rect = Rect2(0,0,432,188)
+
+[node name="Shadow" type="Sprite2D" parent="."]
+position = Vector2(0,0)
+z_index = -1
+centered = false
+offset = Vector2(-42,-90)
+texture = ExtResource("atlas")
+region_enabled = true
+region_rect = Rect2(0,190,239,191)
+
+[node name="Workshop" type="Sprite2D" parent="."]
+position = Vector2(0,49)
+z_index = 0
+centered = false
+offset = Vector2(-49,-251)
+texture = ExtResource("atlas")
+region_enabled = true
+region_rect = Rect2(0,383,145,252)
+
+[node name="Office" type="Sprite2D" parent="."]
+position = Vector2(0,92)
+z_index = 0
+centered = false
+offset = Vector2(-45,-98)
+texture = ExtResource("atlas")
+region_enabled = true
+region_rect = Rect2(0,637,79,99)
+
+[node name="BayFloor" type="Sprite2D" parent="."]
+position = Vector2(0,-89)
+z_index = -1
+centered = false
+offset = Vector2(-42,-4)
+texture = ExtResource("atlas")
+region_enabled = true
+region_rect = Rect2(0,738,228,143)
+
+[node name="BayWall" type="Sprite2D" parent="."]
+visible = false
+position = Vector2(0,-89)
+z_index = 0
+centered = false
+offset = Vector2(-42,-42)
+texture = ExtResource("atlas")
+region_enabled = true
+region_rect = Rect2(0,883,129,178)
+
+[node name="BoothWall" type="Sprite2D" parent="."]
+visible = false
+position = Vector2(0,-76)
+z_index = 0
+centered = false
+offset = Vector2(85,-42)
+texture = ExtResource("atlas")
+region_enabled = true
+region_rect = Rect2(0,1063,101,88)
+
+[node name="BoothRoof" type="Sprite2D" parent="."]
+position = Vector2(0,-30)
+z_index = 0
+centered = false
+offset = Vector2(74,-96)
+texture = ExtResource("atlas")
+region_enabled = true
+region_rect = Rect2(0,1153,116,97)
+
+[node name="Walls" type="StaticBody2D" parent="."]
+
+[node name="OfficeWall" type="CollisionShape2D" parent="Walls"]
+position = Vector2(-6.0,70.5)
+shape = SubResource("OfficeWall")
+
+[node name="RearBench" type="CollisionShape2D" parent="Walls"]
+position = Vector2(75.5,9.0)
+shape = SubResource("RearBench")
+
+[node name="BoothBack" type="CollisionShape2D" parent="Walls"]
+position = Vector2(183.5,-54.0)
+shape = SubResource("BoothBack")
+
+[node name="BoothLeft" type="CollisionShape2D" parent="Walls"]
+position = Vector2(121.5,-30.5)
+shape = SubResource("BoothLeft")
+
+[node name="BoothRight" type="CollisionShape2D" parent="Walls"]
+position = Vector2(121.5,-77.0)
+shape = SubResource("BoothRight")
+
+[node name="RearCorner" type="CollisionShape2D" parent="Walls"]
+position = Vector2(75.5,-82.5)
+shape = SubResource("RearCorner")
+
+[node name="WestWall" type="CollisionShape2D" parent="Walls"]
+position = Vector2(10.5,45.5)
+shape = SubResource("WestWall")
+
+[node name="Divider" type="CollisionShape2D" parent="Walls"]
+position = Vector2(10.5,-22.5)
+shape = SubResource("Divider")
+
+[node name="EastWall" type="CollisionShape2D" parent="Walls"]
+position = Vector2(10.5,-86.0)
+shape = SubResource("EastWall")
+
+[node name="LeftLift" type="CollisionShape2D" parent="Walls"]
+position = Vector2(-7.5,38.5)
+shape = SubResource("LeftLift")
+
+[node name="RightLift" type="CollisionShape2D" parent="Walls"]
+position = Vector2(-7.5,-16.0)
+shape = SubResource("RightLift")
+
+[node name="HueEntrance" parent="." instance=ExtResource("entry")]
+position = Vector2(12,93)
+
+[node name="RollerDoor" type="StaticBody2D" parent="."]
+position = Vector2(-42,-54)
+script = ExtResource("roller")
+approach = Rect2(-218,-40,328,80)
+paint_bay = Rect2(4,-28,102,56)
+deep_bay = Rect2(104,-22,118,45)
+open_bay = Rect2(8,35,97,61)
+side_edge = -1
+
+[node name="Barrier" type="CollisionShape2D" parent="RollerDoor"]
+position = Vector2(0.0,0.0)
+shape = SubResource("Barrier")
+
+[node name="Threshold" type="Area2D" parent="RollerDoor"]
+collision_layer = 0
+collision_mask = 3
+monitorable = false
+
+[node name="Clearance" type="CollisionShape2D" parent="RollerDoor/Threshold"]
+position = Vector2(0.0,0.0)
+shape = SubResource("Clearance")

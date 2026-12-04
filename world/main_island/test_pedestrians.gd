@@ -5,6 +5,7 @@ const Looks := preload("res://characters/crowd/resident_appearance.gd")
 var game: Node2D
 var population
 var previous := {}
+var previous_customers := {}
 var failed := false
 
 
@@ -23,10 +24,16 @@ func observe(frames: int, initial := false) -> void:
 		await physics_frame
 		var view := root.get_canvas_transform().affine_inverse() * root.get_visible_rect()
 		var current := {}
+		var customers := {}
+		for door: Vector2 in population._customers:
+			var walker = population._customers[door]
+			customers[walker.actor.get_instance_id()] = door
 		for w in population.active:
 			var id: int = w.actor.get_instance_id()
 			current[id] = w.actor.position
 			if not initial and not previous.has(id) and view.grow(32).has_point(w.actor.position):
+				if previous_customers.has(id) and w.actor.position.distance_to(previous_customers[id]) < 12:
+					continue
 				var exited_car := false
 				for trip in game.traffic.trips.values():
 					if trip.parked_by_npc and trip.driver_seed == w.appearance_seed and trip.car.door_distance(w.actor.position) < 24:
@@ -35,9 +42,11 @@ func observe(frames: int, initial := false) -> void:
 				check(exited_car, "Pedestrian appeared on camera away from their parked car")
 		for id in previous:
 			if not current.has(id):
-				check(not view.grow(32).has_point(previous[id]), "Pedestrian disappeared on camera")
+				var entered_shop: bool = customers.has(id) and customers[id].distance_to(previous[id]) < 12
+				check(entered_shop or not view.grow(32).has_point(previous[id]), "Pedestrian disappeared on camera away from a door")
 		check(current.size() <= population.MAX_ACTIVE, "Active pedestrian limit exceeded")
 		previous = current
+		previous_customers = customers
 
 
 func relocate(point: Vector2) -> void:

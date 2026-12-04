@@ -5,7 +5,8 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1] / "art_tools"))
 
 from commercial_pixel import Building, Facade, VIEWS, LIGHT, CREAM, SAND, INK, TRIM, FRAME, GOLD, corners
-from urban_pixel import lettering, shrub
+from PIL import Image, ImageDraw
+from urban_pixel import shrub
 
 BODY = (-148, -85, 149, 64)
 MOSS = "#819476"
@@ -40,18 +41,57 @@ def canopy(b):
 
 
 def marquee(b):
-    outline = [(-44, 74), (-44, 86), (-24, 86), (-15, 94), (-7, 98),
-               (7, 98), (15, 94), (24, 86), (44, 86), (44, 74)]
+    # The enamel parapet follows the stepped crown of the market's tomato badge.
+    outline = [(-71, 72), (-71, 95), (-65, 101), (-21, 101), (-13, 110),
+               (-6, 114), (6, 114), (13, 110), (21, 101), (65, 101), (71, 95), (71, 72)]
     b.face([(x, 63, h) for x, h in outline], SAND, LEAF)
     for (left, start), (right, end) in zip(outline, outline[1:]):
         b.face([(left, 63, start), (right, 63, end),
                 (right, 68, end), (left, 68, start)], MOSS, LEAF)
-    if b.view == "Front":
-        b.face([(x, 68, h) for x, h in outline], LIGHT, LEAF)
-        f = Facade(b, (-44, 63, 44, 68))
-        lettering(f, 21, 83, "FRESH MARKET", LEAF)
-        f.poly([(40, 93), (43, 94), (48, 93), (47, 88), (42, 87), (39, 89)], "#b86a50")
-        f.line(44, 93, 46, 96, LEAF, 2)
+    if b.view != "Front":
+        return
+    b.face([(x, 68, h) for x, h in outline], "#f5e2b8", "#496651")
+    f = Facade(b, (-71,63,71,68))
+    f.line(5,75,137,75,"#baa481")
+    cx, cy = f.point(71,100)
+    b.pen.ellipse((cx-6,cy-4,cx+6,cy+4),"#ba6351","#935a45")
+    b.pen.line([(cx-4,cy-5),(cx,cy-3),(cx+5,cy-6)],"#527058",2)
+    b.pen.point((cx-3,cy-2),"#f6b193")
+    rows = {"F":(31,16,16,30,16,16,16), "R":(30,17,17,30,20,18,17),
+            "E":(31,16,16,30,16,16,31), "S":(15,16,16,14,1,1,30),
+            "H":(17,17,17,31,17,17,17), "M":(17,27,21,21,17,17,17),
+            "A":(14,17,17,31,17,17,17), "K":(17,18,20,24,20,18,17),
+            "T":(31,4,4,4,4,4,4)}
+    x, y = f.point(4,94)
+    for char in "FRESH MARKET":
+        if char == " ":
+            x += 5
+            continue
+        for j, row in enumerate(rows[char]):
+            for i in range(5):
+                if row & (16 >> i):
+                    px, py = x + 2*i, y + 2*j
+                    b.pen.rectangle((px,py,px+1,py+1), "#3f644e")
+        x += 12
+
+
+def sliding_doors():
+    # Two glazed leaves slide behind the fixed sidelights at the ends of the rail.
+    sheet = Image.new("RGBA",(88*7,41))
+    for frame in range(7):
+        image = Image.new("RGBA",(88,41))
+        pen = ImageDraw.Draw(image)
+        travel = round(20*frame/6)
+        for left in (23-travel,44+travel):
+            pen.rectangle((left,1,left+20,38), "#bfbb9f", "#556359")
+            pen.rectangle((left+2,3,left+18,34), "#86a095", "#54736b")
+            pen.line((left+4,12,left+11,5), "#b7c9b6",2)
+            pen.line((left+3,24,left+17,24), "#e5ce9f",2)
+            for x in (6,12):
+                pen.rectangle((left+x,19,left+x+2,20), "#ebd9b2")
+            pen.line((left+2,36,left+18,36), "#e3d2b1")
+        sheet.paste(image,(88*frame,0))
+    sheet.save(HERE/"entrance/sliding_glass.png")
 
 
 def market(b):
@@ -65,10 +105,17 @@ def market(b):
     if b.view == "Front":
         for x, width in ((10, 43), (57, 44), (197, 43), (244, 44)):
             groceries(f, x, width)
-        for x in (107, 129, 151, 173):
-            f.door(x, 22, h=50)
-            f.line(x + 2, 21, x + 20, 21, CREAM, 2)
-        f.window(108, 194, 52, 60, 4)
+        f.rect(105,0,194,51,"#b2a58d",INK)
+        f.rect(107,2,192,49,"#49584f",FRAME)
+        for x in (108,171):
+            f.window(x,x+20,2,49,1,"#8f9a8b")
+        f.rect(130,12,168,16,"#928369")
+        for x,tone in ((134,GOLD),(141,MOSS),(152,"#c59373"),(160,SAND)):
+            f.rect(x,17,x+4,24,tone)
+        f.line(106,1,193,1,LIGHT)
+        f.window(105,194,52,60,4)
+        f.rect(142,51,158,54,FRAME,INK)
+        f.line(148,53,151,53,"#adc5a1")
     elif b.view == "Back":
         f.shutter(34, 112, 55)
         f.rect(56, 60, 91, 65, TRIM, INK)
@@ -155,6 +202,7 @@ def flowers(b):
 
 
 if __name__ == "__main__":
+    sliding_doors()
     for view in VIEWS:
         building = Building(view)
         building.ground((-165, -91, 156, 105))
@@ -163,4 +211,6 @@ if __name__ == "__main__":
         carts(building)
         produce(building)
         flowers(building)
+        if view == "Front":
+            building.instance("Entrance","res://buildings/fresh_supermarket/entrance/SlidingDoor.tscn",2,66)
         building.save(HERE, "FreshSupermarket", "")

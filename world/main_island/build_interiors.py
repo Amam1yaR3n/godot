@@ -7,7 +7,7 @@ from zlib import crc32
 import numpy as np
 from shapely import get_parts, voronoi_polygons
 from shapely.geometry import LineString, MultiPoint, Point, Polygon, box
-from shapely.ops import polylabel, unary_union
+from shapely.ops import polylabel, substring, unary_union
 from shapely.prepared import prep
 from shapely.strtree import STRtree
 
@@ -45,17 +45,17 @@ BLOCKS = [
     (598,637,'ExchangeArcade','civic'), (584,611,'StationYard','service'),
 ]
 
-# Background paving where the whole block is worked, courtyard surface, doorway, canopy and underplanting.
+# Enclosed courtyard floor, doorway, canopy and underplanting.
 USES = {
-    'orchard': (None,'gravel',False,'Kumquat','BlueFescue'),
-    'allotment': (None,'gravel',True,'Kumquat','Agapanthus'),
-    'grove': (None,'gravel',True,'LiveOak','SawPalmetto'),
-    'garden': (None,'stone',True,'Frangipani','Hibiscus'),
-    'beach': (None,'wood',True,'CoconutPalm','BlueFescue'),
-    'civic': ('stone','brick',True,'OpenCrownTree','DoubleAgapanthus'),
-    'service': ('gravel','concrete',False,'SilkTree','BlueFescue'),
-    'quay': ('gravel','wood',False,'SeaGrape','BroadSaltScrub'),
-    'harvest': (None,'gravel',False,'Kumquat','BlueFescue'),
+    'orchard': ('gravel',False,'Kumquat','BlueFescue'),
+    'allotment': ('gravel',True,'Kumquat','Agapanthus'),
+    'grove': ('gravel',True,'LiveOak','SawPalmetto'),
+    'garden': ('stone',True,'Frangipani','Hibiscus'),
+    'beach': ('wood',True,'CoconutPalm','BlueFescue'),
+    'civic': ('brick',True,'OpenCrownTree','DoubleAgapanthus'),
+    'service': ('concrete',False,'SilkTree','BlueFescue'),
+    'quay': ('wood',False,'SeaGrape','BroadSaltScrub'),
+    'harvest': ('gravel',False,'Kumquat','BlueFescue'),
 }
 # Larger blocks share their land between related uses, in walking order from the first court.
 SECONDARY_USES = {
@@ -165,7 +165,7 @@ def enclose(scene, center, width, height, boundary, opened, side):
 
 def furnish(scene, use, center, width, height, side):
     x,y = center
-    _,floor_type,_,tree,shrubs = USES[use]
+    floor_type,_,tree,shrubs = USES[use]
     plot = box(x-width/2,y-height/2,x+width/2,y+height/2)
     surface(scene,floor_type,plot)
     # Keep the gate axis clear for a person or hand cart. At narrow sites
@@ -180,35 +180,39 @@ def furnish(scene, use, center, width, height, side):
         scene.add(a,(left,rear))
         scene.add(b,(right,front))
     elif use in ('orchard','allotment'):
-        # The gate opens on a working forecourt. The fruit or flower plot
-        # follows three sides of the yard, with a cutout for the cart landing.
+        # End each planted row before the gate aisle and the cart landing.
         inset = plot.buffer(-21,join_style='round')
         landing = box(x-32,min(y,front+side*dy),x+width/2,max(y,front+side*dy))
         bed = inset.difference(landing.buffer(10,quad_segs=2))
-        surface(scene,'soil' if use=='orchard' else 'damp',bed)
         crop = tree if use=='orchard' else 'Agapanthus'
         for row,cy in enumerate(range(round(y-height/2+46),round(y+height/2-25),78)):
+            planted = []
             for cx in range(round(x-width/2+53+row%2*24),round(x+width/2-38),80):
                 if abs(cx-x)>35 and bed.covers(box(cx-25,cy-15,cx+25,cy+15)):
-                    scene.add(crop if use=='orchard' or row%2==0 else 'Hibiscus',(cx,cy))
+                    if scene.add(crop if use=='orchard' or row%2==0 else 'Hibiscus',(cx,cy)):
+                        planted.append((cx,cy))
+            for strip in planted_beds(planted,80,18,bed):
+                surface(scene,'soil' if use=='orchard' else 'damp',strip)
         scene.add('GardenHose',(right,front))
         scene.add('DrinkCrates' if use=='orchard' else 'HandTruck',(right+31,front))
     elif use=='harvest':
         landing = box(x-width*.46,y-height*.38,x-width*.08,y+height*.38)
         surface(scene,'wood',landing)
         for kind,pt in [('DrinkCrates',(left,rear)),('DrinkCrates',(left-20,y)),
-                        ('HandTruck',(left,front)),('ParkedPickup',(right,rear)),
-                        ('GardenHose',(right,front))]:
+                        ('HandTruck',(left,front)),('GardenHose',(right,front))]:
             scene.add(kind,pt)
     elif use in ('quay','service'):
-        apron = box(x-width*.45,y-height*.4,x-width*.1,y+height*.4)
-        surface(scene,'concrete' if use=='quay' else 'gravel',apron)
-        items = ('StackedCrabPots','CoiledHawser','EmptyBoatTrailer','FishCleaningTable') if use=='quay' else (
-                 'DrinkCrates','HandTruck','ParkedPickup','CommercialDumpster')
-        for kind,pt in zip(items,[(right,rear),(right,y),(left,y),(right,front)]):
+        items = ('StackedCrabPots','CoiledHawser','FishCleaningTable') if use=='quay' else (
+                 'DrinkCrates','HandTruck','CommercialDumpster')
+        start = len(scene.props)
+        for kind,pt in zip(items,[(right,rear),(right-24,y),(right,front)]):
             scene.add(kind,pt)
         if width>=336:
             scene.add('PortableCooler' if use=='quay' else 'WheelieBin',(x+width*.41,front))
+        if len(scene.props)>start:
+            stations = MultiPoint([pt for _,pt,_,_ in scene.props[start:]])
+            apron = stations.envelope.buffer(30,cap_style='square',join_style='mitre')
+            surface(scene,'concrete' if use=='quay' else 'gravel',apron.intersection(plot))
     else:
         # One shaded planted side and one working terrace, with a clear aisle between.
         bed = box(x-width*.45,y-height*.39,x-width*.09,y+height*.39)
@@ -223,7 +227,8 @@ def furnish(scene, use, center, width, height, side):
             scene.add('FoldingLounger',(right+22,rear+42))
             scene.add('PicnicTable',(right,front))
         elif use=='grove':
-            scene.add('LiveOak',(right,rear))
+            if scene.add('LiveOak',(right,rear)):
+                surface(scene,'mulch',Point(right,rear).buffer(29,quad_segs=4))
             scene.add('PicnicTable',(right,front))
             scene.add('DrinkingFountain',(right+dx*.45,y))
         else:
@@ -231,7 +236,10 @@ def furnish(scene, use, center, width, height, side):
             scene.add('DrinkingFountain' if use=='civic' else 'PatioTable',(right,rear))
             if width>=336:
                 scene.add('BikeRack' if use=='civic' else 'GardenHose',(right+dx*.42,y))
-        scene.add('CourtyardLamp',(x-45,y+side*(height/2-20)))
+        for dx in (-45,-13,35):
+            site = (x+dx,y+side*(height/2-20))
+            if scene.clear_view('CourtyardLamp', site) and scene.add('CourtyardLamp', site):
+                break
     return plot
 
 
@@ -239,7 +247,7 @@ def landscapes(scene, shape, use):
     # Holdings determine where rows, tree groups and work areas fit. Unworked
     # ground stays continuous across their survey boundaries.
     rng = np.random.default_rng(crc32(scene.block.encode()))
-    tree, shrub = USES[use][3:]
+    tree, shrub = USES[use][2:]
     farm = use in ('orchard','allotment')
     # Preserve the survey's weighted slots so ground edits keep established plant positions.
     holdings = {
@@ -339,9 +347,22 @@ def landscapes(scene, shape, use):
                                     scene.add(shrub,(x+dx,y+dy))
                 if len(scene.props)==before:
                     continue
-                if USES[use][0]:
-                    surface(scene,'lawn' if activity=='trees' else activity,plot)
-                if axis is not None:
+                placed = [Point(pt) for _,pt,_,_ in scene.props[before:]]
+                if use in ('civic','service','quay') and activity!='trees':
+                    # Centre the hardstanding on the bench or stored goods.
+                    # Join neighbouring stations into one rectangular apron.
+                    # Survey clearances around fences and trees are not paving outlines.
+                    pads = [box(p.x-46,p.y-27,p.x+46,p.y+27) for p in placed]
+                    for group in get_parts(unary_union(pads)):
+                        for pad in get_parts(group.envelope.intersection(plot)):
+                            if any(pad.covers(p) for p in placed):
+                                surface(scene,activity,pad)
+                if axis is not None and activity=='rows' and len(placed)>=3:
+                    stations = [axis.project(p) for p in placed]
+                    if max(stations)-min(stations)<64:
+                        continue
+                    axis = substring(axis,max(0,min(stations)-20),min(axis.length,max(stations)+20))
+                    track = axis.buffer(18,cap_style='round').intersection(plot)
                     surface(scene,'soil',track)
                     for offset in (-10,10):
                         wheel = axis.offset_curve(offset).buffer(5,quad_segs=2)
@@ -397,8 +418,6 @@ def build_interiors(scene):
         if ground.is_empty:
             continue
         treated += 1
-        if USES[use][0]:
-            surface(scene,USES[use][0],ground)
         border = face.buffer(-18)
         sidewalk = [part.exterior.interpolate(d).coords[0] for part in get_parts(border)
                     for d in np.arange(0,part.exterior.length,32)]
@@ -414,7 +433,7 @@ def build_interiors(scene):
             scene.block = f'{name}Court{n+1}'
             uses = (use,*SECONDARY_USES.get(use,()))
             court_use = uses[n%len(uses)]
-            opened = USES[court_use][2]
+            opened = USES[court_use][1]
             boundary = enclosure_material(COURT_PROFILES[court_use], crc32(scene.block.encode()))
             if boundary == 'BroadHedge':
                 boundary = 'RoundedHedge'  # narrower crown beside the gate posts

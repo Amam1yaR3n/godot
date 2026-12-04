@@ -15,7 +15,7 @@ const SWELL_WINDOWS := [
 ]
 
 @onready var player: Node2D = $"../Objects/PoloMan"
-@onready var shore: Polygon2D = $"../City/Ground/WetSand"
+@onready var shore: Polygon2D = $"../City/Terrain/Ground/WetSand"
 @onready var waves: AudioStreamPlayer = $Waves
 @onready var gulls: AudioStreamPlayer = $Gulls
 @onready var gull_near_gain := gulls.volume_linear

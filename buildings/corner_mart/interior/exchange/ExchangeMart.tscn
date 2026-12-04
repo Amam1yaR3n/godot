@@ -1,0 +1,83 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://buildings/corner_mart/interior/SunmartInterior.tscn" id="parent"]
+[ext_resource type="Texture2D" path="res://buildings/corner_mart/interior/exchange/ceiling_light.png" id="ceiling_light"]
+[ext_resource type="Texture2D" path="res://buildings/corner_mart/interior/exchange/fitting_shadows.png" id="fitting_shadows"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/counter/WaitingBench.tscn" id="WaitingBench"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/furniture/NewBooksRack.tscn" id="NewBooksRack"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/furniture/WireBinSnacks.tscn" id="WireBinSnacks"]
+
+[ext_resource type="PackedScene" path="res://buildings/corner_mart/products/TakeawayCoffee.tscn" id="TakeawayCoffee"]
+
+[node name="ExchangeMart" instance=ExtResource("parent")]
+register_area = Rect2(249,151,94,29)
+cash_tier = 2
+greetings = PackedStringArray("上班路上来杯咖啡？", "给您装袋带走？")
+customer_spot = Vector2(315,169)
+ceiling_lamps = PackedVector2Array(75,101,155,122,281,115,323,182,144,192)
+
+[node name="CeilingLight" parent="."]
+texture = ExtResource("ceiling_light")
+
+[node name="FittingShadows" parent="Room"]
+texture = ExtResource("fitting_shadows")
+
+[node name="Checkout" parent="Room"]
+position = Vector2(237, 150)
+
+[node name="Counter" parent="Room/Solids"]
+polygon = PackedVector2Array(238, 131, 348, 131, 348, 150, 238, 150)
+
+[node name="Cooler" parent="Room"]
+position = Vector2(21, 99)
+
+[node name="ColdCase" parent="Room/Solids"]
+polygon = PackedVector2Array(22, 76, 108, 76, 108, 98, 22, 98)
+
+[node name="Gondola" parent="Room"]
+position = Vector2(99, 144)
+
+[node name="Gondola" parent="Room/Solids"]
+polygon = PackedVector2Array(100, 127, 205, 127, 205, 143, 100, 143)
+
+[node name="Clerk" parent="Room"]
+position = Vector2(312, 110)
+
+[node name="StockShelf" parent="Room"]
+position = Vector2(209, 92)
+
+[node name="BackCabinet" parent="Room"]
+position = Vector2(276, 91)
+
+[node name="PackCase" parent="Room"]
+position = Vector2(302, 47)
+
+[node name="StaffDoor" parent="Room"]
+position = Vector2(366, 68)
+
+[node name="ShoppingBaskets" parent="Room"]
+position = Vector2(225, 218)
+
+[node name="SecurityCamera" parent="Room"]
+position = Vector2(335, 39)
+
+[node name="Delivery" parent="Room"]
+position = Vector2(335, 106)
+
+[node name="Returns" parent="Room"]
+position = Vector2(364, 115)
+
+[node name="Periodicals" parent="Room"]
+position = Vector2(46, 165)
+
+[node name="CommuterBench" parent="Room" instance=ExtResource("WaitingBench")]
+position = Vector2(105, 189)
+
+[node name="MorningPapers" parent="Room" instance=ExtResource("NewBooksRack")]
+position = Vector2(45, 202)
+
+[node name="WorkLunches" parent="Room" instance=ExtResource("WireBinSnacks")]
+position = Vector2(324, 193)
+
+[node name="TakeawayCoffee" parent="Room/Checkout" instance=ExtResource("TakeawayCoffee")]
+position = Vector2(110, -27)

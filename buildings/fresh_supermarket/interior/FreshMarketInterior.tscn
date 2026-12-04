@@ -1,0 +1,312 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/walls/SecurityCamera.tscn" id="SecurityCamera"]
+[ext_resource type="Script" path="res://buildings/food_counter/food_counter.gd" id="interior"]
+[ext_resource type="PackedScene" path="res://buildings/marlin_liquors/interior/CoastRed.tscn" id="CoastRed"]
+[ext_resource type="Texture2D" path="res://buildings/marlin_liquors/interior/coast_red.png" id="coast_red"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/retail/CannedLager.tscn" id="CannedLager"]
+[ext_resource type="Texture2D" path="res://buildings/shop_fittings/retail/lager_row.png" id="lager_row"]
+[ext_resource type="PackedScene" path="res://buildings/food_counter/OrderHUD.tscn" id="order_hud"]
+[ext_resource type="PackedScene" path="res://characters/polo_man/PoloMan.tscn" id="player"]
+[ext_resource type="PackedScene" path="res://characters/CharacterRig.tscn" id="rig"]
+[ext_resource type="Texture2D" path="res://characters/coffee_clerk/front.png" id="front"]
+[ext_resource type="Texture2D" path="res://characters/coffee_clerk/back.png" id="back"]
+[ext_resource type="Texture2D" path="res://characters/coffee_clerk/hand.png" id="hand"]
+[ext_resource type="Texture2D" path="res://characters/coffee_clerk/side.png" id="side"]
+[ext_resource type="Texture2D" path="res://characters/coffee_clerk/walk.png" id="walk"]
+[ext_resource type="PackedScene" path="res://characters/OcclusionReveal.tscn" id="reveal"]
+[ext_resource type="Texture2D" path="res://buildings/fresh_supermarket/interior/room.png" id="room"]
+[ext_resource type="Texture2D" path="res://buildings/fresh_supermarket/interior/ceiling_light.png" id="ceiling_light"]
+[ext_resource type="Texture2D" path="res://buildings/fresh_supermarket/interior/fitting_shadows.png" id="fitting_shadows"]
+[ext_resource type="Texture2D" path="res://buildings/corner_mart/interior/window_fixture.png" id="window"]
+[ext_resource type="PackedScene" path="res://buildings/produce_market/interior/ProduceChiller.tscn" id="ProduceChiller"]
+[ext_resource type="PackedScene" path="res://buildings/produce_market/interior/ProduceCrate.tscn" id="ProduceCrate"]
+[ext_resource type="PackedScene" path="res://buildings/citrus_market/interior/fittings/Limes.tscn" id="Limes"]
+[ext_resource type="PackedScene" path="res://buildings/citrus_market/interior/fittings/Grapefruit.tscn" id="Grapefruit"]
+[ext_resource type="PackedScene" path="res://characters/items/everyday/green_grapes.tscn" id="green_grapes"]
+[ext_resource type="PackedScene" path="res://characters/items/everyday/pineapple_cup.tscn" id="pineapple_cup"]
+[ext_resource type="PackedScene" path="res://characters/items/everyday/fresh_orange_juice.tscn" id="fresh_orange_juice"]
+[ext_resource type="PackedScene" path="res://characters/items/everyday/ham_cheese_sandwich.tscn" id="ham_cheese_sandwich"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/furniture/WallShelfDouble.tscn" id="WallShelfDouble"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/goods/CartonsFull.tscn" id="CartonsFull"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/goods/PacketsFull.tscn" id="PacketsFull"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/goods/BreakfastPicked.tscn" id="BreakfastPicked"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/goods/PacketsPicked.tscn" id="PacketsPicked"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/walls/StaffDoor.tscn" id="StaffDoor"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/service/StackedCartons.tscn" id="StackedCartons"]
+[ext_resource type="Texture2D" path="res://buildings/fresh_supermarket/interior/produce_island.png" id="produce_island"]
+[ext_resource type="PackedScene" path="res://characters/items/everyday/yellow_banana.tscn" id="yellow_banana"]
+[ext_resource type="PackedScene" path="res://characters/items/everyday/market_apple.tscn" id="market_apple"]
+[ext_resource type="Texture2D" path="res://buildings/fresh_supermarket/interior/conveyor_checkout.png" id="conveyor_checkout"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/goods/TallCarton.tscn" id="TallCarton"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/goods/GlassBottle.tscn" id="GlassBottle"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/counter/CashRegister.tscn" id="CashRegister"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/counter/CardReader.tscn" id="CardReader"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/counter/OpenBag.tscn" id="OpenBag"]
+[ext_resource type="Texture2D" path="res://buildings/fresh_supermarket/interior/flower_bucket.png" id="flower_bucket"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/counter/BasketStack.tscn" id="BasketStack"]
+
+[node name="FreshMarketInterior" type="CanvasLayer"]
+layer = 1
+process_mode = 1
+script = ExtResource("interior")
+register_area = Rect2(294, 163, 72, 28)
+cash_tier = 3
+browse_label = "结账"
+greetings = PackedStringArray("挑好了吗？", "需要袋子吗？")
+ceiling_lamps = PackedVector2Array(83,96,166,110,291,94,96,164,291,158,211,204)
+lamp_spread = Vector2(88, 61)
+lamp_color = Color(0.98, 1, 0.91, 1)
+customer_spot = Vector2(303, 182)
+exit_point = Vector2(200, 233)
+
+[node name="Backdrop" parent="." type="Polygon2D"]
+z_index = -3
+color = Color(0.18, 0.17, 0.16, 1)
+polygon = PackedVector2Array(-16384,-16384,16384,-16384,16384,16384,-16384,16384)
+
+[node name="Room" parent="." type="Node2D"]
+texture_filter = 1
+y_sort_enabled = true
+
+[node name="SecurityCamera" parent="Room" instance=ExtResource("SecurityCamera")]
+position = Vector2(135, 39)
+
+[node name="Shell" parent="Room" type="Sprite2D"]
+z_index = -2
+centered = false
+texture = ExtResource("room")
+
+[node name="CeilingLight" type="Sprite2D" parent="."]
+texture_filter = 1
+z_index = 8
+centered = false
+texture = ExtResource("ceiling_light")
+
+[node name="FittingShadows" type="Sprite2D" parent="Room"]
+z_index = -1
+centered = false
+texture = ExtResource("fitting_shadows")
+
+[node name="Greengrocery" instance=ExtResource("ProduceChiller") parent="Room"]
+position = Vector2(77, 101)
+
+[node name="Crate0" instance=ExtResource("ProduceCrate") parent="Room/Greengrocery/UpperLeft"]
+position = Vector2(0, 0)
+frame = 2
+
+[node name="Crate1" instance=ExtResource("ProduceCrate") parent="Room/Greengrocery/UpperRight"]
+position = Vector2(0, 0)
+frame = 1
+
+[node name="Crate2" instance=ExtResource("ProduceCrate") parent="Room/Greengrocery/LowerLeft"]
+position = Vector2(0, 0)
+frame = 3
+
+[node name="Crate3" instance=ExtResource("ProduceCrate") parent="Room/Greengrocery/LowerRight"]
+position = Vector2(0, 0)
+frame = 0
+
+[node name="ChilledFood" instance=ExtResource("ProduceChiller") parent="Room"]
+position = Vector2(144, 101)
+
+[node name="green_grapes" instance=ExtResource("green_grapes") parent="Room/ChilledFood/UpperLeft"]
+position = Vector2(0, 0)
+
+[node name="pineapple_cup" instance=ExtResource("pineapple_cup") parent="Room/ChilledFood/UpperRight"]
+position = Vector2(0, 0)
+
+[node name="fresh_orange_juice" instance=ExtResource("fresh_orange_juice") parent="Room/ChilledFood/LowerLeft"]
+position = Vector2(0, 0)
+
+[node name="ham_cheese_sandwich" instance=ExtResource("ham_cheese_sandwich") parent="Room/ChilledFood/LowerRight"]
+position = Vector2(0, 0)
+
+[node name="GroceryShelf" instance=ExtResource("WallShelfDouble") parent="Room"]
+position = Vector2(285, 101)
+
+[node name="CartonsFull" instance=ExtResource("CartonsFull") parent="Room/GroceryShelf/Upper1"]
+position = Vector2(0, 0)
+
+[node name="PacketsFull" instance=ExtResource("PacketsFull") parent="Room/GroceryShelf/Middle1"]
+position = Vector2(0, 0)
+
+[node name="BreakfastPicked" instance=ExtResource("BreakfastPicked") parent="Room/GroceryShelf/Middle2"]
+position = Vector2(0, 0)
+
+[node name="PacketsPicked" instance=ExtResource("PacketsPicked") parent="Room/GroceryShelf/Lower2"]
+position = Vector2(0, 0)
+
+[node name="StockDoor" instance=ExtResource("StaffDoor") parent="Room"]
+position = Vector2(365, 78)
+
+[node name="Delivery" instance=ExtResource("StackedCartons") parent="Room"]
+position = Vector2(370, 111)
+
+[node name="ProduceIsland" type="Sprite2D" parent="Room"]
+position = Vector2(105, 164)
+centered = false
+offset = Vector2(-64, -43)
+texture = ExtResource("produce_island")
+
+[node name="RearBin0" instance=ExtResource("ProduceCrate") parent="Room/ProduceIsland"]
+position = Vector2(-45, -33)
+frame = 1
+
+[node name="RearBin30" instance=ExtResource("ProduceCrate") parent="Room/ProduceIsland"]
+position = Vector2(-15, -33)
+frame = 3
+
+[node name="RearBin60" instance=ExtResource("ProduceCrate") parent="Room/ProduceIsland"]
+position = Vector2(15, -33)
+frame = 2
+
+[node name="RearBin90" instance=ExtResource("ProduceCrate") parent="Room/ProduceIsland"]
+position = Vector2(45, -33)
+frame = 1
+
+[node name="Grapefruit" instance=ExtResource("Grapefruit") parent="Room/ProduceIsland"]
+position = Vector2(-40, -20)
+
+[node name="Limes" instance=ExtResource("Limes") parent="Room/ProduceIsland"]
+position = Vector2(40, -20)
+
+[node name="Banana" instance=ExtResource("yellow_banana") parent="Room/ProduceIsland"]
+position = Vector2(-9, -21)
+
+[node name="Apple" instance=ExtResource("market_apple") parent="Room/ProduceIsland"]
+position = Vector2(9, -20)
+
+[node name="Checkout" type="Sprite2D" parent="Room"]
+position = Vector2(292, 163)
+centered = false
+offset = Vector2(-65, -32)
+texture = ExtResource("conveyor_checkout")
+
+[node name="BagOfGroceries" instance=ExtResource("TallCarton") parent="Room/Checkout"]
+position = Vector2(-35, -24)
+
+[node name="Bottle" instance=ExtResource("GlassBottle") parent="Room/Checkout"]
+position = Vector2(-24, -24)
+
+[node name="Register" instance=ExtResource("CashRegister") parent="Room/Checkout"]
+position = Vector2(41, -24)
+
+[node name="Terminal" instance=ExtResource("CardReader") parent="Room/Checkout"]
+position = Vector2(59, -24)
+
+[node name="ProduceWindow" type="Sprite2D" parent="Room"]
+position = Vector2(31, 222)
+centered = false
+offset = Vector2(0, -30)
+texture = ExtResource("window")
+
+[node name="WindowFruit" instance=ExtResource("ProduceCrate") parent="Room/ProduceWindow"]
+position = Vector2(20, -14)
+frame = 3
+
+[node name="WindowVeg" instance=ExtResource("ProduceCrate") parent="Room/ProduceWindow"]
+position = Vector2(53, -14)
+frame = 1
+
+[node name="StaplesWindow" type="Sprite2D" parent="Room"]
+position = Vector2(272, 222)
+centered = false
+offset = Vector2(0, -30)
+texture = ExtResource("window")
+
+[node name="WindowFood" instance=ExtResource("CartonsFull") parent="Room/StaplesWindow"]
+position = Vector2(32, -14)
+
+[node name="Carryout" instance=ExtResource("OpenBag") parent="Room/StaplesWindow"]
+position = Vector2(73, -14)
+
+[node name="FlowerBucket" type="Sprite2D" parent="Room"]
+position = Vector2(250, 219)
+centered = false
+offset = Vector2(-14, -36)
+texture = ExtResource("flower_bucket")
+
+[node name="Baskets" instance=ExtResource("BasketStack") parent="Room"]
+position = Vector2(149, 217)
+
+[node name="Clerk" parent="Room" instance=ExtResource("rig")]
+position = Vector2(306, 130)
+z_index = 0
+scale = Vector2(0.5, 0.5)
+collision_layer = 268435456
+collision_mask = 0
+front_texture = ExtResource("front")
+back_texture = ExtResource("back")
+side_texture = ExtResource("side")
+hand_texture = ExtResource("hand")
+walk_texture = ExtResource("walk")
+body_offset = Vector2(-48, -88)
+front_hand_offset = Vector2(20, -15)
+side_hand_offset = Vector2(0, -15)
+
+[node name="Player" parent="Room" instance=ExtResource("player")]
+position = Vector2(200, 204)
+z_index = 0
+collision_layer = 0
+collision_mask = 268435456
+facing = 1
+
+[node name="OcclusionReveal" parent="Room/Player" instance=ExtResource("reveal")]
+
+[node name="Solids" parent="Room" type="StaticBody2D"]
+collision_layer = 268435456
+collision_mask = 0
+
+[node name="FlowerBucketFoot" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(244,214,256,214,256,220,244,220)
+
+[node name="CheckoutBase" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(229,149,355,149,355,164,229,164)
+
+[node name="IslandBase" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(43,148,167,148,167,164,43,164)
+
+[node name="Back" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(7,15,393,15,393,68,34,68,7,97)
+
+[node name="West" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(5,96,11,92,11,239,5,239)
+
+[node name="East" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(389,67,394,67,394,240,389,240)
+
+[node name="FrontLeft" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(6,224,168,224,168,241,6,241)
+
+[node name="FrontRight" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(232,224,393,224,393,240,232,240)
+
+[node name="DoorSill" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(168,241,232,241,232,247,168,247)
+
+[node name="WestWindow" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(31,213,122,213,122,224,31,224)
+
+[node name="EastWindow" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(272,213,363,213,363,224,272,224)
+
+[node name="OrderHUD" instance=ExtResource("order_hud") parent="."]
+
+[node name="LagerRow" type="Sprite2D" parent="Room/GroceryShelf/Lower1"]
+position = Vector2(-7, -7)
+texture = ExtResource("lager_row")
+
+[node name="Lager" parent="Room/GroceryShelf/Lower1" instance=ExtResource("CannedLager")]
+position = Vector2(11, 0)
+
+[node name="WineLeft" type="Sprite2D" parent="Room/GroceryShelf/Upper2"]
+position = Vector2(-15, -12)
+texture = ExtResource("coast_red")
+
+[node name="WineMiddle" type="Sprite2D" parent="Room/GroceryShelf/Upper2"]
+position = Vector2(0, -12)
+texture = ExtResource("coast_red")
+
+[node name="CoastRed" parent="Room/GroceryShelf/Upper2" instance=ExtResource("CoastRed")]
+position = Vector2(15, 0)

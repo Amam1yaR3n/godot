@@ -11,3 +11,8 @@ func set_strength(strength: float) -> void:
 	if emission:
 		emission.visible = enabled
 		emission.self_modulate.a = strength
+
+
+static func world_bounds(light: PointLight2D) -> Rect2:
+	var extent := light.texture.get_size() * light.texture_scale
+	return light.global_transform * Rect2(light.offset - extent * 0.5, extent)

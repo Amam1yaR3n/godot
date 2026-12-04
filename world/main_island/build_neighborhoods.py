@@ -21,12 +21,24 @@ from build_map import (BOUNDS, ROADS, ROOT, SCALE, colour, coastal_survey, stran
 from PIL import Image, ImageDraw, ImageFont
 from build_scenery import build_scenery, CROSSINGS
 from build_pedestrian_routes import bake_walkways
+from build_interiors import existing_courts
 from build_commercial import districts
 from island_blocks import FURNITURE_STRIP, CLEAR_WALK, WALK_EDGE, STREETS, OUTER_STREETS, STREET_PROFILES, TENANCIES, HIGH_STREET, PARKING, GREENS, BEACH_COURTS, PUBLIC_PARCELS, BAY_WALKS, BAY_CLEARINGS
 
 DIRECTION = {'S': (0, 1), 'W': (-1, 0), 'E': (1, 0), 'N': (0, -1)}
 EAST_SIDE = {'AutoRepair', 'CountySheriff', 'FireRescue', 'GasStation', 'LifeguardTower', 'SouvenirShop'}
 HOMES = {'ConchCottage', 'CarportBungalow', 'MobileHome', 'CourtyardApartments'}
+# Surveyed entrances keep the larger branches clear of neighboring homes and the ring road.
+SAVINGS_ADDRESSES = {'BluffLane': (473,-1102), 'SaltmeadowRoad': (-9976,11277),
+                     'Highway': (8905,-6945)}
+SAVINGS_SCENES = {"BluffLane": "BluffSavingsFront", "Highway": "HighwaySavingsFront",
+                  "SaltmeadowRoad": "CoveSavingsFront"}
+RETAIL_FRONTAGES = [
+    ('CivicRoad', 'OrlaGold', (-38, 5135), 0),
+    ('PalmBeachLane', 'MorrowTrinkets', (12567, -8513), 11),
+    ('SaltmeadowRoad', 'MagpieSilver', (-7510, 10714), -70),
+]
+
 SAND_BUILDINGS = {'BeachSnackKiosk', 'BeachPicnicPavilion', 'LifeguardTower', 'BeachBathhouse'}
 
 # Distinctive destinations serve a catchment. Compact homes and attached shops
@@ -50,8 +62,53 @@ HOUSING = {
     'cape': 'CarportBungalow ConchCottage CourtyardApartments',
 }
 
+# Interior overrides for individually placed street addresses.
+AREA_INTERIORS = {
+    ("SaltmeadowRoad", "BayPantry"): "bay_pantry/interior/BayPantryInterior",
+    ("BayGardens", "ProduceMarket"): "produce_market/interior/GroveInterior",
+    ("CitrusRoad", "GullBurger"): "gull_burger/interior/GullBurgerInterior",
+    ("HarborRoad", "RedRoost"): "red_roost/interior/RedRoostInterior",
+    ("MarketCross", "CubanBakery"): "cuban_bakery/interior/LaMigaInterior",
+}
+# Placement coordinates keep each interior with its street address when more lots are added.
+BRANCH_INTERIORS = {
+    ("BayGardens", "BayPantry", (-4894, 7328)): "bay_pantry/interior/garden/GardenPantry",
+    ("CollegeDrive", "BayPantry", (3136, 956)): "bay_pantry/interior/college/CollegePantry",
+    ("HarborRoad", "BayPantry", (-15198, 9169)): "bay_pantry/interior/harbor/HarborPantry",
+    ("HeadlandRoad", "BayPantry", (6469, -8910)): "bay_pantry/interior/beach/BeachPantry",
+    ("Highway", "BayPantry", (8515, -8266)): "bay_pantry/interior/highway/HighwayPantry",
+    ("NorthGardens", "BayPantry", (757, 179)): "bay_pantry/interior/garden/GardenPantry",
+    ("PalmBeachLane", "BayPantry", (12705, -8441)): "bay_pantry/interior/beach/BeachPantry",
+    ("SouthBankRoad", "BayPantry", (-4385, 9575)): "bay_pantry/interior/south_bank/SouthBankPantry",
+    ("ExchangeStreet", "CornerMart", (-2209, 3788)): "corner_mart/interior/exchange/ExchangeMart",
+    ("ExchangeStreet", "CubanBakery", (-1271, 3781)): "cuban_bakery/interior/exchange/ExchangeBakery",
+    ("MarketHighStreet", "Diner", (-11989, 9700)): "diner/interior/market/MarketDiner",
+    ("MarketHighStreet", "Diner", (-8814, 9178)): "diner/interior/market/MarketDiner",
+    ("BeachHighStreet", "GullBurger", (8264, -5231)): "gull_burger/interior/windward/WindwardGull",
+    ("HeadlandRoad", "GullBurger", (5697, -7123)): "gull_burger/interior/windward/WindwardGull",
+    ("Highway", "GullBurger", (7468, -1247)): "gull_burger/interior/highway/HighwayGull",
+    ("WindwardRoad", "GullBurger", (13263, -9844)): "gull_burger/interior/windward/WindwardGull",
+    ("MarketHighStreet", "MarlinLiquors", (-10098, 9175)): "marlin_liquors/interior/market/MarketMarlin",
+    ("DuneCoffeeCourt", "PalmPress", (15018, -6480)): "palm_press/interior/dunes/DunePalm",
+    ("CitrusRoad", "ProduceMarket", (-7008, 6305)): "produce_market/interior/citrus_road/CitrusRoadGrove",
+    ("MarketHighStreet", "ProduceMarket", (-9349, 9661)): "produce_market/interior/wholesale/WholesaleGrove",
+    ("BayTerrace", "RedRoost", (5067, -1661)): "red_roost/interior/boardwalk/BoardwalkRoost",
+    ("BeachHighStreet", "RedRoost", (8868, -6690)): "red_roost/interior/boardwalk/BoardwalkRoost",
+    ("BeachStreet", "RedRoost", (11990, -6283)): "red_roost/interior/boardwalk/BoardwalkRoost",
+    ("CollegeDrive", "RedRoost", (2082, 1599)): "red_roost/interior/college/CollegeRoost",
+    ("CollegeDrive", "RedRoost", (3143, 1110)): "red_roost/interior/college/CollegeRoost",
+    ("InletRoad", "SloopTavern", (-174, -2118)): "sloop_tavern/interior/inlet/InletSloop",
+    ("EsplanadeDining", "TideTerrace", (11936, -2592)): "tide_terrace/interior/esplanade/EsplanadeTerrace",
+    ("BayGardens", "WalkupCoffee", (-7944, 8394)): "walkup_coffee/interior/garden/GardenCopper",
+    ("EsplanadeCoffee", "WalkupCoffee", (11424, -2848)): "walkup_coffee/interior/esplanade/PromenadeCopper",
+}
+
 # Actual facade swatches in the native atlases. Glass, linework and signage retain their ink.
 PAINT = {
+    'BayPantry': ('97b6a9','638881'),
+    'RedRoost': ('c6b9a5','b25951'), 'GullBurger': ('ce8873','b96553'),
+    'CoveSavings': ('e0ceb1','c4b49c'), 'Dayshift': ('b5b5ac','7f959a'),
+    'WalkupCoffee': ('e4c38d','cea063'),
     'ConchCottage': ('adc4ac','7f9c8d'), 'CarportBungalow': ('d8c8b0','bcae9c'),
     'MobileHome': ('80a69b','658b84'), 'CourtyardApartments': ('e5c9a2','c8b293'),
     'CanalVilla': ('e5dfca','c7bfac'), 'CanalStiltHouse': ('a3c9bd','85ada5'),
@@ -67,14 +124,27 @@ PAINT = {
     'IslandBusStation': ('eee0c2','ce927a'), 'KayakRental': ('708f83','93b5a3'),
     'SouvenirShop': ('ecd4a8','fff0cd'), 'ProduceMarket': ('e4c99e','cbb18c'),
 }
+# Optional paint number on a surveyed address, 1–3 in HUES. Unspecified branches keep their brand palette.
+BRANCH_PAINT = {
+    'MarlinLiquors': ('c6b9a5','8d9da2'), 'LumaSalon': ('c6b9a5','baaa9c'),
+    'CoralCorner': ('e6ceb0','c6b9a5'), 'UpstairsGym': ('91a297','899e8e'),
+    'SloopTavern': ('958491','7b7480'),
+}
 HUES = [('d7a993','b88776'), ('a5babc','819b9c'), ('dac69b','baa47f')]
 
 # x offset along a front elevation and width of its approach, before turning the lot.
 ENTRY = {'MobileHome': (65,26), 'CarportBungalow': (78,84), 'ConchCottage': (0,33),
+         'CoralCorner': (36,42), 'UpstairsGym': (-30,48),
+         'BayPantry': (39,42), 'GullBurger': (34,50), 'RedRoost': (-55,44), 'PalmPress': (-41,46),
+         'BayviewHospital': (1,186), 'PixelPier': (-45,36), 'HeronPutt': (-71,35),
+         'EightBall': (27,36), 'SloopTavern': (-33,34), 'HeadlandRange': (29,36),
+         'SideBRecords': (26,38), 'BrassBallPawn': (31,40), 'CoveSavings': (-34,40),
+         'ApexCustoms': (4,176), 'RidgeArms': (37,40), 'PhaseElectronics': (44,46),
+         'LumaSalon': (-48,40), 'Reworn': (-15,36), 'Dayshift': (-48,42), 'MarlinLiquors': (23,50),
          'CanalStiltHouse': (96,30), 'CanalVilla': (28,56), 'GasStation': (43,95),
          'AutoRepair': (15,120), 'FireRescue': (28,96), 'CourtyardApartments': (0,64)}
 TILES = {'walk': ('sidewalk',0,0,'d9cdbb'), 'deck': ('boardwalk',0,0,'e0cfaf'),
-         'yard': ('city_sidewalk',32,64,'c5bcb0')}
+         'yard': ('city_sidewalk',0,192,'c5bcb0'), 'parking': ('coastal_streets',416,160,'eff4ed')}
 
 
 @dataclass
@@ -132,7 +202,7 @@ class ParkingBay:
 def fitted_plots(models):
     from shapely.geometry import Polygon
     for district in districts():
-        parts = [Polygon(points) for _,points in district.roads + district.infill]
+        parts = [Polygon(points) for _,points in district.roads]
         for _, x, y, _, rows in district.layers:
             parts.append(box(x,y,x+32*max(map(len,rows)),y+32*len(rows)))
         for _,kind,x,y,parent,_ in district.objects:
@@ -186,6 +256,7 @@ class Districts:
         self.parcels = {}
         self.parcel_chart = []
         self.driveways = []
+        self.fuel_courts = set()
         self.paths = []
 
         self.fitted = list(fitted_plots(self.models))
@@ -207,8 +278,10 @@ class Districts:
         for cell in self.cells(shape):
             self.grid[cell].append(shape)
 
-    def record(self, family, view, origin, lot, paving, tile):
-        appearance = (self.count[family] // 2 + self.count[family] % 2 * 2) % 4 if family in PAINT else 0
+    def record(self, family, view, origin, lot, paving, tile, paint=None):
+        appearance = paint or 0
+        if paint is None and family in PAINT:
+            appearance = (self.count[family] // 2 + self.count[family] % 2 * 2) % 4
         self.count[family] += 1
         self.sites[family].append(np.array(origin))
         self.blocks.append(self.block)
@@ -218,7 +291,7 @@ class Districts:
             self.paths.append((self.block, tile, part))
             self.reserve(part)
 
-    def place(self, street_name, distance, family, face, setback, tile='walk'):
+    def place(self, street_name, distance, family, face, setback, tile='walk', *, paint=None):
         street = self.streets[street_name]
         line = street.line
         if not 100 < distance < line.length - 80:
@@ -234,13 +307,19 @@ class Districts:
             normal *= -1
         view = {'S':'Front', 'N':'Back', 'W':'Side', 'E':'Side'}[face]
         side_court = view == 'Side' and (face == 'E') != (family in EAST_SIDE)
+        if view == 'Side' and (family + view not in self.models or family in ('CoralCorner', 'UpstairsGym')):
+            # These street tenants have operable doors on their front elevations.
+            side_court = True
         if side_court:
             view = 'Front'
             facing = np.array([0,1])
-        _, bounds = self.models[family+view]
+        key = SAVINGS_SCENES[street_name] if family == "CoveSavings" else family+view
+        _, bounds = self.models[key]
         corners = np.array(box(*bounds).exterior.coords[:-1])
         offset = max(corners @ normal) + street.width/2 + 6 + max(WALK_EDGE + 2, setback)
         origin = np.rint(point - offset * normal).astype(int)
+        if family == 'CoveSavings':
+            origin = np.array(SAVINGS_ADDRESSES[street_name])
         lot = translate(box(*bounds), *origin)
         ground = self.land_test if family in SAND_BUILDINGS else self.grass_test
         if not ground.covers(lot) or self.road_clearance.intersects(lot) or self.occupied(lot):
@@ -266,7 +345,7 @@ class Districts:
                 return 0
             run = LineString([start, crossing if crossing.geom_type == 'Point' else crossing.representative_point()])
         paving = run.buffer(width/2, cap_style='flat').difference(self.paved)
-        driveway = family in ('CarportBungalow','FireRescue','AutoRepair','GasStation') or side_court
+        driveway = family in ('CarportBungalow','FireRescue','AutoRepair','GasStation','ApexCustoms','BayviewHospital') or side_court
         check = paving
         if not driveway:
             # A shop behind a pullout opens onto its continuous rear sidewalk.
@@ -279,7 +358,16 @@ class Districts:
             return 0
         if driveway:
             self.driveways.append(paving.buffer(7))
-        self.record(family, view, origin, lot, paving, tile)
+        if family == 'GasStation' and tile == 'parking':
+            # Join the delivery pad, storefront and two pump islands to the access lane.
+            # The taper leaves a turning area clear of the bollards at both islands.
+            self.parcel_chart.extend((part.exterior.coords, '#89999d') for part in polygons(paving))
+            pad = Polygon([(-177,-63),(-156,-83),(-156,-135),(82,-135),(82,-73),
+                           (158,-73),(173,-58),(173,94),(161,106),(111,106),(90,130),
+                           (-4,130),(-24,106),(-163,106),(-177,92)])
+            paving = paving.union(translate(pad, *origin))
+            self.fuel_courts.add(tuple(origin))
+        self.record(family, view, origin, lot, paving, tile, paint)
         return np.ptp(corners @ tangent)
 
     def landmarks(self):
@@ -291,7 +379,7 @@ class Districts:
 
         # Fit each destination to the correct side of its street before filling ordinary lots.
         anchors = [
-            ('HarborRoad',(184,751),'S','DockFishMarket'),('HarborRoad',(235,760),'N','HarborIcePlant'),
+            ('HarborRoad',(184,751),'S','RedRoost'),('HarborRoad',(235,760),'N','HarborIcePlant'),
             ('ChapelGreen',(215,766),'S','OldChapel'),
             ('HarborRoad',(272,729),'S','AutoRepair'),('BayGardens',(400,750),'N','ProduceMarket'),
             ('FishLane',(281,739.5),'N','MarinaOffice'),
@@ -437,8 +525,8 @@ class Districts:
                 if name == 'StarterCar':
                     self.car_start = (x,y)
                     continue
-                pattern = rf'(\[node name="{name}" parent="Objects"[^\n]*\]\n)position = [^\n]+\nheading = \d+'
-                scene,number = re.subn(pattern,lambda m:m[1]+f'position = Vector2({x}, {y})\nheading = {bay.heading}',scene)
+                pattern = rf'(\[node name="{name}" type="Marker2D" parent="Objects"[^\n]*\]\n)position = [^\n]+\nmetadata/parking_heading = \d+'
+                scene,number = re.subn(pattern,lambda m:m[1]+f'position = Vector2({x}, {y})\nmetadata/parking_heading = {bay.heading}',scene)
                 if number != 1:
                     raise ValueError(f'Missing vehicle in IslandGame: {name}')
         path.write_text(scene)
@@ -461,8 +549,9 @@ class Districts:
         for block,name,profile,tenants,start,end in segments:
             self.block = block
             if block in frontages:
-                for station, family, face, setback in frontages[block]:
-                    if not self.place(name, station, family, face, setback):
+                for station, family, face, setback, *finish in frontages[block]:
+                    paint = finish[0] if finish else None
+                    if not self.place(name, station, family, face, setback, paint=paint):
                         raise ValueError(f'Obstructed frontage on {block} at {station}: {family}')
                 continue
             street = self.streets[name]
@@ -497,6 +586,76 @@ class Districts:
                     if fitted and index%7 == 0:
                         d += 130 if urban else 220
 
+        # Keep established courtyards and their pedestrian gates accessible from the street.
+        for easement in existing_courts()[1]:
+            self.reserve(easement)
+
+        # Infill shops occupy surveyed gaps between the established addresses.
+        infill = [('BayGardens', 4896, 'BayPantry'), ('CitrusRoad', 1438, 'GullBurger'),
+                  ('BeachStreet', 3414, 'RedRoost'), ('InletRoad', 2920, 'MarlinLiquors'),
+                  ('HarborRoad', 1684, 'Dayshift'), ('SouthBankRoad', 5676, 'Reworn'),
+                  ('BeachStreet', 4098, 'LumaSalon'), ('CivicRoad', 708, 'PhaseElectronics'),
+                  ('RidgeRoad', 7355, 'RidgeArms'), ('LagoonRoad', 5614, 'GasStation'),
+                  ('SaltmeadowRoad', 6872, 'ApexCustoms'), ('BluffLane', 1376, 'CoveSavings'),
+                  ('SouthBankRoad', 2046, 'BrassBallPawn'), ('CollegeDrive', 3358, 'SideBRecords'),
+                  ('HeadlandRoad', 7063, 'HeadlandRange'), ('InletRoad', 4138, 'SloopTavern'),
+                  ('SouthBankRoad', 5276, 'EightBall'), ('CitrusRoad', 3030, 'HeronPutt'),
+                  ('WindwardRoad', 1928, 'PixelPier'), ('Highway', 27513, 'BayviewHospital'),
+                  ('HeadlandRoad', 4098, 'BayPantry'), ('WindwardRoad', 2508, 'GullBurger'),
+                  ('CollegeDrive', 2370, 'RedRoost')]
+        for street, station, shop in infill:
+            self.block = street
+            if not self.place(street, station, shop, 'S', 70):
+                raise ValueError(f'{shop} frontage obstructed on {street}')
+
+        # Neighborhood branches fill the remaining gaps between the mixed-use streets.
+        for street, station, face, family in [
+            ('BayTerrace', 3660, 'S', 'BayPantry'),
+            ('SouthBankRoad', 2308, 'W', 'BayPantry'),
+            ('SaltmeadowRoad', 3764, 'S', 'BayPantry'),
+            ('CollegeDrive', 3660, 'W', 'BayPantry'),
+            ('Highway', 38452, 'E', 'BayPantry'),
+            ('BayTerrace', 4524, 'S', 'RedRoost'),
+            ('SaltmeadowRoad', 6468, 'S', 'RedRoost'),
+            ('HeadlandRoad', 2012, 'W', 'GullBurger'),
+            ('ReedLane', 540, 'E', 'RedRoost'),
+            ('Highway', 30388, 'S', 'GullBurger'),
+            ('BayGardens', 1524, 'S', 'WalkupCoffee'),
+            ('SaltmeadowRoad', 5164, 'S', 'CoveSavings'),
+            ('Highway', 37308, 'W', 'CoveSavings'),
+            ('StrandRoad', 460, 'S', 'CoastalBarbershop'),
+            ('Highway', 18964, 'W', 'AutoRepair'),
+            ('Highway', 35284, 'W', 'AutoRepair'),
+        ]:
+            self.block = street
+            if not self.place(street, station, family, face, 72):
+                raise ValueError(f'{family} frontage obstructed on {street} at {station}')
+
+        # The harbor junction and the Windward shops have deep lots with room
+        # for a forecourt behind the neighboring street-front buildings.
+        for street, station, setback in [('HarborRoad', 954, 265), ('WindwardRoad', 2048, 195)]:
+            self.block = street
+            if not self.place(street, station, 'GasStation', 'S', setback, 'parking'):
+                raise ValueError(f'Gas station driveway obstructed on {street} at {station}')
+
+        # The watchmaker faces the street from the gravel apron at Slipway Store.
+        self.block = 'SlipwayRow'
+        x, y, parcel = self.parcels['SlipwayStore']
+        origin = (round(x - 1.5*SCALE), round(y - 8*SCALE))
+        lot = translate(box(*self.models['TavenFront'][1]), *origin)
+        if not parcel.covers(lot):
+            raise ValueError('Taven must fit inside the Slipway Store apron')
+        self.record('Taven', 'Front', origin, lot, Polygon(), 'yard')
+
+        for road, family, origin, entrance_x in RETAIL_FRONTAGES:
+            self.block = road
+            lot = translate(box(*self.models[family+'Front'][1]), *origin)
+            door = Point(origin[0]+entrance_x,origin[1]+3)
+            street = self.streets[road].line
+            curb = street.interpolate(street.project(door))
+            access = LineString([door,curb]).buffer(18,cap_style='flat').difference(self.paved)
+            self.record(family,'Front',origin,lot,access,'walk')
+
     def beach_buildings(self):
         dry_sand = self.land.buffer(-24).difference(self.grass)
         for block, court in BEACH_COURTS.items():
@@ -508,16 +667,34 @@ class Districts:
                     raise ValueError(f'{family} has no clear dry sand at {site}')
                 self.record(family, view, origin, lot, Polygon(), 'deck')
 
+        # The south-facing dispensary apron meets the north pavement of Beach Street.
+        self.block = 'BeachStreet'
+        origin = (10695, -6270)
+        lot = translate(box(*self.models['BeachPalmRxFront'][1]), *origin)
+        self.record('BeachPalmRx', 'Front', origin, lot, Polygon(), 'walk')
+
     def write(self):
         def resource(kind, path, key):
             return f'[ext_resource type="{kind}" path="{path}" id="{key}"]'
 
-        family_views = sorted({family+view for family,view,*_ in self.lots})
+        # Street tenants reuse the host building's footprint and lot numbering.
+        tenants = {**{(street,'CoveSavingsFront',address): SAVINGS_SCENES[street]
+                      for street,address in SAVINGS_ADDRESSES.items()},
+                   ('Highway','AutoRepairFront',(-532,3445)): 'AutoRepairWest',
+                   ('Highway','AutoRepairFront',(8908,-4933)): 'AutoRepairWest',
+                   ('BoatyardLane','HardwareFlatsFront',(-13518,7530)): 'TallySalvageFront',
+                   ('FamilyBeachBakery','CubanBakeryFront',(11670,-4013)): 'ConchaBakeryFront',
+                   ('HarborRoad','ShopRowFront',(-11025,7739)): 'HarborArmsFront',
+                   ('CentralAvenue','ShopRowFront',(-1201,3538)): 'CentralArmsFront',
+                   ('BeachStreet','ShopfrontFlatsFront',(13105,-5787)): 'BeachArmsFront'}
+        family_views = sorted({tenants.get((block,family+view,p),family+view)
+                               for block,(family,view,p,_,_) in zip(self.blocks,self.lots)})
         scene = ['[gd_scene format=3]', '', resource('Script','res://world/main_island/neighborhoods.gd','layout'),
                  resource('Shader','res://world/main_island/facade_paint.gdshader','paint')]
         scene += [resource('PackedScene',self.models[key][0],key) for key in family_views]
+        swatches = {**PAINT, **BRANCH_PAINT}
         for family,number in sorted({(f,a) for f,_,_,a,_ in self.lots if a}):
-            base,accent = PAINT[family]
+            base,accent = swatches[family]
             pair = HUES[number-1]
             if sum(bytes.fromhex(accent)) > sum(bytes.fromhex(base)):
                 pair = pair[::-1]
@@ -530,9 +707,12 @@ class Districts:
             scene.extend(['',f'[node name="{block}" type="Node2D" parent="."]','y_sort_enabled = true'])
         for block,(family,view,p,appearance,_) in zip(self.blocks,self.lots):
             counts[family] += 1
-            key = family+view
+            key = tenants.get((block,family+view,p),family+view)
             scene.extend(['',f'[node name="{family}{counts[family]}" parent="{block}" instance=ExtResource("{key}")]',
                           f'position = Vector2({coords([p])})'])
+            branch = BRANCH_INTERIORS.get((block, family, p), AREA_INTERIORS.get((block, family)))
+            if branch:
+                scene.append(f'metadata/interior_scene = "res://buildings/{branch}.tscn"')
             if appearance:
                 scene.append(f'metadata/facade_paint = SubResource("{family}{appearance}")')
         (ROOT/'Neighborhoods.tscn').write_text('\n'.join(scene)+'\n')
@@ -543,6 +723,9 @@ class Districts:
         for key,(_,x,y,_) in TILES.items():
             scene.extend(['',f'[sub_resource type="ShaderMaterial" id="mat_{key}"]','shader = ExtResource("tile")',
                           f'shader_parameter/tile_origin = Vector2({x}, {y})'])
+            width = 32 if key == 'parking' else 64
+            height = 32 if key in ('parking','yard') else 64
+            scene.append(f'shader_parameter/repeat_size = Vector2({width}, {height})')
         scene.extend(['','[node name="FrontagePaving" type="Node2D"]'])
         for block in dict.fromkeys(block for block,_,_ in self.paths):
             scene.extend(['',f'[node name="{block}" type="Node2D" parent="."]'])

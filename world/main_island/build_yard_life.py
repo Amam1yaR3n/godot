@@ -22,7 +22,7 @@ SETS = {
     'dining': [[('FamilyPatioTable',0,0,0),('FoldingPatioChair',0,-21,0),
                 ('FoldingPatioChair',0,22,1),('KettleGrill',-37,-9,2)],
                [('FamilyPatioTable',0,0,0),('FoldingPatioChair',-26,0,3),('FoldingPatioChair',26,0,2),
-                ('KettleGrill',38,-30,0),('PortableCooler',-27,-24,0)]],
+                ('KettleGrill',38,-30,0),('PortableCooler',-40,-30,0)]],
     'gardening': [[('PottingBench',-14,-13,0),('SeedlingFlat',-30,11,0),
                    ('OpenSoilSack',-6,11,1),('GardenWheelbarrow',31,5,0)],
                   [('PottingBench',-15,-13,0),('SeedlingFlat',-12,-11,0),('OpenSoilSack',-26,9,0),
@@ -31,11 +31,11 @@ SETS = {
                    ('NarrowRinseSink',21,15,0)],
                   [('LowKayakRack',-12,-12,0),('PaddleStand',36,-6,2),('NarrowRinseSink',-17,15,0),
                    ('PortableCooler',18,16,0)]],
-    'family': [[('ChildTricycle',-22,4,1),('ChalkHopscotch',12,-1,0)]],
+    'family': [[('ChalkHopscotch',12,-1,0)]],
 }
 COMPACT = {
     'dining':[('FamilyPatioTable',0,0,0),('FoldingPatioChair',0,19,1)],
-    'family':[('ChalkHopscotch',0,0,0),('ChildTricycle',23,9,2)],
+    'family':[('ChalkHopscotch',0,0,0)],
     'repair':[('RepairWorkbench',0,0,0),('UprightSpareTire',29,1,3)],
     'gardening':[('PottingBench',0,0,0),('SeedlingFlat',4,2,0),('OpenSoilSack',25,6,0)],
     'waterside':[('LowKayakRack',0,0,0),('PaddleStand',27,13,2)],
@@ -48,8 +48,8 @@ HALVES = {
     'FamilyPatioTable':(15,9),'FoldingPatioChair':(11,6),'KettleGrill':(12,7),
     'PottingBench':(22,7),'SeedlingFlat':(12,5),'OpenSoilSack':(9,4),
     'GardenWheelbarrow':(24,7),'LowKayakRack':(37,6),'PaddleStand':(14,5),
-    'NarrowRinseSink':(15,5),'ChildTricycle':(14,5),'ChalkHopscotch':(15,20),'PortableCooler':(14,6),'GardenHose':(18,8),
-    'SingleOccupiedHoopRack':(22,15),
+    'NarrowRinseSink':(15,5),'ChalkHopscotch':(15,20),'PortableCooler':(14,6),'GardenHose':(18,8),
+    'TripleHoopRack':(14,13),
 }
 USES = {
     'center':('dining','laundry','family','repair'), 'civic':('dining','family','laundry'),
@@ -93,7 +93,9 @@ def arrange(scene, info, theme, objects, roof_index):
             if not allowed.covers(patch) or not scene.free(patch) or len(access.query(patch,predicate='intersects')):
                 continue
             # Keep the furniture visible beside the building instead of behind its roof.
-            if len(roof_index.query(patch,predicate='intersects')):
+            if (len(roof_index.query(patch,predicate='intersects'))
+                    or any(not scene.visible_space(LineString([(px,py-21),(px,py)]))
+                           for _,(px,py),_,_ in rows)):
                 continue
             for kind,pt,face,_ in rows:
                 options={}
@@ -245,7 +247,6 @@ def carports(scene, houses):
             # remains a hard, car-free surface owned by this home.
             emit(scene,'CarportHoop',(x,round(oy-12)),0,'family',owner)
             emit(scene,'ChalkHopscotch',(x,round(oy+50)),0,'family',owner)
-            emit(scene,'ChildTricycle',(x+29,round(oy+46)),0,'family',owner)
             count['hoops']+=1
         scene.reserve(reserved)
     return count
@@ -283,5 +284,5 @@ def furnish_houses(scene):
             elif arrange(scene,info,'laundry',SETS['laundry'][1],roofs):
                 used['laundry']+=1
         if family in SHARED and seed%3==0:
-            arrange(scene,info,'parking',[('SingleOccupiedHoopRack',0,0,None)],roofs)
+            arrange(scene,info,'parking',[('TripleHoopRack',0,0,None)],roofs)
     print('Residential activities',dict(used),'parking',dict(parking),'side drives',dict(side_parking))

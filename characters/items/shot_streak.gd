@@ -13,13 +13,14 @@ var _age := 0.0
 
 func _ready() -> void:
 	_travel_time = maxf(0.045, length_px / SWEEP_SPEED)
+	var duration := _travel_time + TAIL_DELAY
+	var sweep := create_tween().set_ignore_time_scale(true)
+	sweep.tween_method(_set_age, 0.0, duration, duration)
+	sweep.tween_callback(queue_free)
 
 
-func _process(delta: float) -> void:
-	_age += delta
-	if _age >= _travel_time + TAIL_DELAY:
-		queue_free()
-		return
+func _set_age(age: float) -> void:
+	_age = age
 	modulate.a = 1.0 - clampf((_age - _travel_time) / TAIL_DELAY, 0.0, 1.0)
 	queue_redraw()
 

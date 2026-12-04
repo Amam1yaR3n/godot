@@ -1,9 +1,13 @@
 from pathlib import Path
+from math import cos, radians, sin
+from PIL import Image, ImageDraw
 import sys
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1] / "art_tools"))
 from commercial_pixel import Building, Facade, draw_views, LIGHT, CREAM, SAND, INK, TRIM, FRAME, GOLD
+
+from urban_pixel import lettering
 
 BODY = (-63, -44, 63, 40)
 WOOD = "#a77a58"
@@ -46,6 +50,52 @@ def stool(b, x):
     b.pen.ellipse((cx-6,cy-3,cx+6,cy+3), GOLD, DARK)
 
 
+def copper_sign(b, f):
+    # Curved copper cap, ivory-fired letters and a shaded cup over a shallow saucer.
+    cx,cy=f.point(f.width/2,87)
+    for dx in (-34,30):
+        b.pen.rectangle((cx+dx,cy+7,cx+dx+3,cy+18),"#977855",DARK)
+    shape=[(-55,-5),(-52,-10),(-40,-10),(-36,-13),(38,-13),(42,-10),
+           (52,-10),(55,-5),(55,5),(50,9),(-50,9),(-55,5)]
+    b.pen.polygon([(cx+dx,cy+dy) for dx,dy in shape],"#b88663","#795d47")
+    b.pen.polygon([(cx+round(dx*.95),cy+round(dy*.73)) for dx,dy in shape],"#5c705d","#786c51")
+    b.pen.arc((cx-41,cy-5,cx-35,cy+2),255,115,fill="#f4d6a4",width=2)
+    b.pen.polygon([(cx-49,cy-5),(cx-40,cy-5),(cx-41,cy+2),(cx-46,cy+3),(cx-48,cy+1)],
+                  "#f4d6a4","#aa8964")
+    b.pen.line((cx-50,cy+4,cx-38,cy+4),"#ddbc8e")
+    lettering(f,f.width/2-32,94,"COPPER CUP","#f7e3b7",scale=2)
+
+
+def threshold(f, left):
+    f.rect(left,0,left+25,50,WOOD,DARK)
+    f.rect(left+2,2,left+23,47,"#4b584c","#5e6050")
+    f.rect(left+3,14,left+22,17,"#a08a67")
+    f.rect(left+5,18,left+9,23,"#cbb794")
+    f.line(left+1,1,left+24,1,LIGHT)
+
+
+def green_leaf():
+    atlas=Image.new("RGBA",(28*7,50))
+    for frame in range(7):
+        image=Image.new("RGBA",(28,50))
+        pen=ImageDraw.Draw(image)
+        theta=radians(frame*13)
+        def pt(x,y):
+            return 2+round(x*cos(theta)),10+y-round(.40*x*sin(theta))
+        def panel(l,t,r,b,fill,edge):
+            pen.polygon([pt(l,t),pt(r,t),pt(r,b),pt(l,b)],fill,edge)
+        panel(0,0,21,36,"#8b9c80","#526b58")
+        for x in (3,11):
+            for y in (3,11):
+                panel(x,y,x+6,y+6,"#769087","#586e62")
+        pen.line([pt(4,8),pt(7,4)],"#abc4af")
+        for x in (3,10,16):
+            pen.line([pt(x,22),pt(x,33)],"#6b856e")
+        panel(16,19,19,22,"#e9bf77","#947b53")
+        atlas.paste(image,(28*frame,0))
+    atlas.save(HERE/"entrance"/"green_leaf.png")
+
+
 def draw(b):
     b.ground((-69,-49,74,78))
     b.shadow(BODY)
@@ -57,12 +107,11 @@ def draw(b):
     f.rect(1,1,f.width-1,5,SAND)
     if b.view == "Front":
         counter(b)
-        f.door(91,24,h=48)
-        f.rect(93,4,112,21,"#879a82",FRAME)
+        threshold(f,91)
     else:
         f.window(35,60,24,48,2)
         if b.view == "Back":
-            f.door(9,22,h=47,glass=False)
+            threshold(f,9)
             f.rect(87,34,102,48,SAND,TRIM)
             for z in (37,40,43):
                 f.line(90,z,99,z,INK)
@@ -95,9 +144,15 @@ def draw(b):
         cx,cy=b.project(71,35,45)
         b.pen.rectangle((cx-3,cy-1,cx+1,cy+1),LIGHT)
         b.pen.point((cx+2,cy-1),LIGHT)
+    if b.view in ("Front","Back"):
+        copper_sign(b,f)
+        mount=(40,42) if b.view=="Front" else (42,-46)
+        door = "CafeDoor" if b.view == "Front" else "CafeServiceDoor"
+        b.instance("Entrance",f"res://buildings/walkup_coffee/entrance/{door}.tscn",*mount)
     for x in (-36,-15,6):
         stool(b,x)
 
 
 if __name__ == "__main__":
+    green_leaf()
     draw_views(__file__, "WalkupCoffee", draw)

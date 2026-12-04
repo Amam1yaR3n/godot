@@ -1,5 +1,8 @@
 extends Node
 
+signal occupant_disembarked(car: PhysicsBody2D, occupant_seed: int, actor: CharacterRig)
+
+const Bubbles := preload("res://ui/npc_bubbles/npc_bubbles.gd")
 const Contact := preload("res://characters/melee_range.gd")
 const Combat := preload("res://characters/npc_combat.gd")
 const Officer := preload("res://characters/police/officer.gd")
@@ -21,6 +24,9 @@ const ITEMS := [
 const CARRIER_ONE_IN := 10
 const CONSUME_CHANCE := 0.45
 const ROUTES := preload("res://world/main_island/pedestrian_routes.json")
+const ShopInterior := preload("res://buildings/corner_mart/interior/sunmart_interior.gd")
+const VISIT_RADIUS := 124.0
+const VISIT_CHANCE := 0.30
 const CELL := 384.0
 const INTERVAL := 0.35
 const MAX_ACTIVE := 20
@@ -37,6 +43,14 @@ class Walkway:
 	var distances := PackedFloat64Array()
 	var length := 0.0
 	var district: String
+	var crossings: Array = []
+	var turns: Dictionary[int, Array] = {}
+
+	func on_crossing(at: float) -> bool:
+		for gate: Array in crossings:
+			if at > gate[0] and at < gate[1]:
+				return true
+		return false
 
 	func sample(distance: float) -> Vector2:
 		var i := clampi(distances.bsearch(distance), 1, points.size()-1)
@@ -53,6 +67,7 @@ class Walker:
 	var lateral := 0.0
 	var pass_offset := Vector2.ZERO
 	var passing: CharacterRig
+	var last_yield := -INF
 	var pause := 0.0
 	var idle_in: float
 	var outside := 0.0
@@ -62,13 +77,22 @@ class Walker:
 	var look: Dictionary
 	var actor: CharacterRig
 	var is_officer := false
+	var police_armor: Combat.Armor
 	var condition := {}
 	var carried_item: WorldItem
 	var lost_item := false
 	var next_use_in := 0.0
 	var detour_path := PedestrianPath.new()
 	var detour_end := -1.0
+	var failed_detours := PackedVector2Array()
+	var detour_goal: Vector2
+	var detour_alongside := false
+	var detour_route: Walkway
+	var detour_direction: int
 	var blocked_time := 0.0
+	var visit_door: StorefrontDoor
+	var check_visit_at := 0.0
+	var leave_at := 0.0
 
 	func location() -> Vector2:
 		if condition.get("down", false):
@@ -104,11 +128,15 @@ class Walker:
 		distance = phase if direction > 0 else route.length*2-phase
 
 
+var _routes: Array[Walkway] = []
 var active: Array[Walker] = []
 var sleeping: Array[Walker] = []
+var _customers: Dictionary[Vector2, Walker] = {}
 var _stations := {}
 var _recent_shots: Dictionary[Vector2, float] = {}
 var _rng := RandomNumberGenerator.new()
+@onready var _bubbles := get_node_or_null("../NpcBubbles") as Bubbles
+@onready var _traffic: Node = $"../Traffic"
 var _objects: Node2D
 var _elapsed := 0.0
 var _until_update := 0.0
@@ -132,6 +160,15 @@ func _ready() -> void:
 	for data: Array in ROUTES.data:
 		var route := Walkway.new()
 		route.district = data[0]
+		if data.size() > 2:
+			route.crossings = data[2]
+		if data.size() > 3:
+			for turn: Array in data[3]:
+				var at := int(turn[0])
+				if not route.turns.has(at):
+					route.turns[at] = []
+				route.turns[at].append(turn)
+		_routes.append(route)
 		for xy: Array in data[1]:
 			var point := Vector2(xy[0], xy[1])
 			if not route.points.is_empty():
@@ -140,6 +177,9 @@ func _ready() -> void:
 			route.points.append(point)
 		var at := 12.0
 		while at < route.length:
+			if route.on_crossing(at):
+				at += 64.0
+				continue
 			var p := route.sample(at)
 			var cell := Vector2i((p/CELL).floor())
 			if not _stations.has(cell):
@@ -152,9 +192,11 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	_elapsed += delta
-	for walker in active:
+	for i in range(active.size() - 1, -1, -1):
+		var walker := active[i]
 		_walk(walker, delta)
-		_update_item(walker, delta)
+		if walker.actor.is_inside_tree():
+			_update_item(walker, delta)
 	_until_update -= delta
 	if _until_update > 0.0:
 		return
@@ -206,6 +248,7 @@ func disembark_driver(at: Vector2, car: PhysicsBody2D, driver_seed: int, look: D
 	walker.joining = true
 	_activate(walker, officer)
 	walker.actor.position = at
+	occupant_disembarked.emit(car, driver_seed, walker.actor)
 	return walker.actor
 
 
@@ -241,9 +284,46 @@ func _update_item(walker: Walker, delta := 0.0) -> void:
 			walker.next_use_in = _rng.randf_range(6.0, 16.0)
 			item.consuming = _rng.randf() < CONSUME_CHANCE
 	if item.advance_hold(actor, delta):
+		if _bubbles:
+			_bubbles.remark(actor, "drink" if item.use_label.begins_with("喝") else "snack")
 		item.finish_use(actor, true)
 		walker.lost_item = true
 		walker.carried_item = null
+
+
+func _curb_limit(walker: Walker, target: float) -> float:
+	for gate: Array in walker.route.crossings:
+		var curb: float = gate[0] if walker.direction > 0 else gate[1]
+		if (walker.distance-curb)*walker.direction <= 0 and (target-curb)*walker.direction >= 0:
+			if not _traffic.pedestrians_may_enter(int(gate[2])):
+				return curb
+	return target
+
+
+func _take_sidewalk_turn(walker: Walker, before: float) -> bool:
+	var route := walker.route
+	if route.turns.is_empty():
+		return false
+	var direction := walker.direction
+	for at in range(roundi(before) + direction, roundi(walker.distance) + direction, direction):
+		if not route.turns.has(at):
+			continue
+		for turn: Array in route.turns[at]:
+			if int(turn[1]) != direction:
+				continue
+			# A passing resident sometimes takes the crossing. On the far
+			# sidewalk, continue along the block whenever the routes connect.
+			if route.crossings.is_empty() and _rng.randf() >= 0.35:
+				continue
+			walker.route = _routes[int(turn[2])]
+			walker.distance = clampf(turn[3], 0.0, walker.route.length)
+			walker.direction = int(turn[4])
+			walker.lateral = 6.0 * walker.direction
+			walker.joining = true
+			walker.passing = null
+			walker.pass_offset = Vector2.ZERO
+			return true
+	return false
 
 
 func _walk(walker: Walker, delta: float) -> void:
@@ -251,36 +331,51 @@ func _walk(walker: Walker, delta: float) -> void:
 	if actor.ejecting():
 		actor.advance_ejection(delta)
 		return
-	if actor.get_node("Combat").busy():
+	var combat: Combat = actor.get_node("Combat")
+	if is_instance_valid(walker.visit_door):
+		if not combat.busy() and not actor.interacting:
+			_approach_shop(walker, delta)
+			return
+		_cancel_visit(walker)
+	if combat.busy():
 		return
 	if actor.interacting or walker.pause > 0.0:
 		walker.pause = maxf(0,walker.pause-delta)
-		actor.advance_walk(0)
+		combat.advance_gait(0, delta)
+		return
+	if walker.detour_end >= 0:
+		_follow_detour(walker, delta)
 		return
 	var stride := walker.speed * delta
 	var next := clampf(walker.distance + walker.direction * stride, 0.0, walker.route.length)
+	var look_at := clampf(next + 12 * walker.direction, 0, walker.route.length)
+	if not walker.route.crossings.is_empty() and not walker.joining:
+		next = _curb_limit(walker, next)
+		look_at = _curb_limit(walker, look_at)
+		if next == walker.distance and look_at == next and next > 0 and next < walker.route.length:
+			combat.advance_gait(0, delta)
+			return
 	if walker.joining:
 		next = walker.distance
 	var goal := walker.location_at(next)
-	var ahead := walker.location_at(clampf(next + 12 * walker.direction, 0, walker.route.length))
+	var ahead := walker.location_at(look_at)
 	var forward := actor.position.direction_to(goal) if walker.joining else goal.direction_to(ahead)
 	if forward.is_zero_approx():
 		forward = actor.position.direction_to(goal)
-	if walker.detour_end >= 0.0:
-		_follow_detour(walker, delta)
-		return
 	if walker.pass_offset.is_zero_approx() and not forward.is_zero_approx():
 		var probe := KinematicCollision2D.new()
 		if actor.test_move(actor.global_transform, forward * 18, probe):
 			if not probe.get_collider() is CharacterRig:
-				walker.detour_end = clampf(walker.distance + walker.direction * 96, 0, walker.route.length)
-				_follow_detour(walker, delta)
+				_plan_detour(walker)
 				return
 			for side: float in [1.0, -1.0]:
 				var offset := forward.orthogonal() * side * 15.0
 				if not actor.test_move(actor.global_transform, offset):
 					walker.pass_offset = offset
 					walker.passing = probe.get_collider() as CharacterRig
+					if _bubbles:
+						_bubbles.remark(actor, "impatient" if _elapsed - walker.last_yield < 10.0 else "passing")
+					walker.last_yield = _elapsed
 					break
 	var steering_goal := goal
 	if not walker.joining and (not walker.pass_offset.is_zero_approx() or actor.position.distance_to(goal) > stride + 1):
@@ -289,17 +384,21 @@ func _walk(walker: Walker, delta: float) -> void:
 	var start := actor.position
 	var hit := actor.move_and_collide(motion)
 	var moved := actor.position - start
-	actor.advance_walk(moved.length())
+	combat.advance_gait(moved.length(), delta)
 	if moved.length_squared() > 0.0001:
 		var facing := Contact.walking_facing(motion, actor.facing)
 		if facing != actor.facing:
 			actor.facing = facing
 	if hit:
-		walker.pause = 0.45
+		var bumped := hit.get_collider() as CharacterRig
+		if _bubbles and bumped:
+			if bumped != _bubbles.listener and randf() < 0.5:
+				_bubbles.remark(bumped, "pushed")
+			else:
+				_bubbles.remark(actor, "sorry")
 		walker.passing = null
 		walker.pass_offset = Vector2.ZERO
-		if not walker.joining and not hit.get_collider() is CharacterRig:
-			walker.direction *= -1
+		_plan_detour(walker)
 		return
 	if not walker.pass_offset.is_zero_approx():
 		var keep_passing := is_instance_valid(walker.passing)
@@ -314,10 +413,13 @@ func _walk(walker: Walker, delta: float) -> void:
 		walker.joining = actor.position.distance_to(goal) > stride
 		return
 	# While stepping aside or returning, advance only as far as we actually walked along the route.
+	var before := walker.distance
 	if goal.distance_squared_to(actor.position) < 0.0001:
 		walker.distance = next
 	else:
 		walker.distance = move_toward(walker.distance, next, maxf(0, moved.dot(forward)))
+	if _take_sidewalk_turn(walker, before):
+		return
 	if (next <= 0 or next >= walker.route.length) and actor.position.distance_to(goal) <= stride:
 		walker.distance = next
 		walker.direction *= -1
@@ -325,35 +427,260 @@ func _walk(walker: Walker, delta: float) -> void:
 		walker.pass_offset = Vector2.ZERO
 		walker.pause = _rng.randf_range(1.2,4.5)
 	walker.idle_in -= delta
-	if walker.idle_in <= 0:
+	if walker.idle_in <= 0 and not walker.route.on_crossing(walker.distance):
 		walker.pause = _rng.randf_range(1.0, 4.0)
+		if _bubbles:
+			_bubbles.rest(actor)
 		walker.idle_in = _rng.randf_range(8, 28)
 		actor.facing = CharacterRig.Facing.FRONT
 
 
+func _consider_visit(walker: Walker) -> void:
+	if _elapsed < walker.check_visit_at or walker.is_officer or walker.visit_door:
+		return
+	walker.check_visit_at = _elapsed + _rng.randf_range(3.0, 6.0)
+	var actor := walker.actor
+	if walker.joining or walker.detour_end >= 0 or walker.route.on_crossing(walker.distance):
+		return
+	if actor.interacting or actor.ejecting() or actor.get_node("Combat").busy() or _rng.randf() >= VISIT_CHANCE:
+		return
+	var best := VISIT_RADIUS * VISIT_RADIUS
+	for door: StorefrontDoor in get_tree().get_nodes_in_group(&"enterable_doors"):
+		var offset := door.to_global(door.approach) - actor.global_position
+		var distance := offset.length_squared()
+		if distance >= best or _customers.has(door.global_position):
+			continue
+		# Stay on the frontage side of the street.
+		var depth := door.to_local(actor.global_position).dot(door.approach.normalized())
+		if depth < 4 or depth > 80 or actor.test_move(actor.global_transform, offset):
+			continue
+		best = distance
+		walker.visit_door = door
+	if walker.visit_door:
+		walker.joining = true
+		walker.pass_offset = Vector2.ZERO
+		walker.passing = null
+		walker.blocked_time = 0.0
+
+
+func _cancel_visit(walker: Walker) -> void:
+	walker.visit_door = null
+	walker.check_visit_at = _elapsed + 24.0
+	walker.joining = true
+
+
+func _approach_shop(walker: Walker, delta: float) -> void:
+	var door := walker.visit_door
+	var actor := walker.actor
+	if not door.is_inside_tree() or _customers.has(door.global_position):
+		_cancel_visit(walker)
+		return
+	var goal := door.to_global(door.approach)
+	var at_door := actor.global_position.distance_squared_to(goal) <= 25.0
+	if at_door:
+		if not door.opened:
+			door.toggle()
+		if door.progress < 1.0:
+			actor.facing = CharacterRig.Facing.BACK
+			actor.advance_walk(0)
+			return
+		goal = door.threshold_position()
+	var step := (goal - actor.global_position).limit_length(walker.speed * delta)
+	var start := actor.global_position
+	if _traffic.detour_may_step(start, start + step):
+		actor.move_and_collide(step)
+	var moved := actor.global_position - start
+	actor.get_node("Combat").advance_gait(moved.length(), delta)
+	if not moved.is_zero_approx():
+		actor.facing = Contact.walking_facing(moved, actor.facing)
+	if at_door and actor.global_position.distance_squared_to(goal) <= 1.0:
+		walker.leave_at = _elapsed + _rng.randf_range(10.0, 24.0)
+		_customers[door.global_position] = walker
+		active.erase(walker)
+		_objects.remove_child(actor)
+	elif moved.length_squared() < step.length_squared() * 0.1:
+		walker.blocked_time += delta
+		if walker.blocked_time >= 0.8:
+			_cancel_visit(walker)
+	else:
+		walker.blocked_time = 0.0
+
+
+func _update_customers(retention: Rect2) -> void:
+	for point: Vector2 in _customers.keys():
+		var walker := _customers[point]
+		if _elapsed < walker.leave_at:
+			continue
+		var door := walker.visit_door
+		if retention.has_point(point) and not is_instance_valid(door):
+			for loaded: StorefrontDoor in get_tree().get_nodes_in_group(&"enterable_doors"):
+				if loaded.global_position == point:
+					door = loaded
+					walker.visit_door = loaded
+					break
+		if not retention.has_point(point) or not is_instance_valid(door) or not door.is_inside_tree():
+			walker.condition = walker.actor.get_node("Combat").save_condition()
+			walker.carried_item = null
+			walker.actor.free()
+			walker.actor = null
+			walker.slept_at = _elapsed
+			walker.simulated_at = _elapsed
+			sleeping.append(walker)
+		elif _near_gunfire(point):
+			continue
+		else:
+			var threshold := door.threshold_position()
+			var feet: CollisionShape2D = walker.actor.get_node("Feet")
+			var query := PhysicsShapeQueryParameters2D.new()
+			query.shape = feet.shape
+			query.transform = Transform2D(walker.actor.rotation, walker.actor.scale, 0, threshold) * feet.transform
+			query.collision_mask = walker.actor.collision_mask
+			if not _objects.get_world_2d().direct_space_state.intersect_shape(query, 1).is_empty():
+				continue
+			if not door.opened:
+				door.toggle()
+			if door.progress < 1.0:
+				continue
+			walker.actor.position = _objects.to_local(threshold)
+			walker.actor.facing = CharacterRig.Facing.FRONT
+			_objects.add_child(walker.actor)
+			active.append(walker)
+		_customers.erase(point)
+		_cancel_visit(walker)
+
+
+func show_customer(door: StorefrontDoor, shop: ShopInterior) -> void:
+	var walker := _customers.get(door.global_position) as Walker
+	if walker and walker.leave_at > _elapsed:
+		shop.receive_customer(walker.actor, walker.leave_at - _elapsed)
+
+
+func leave_interior(shop: ShopInterior) -> void:
+	var actor: CharacterRig = shop.customer
+	if actor:
+		var remaining: float = shop.release_customer()
+		for walker: Walker in _customers.values():
+			if walker.actor == actor:
+				walker.leave_at = _elapsed + remaining
+				break
+
+
+func _exit_tree() -> void:
+	for walker: Walker in _customers.values():
+		if is_instance_valid(walker.actor) and not walker.actor.get_parent():
+			walker.actor.free()
+
+
+# Find a place to rejoin beyond the obstruction, even if several successive
+# points of the normal walk are inside parked vehicles or scenery.
+func _plan_detour(walker: Walker, after := -1.0) -> void:
+	if after < 0:
+		walker.failed_detours.clear()
+	var direction := walker.direction
+	var route := walker.route
+	var limit := clampf(walker.distance + 352 * direction, 0, route.length)
+	var at := walker.distance if after < 0 else after
+	while at != limit:
+		at = move_toward(at, limit, 64 if at == walker.distance else 32)
+		var goal := walker.location_at(at)
+		if not walker.failed_detours.has(goal) and _can_stand(walker.actor, goal):
+			_set_detour(walker, route, at, direction, goal)
+			return
+	# A long obstruction can cover the entire stretch ahead. Keep making
+	# progress alongside it and look for a way back after each segment.
+	at = move_toward(walker.distance, limit, 96)
+	if at != walker.distance:
+		var line := route.sample(walker.distance).direction_to(route.sample(at))
+		var best_cost := INF
+		var best_point := Vector2.INF
+		for width: int in [24, 48, 80, 128]:
+			for side: int in [-1, 1]:
+				var point := walker.location_at(at) + line.orthogonal() * width * side
+				var cost := walker.actor.position.distance_squared_to(point)
+				if cost < best_cost and not walker.failed_detours.has(point) and _can_stand(walker.actor, point):
+					best_cost = cost
+					best_point = point
+		if best_point.is_finite():
+			_set_detour(walker, route, at, direction, best_point)
+			walker.detour_alongside = true
+			return
+	# A blocked landing or dead end can lead straight onto another nearby walk.
+	var feet := walker.actor.position
+	var behind := clampf(walker.distance - 8 * direction, 0, route.length)
+	var forward := route.sample(behind).direction_to(route.sample(limit))
+	var best := INF
+	var choice: Array = []
+	for station: Array in _nearby_stations(Rect2(feet - Vector2(256, 256), Vector2(512, 512))):
+		var offset: Vector2 = station[2] - feet
+		if station[0] == route or offset.dot(forward) < 16:
+			continue
+		var score := offset.length() + absf(offset.cross(forward))
+		if score < best and not walker.failed_detours.has(station[2]) and _can_stand(walker.actor, station[2]):
+			best = score
+			choice = station
+	if not choice.is_empty():
+		var other: Walkway = choice[0]
+		var along := other.sample(minf(other.length, choice[1] + 6)) - other.sample(maxf(0, choice[1] - 6))
+		_set_detour(walker, other, choice[1], 1 if along.dot(forward) >= 0 else -1, choice[2])
+	else:
+		walker.detour_end = -1
+		walker.detour_route = null
+		walker.pause = 0.8
+
+
+func _can_stand(actor: CharacterRig, point: Vector2) -> bool:
+	var pose := actor.global_transform
+	pose.origin = point
+	return not actor.test_move(pose, Vector2.ZERO, null, 0.08, true)
+
+
+func _set_detour(walker: Walker, route: Walkway, at: float, direction: int, goal: Vector2) -> void:
+	walker.detour_goal = goal
+	walker.detour_alongside = false
+	walker.detour_route = route
+	walker.detour_end = at
+	walker.detour_direction = direction
+	walker.detour_path = PedestrianPath.new()
+	walker.blocked_time = 0
+	walker.pass_offset = Vector2.ZERO
+	walker.passing = null
+
+
 func _follow_detour(walker: Walker, delta: float) -> void:
 	var actor := walker.actor
-	var goal := walker.location_at(walker.detour_end)
+	var goal := walker.detour_goal
 	var start := actor.position
 	var step := walker.detour_path.next_step(actor, goal, delta, null).limit_length(walker.speed * delta)
+	var combat: Combat = actor.get_node("Combat")
+	if _traffic and not _traffic.detour_may_step(start, start + step):
+		combat.advance_gait(0, delta)
+		return
 	actor.move_and_collide(step)
 	var moved := actor.position - start
-	actor.advance_walk(moved.length())
+	combat.advance_gait(moved.length(), delta)
 	if moved.length_squared() > 0.0001:
 		actor.facing = Contact.walking_facing(moved, actor.facing)
 		walker.blocked_time = 0.0
 	else:
 		walker.blocked_time += delta
 	if actor.position.distance_to(goal) < 2.0:
+		var same_route := walker.route == walker.detour_route
+		walker.route = walker.detour_route
 		walker.distance = walker.detour_end
+		walker.direction = walker.detour_direction
 		walker.joining = false
-	elif walker.blocked_time < 1.5:
-		return
-	else:
-		walker.direction *= -1
-		walker.joining = true
-	walker.detour_end = -1.0
-	walker.blocked_time = 0.0
+		walker.detour_end = -1
+		walker.detour_route = null
+		if walker.detour_alongside and walker.distance != 0 and walker.distance != walker.route.length:
+			_plan_detour(walker)
+		elif not same_route:
+			walker.lateral = 0
+		elif walker.distance == 0 or walker.distance == walker.route.length:
+			if not _take_sidewalk_turn(walker, walker.distance - walker.direction):
+				walker.direction *= -1
+	elif walker.blocked_time >= 0.9:
+		walker.failed_detours.append(goal)
+		_plan_detour(walker, walker.detour_end if walker.route == walker.detour_route else walker.distance)
 
 
 func _nearby_stations(bounds: Rect2) -> Array:
@@ -391,15 +718,18 @@ func _update_population(view: Rect2, nearby: Rect2) -> void:
 	var quiet_street := _near_gunfire(view.get_center())
 	var visible_area := view.grow(50)
 	var retention := nearby.grow(220)
+	_update_customers(retention)
 	var local_count := 0
 	for walker in active.duplicate():
 		if nearby.has_point(walker.actor.position):
+			_consider_visit(walker)
 			local_count += 1
 		if retention.has_point(walker.actor.position) or walker.actor.interacting:
 			walker.outside = 0
 		else:
 			walker.outside += INTERVAL
 			if walker.outside >= 3.0:
+				walker.visit_door = null
 				walker.slept_at = _elapsed
 				walker.simulated_at = _elapsed
 				walker.condition = walker.actor.get_node("Combat").save_condition()
@@ -419,9 +749,9 @@ func _update_population(view: Rect2, nearby: Rect2) -> void:
 		var p := walker.location()
 		if walker.condition.get("shot_wait", 0.0) > 0.0:
 			continue
-		if not walker.condition.get("down", false) and (quiet_street or _near_gunfire(p)):
+		if not walker.condition.get("down", false) and (quiet_street or _near_gunfire(p) or walker.route.on_crossing(walker.distance)):
 			continue
-		if nearby.has_point(p) and not visible_area.has_point(p) and active.size() < MAX_ACTIVE and (walker.condition.get("down", false) or _clear(p)):
+		if nearby.has_point(p) and not visible_area.has_point(p) and active.size() + _customers.size() < MAX_ACTIVE and (walker.condition.get("down", false) or _clear(p)):
 			sleeping.remove_at(i)
 			_activate(walker)
 			local_count += 1
@@ -448,7 +778,7 @@ func _update_population(view: Rect2, nearby: Rect2) -> void:
 				local_count += 1
 				budget -= 1
 	for attempt in mini(80, stations.size()):
-		if local_count >= target or budget == 0 or active.size() >= MAX_ACTIVE:
+		if local_count >= target or budget == 0 or active.size() + _customers.size() >= MAX_ACTIVE:
 			break
 		var index := _rng.randi_range(0, stations.size()-1)
 		var station: Array = stations[index]
@@ -476,6 +806,19 @@ func _spaced(point: Vector2) -> bool:
 		if walker.actor.position.distance_squared_to(point) < 48.0*48.0:
 			return false
 	return true
+
+
+func spawn_patrol_officer(station: Array) -> Combat:
+	var walker := Walker.new()
+	walker.is_officer = true
+	walker.appearance_seed = _rng.randi()
+	walker.route = station[0]
+	walker.distance = station[1]
+	walker.speed = _rng.randf_range(22, 32)
+	walker.direction = 1
+	walker.idle_in = 8.0
+	_activate(walker)
+	return walker.actor.get_node("Combat")
 
 
 func _spawn(station: Array, center: Vector2) -> void:
@@ -509,11 +852,18 @@ func _activate(walker: Walker, officer: Officer = null) -> void:
 	walker.passing = null
 	walker.pass_offset = Vector2.ZERO
 	walker.detour_end = -1.0
+	walker.detour_route = null
 	walker.blocked_time = 0.0
 	if walker.is_officer:
 		if officer == null:
 			officer = OfficerScene.instantiate()
 			officer.appearance_seed = walker.appearance_seed
+		var combat: Combat = officer.get_node("Combat")
+		if walker.police_armor:
+			combat.armor = walker.police_armor
+		var wanted := get_node_or_null("../Wanted")
+		officer.prepare_appearance(wanted.level if wanted else 0)
+		walker.police_armor = combat.armor
 		officer.get_node("Stroll").process_mode = Node.PROCESS_MODE_DISABLED
 		officer.collision_mask = 3
 		walker.actor = officer

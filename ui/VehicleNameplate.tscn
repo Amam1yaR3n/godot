@@ -1,0 +1,53 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/vehicle_nameplate.gd" id="plate"]
+[ext_resource type="FontFile" path="res://ui/fonts/ChineseFallback.woff" id="card_font"]
+
+[sub_resource type="FontVariation" id="card_chinese"]
+base_font = ExtResource("card_font")
+variation_embolden = 0.55
+variation_transform = Transform2D(0.88, 0, 0, 1, 0, 0)
+
+[sub_resource type="FontVariation" id="card_heading"]
+fallbacks = Array[Font]([SubResource("card_chinese")])
+variation_embolden = 0.55
+variation_transform = Transform2D(0.88, 0, 0, 1, 0, 0)
+
+[sub_resource type="StyleBoxFlat" id="panel"]
+bg_color = Color(0.094, 0.118, 0.16, 0.92)
+content_margin_left = 9.0
+content_margin_right = 9.0
+content_margin_top = 2.0
+content_margin_bottom = 3.0
+
+[node name="VehicleNameplate" type="CenterContainer"]
+visible = false
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -12.0
+offset_bottom = -12.0
+grow_vertical = 0
+mouse_filter = 2
+script = ExtResource("plate")
+
+[node name="Panel" type="PanelContainer" parent="."]
+mouse_filter = 2
+theme_override_styles/panel = SubResource("panel")
+
+[node name="Lines" type="VBoxContainer" parent="Panel"]
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="Brand" type="Label" parent="Panel/Lines"]
+mouse_filter = 2
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.77, 0.79, 0.81, 1)
+theme_override_fonts/font = SubResource("card_heading")
+theme_override_font_sizes/font_size = 9
+
+[node name="Model" type="Label" parent="Panel/Lines"]
+mouse_filter = 2
+horizontal_alignment = 1
+theme_override_fonts/font = SubResource("card_heading")
+theme_override_font_sizes/font_size = 12

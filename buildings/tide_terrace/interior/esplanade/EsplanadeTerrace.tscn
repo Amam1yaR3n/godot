@@ -1,0 +1,87 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/walls/SecurityCamera.tscn" id="SecurityCamera"]
+[ext_resource type="PackedScene" path="res://buildings/tide_terrace/interior/TideTerraceInterior.tscn" id="parent"]
+[ext_resource type="Texture2D" path="res://buildings/tide_terrace/interior/esplanade/ceiling_light.png" id="ceiling_light"]
+[ext_resource type="Texture2D" path="res://buildings/tide_terrace/interior/esplanade/fitting_shadows.png" id="fitting_shadows"]
+[ext_resource type="Texture2D" path="res://buildings/tide_terrace/interior/esplanade/room.png" id="shell"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/counter/WaitingChair.tscn" id="WaitingChair"]
+
+[node name="EsplanadeTerrace" instance=ExtResource("parent")]
+register_area = Rect2(76,178,72,26)
+customer_spot = Vector2(102,191)
+exit_point = Vector2(64,234)
+ceiling_lamps = PackedVector2Array(64,115,169,108,310,105,227,179,96,190)
+greetings = PackedStringArray("今天能望见防波堤的灯塔。")
+
+[node name="CeilingLight" parent="."]
+texture = ExtResource("ceiling_light")
+
+[node name="FittingShadows" parent="Room"]
+texture = ExtResource("fitting_shadows")
+
+[node name="SecurityCamera" parent="Room" instance=ExtResource("SecurityCamera")]
+position = Vector2(233, 35)
+
+[node name="Shell" parent="Room"]
+texture = ExtResource("shell")
+
+[node name="WestTable" parent="Room"]
+position = Vector2(184, 132)
+
+[node name="WestTable" parent="Room/Solids"]
+polygon = PackedVector2Array(150, 112, 218, 112, 218, 132, 150, 132)
+
+[node name="BayTable" parent="Room"]
+position = Vector2(307, 132)
+
+[node name="BayTable" parent="Room/Solids"]
+polygon = PackedVector2Array(273, 112, 341, 112, 341, 132, 273, 132)
+
+[node name="EastTable" parent="Room"]
+position = Vector2(236, 202)
+
+[node name="EastTable" parent="Room/Solids"]
+polygon = PackedVector2Array(202, 182, 270, 182, 270, 202, 202, 202)
+
+[node name="HostStand" parent="Room"]
+position = Vector2(112, 177)
+
+[node name="HostStand" parent="Room/Solids"]
+polygon = PackedVector2Array(83, 164, 141, 164, 141, 177, 83, 177)
+
+[node name="WelcomePlant" parent="Room"]
+position = Vector2(33, 153)
+
+[node name="PottedFern" parent="Room"]
+position = Vector2(357, 145)
+
+[node name="Clerk" parent="Room"]
+position = Vector2(114, 143)
+
+[node name="Player" parent="Room"]
+position = Vector2(64, 201)
+
+[node name="WaitingChair" parent="Room" instance=ExtResource("WaitingChair")]
+position = Vector2(107, 208)
+
+[node name="WindowWall" parent="Room/Solids"]
+polygon = PackedVector2Array(11, 12, 388, 12, 388, 77, 11, 77)
+
+[node name="WestWall" parent="Room/Solids"]
+polygon = PackedVector2Array(11, 76, 17, 76, 17, 240, 11, 240)
+
+[node name="EastWall" parent="Room/Solids"]
+polygon = PackedVector2Array(382, 76, 389, 76, 389, 153, 382, 153)
+
+[node name="FrontWest" parent="Room/Solids"]
+polygon = PackedVector2Array(11, 226, 35, 226, 35, 240, 11, 240)
+
+[node name="FrontEast" parent="Room/Solids"]
+polygon = PackedVector2Array(92, 226, 308, 226, 308, 240, 92, 240)
+
+[node name="Sill" parent="Room/Solids"]
+polygon = PackedVector2Array(35, 241, 92, 241, 92, 247, 35, 247)
+
+[node name="Chamfer" parent="Room/Solids" type="CollisionPolygon2D"]
+polygon = PackedVector2Array(306, 226, 382, 149, 389, 149, 389, 161, 310, 241, 306, 241)

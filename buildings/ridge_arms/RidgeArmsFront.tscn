@@ -1,0 +1,46 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://buildings/ridge_arms/front.png" id="art"]
+
+[ext_resource type="PackedScene" path="res://buildings/ridge_arms/entrance/RidgeDoor.tscn" id="RidgeEntrance"]
+
+[node name="RidgeArmsFront" type="Node2D"]
+texture_filter = 1
+y_sort_enabled = true
+z_index = 2
+
+[node name="Pavement" type="Sprite2D" parent="."]
+position = Vector2(0,32)
+z_index = -2
+centered = false
+offset = Vector2(-66,-64)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0,0,133,65)
+
+[node name="Shade" type="Sprite2D" parent="."]
+position = Vector2(0,20)
+z_index = -1
+centered = false
+offset = Vector2(-56,-44)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0,67,123,49)
+
+[node name="TimberShop" type="Sprite2D" parent="."]
+position = Vector2(0,20)
+z_index = 0
+centered = false
+offset = Vector2(-66,-145)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0,118,133,146)
+
+[node name="RidgeEntrance" parent="." instance=ExtResource("RidgeEntrance")]
+position = Vector2(37,22)
+z_index = 0
+
+[node name="Footprint" type="StaticBody2D" parent="."]
+
+[node name="TimberShop" type="CollisionPolygon2D" parent="Footprint"]
+polygon = PackedVector2Array(-61,-28,61,-28,61,20,-61,20)

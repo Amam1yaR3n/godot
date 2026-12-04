@@ -1,0 +1,83 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://vehicles/VehicleChassis.tscn" id="chassis"]
+[ext_resource type="Texture2D" path="res://vehicles/armored_cruiser/body.png" id="body"]
+[ext_resource type="Texture2D" path="res://vehicles/armored_cruiser/shadow.png" id="shadow"]
+[ext_resource type="Texture2D" path="res://vehicles/armored_cruiser/lenses.png" id="lenses"]
+[ext_resource type="Shader" path="res://vehicles/rolling_tiles.gdshader" id="tiles"]
+[ext_resource type="Texture2D" path="res://vehicles/armored_cruiser/wheel_map.png" id="wheel_map"]
+[ext_resource type="Texture2D" path="res://vehicles/armored_cruiser/wheel_tiles.png" id="wheel_tiles"]
+[ext_resource type="PackedScene" path="res://vehicles/armored_cruiser/ArmoredCabin.tscn" id="custom_driver"]
+
+[ext_resource type="AudioStream" path="res://vehicles/sheriff_cruiser/siren.ogg" id="siren"]
+[ext_resource type="Texture2D" path="res://vehicles/armored_cruiser/beacons.png" id="beacons"]
+[ext_resource type="Script" path="res://vehicles/beacon.gd" id="beacon_script"]
+[ext_resource type="PackedScene" path="res://street_props/nightlife/VenueLight.tscn" id="spill"]
+
+[sub_resource type="CanvasItemMaterial" id="beacon_material"]
+light_mode = 1
+
+[sub_resource type="ShaderMaterial" id="wheels"]
+shader = ExtResource("tiles")
+shader_parameter/wheel_map = ExtResource("wheel_map")
+shader_parameter/wheel_tiles = ExtResource("wheel_tiles")
+
+[node name="ArmoredCruiser" instance=ExtResource("chassis")]
+left_lenses = Array[Vector2]([Vector2(37.75, -21.25), Vector2(36, -2), Vector2(13, 10), Vector2(-17, 9), Vector2(-37.25, -5.25), Vector2(-36, -23), Vector2(-13, -35), Vector2(17, -34)])
+right_lenses = Array[Vector2]([Vector2(38, -5), Vector2(17, 9), Vector2(-13, 10), Vector2(-36, -2), Vector2(-37.25, -21.25), Vector2(-17, -34), Vector2(13, -35), Vector2(36, -23)])
+door_offsets = Array[Vector2]([Vector2(0, -19), Vector2(22, -13), Vector2(31, 0), Vector2(22, 13), Vector2(0, 19), Vector2(-22, 13), Vector2(-31, 0), Vector2(-22, -13)])
+body_extents = Array[Vector2]([Vector2(41, 41), Vector2(41, 51), Vector2(22, 51), Vector2(41, 51), Vector2(41, 41), Vector2(41, 41), Vector2(22, 39), Vector2(41, 41)])
+ground_outline = Array[Vector2]([Vector2(-38, -17), Vector2(-34, -20), Vector2(36, -20), Vector2(40, -17), Vector2(40, 17), Vector2(36, 20), Vector2(-34, 20), Vector2(-38, 17)])
+cabin_forward = 3
+wheel_radius = 8.8
+drive_speed = 198
+acceleration = 246
+braking = 550
+turn_speed = 115
+lateral_settle_time = 0.0
+combustion_engine = true
+enclosed_doors = true
+single_headlamp = false
+wheel_contact_offsets = PackedVector2Array(-24, -17.5, -24, 17.5, 24, -17.5, 24, 17.5)
+
+[node name="Sprite" parent="." index="1"]
+material = SubResource("wheels")
+region_enabled = true
+region_rect = Rect2(0, 0, 2304, 1920)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("body")
+
+[node name="SunShadow" parent="Sprite" index="0"]
+texture = ExtResource("shadow")
+frame = 0
+hframes = 1
+vframes = 8
+directional_sheet = ExtResource("shadow")
+
+[node name="Lenses" parent="Sprite" index="1"]
+texture = ExtResource("lenses")
+
+[node name="DriverView" parent="Sprite" instance=ExtResource("custom_driver")]
+
+[node name="Beacon" type="Sprite2D" parent="Sprite" groups=["street_beacons"]]
+visible = false
+material = SubResource("beacon_material")
+texture = ExtResource("beacons")
+hframes = 2
+vframes = 8
+script = ExtResource("beacon_script")
+siren_requires_dispatch = true
+lamp_mount = Vector3(6.09, 3.5, 41.7)
+red_light = Color(1.00000, 0.39608, 0.34510, 1)
+second_light = Color(0.44314, 0.59216, 1.00000, 1)
+red_energy = 0.36
+second_energy = 0.36
+
+[node name="Spill" parent="Sprite/Beacon" instance=ExtResource("spill")]
+texture_scale = 1.3
+
+[node name="Siren" type="AudioStreamPlayer2D" parent="Sprite/Beacon"]
+stream = ExtResource("siren")
+playback_type = 1
+max_distance = 1600.0
+attenuation = 1.6

@@ -7,6 +7,8 @@ from PIL import Image, ImageDraw
 OUT = Path(__file__).resolve().parent
 sys.path.insert(0, str(OUT.parents[1] / 'art_tools'))
 from pixel_outline import ink_silhouette
+from mounted_sign import paint_sign
+from swing_door import swing_sheet
 
 SIZE, O = (300, 280), (150, 152)
 INK, TIMBER, HONEY = '#625449', '#a77e58', '#dfb684'
@@ -118,20 +120,25 @@ class View:
                 self.poly(d,[(*a,low),(*c,low),(*c,high),(*a,high)],side,edge)
         self.poly(d,[(*pt,high) for pt in corners],top,edge)
 
-    def sign(self,d):
+    def sign(self,image):
+        front = View('Front')
+        mount = (-62, 50)
+        paint_sign(image, self.p(*mount), front.p(*mount), front._paint_sign)
+
+    def _paint_sign(self,d):
         profile=[(-101,92),(-101,97),(-87,97),(-87,103),(-74,103),(-74,109),
                  (-49,109),(-49,103),(-36,103),(-36,97),(-23,97),(-23,92)]
-        for y in ((48,52) if self.name=='Front' else (52,48)):
-            self.poly(d,[(x,y,z) for x,z in profile],WALL if self.name=='Front' else SAND,INK)
+        for y in (48,52):
+            self.poly(d,[(x,y,z) for x,z in profile],WALL,INK)
         for (x,h),(r,k) in zip(profile,profile[1:]):
             if h==k:
                 self.poly(d,[(x,48,h),(r,48,h),(r,52,h),(x,52,h)],IVORY,INK)
-        if self.name=='Front':
-            x,y=self.p(-63,53,93)
-            d.ellipse((x-10,y-10,x+9,y+9),fill='#e7a15e',outline=INK)
-            d.arc((x-8,y-8,x+7,y+7),165,248,fill='#f5c781',width=2)
-            d.line((x+1,y-9,x+3,y-14),fill='#665f43',width=2)
-            d.polygon([(x+3,y-12),(x+7,y-14),(x+12,y-13),(x+16,y-7),(x+9,y-7)],fill='#7d935e',outline='#526545')
+        x,y=self.p(-63,53,93)
+        d.ellipse((x-10,y-10,x+9,y+9),fill='#e7a15e',outline=INK)
+        d.arc((x-8,y-8,x+7,y+7),165,248,fill='#f5c781',width=2)
+        d.line((x+1,y-9,x+3,y-14),fill='#665f43',width=2)
+        d.polygon([(x+3,y-12),(x+7,y-14),(x+12,y-13),(x+16,y-7),(x+9,y-7)],fill='#7d935e',outline='#526545')
+
 
     def awning(self,d):
         self.poly(d,[(x,y,z) for x,y,z in [(-122,52,74),(-2,52,74),(-2,62,68),(-122,62,68)]],JADE,DARK)
@@ -144,7 +151,7 @@ class View:
         d=ImageDraw.Draw(im)
         if self.name=='Back':
             self.awning(d)
-            self.sign(d)
+            self.sign(im)
         self.slab(d,SHOP,0,92,'#7e857a',WALL)
         left=min(self.p(*pt)[0] for pt in plan(SHOP))
         base=O[1]+self.depth(SHOP)
@@ -159,9 +166,26 @@ class View:
         elif self.name=='Back':
             x=left+15
             panel(d,(x,base-47,x+26,base),JADE,DARK)
-            panel(d,(x+3,base-44,x+23,base-3),'#6a8d7f',DARK)
-            d.rectangle((x+18,base-22,x+21,base-20),fill=IVORY)
-            louver(d,left+57,base-46,22,14)
+            panel(d,(x+2,base-45,x+24,base-1),"#506658",DARK)
+            d.line((x+4,base-15,x+22,base-15),fill=TIMBER,width=2)
+            panel(d,(left+49,base-45,left+87,base-9),JADE,DARK)
+            panel(d,(left+51,base-43,left+85,base-12),"#90a097",DARK)
+            for i,color in enumerate((WALL,TILE,"#bcc09a",HONEY,TILE)):
+                a=left+53+i*6
+                panel(d,(a,base-37,a+4,base-27),color,INK)
+                d.line((a+1,base-35,a+3,base-35),fill=IVORY)
+                panel(d,(a,base-21,a+4,base-14),CREAM_CAP if i%2 else HONEY,INK)
+            d.line((left+51,base-26,left+85,base-26),fill=TIMBER,width=2)
+            d.line((left+69,base-42,left+69,base-13),fill=DARK)
+            d.rounded_rectangle((left+7,base-68,left+89,base-50),3,fill=DARK,outline=INK)
+            fruit(d,left+17,base-59,"orange",0)
+            letters=((3,4,5,5,3),(6,5,6,5,5),(2,5,5,5,2),(5,5,5,5,2),(7,4,6,4,7))
+            for i,rows in enumerate(letters):
+                for j,row in enumerate(rows):
+                    for k in range(3):
+                        if row & (4>>k):
+                            px,py=left+29+i*10+k*2,base-64+j*2
+                            d.rectangle((px,py,px+1,py+1),fill="#f1dfac")
             x=left+97
             d.line((x,base-65,x,base-9),fill=INK,width=3)
             panel(d,(x-5,base-35,x+5,base-21),'#b6b6a4')
@@ -183,7 +207,7 @@ class View:
                 cx,cy=self.p((x+r)//2,(y+b)//2,h)
                 d.ellipse((cx-5,cy-2,cx+5,cy+2),fill='#9da490',outline='#7c8779')
         if self.name!='Back':
-            self.sign(d)
+            self.sign(im)
             self.awning(d)
         return im
 
@@ -289,6 +313,9 @@ def build(name):
     for tile,y in tiles:
         atlas.paste(tile,(0,y))
     atlas.save(OUT/f'{name.lower()}.png')
+    if name=='Back':
+        nodes.insert(3,'[ext_resource type="PackedScene" path="res://buildings/produce_market/entrance/GroveDoor.tscn" id="door"]')
+        nodes.extend(['[node name="GroveEntrance" parent="." instance=ExtResource("door")]','position = Vector2(28,32)',''])
     nodes.extend(['[node name="Walls" type="StaticBody2D" parent="."]',''])
     for label,box in [('Shop',SHOP)]+[(f'Stall{i+1}',b) for i,b in enumerate(RACKS)]+[(f'Pier{i+1}',b) for i,b in enumerate(POSTS)]:
         points=[v.p(*pt) for pt in plan(box)]
@@ -298,5 +325,14 @@ def build(name):
 
 
 if __name__=='__main__':
+    def leaf(s):
+        s.panel(0,0,21,43,JADE,DARK)
+        s.panel(2,3,19,28,GLASS,DARK)
+        s.line([(3,16),(12,5)],"#aec2b0",2)
+        s.panel(4,17,14,23,IVORY,INK)
+        s.line([(6,20),(12,20)],RED)
+        s.panel(3,32,18,39,"#779783",DARK)
+        s.line([(17,25),(17,31)],HONEY,2)
+    swing_sheet((29,59),(3,11),leaf).save(OUT/"entrance/grove_leaf.png")
     for direction in ('Front','Back','Side'):
         build(direction)

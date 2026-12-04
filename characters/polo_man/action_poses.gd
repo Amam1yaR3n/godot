@@ -7,6 +7,7 @@ enum Punch { STRAIGHT, SWING, RISE }
 
 const MELEE_BODY := preload("res://characters/polo_man/melee.png")
 const HIT_BODY := preload("res://characters/polo_man/hit.png")
+const Vitals := preload("res://characters/polo_man/vitals.gd")
 # End times for the five drawings, in seconds.
 const PUNCH_ENDS := [
 	[0.060, 0.135, 0.205, 0.285, 0.395],
@@ -41,6 +42,9 @@ const HIT_HANDS := [
 ]
 
 @onready var rig := get_parent() as CharacterRig
+var melee_body := MELEE_BODY
+var hit_body := HIT_BODY
+var base_clothing := {}
 var current := Action.IDLE
 var _elapsed := 0.0
 var _frame := 0
@@ -53,6 +57,37 @@ var _ends: Array
 var _hand_keys: Array
 var _lead: CharacterRig.Hand
 var _support: CharacterRig.Hand
+
+
+func update_breathing_pose(vitals: Vitals, on_foot := true) -> void:
+	if not vitals.exhausted or not on_foot or current != Action.IDLE:
+		if rig.body.scale.y != 1.0:
+			rig.body.scale.y = 1.0
+		return
+	var fatigue := vitals.fatigue
+	# Dip at the shoulders, keeping the hem planted at the rig origin.
+	var exhale := 0.5 + 0.5 * cos(TAU * vitals.breath_phase)
+	var dip := roundf(lerpf(1.0, 4.0, fatigue) + exhale * lerpf(3.0, 7.0, fatigue))
+	rig.body.scale.y = 1.0 - dip / absf(rig.body_offset.y)
+
+
+func wear_armor(model: String) -> void:
+	if model.is_empty() and base_clothing.is_empty():
+		return
+	var directory := "res://characters/armor/%s/" % model
+	for part: String in ["front", "back", "side", "walk", "run", "seated"]:
+		var property := part + "_texture"
+		if not base_clothing.has(property):
+			base_clothing[property] = rig.get(property)
+		if base_clothing[property]:
+			rig.set(property, base_clothing[property] if model.is_empty() else load(directory + part + ".png"))
+	melee_body = MELEE_BODY if model.is_empty() else load(directory + "melee.png")
+	hit_body = HIT_BODY if model.is_empty() else load(directory + "hit.png")
+	rig.refresh_artwork()
+	if current != Action.IDLE:
+		_pose()
+	if model.is_empty():
+		base_clothing.clear()
 
 
 func queue_punch() -> void:
@@ -161,7 +196,7 @@ func _fit_hands(key: Vector4) -> Vector4:
 
 
 func _show_body(row: int) -> void:
-	rig.body.texture = MELEE_BODY if current == Action.MELEE else HIT_BODY
+	rig.body.texture = melee_body if current == Action.MELEE else hit_body
 	rig.body.hframes = _ends.size() * PUNCH_ENDS.size() if current == Action.MELEE else _ends.size()
 	rig.body.vframes = 3
 	var column := _punch * _ends.size() + _frame if current == Action.MELEE else _frame

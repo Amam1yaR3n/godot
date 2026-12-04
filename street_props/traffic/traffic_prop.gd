@@ -4,6 +4,8 @@ extends Node2D
 enum Facing { FRONT, BACK, LEFT, RIGHT }
 
 @export var facing: Facing = Facing.FRONT:
+	get:
+		return Facing.FRONT if is_in_group(&"camera_facing_signs") else facing
 	set(value):
 		facing = value
 		if is_node_ready():

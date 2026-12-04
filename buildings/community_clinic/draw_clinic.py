@@ -111,6 +111,17 @@ class Clinic:
         self.panel(44,21,53,28,IVORY,INK)
         self.panel(46,23,51,26,'#73928b')
 
+    def recess(self, x, w):
+        floor = ORIGIN[1] + 20
+        l, top = ORIGIN[0] + x, floor - 36
+        self.pen.rectangle((l-2,top-2,l+w+1,floor+1), MILK, TRIM)
+        self.pen.rectangle((l,top,l+w-1,floor), '#625e52', INK)
+        for shelf in (12,25):
+            for dx in range(2,w-4,7):
+                self.pen.rectangle((l+dx,top+shelf-6,l+dx+4,top+shelf), IVORY, TRIM)
+                self.pen.line((l+dx+1,top+shelf-3,l+dx+3,top+shelf-3), JADE)
+            self.pen.line((l+1,top+shelf+1,l+w-2,top+shelf+1),SAND)
+
     def rear(self):
         self.panel(-66,0,-44,44,MILK,TRIM)
         self.panel(-64,1,-46,42,'#839487',INK)
@@ -160,8 +171,17 @@ class Clinic:
         a,b={'Side':(-33,33),'Front':(4,90),'Back':(-90,-4)}[self.view]
         self.panel(a,1,b,55,MINT)
         self.panel(left+1,1,right-1,7,CLAY)
-        if self.view=='Front': self.front()
-        elif self.view=='Back': self.rear()
+        if self.view=='Front':
+            self.front()
+            self.recess(-42,37)
+        elif self.view=='Back':
+            self.panel(-89,8,-4,53,"#b78475",TRIM)
+            self.rear()
+            self.recess(-65,20)
+            cx,cy=ORIGIN[0]-23,ORIGIN[1]-4
+            self.pen.rectangle((cx-12,cy-7,cx+12,cy+6),MILK,TRIM)
+            self.pen.rectangle((cx-2,cy-5,cx+2,cy+4),GREEN)
+            self.pen.rectangle((cx-5,cy-2,cx+5,cy+1),GREEN)
         else:
             self.window(-27,-3,29,44,1)
             self.window(3,27,29,44,1)
@@ -210,6 +230,10 @@ class Clinic:
         view=self.view.lower()
         scene=['[gd_scene format=3]',f'[ext_resource type="Texture2D" path="res://buildings/community_clinic/{view}.png" id="art"]',
                f'[node name="CommunityClinic{self.view}" type="Node2D"]\ntexture_filter = 1\ny_sort_enabled = true\nz_index = 2']
+        if self.view in ('Front','Back'):
+            east = self.view == 'Front'
+            door = 'EastClinicDoor' if east else 'WestClinicDoor'
+            scene.insert(2, f'[ext_resource type="PackedScene" path="res://buildings/community_clinic/entrance/{door}.tscn" id="door"]')
         tiles=[]
         row=0
         for name,image,depth,level in self.layers:
@@ -223,6 +247,9 @@ class Clinic:
         atlas=Image.new('RGBA',(max(tile.width for _,tile in tiles),row-2))
         for y,tile in tiles: atlas.paste(tile,(0,y))
         atlas.save(ROOT/f'{view}.png')
+        if self.view in ('Front','Back'):
+            x = -24 if east else -55
+            scene.append(f'[node name="ClinicEntrance" parent="." instance=ExtResource("door")]\nposition = Vector2({x},22)')
         scene.append('[node name="Footprint" type="StaticBody2D" parent="."]')
         for name,rect in [('Walls',WALL),('Counter',COUNTER)]:
             coords=[self.project(*p) for p in corners(rect)]

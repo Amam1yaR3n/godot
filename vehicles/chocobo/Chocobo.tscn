@@ -1,0 +1,101 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://vehicles/VehicleChassis.tscn" id="chassis"]
+[ext_resource type="Script" path="res://vehicles/chocobo/chocobo.gd" id="bird"]
+[ext_resource type="Texture2D" path="res://vehicles/chocobo/plumage.png" id="plumes"]
+[ext_resource type="Texture2D" path="res://vehicles/chocobo/shadow.png" id="shadow"]
+[ext_resource type="Texture2D" path="res://vehicles/chocobo/palette.png" id="palette"]
+[ext_resource type="PackedScene" path="res://characters/polo_man/PoloMan.tscn" id="rider"]
+[ext_resource type="Script" path="res://vehicles/driver_view.gd" id="balance"]
+
+[ext_resource type="Shader" path="res://vehicles/chocobo/plumage.gdshader" id="ink"]
+
+[sub_resource type="ShaderMaterial" id="body_ink"]
+shader = ExtResource("ink")
+shader_parameter/indices = ExtResource("plumes")
+shader_parameter/palette = ExtResource("palette")
+
+[sub_resource type="ShaderMaterial" id="cover_ink"]
+shader = ExtResource("ink")
+shader_parameter/indices = ExtResource("plumes")
+shader_parameter/palette = ExtResource("palette")
+shader_parameter/in_front_of_rider = true
+
+[node name="Chocobo" groups=["saddle_vehicles"] instance=ExtResource("chassis")]
+script = ExtResource("bird")
+combustion_engine = false
+enclosed_doors = false
+single_headlamp = true
+drive_speed = 212.0
+cruise_speed_ratio = 0.65
+acceleration = 420.0
+deceleration = 530.0
+braking = 600.0
+reversal_deceleration = 610.0
+turn_speed = 245.0
+impact_mass = 0.35
+ground_outline = Array[Vector2]([Vector2(-14,-5),Vector2(-8,-10),Vector2(9,-10),Vector2(17,-5),Vector2(17,5),Vector2(9,10),Vector2(-8,10),Vector2(-14,5)])
+body_extents = Array[Vector2]([Vector2(43,64),Vector2(37,65),Vector2(20,70),Vector2(37,65),Vector2(43,64),Vector2(37,77),Vector2(20,82),Vector2(37,77)])
+
+[node name="Sprite" parent="." index="1"]
+scale = Vector2(0.5,0.5)
+texture = ExtResource("plumes")
+material = SubResource("body_ink")
+offset = Vector2(0,-43.5)
+region_enabled = true
+region_rect = Rect2(0,0,168,1512)
+hframes = 1
+vframes = 8
+frame = 2
+
+[node name="SunShadow" parent="Sprite" index="0"]
+texture = ExtResource("shadow")
+self_modulate = Color(0.270588,0.227451,0.243137,1)
+scale = Vector2(2,2)
+texture_filter = 2
+offset = Vector2(6.5,3.5)
+region_enabled = true
+region_rect = Rect2(0,0,86,464)
+directional_sheet = ExtResource("shadow")
+hframes = 1
+vframes = 8
+
+[node name="DriverView" type="Node2D" parent="Sprite"]
+visible = false
+script = ExtResource("balance")
+seat = Vector3(0,-6,83)
+wheel_grips = Vector3(14.6,8.8,86)
+driver_scale = 1.0
+forward_lean = 0.045
+
+[node name="Driver" parent="Sprite/DriverView" instance=ExtResource("rider")]
+scale = Vector2(1,1)
+z_index = 0
+collision_layer = 0
+collision_mask = 0
+seated_texture = null
+
+[node name="Feet" parent="Sprite/DriverView/Driver" index="0"]
+disabled = true
+
+[node name="SunShadow" parent="Sprite/DriverView/Driver" index="1"]
+visible = false
+
+[node name="ContactShadow" parent="Sprite/DriverView/Driver" index="2"]
+visible = false
+
+[node name="Foreground" type="Sprite2D" parent="Sprite/DriverView"]
+material = SubResource("cover_ink")
+texture = ExtResource("plumes")
+offset = Vector2(0,-43.5)
+region_enabled = true
+region_rect = Rect2(0,0,168,1512)
+vframes = 8
+
+[node name="LeftHeadlight" parent="." index="2"]
+visible = false
+
+[node name="VisibilitySensor" type="VisibleOnScreenNotifier2D" parent="."]
+rect = Rect2(-43,-84,86,104)
+
+[editable path="Sprite/DriverView/Driver"]

@@ -1,0 +1,46 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://buildings/orla_gold/front.png" id="art"]
+
+[ext_resource type="PackedScene" path="res://buildings/orla_gold/entrance/OrlaDoor.tscn" id="Entrance"]
+
+[node name="OrlaGoldFront" type="Node2D"]
+texture_filter = 1
+y_sort_enabled = true
+z_index = 2
+
+[node name="Pavement" type="Sprite2D" parent="."]
+position = Vector2(0,10)
+z_index = -2
+centered = false
+offset = Vector2(-121,-139)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0,0,243,140)
+
+[node name="Shade" type="Sprite2D" parent="."]
+position = Vector2(0,0)
+z_index = -1
+centered = false
+offset = Vector2(-113,-122)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0,142,237,127)
+
+[node name="GoldHall" type="Sprite2D" parent="."]
+position = Vector2(0,0)
+z_index = 0
+centered = false
+offset = Vector2(-120,-217)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0,271,241,218)
+
+[node name="Entrance" parent="." instance=ExtResource("Entrance")]
+position = Vector2(0,1)
+z_index = 0
+
+[node name="Footprint" type="StaticBody2D" parent="."]
+
+[node name="GoldHall" type="CollisionPolygon2D" parent="Footprint"]
+polygon = PackedVector2Array(-118,-126,118,-126,118,0,-118,0)

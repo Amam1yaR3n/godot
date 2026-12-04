@@ -9,6 +9,7 @@ const SUN_LAYERS := [&"SunShadow", &"SunShadows", &"Shadow", &"Shadows", &"Shade
 
 var sun_strength := 1.0
 var shadow_material := ShaderMaterial.new()
+var _lamp_coverage := preload("res://street_props/nightlife/street_lamp_coverage.gd").new()
 var beacon_strength := 0.0
 var service_strength := 0.0
 
@@ -22,10 +23,13 @@ var _elapsed := 0.0
 
 
 func _init() -> void:
+	add_child(_lamp_coverage)
 	shadow_material.shader = preload("res://world/day_shadow.gdshader")
 
 
 func initialize_light(light: Node) -> void:
+	if light is PointLight2D and light.is_in_group(&"street_lamps"):
+		_lamp_coverage.track(light)
 	if light is VenueLight and light.day_shadow:
 		light.day_shadow.material = shadow_material
 	if light.is_in_group(&"street_service"):
@@ -35,6 +39,7 @@ func initialize_light(light: Node) -> void:
 
 
 func _ready() -> void:
+	shadow_material.set_shader_parameter("lamp_coverage", _lamp_coverage.get_texture())
 	get_tree().node_added.connect(_node_added)
 	for item: CanvasItem in get_parent().find_children("*", "CanvasItem", true, false):
 		_bind_item(item)
@@ -77,6 +82,7 @@ func apply_hour(value: float) -> void:
 	var dusk := smoothstep(16.8, 18.9, solar_hour)
 	var night := smoothstep(18.3, 20.2, solar_hour)
 	var sunlight := 1.0 - smoothstep(16.8, 19.65, solar_hour)
+	_lamp_coverage.set_process(sunlight < 1.0)
 	if not is_equal_approx(sunlight, sun_strength):
 		sun_strength = sunlight
 		shadow_material.set_shader_parameter("sunlight", sunlight)

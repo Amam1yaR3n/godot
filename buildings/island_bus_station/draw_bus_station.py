@@ -147,20 +147,13 @@ class IslandBusStation:
         self.layer("StopSign",base)
         self.box(base,2,5,"#c8c2b1","#aaa698")
         self.box((109,27,111,29),5,55,"#a3b4a5",STEEL)
-        if self.view=="Side":
-            self.box((100,26,120,30),43,65,CREAM,"#c7b79b")
-        else:
-            cx,cy=self.project(110,28,54)
-            self.pen.rounded_rectangle((cx-10,cy-11,cx+10,cy+10),radius=3,fill=CREAM,outline=INK)
-            if self.view=="Front":
-                self.pen.rounded_rectangle((cx-6,cy-8,cx+6,cy+5),radius=2,fill=DARK)
-                self.pen.rectangle((cx-4,cy-6,cx+4,cy-1),fill="#c1d1bb")
-                for x in (cx-4,cx+4):
-                    self.pen.point((x,cy+2),CREAM)
-                    self.pen.line((x,cy+5,x,cy+7),fill=DARK,width=2)
-            else:
-                for offset in (-7,6):
-                    self.pen.point((cx,cy+offset),"#ad9f87")
+        cx,cy=self.project(110,28,54)
+        self.pen.rounded_rectangle((cx-10,cy-11,cx+10,cy+10),radius=3,fill=CREAM,outline=INK)
+        self.pen.rounded_rectangle((cx-6,cy-8,cx+6,cy+5),radius=2,fill=DARK)
+        self.pen.rectangle((cx-4,cy-6,cx+4,cy-1),fill="#c1d1bb")
+        for x in (cx-4,cx+4):
+            self.pen.point((x,cy+2),CREAM)
+            self.pen.line((x,cy+5,x,cy+7),fill=DARK,width=2)
         self.solids.append(("SignFoot",corners(base)))
 
     def save(self):

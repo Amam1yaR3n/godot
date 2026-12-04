@@ -4,6 +4,7 @@ HERE=Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE.parents[1]/"art_tools"))
 from commercial_pixel import Building, Facade, VIEWS, LIGHT, CREAM, SAND, TRIM, INK, FRAME, GOLD, corners
 from urban_pixel import shrub
+import pacer
 
 BODY=(-111,-78,111,61)
 CLAY="#c68c6e"
@@ -49,6 +50,7 @@ def draw(b):
             for i in range(3):
                 x=22+i*9
                 f.rect(x,y+2,x+5,y+4,("#c29372","#89958a",SAND)[i])
+        pacer.shoes(f)
         for i,x in enumerate((66,104)):mannequin(f,x,11,i)
         f.rect(58,79,92,104,CLAY,TRIM)
         for i in range(3):
@@ -56,9 +58,9 @@ def draw(b):
         for x in (39,81,117): f.line(x,5,x,117,CHARCOAL,3)
         f.line(11,62,142,62,CHARCOAL,3)
         mesh(f,144,209,4,118)
-        f.door(161,29,h=50)
-        for dx in (0,10,20):
-            f.poly([(152+dx,77),(161+dx,77),(176+dx,100),(169+dx,100)],LIGHT)
+        pacer.entry(f)
+        pacer.wordmark(f)
+        b.instance("PacerEntrance","res://buildings/sport_flagship/entrance/PacerDoor.tscn",65,63)
         for x in (2,212):
             f.rect(x,51,x+7,88,CLAY,TRIM)
             f.line(x+1,55,x+5,59,CREAM)
@@ -87,6 +89,7 @@ def draw(b):
 
 
 if __name__=='__main__':
+    pacer.draw_leaf()
     for v in VIEWS:
         b=Building(v)
         draw(b)

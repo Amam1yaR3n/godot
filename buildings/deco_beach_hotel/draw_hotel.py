@@ -206,11 +206,16 @@ class BeachHotel:
             self.box((-half_width,36,half_width,50),lo,hi,SALMON,CORAL)
             self.box((-half_width,36,half_width,50),hi-2,hi,CHALK,'#d8b99b')
         self.solid('Vestibule',(-23,43,23,50))
-        if self.view!='Front':return
-        at=lambda x,z:(x,50,z)
-        for x in (-19,19):
-            self.line([at(x,50),at(x,139)],RUST,2)
-            self.line([at(x+1,50),at(x+1,140)],SALMON)
+        def at(x,z):
+            if self.view=='Side':
+                return 23,43-x*.62,z
+            if self.view=='Back':
+                return -x,36,z
+            return x,50,z
+        if self.view=='Front':
+            for x in (-19,19):
+                self.line([at(x,50),at(x,139)],RUST,2)
+                self.line([at(x+1,50),at(x+1,140)],SALMON)
         self.face(at,-10,57,10,139,GOLD,INK)
         self.face(at,-8,60,8,137,SEA,DARK)
         glyphs={'H':('1001','1001','1111','1001','1001'),'O':('0110','1001','1001','1001','0110'),
@@ -223,6 +228,7 @@ class BeachHotel:
                     if c=='1':
                         x,y=cx-4+i*2,cy+16*n+j*2
                         self.d.rectangle((x,y,x+1,y+1),fill=CHALK)
+        if self.view!='Front':return
         cx,cy=self.p(*at(0,142))
         for i in range(7):
             a=pi*i/7+.06

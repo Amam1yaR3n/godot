@@ -1,0 +1,59 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://buildings/walkup_coffee/interior/CopperCupInterior.tscn" id="parent"]
+[ext_resource type="Texture2D" path="res://buildings/walkup_coffee/interior/garden/ceiling_light.png" id="ceiling_light"]
+[ext_resource type="Texture2D" path="res://buildings/walkup_coffee/interior/garden/fitting_shadows.png" id="fitting_shadows"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/counter/WaitingBench.tscn" id="WaitingBench"]
+[ext_resource type="Texture2D" path="res://buildings/fresh_supermarket/interior/flower_bucket.png" id="flowers"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/walls/PrintCitrus.tscn" id="PrintCitrus"]
+
+[node name="GardenCopper" instance=ExtResource("parent")]
+register_area = Rect2(64,160,86,28)
+customer_spot = Vector2(111,174)
+ceiling_lamps = PackedVector2Array(100,125,172,117,263,116,117,179,254,176)
+greetings = PackedStringArray("长椅旁的花刚换过。")
+
+[node name="CeilingLight" parent="."]
+texture = ExtResource("ceiling_light")
+
+[node name="FittingShadows" parent="Room"]
+texture = ExtResource("fitting_shadows")
+
+[node name="BrewEnd" parent="Room"]
+position = Vector2(80, 124)
+
+[node name="PressBar" parent="Room"]
+position = Vector2(127, 124)
+
+[node name="GrindBar" parent="Room"]
+position = Vector2(174, 124)
+
+[node name="CoffeeSamples" parent="Room"]
+position = Vector2(137, 159)
+
+[node name="Till" parent="Room"]
+position = Vector2(90, 159)
+
+[node name="Pickup" parent="Room"]
+position = Vector2(273, 126)
+
+[node name="Clerk" parent="Room"]
+position = Vector2(109, 133)
+
+[node name="StandPlant" parent="Room"]
+position = Vector2(338, 151)
+
+[node name="GardenBench" parent="Room" instance=ExtResource("WaitingBench")]
+position = Vector2(228, 183)
+
+[node name="CutFlowers" parent="Room" type="Sprite2D"]
+position = Vector2(199, 183)
+texture = ExtResource("flowers")
+centered = false
+offset = Vector2(-14, -36)
+
+[node name="FlowerPail" parent="Room/Solids" type="CollisionPolygon2D"]
+polygon = PackedVector2Array(193, 178, 205, 178, 205, 184, 193, 184)
+
+[node name="BotanicalPrint" parent="Room" instance=ExtResource("PrintCitrus")]
+position = Vector2(253, 81)

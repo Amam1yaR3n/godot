@@ -1,0 +1,46 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://buildings/sloop_tavern/front.png" id="art"]
+
+[ext_resource type="PackedScene" path="res://buildings/sloop_tavern/entrance/SloopDoor.tscn" id="SloopEntrance"]
+
+[node name="SloopTavernFront" type="Node2D"]
+texture_filter = 1
+y_sort_enabled = true
+z_index = 2
+
+[node name="Pavement" type="Sprite2D" parent="."]
+position = Vector2(0,32)
+z_index = -2
+centered = false
+offset = Vector2(-65,-62)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0,0,131,63)
+
+[node name="Shade" type="Sprite2D" parent="."]
+position = Vector2(0,24)
+z_index = -1
+centered = false
+offset = Vector2(-57,-45)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0,65,125,50)
+
+[node name="Taproom" type="Sprite2D" parent="."]
+position = Vector2(0,24)
+z_index = 0
+centered = false
+offset = Vector2(-65,-131)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0,117,131,132)
+
+[node name="SloopEntrance" parent="." instance=ExtResource("SloopEntrance")]
+position = Vector2(-33,25)
+z_index = 0
+
+[node name="Footprint" type="StaticBody2D" parent="."]
+
+[node name="Taproom" type="CollisionPolygon2D" parent="Footprint"]
+polygon = PackedVector2Array(-62,-25,62,-25,62,24,-62,24)

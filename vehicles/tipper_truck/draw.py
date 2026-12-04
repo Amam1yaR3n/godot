@@ -69,7 +69,7 @@ def tipper(angle=0,fill=1):
 if __name__=="__main__":
     bake(HERE,"TipperTruck",tipper(),size=SIZE,wheels=WHEELS,lamp=(11.4,36.5,16.5),
          footprint=[(-34,-12),(-31,-16),(32,-16),(36,-12),(36,12),(32,16),(-31,16),(-34,12)],
-         door=(27,16),handling=dict(drive_speed=155,acceleration=167,deceleration=169,braking=328,
+         door=(27,16),handling=dict(impact_mass=3.0,drive_speed=155,acceleration=167,deceleration=169,braking=328,
          turn_speed=108,reversal_deceleration=147),inks=INKS)
     empty,_,_,_,_=rolling_sheets(tipper(fill=0),SIZE,WHEELS,INKS)
     empty.save(HERE/"empty.png")

@@ -49,7 +49,6 @@ class District:
         self.name = name
         self.layers = []
         self.roads = []
-        self.infill = []
         self.objects = []
 
     def asphalt(self, name, outline, lanes=2):
@@ -121,6 +120,7 @@ class District:
 def old_market():
     d = District("OldMarket")
     d.prop("CitrusMarketFront", -10408, 8424)
+    d.prop("PalmRxFront", -10244, 8489)
     d.prop("CoralRowFront", -10110, 8482)
     d.prop("CoralCornerFront", -9856, 8482)
     d.prop("BayResidencesFront", -10418, 8197)
@@ -131,18 +131,15 @@ def old_market():
     d.tiles("MarketPower", -10478, 8494, 57, [[12]])
     d.tiles("RetailSills", -10189, 8506, 48, [[0, -1, -1, 3]])
     d.tiles("CornerSill", -9871, 8503, 48, [[0]])
-    d.tiles("MarketCap", -9760, 8566, 47, [[1]])
-    d.tiles("MarketEndStone", -10560, 8566, 54, [[4]])
     d.slabs("ResidentsFrontWalk", -10546, 8225, 8, 2)
     d.tiles("ApartmentDoor", -10436, 8233, 48, [[1, 2]])
     # Keep the existing zebra and both warning pads on the OldMarket carriageway.
     d.tiles("NorthLandingCuts", -10064, 8568, 50, [[0, -1, 4]])
     d.tiles("SouthLandingCuts", -10064, 8679, 50, [[6, -1, 2]])
     d.tiles("ExistingNorthWarning", -10032, 8569, 21, [[6]])
-    d.prop("MastArmSignal", -10062, 8586, name="MarketCrossing")
+    d.prop("MastArmSignal", -10044, 8577, name="MarketCrossing", meter_crosswalk="true")
     d.prop("PedestrianSignal", 0, 0, parent="MarketCrossing")
     d.prop("DrinkDisplayRack", -10494, 8502)
-    d.prop("DeliveryScooterEast", -10246, 8505)
     d.prop("ShortFestoon", -10201, 8574)
     d.prop("WaveBannerLamp", -10546, 8584)
     d.prop("Frangipani", -10268, 8582)
@@ -152,10 +149,9 @@ def old_market():
     d.prop("IslandWayfinder", -10099, 8575)
     d.prop("Frangipani", -9976, 8496)
     d.tiles("CornerTreeGrate", -9992, 8480, 53, [[0]])
-    d.prop("StreetBench", -9943, 8575)
-    # The cycle corral is east of the service-lane mouth and beside the bus stop.
-    d.tiles("ServiceLaneCrossing", -9744, 8567, 19, [[5]])
-    d.slabs("StationApproach", -9708, 8513, 7, 1)
+    d.prop("StreetBench", -9955, 8575)
+    # The flat boarding platform connects the station entrance to the straight curb.
+    d.slabs("StationApproach", -9772, 8508, 16, 2)
     d.tiles(
         "StationWalk",
         -9460,
@@ -163,36 +159,16 @@ def old_market():
         43,
         [[4, 0, 0, 8, 0, 16, 12], [4, 0, 0, 0, 0, 16, 12], [4, 0, 0, 0, 0, 16, 12]],
     )
-    # The corner follows OldMarket's north shoulder outside the recessed bus bay.
-    d.infill.append(
-        (
-            "StationCorner",
-            [
-                (-9526, 8514),
-                (-9410, 8514),
-                (-9382, 8569),
-                (-9407, 8620),
-                (-9440, 8609),
-                (-9460, 8604),
-                (-9480, 8598),
-                (-9505, 8595),
-                (-9526, 8592),
-            ],
-        )
-    )
-    d.tiles("StationGuide", -9268, 8476, 21, [[1], [1], [5]])
-    d.tiles("StationBoardingGuide", -9524, 8540, 21, [[3, 0, 0, 0, 0, 0, 0, 0]])
-    d.tiles("BusBoardingPad", -9524, 8568, 21, [[6]])
+    d.tiles("StationTurnout", -9768, 8537, 28, [[0, -1, 2, 3, 4]])
+    d.tiles("StationGuide", -9276, 8463, 21, [[1], [1], [5]])
+    d.tiles("StationBoardingGuide", -9692, 8527, 21, [[0]*13])
+    d.tiles("BusBoardingPad", -9724, 8527, 21, [[6]])
     d.tiles("CycleCorral", -9456, 8497, 32, [[0, 1, 1, 1, 3, 2]])
     d.prop("CycleHireTerminal", -9443, 8515)
-    for x, k in [
-        (-9410, "DockWithBike"),
-        (-9366, "EmptyCycleDock"),
-        (-9320, "DockWithBike"),
-    ]:
-        d.prop(k, x, 8515)
-    d.prop("ArrivalScreenFront", -9550, 8505)
-    d.prop("ArrivalScreenSide", -9277, 8492)
+    for x in (-9410, -9366, -9320):
+        d.prop("EmptyCycleDock", x, 8515)
+    # One departures display at the boarding end; the shelter carries the stop flag.
+    d.prop("ArrivalScreenFront", -9720, 8510)
     d.slabs("SquareCrossingPath", -10048, 8681, 12, 2)
     d.court("FoodHallPlaza", -10016, 8745, 45, 10, 2, (1, 6))
     d.prop("StreetLamp", -9726, 8706)
@@ -200,11 +176,10 @@ def old_market():
     d.concrete("LoadingApron", -9990, 8870, 10, 3)
     d.tiles("ServiceMouth", -9696, 8681, 52, [[8, 12]])
     d.tiles("LoadingStripes", -9964, 8890, 32, [[4, 5, 5, 6]])
-    d.tiles("KitchenThreshold", -9978, 8879, 51, [[4, 8, 12]])
+    d.tiles("KitchenThreshold", -9978, 8879, 69, [[0, 0, 0]])
     d.tiles("LoadingWear", -9930, 8902, 58, [[1, -1, 3]])
     d.prop("LoadedStockCage", -9942, 8878)
-    d.prop("EmptyStockCage", -9817, 8883)
-    d.prop("DeliveryScooterSouth", -9756, 8895)
+    d.prop("EmptyStockCage", -9836, 8883)
     # The highway cinema is close to the player's start. Leave the continuous
     # walking strip on the kerb side of the queue and the ticket window clear.
     d.tiles("CinemaCourt", -10872, 9211, 42, [[0, 1, 2, 0, 1, 2], [13, 3, 3, 7, 1, 0]])
@@ -213,14 +188,15 @@ def old_market():
     d.tiles("CinemaInspect", -10760, 9227, 56, [[1]])
     d.queue(-10750, 9218)
     d.prop("DuplexLightbox", -10851, 9238)
-    d.prop("SunBannerLamp", -10698, 9329)
+    d.prop("SunBannerLamp", -10722, 9329)
     d.prop("PickupSign", -10670, 9322)
     d.prop("PickupCurbMark", -10665, 9339)
     # Keep the market crossing and bus boarding strip clear between the rows.
-    for x in (-10460, -10316, -10172, -9884, -9684):
+    for x in (-10460, -10316, -10152, -9913):
         d.prop("NarrowStreetTree", x, 8582)
+    d.prop("NarrowStreetTree", -9425, 8605)
     d.prop("LeanRail", -9471, 8517)
-    d.tiles("BusDoorMarks", -9517, 8572, 93, [[0, 1]])
+    d.tiles("BusDoorMarks", -9704, 8553, 93, [[0, -1, 1]])
     d.prop("TelecomCabinet", -9806, 8878)
     d.tiles("ServiceLids", -9904, 8899, 95, [[0, 1]])
     for x in (-10528, -10336):
@@ -244,7 +220,6 @@ def atlantic():
     d.tiles("StrandLanding", 5056, 765, 52, [[0, 12]])
     d.prop("IslandWayfinder", 4985, 786)
     d.prop("FootRinse", 5074, 913)
-    d.tiles("ArcadeEntryBorder", 4352, 437, 47, [[0, 0]])
     d.tiles("ArcadeSills", 4479, 740, 48, [[0, -1, 3, -1, -1, -1, -1, 4]])
     d.tiles("GallerySill", 4878, 716, 48, [[0]])
     d.tiles("GalleryDrain", 4831, 736, 55, [[12, 4, 14]])
@@ -256,15 +231,13 @@ def atlantic():
     d.prop("Frangipani", 4848, 792)
     d.tiles("StreetTreeGrate", 4832, 776, 53, [[5]])
     d.prop("StreetBench", 4935, 794)
-    d.prop("DualStreamBin", 4997, 790)
+    d.prop("DualStreamBin", 5040, 790)
     # This narrow boardwalk descends to the dining deck, bends parallel to
     # the shore and terminates on dry sand short of the spring tide waterline.
-    d.tiles("ArcadeWoodJoin", 4736, 789, 49, [[2, 6]])
     d.patch("ShoreSpine", 4736, 821, 12, 2, 6, lambda a, b: 33 + (a + b) % 2)
     d.patch("TerraceSideWalk", 4576, 981, 12, 5, 2, lambda a, b: 33 + (a + b) % 2)
     d.patch("TerraceWestWalk", 4576, 1045, 12, 2, 5, lambda a, b: 33 + (a + b) % 2)
     d.court("TideDiningCourt", 4608, 1205, 44, 9, 3, (1, 6))
-    d.tiles("TerraceWoodLip", 4608, 1190, 49, [[0, 12]])
     d.prop("OpenCafeTable", 4660, 1254, facing=2)
     d.prop("OpenCafeTable", 4698, 1254, facing=3)
     d.prop("LinenTerraceParasol", 4716, 1251)
@@ -275,13 +248,12 @@ def atlantic():
         d.prop("WindbreakStraight", x, 1292)
     d.prop("WindbreakCorner", 4858, 1292)
     d.prop("WindbreakEnd", 4876, 1282)
-    d.prop("GelatoCart", 4668, 1209)
+    d.prop("GelatoCart", 4884, 1225)
     d.prop("ShortFestoon", 4783, 1221)
-    d.prop("WaveBannerLamp", 4790, 1334)
+    d.prop("WaveBannerLamp", 4764, 1334)
     d.tiles("DeckDrain", 4640, 1277, 55, [[12, 4, 0, 0, 0, 0, 14]])
     d.tiles("SandAtGardenGate", 4768, 1269, 58, [[7]])
     d.patch("LookoutDeck", 4704, 1301, 12, 3, 2, lambda a, b: 33 + (a + b) % 2)
-    d.tiles("DeckBrassSill", 4704, 1285, 49, [[2, 2, 2]])
     d.tiles("StrandMiles", 4752, 829, 60, [[1]])
     d.tiles("TurnMile", 4610, 1139, 60, [[5]])
     d.tiles("LookoutMile", 4720, 1331, 60, [[9]])
@@ -295,7 +267,7 @@ def atlantic():
     d.prop("RoyalPalm", 4822, 907)
     d.prop("IslandWayfinder", 4788, 983)
     d.prop("TowelRail", 4720, 1321)
-    d.prop("LifebuoyStand", 4786, 1354)
+    d.prop("LifebuoyStand", 4814, 1349)
     d.tiles("SandInDeckSeams", 4704, 1333, 96, [[0, 1, 2]])
     d.tiles("BeachAccessMat", 4704, 1347, 97, [[0], [8]])
     for x, y in ((4830, 1274), (4895, 1255), (4940, 1226)):
@@ -314,7 +286,6 @@ def headland():
     d.prop("CoastMotorsFront", 7708, -6674)
     d.prop("TerraceMallFront", 8152, -6734)
     d.slabs("ExchangeWalk", 7416, -7129, 16, 4)
-    d.tiles("ExchangeBorder", 7896, -7065, 47, [[1], [1]])
     d.tiles("ExchangeDoors", 7547, -7096, 48, [[1, 2]])
     d.tiles("ExchangeCover", 7460, -7033, 56, [[1]])
     d.prop("IslandWayfinder", 7664, -7017)
@@ -352,7 +323,7 @@ def headland():
     d.concrete("ShowroomApron", 7647, -6619, 10, 2)
     d.slabs("ShowroomFrontage", 7648, -6624, 10, 1)
     d.tiles("ShowroomDoor", 7678, -6636, 48, [[0]])
-    d.tiles("GarageBayJoint", 7276, -6560, 51, [[4, 8, 8, 12]])
+    d.tiles("GarageBayJoint", 7276, -6560, 70, [[0]*4])
     for bay_number, x in enumerate((7095, 7157), 12):
         d.prop("VehicleCharger", x, -6843)
         d.prop("ChargeBayPaint", x, -6833)
@@ -360,7 +331,6 @@ def headland():
         d.prop("BayNumberSign", x - 23, -6823, bay_number=bay_number)
     d.prop("ParkingPlantingIsland", 7199, -6800)
     d.prop("ParkingPayStation", 7070, -6772)
-    d.prop("DeliveryScooterSouth", 7885, -6594)
     d.prop("DualStreamBin", 7816, -6600)
     d.slabs("HeadlandPedestrianWalk", 7566, -6888, 2, 10)
     d.tiles("ExchangeCrossing", 7558, -6997, 19, [[7], [7], [7]])
@@ -368,15 +338,13 @@ def headland():
     d.tiles("ExchangeNorthWarning", 7558, -7029, 21, [[6]])
     d.tiles("ExchangeSouthWarning", 7558, -6891, 21, [[6]])
     d.tiles("ExchangeCurbCuts", 7526, -6888, 50, [[6, -1, 2]])
-    d.prop("IslandWayfinder", 7664, -6874)
     d.prop("SunBannerLamp", 7648, -6575)
     d.prop("Frangipani", 7724, -6575)
     d.tiles("ShowroomTreeGrate", 7708, -6591, 53, [[5]])
     d.tiles("CustomerParking", 7650, -6560, 25, [[1, 2, 3, 4, 3, 5, 7]])
     d.prop("YardCarport", 7721, -6508)
-    d.prop("ParkedPickup", 7795, -6522, facing=2)
     d.prop("ParkingPayStation", 7891, -6541)
-    d.prop("StreetBench", 7930, -6544)
+    d.prop("StreetBench", 7958, -6544)
     # Continue the showroom promenade along the mall. The central aisle meets
     # the open stair, while the tree and bench sit outside the walking line.
     d.slabs("MallPromenade", 7872, -6588, 16, 2)
@@ -434,10 +402,10 @@ def exchange_extension():
         d.prop("OpenCrownTree", x, -5756)
     d.tiles("BankDrain", 7444, -6144, 98, [[0, 0, 0, 0]])
     d.tiles("BankDrainEnds", 7444, -6144, 71, [[0, -1, -1, 1]])
-    d.prop("TroughSideCap", 7632, -6207)
-    d.prop("TroughMiddleEW", 7650, -6207)
-    d.prop("TroughMiddleEW", 7682, -6207)
-    d.prop("TroughSideCap", 7700, -6207)
+    d.prop("TroughSideCap", 7532, -6124)
+    d.prop("TroughMiddleEW", 7550, -6124)
+    d.prop("TroughMiddleEW", 7582, -6124)
+    d.prop("TroughSideCap", 7600, -6124)
     return d
 
 
@@ -451,7 +419,7 @@ def retail_walk():
     d.prop("CapeMartCorner", 9196, -6204)
     d.prop("CornerMartFront", 9196, -6204)
     d.prop("WaveBannerLamp", 9114, -6163)
-    d.prop("StreetBench", 9170, -6090)
+    d.prop("StreetBench", 9150, -6090)
     d.prop("CornerBooksFront", 9396, -6210)
     d.slabs("BooksEntry", 9306, -6178, 6, 1)
     d.prop("SportFlagshipFront", 9640, -6216)
@@ -464,7 +432,7 @@ def retail_walk():
     d.prop("UpstairsGymFront", 10393, -6210)
     d.slabs("GymLanding", 10280, -6180, 7, 1)
     # A repeated furnishing strip occupies the south edge of the promenade.
-    for x in range(9474, 10450, 320):
+    for x in (9474, 9794, 10114, 10414):
         d.prop("WaveBannerLamp", x, -6088)
     for x in range(9186, 10450, 192):
         if x == 9762:  # Keep the level space beside the bench free.
@@ -491,8 +459,8 @@ def cape_residences():
     d.prop("ShopfrontFlatsFront", 10792, -6068)
     d.prop("CourtyardRentalsFront", 11200, -6080)
     d.prop("UrbanTownhousesFront", 11589, -6071)
-    d.prop("StreetBench", 11034, -5952)
-    d.prop("Frangipani", 11803, -5958)
+    d.prop("StreetBench", 11052, -5952)
+    d.prop("Frangipani", 11831, -5958)
     for x in range(10630, 11800, 384):
         d.prop("ResidentialShortArm", x, -5950)
     for x in range(10726, 11750, 192):
@@ -530,7 +498,7 @@ def quay_waterfront():
     d.slabs("AquariumEastLink", 5764, -6010, 2, 2)
     d.prop("BayAquariumFront", 5530, -6052)
     d.prop("StreetLamp", 5752, -5980)
-    d.prop("StreetBench", 5356, -5957)
+    d.prop("PlanterModule", 5402, -6199, piece=8)
     d.prop("FerryTerminalFront", *FERRY_PLAN)
     d.prop("GooseneckLamp", 5584, -6211)
     d.prop("PathLight", FERRY_PLAN[0]-249, FERRY_PLAN[1]-26)
@@ -543,7 +511,7 @@ def quay_waterfront():
         d.prop("ShieldedWalkLight", x, -5549)
     for x in (5272, 5432, 5592):
         d.prop("OpenCrownTree", x, -5549)
-    for x in (5364, 5492, 5620):
+    for x in (5364, 5492, 5594):
         d.prop("ShieldedWalkLight", x, -6210)
     d.prop("LifebuoyStand", 5324, -6250)
     # The esplanade opens into a public garden. The central path runs
@@ -570,7 +538,6 @@ def quay_waterfront():
     d.prop("GardenGate", 5464, -5378, open="true")
     d.prop("HeightTransition", 5512, -5378)
     d.prop("HalfLowRail", 5560, -5378)
-    d.tiles("GateScuff", 5455, -5379, 89, [[0, 1]])
     d.prop("RemovablePost", 5463, -5518)
     d.prop("RemovablePost", 5513, -5518)
     return d
@@ -582,7 +549,6 @@ def districts():
         dx, dy = ORIGINS[d.name]
         d.layers = [(name, x+dx, y+dy, source, rows) for name,x,y,source,rows in d.layers]
         d.roads = [(name, [(x+dx,y+dy) for x,y in ring]) for name,ring in d.roads]
-        d.infill = [(name, [(x+dx,y+dy) for x,y in ring]) for name,ring in d.infill]
         d.objects = [(name,k,x if parent else x+dx,y if parent else y+dy,parent,props)
                      for name,k,x,y,parent,props in d.objects]
     return sites
@@ -599,8 +565,6 @@ def chart_surfaces():
     """Public pedestrian areas and drivable yards at minimap scale."""
     sites = districts()
     for district in sites:
-        for _, outline in district.infill:
-            yield outline, "#d6ccaf"
         for _, x, y, source, rows in district.layers:
             if source not in (12, 41, 42, 43, 44, 45, 46):
                 continue
@@ -663,7 +627,6 @@ def fit_floor_tiles(ground, district, name, x, y, source, rows, curb, road):
 
 
 def write():
-    from build_map import coords, polygons
     sites = districts()
     curb = travel_surface(sites)
     road = prep(curb)
@@ -687,12 +650,6 @@ def write():
         '[ext_resource type="PackedScene" path="res://world/main_island/CommercialSurfaceJoins.tscn" id="joins"]',
         '[ext_resource type="TileSet" path="res://ground/ground_tileset.tres" id="tiles"]',
         '[ext_resource type="Script" path="res://ground/commercial_paving/paver_light_layer.gd" id="lights"]',
-        '[ext_resource type="Shader" path="res://world/main_island/frontage_paving.gdshader" id="floor"]',
-        '[ext_resource type="Texture2D" path="res://ground/commercial_paving/03_transit.png" id="concrete"]',
-        "",
-        '[sub_resource type="ShaderMaterial" id="infill"]',
-        'shader = ExtResource("floor")',
-        "shader_parameter/tile_origin = Vector2(0, 32)",
         "",
         '[node name="CommercialPaving" type="Node2D"]',
         "texture_filter = 1",
@@ -726,11 +683,6 @@ def write():
                 ]
             )
             objects.extend(f"{key} = {value}" for key, value in properties.items())
-        for name, outline in d.infill:
-            for i,part in enumerate(polygons(Polygon(outline).difference(curb))):
-                ground.extend(['',f'[node name="{name}{i or ""}" type="Polygon2D" parent="{d.name}"]',
-                               'texture = ExtResource("concrete")','material = SubResource("infill")',
-                               f'polygon = PackedVector2Array({coords(part.exterior.coords[:-1])})'])
         for name, x, y, source, rows in d.layers:
             if source == 12:
                 # Atlas peering bits go clockwise from north. Continue the planks

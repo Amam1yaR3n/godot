@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://characters/NpcRig.tscn" id="rig"]
+[ext_resource type="Script" path="res://characters/police/officer.gd" id="officer"]
+[ext_resource type="Script" path="res://characters/shell_child/stroll.gd" id="stroll"]
+[ext_resource type="Texture2D" path="res://characters/security/front.png" id="front"]
+[ext_resource type="Texture2D" path="res://characters/security/back.png" id="back"]
+[ext_resource type="Texture2D" path="res://characters/security/side.png" id="side"]
+[ext_resource type="Texture2D" path="res://characters/security/portraits.png" id="faces"]
+[ext_resource type="Texture2D" path="res://characters/security/lean.png" id="lean"]
+[ext_resource type="Texture2D" path="res://characters/security/stocky.png" id="stocky"]
+[ext_resource type="Texture2D" path="res://characters/security/broad.png" id="broad"]
+[ext_resource type="Texture2D" path="res://characters/police/broad/hand.png" id="hand"]
+
+[node name="SecurityGuard" groups=["security_guards"] instance=ExtResource("rig")]
+scale = Vector2(0.5, 0.5)
+script = ExtResource("officer")
+editor_build = 2
+portrait_sheet = ExtResource("faces")
+uniform_parts = Array[Texture2D]([ExtResource("lean"), ExtResource("stocky"), ExtResource("broad")])
+armor_directory = "res://characters/security/armor"
+front_texture = ExtResource("front")
+back_texture = ExtResource("back")
+side_texture = ExtResource("side")
+hand_texture = ExtResource("hand")
+fall_parts_texture = ExtResource("broad")
+body_offset = Vector2(-48, -88)
+aim_center = Vector2(0, -20)
+reach = 23.0
+
+[node name="Stroll" type="Node" parent="."]
+script = ExtResource("stroll")

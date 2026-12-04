@@ -1,0 +1,105 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://buildings/bay_pantry/interior/BayPantryInterior.tscn" id="parent"]
+[ext_resource type="Texture2D" path="res://buildings/bay_pantry/interior/harbor/ceiling_light.png" id="ceiling_light"]
+[ext_resource type="Texture2D" path="res://buildings/bay_pantry/interior/harbor/fitting_shadows.png" id="fitting_shadows"]
+[ext_resource type="Texture2D" path="res://buildings/bay_pantry/interior/harbor/room.png" id="shell"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/service/LoadedHandTruck.tscn" id="LoadedHandTruck"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/service/NestedCrates.tscn" id="NestedCrates"]
+[ext_resource type="Texture2D" path="res://buildings/bay_pantry/interior/harbor/tide_clock.png" id="tide_clock"]
+
+[node name="HarborPantry" instance=ExtResource("parent")]
+exit_point = Vector2(217,234)
+register_area = Rect2(261,159,100,31)
+cash_tier = 1
+customer_spot = Vector2(313,175)
+greetings = PackedStringArray("补给都到齐了，要装袋吗？")
+ceiling_lamps = PackedVector2Array(65,111,178,102,311,101,283,174,204,199)
+
+[node name="CeilingLight" parent="."]
+texture = ExtResource("ceiling_light")
+
+[node name="FittingShadows" parent="Room"]
+texture = ExtResource("fitting_shadows")
+
+[node name="Shell" parent="Room"]
+texture = ExtResource("shell")
+
+[node name="PantryShelf" parent="Room"]
+position = Vector2(202, 106)
+
+[node name="BreadShelf" parent="Room"]
+position = Vector2(87, 143)
+
+[node name="WallClock" parent="Room"]
+position = Vector2(357,61)
+texture = ExtResource("tide_clock")
+region_enabled = false
+centered = false
+offset = Vector2(-12,-32)
+
+[node name="ShopBoard" parent="Room"]
+position = Vector2(319, 66)
+
+[node name="StockDoor" parent="Room"]
+position = Vector2(270, 80)
+
+[node name="Till" parent="Room"]
+position = Vector2(289, 158)
+
+[node name="PackCounter" parent="Room"]
+position = Vector2(337, 158)
+
+[node name="Clerk" parent="Room"]
+position = Vector2(306, 123)
+
+[node name="SoapTable" parent="Room"]
+position = Vector2(197, 162)
+
+[node name="LinenTable" parent="Room"]
+position = Vector2(331, 101)
+
+[node name="StreetWindow" parent="Room"]
+position = Vector2(248, 225)
+
+[node name="Baskets" parent="Room"]
+position = Vector2(165, 210)
+
+[node name="Player" parent="Room"]
+position = Vector2(217, 202)
+
+[node name="BackWall" parent="Room/Solids"]
+polygon = PackedVector2Array(14, 17, 385, 17, 385, 74, 14, 74)
+
+[node name="LeftWall" parent="Room/Solids"]
+polygon = PackedVector2Array(14, 73, 18, 73, 18, 184, 14, 184)
+
+[node name="RightWall" parent="Room/Solids"]
+polygon = PackedVector2Array(381, 73, 386, 73, 386, 242, 381, 242)
+
+[node name="FrontLeft" parent="Room/Solids"]
+polygon = PackedVector2Array(150, 226, 189, 226, 189, 242, 150, 242)
+
+[node name="FrontRight" parent="Room/Solids"]
+polygon = PackedVector2Array(244, 226, 385, 226, 385, 242, 244, 242)
+
+[node name="DoorSill" parent="Room/Solids"]
+polygon = PackedVector2Array(190, 242, 244, 242, 244, 248, 190, 248)
+
+[node name="WindowBase" parent="Room/Solids"]
+polygon = PackedVector2Array(248, 216, 376, 216, 376, 226, 248, 226)
+
+[node name="ReceivingSill" parent="Room/Solids" type="CollisionPolygon2D"]
+polygon = PackedVector2Array(14, 174, 154, 174, 154, 184, 14, 184)
+
+[node name="InsideCorner" parent="Room/Solids" type="CollisionPolygon2D"]
+polygon = PackedVector2Array(150, 174, 154, 174, 154, 240, 150, 240)
+
+[node name="StockTrolley" parent="Room" instance=ExtResource("LoadedHandTruck")]
+position = Vector2(40, 126)
+
+[node name="Freight" parent="Room" instance=ExtResource("NestedCrates")]
+position = Vector2(33, 162)
+
+[node name="SecurityCamera" parent="Room"]
+position = Vector2(148, 43)

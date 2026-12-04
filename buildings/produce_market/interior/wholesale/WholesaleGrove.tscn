@@ -1,0 +1,97 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://buildings/produce_market/interior/GroveInterior.tscn" id="parent"]
+[ext_resource type="Texture2D" path="res://buildings/produce_market/interior/wholesale/ceiling_light.png" id="ceiling_light"]
+[ext_resource type="Texture2D" path="res://buildings/produce_market/interior/wholesale/fitting_shadows.png" id="fitting_shadows"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/furniture/DisplayTable.tscn" id="DisplayTable"]
+[ext_resource type="Texture2D" path="res://buildings/shop_fittings/fittings.png" id="boxes"]
+[ext_resource type="PackedScene" path="res://buildings/citrus_market/interior/fittings/OrangeNetTied.tscn" id="nets"]
+
+[node name="WholesaleGrove" instance=ExtResource("parent")]
+register_area = Rect2(219,149,79,36)
+cash_tier = 2
+customer_spot = Vector2(252,167)
+ceiling_lamps = PackedVector2Array(80,103,176,101,104,159,272,143,231,189)
+greetings = PackedStringArray("整箱的货在前面取。")
+
+[node name="CeilingLight" parent="."]
+texture = ExtResource("ceiling_light")
+
+[node name="FittingShadows" parent="Room"]
+texture = ExtResource("fitting_shadows")
+
+[node name="Packing" parent="Room"]
+position = Vector2(294, 148)
+
+[node name="Till" parent="Room"]
+position = Vector2(246, 148)
+
+[node name="Clerk" parent="Room"]
+position = Vector2(267, 116)
+
+[node name="Pantry" parent="Room"]
+position = Vector2(80, 98)
+
+[node name="Chiller" parent="Room"]
+position = Vector2(160, 103)
+
+[node name="Crates" parent="Room"]
+position = Vector2(336, 108)
+
+[node name="Delivery" parent="Room"]
+position = Vector2(363, 122)
+
+[node name="GroveSign" parent="Room"]
+position = Vector2(190, 41)
+
+[node name="StaffDoor" parent="Room"]
+position = Vector2(254, 76)
+
+[node name="GrowerPrint" parent="Room"]
+position = Vector2(66, 42)
+
+[node name="DoorPlant" parent="Room"]
+position = Vector2(37, 191)
+
+[node name="ShoppingBaskets" parent="Room"]
+position = Vector2(141, 210)
+
+[node name="WeighStation" parent="Room"]
+position = Vector2(187, 156)
+
+[node name="ScaleFoot" parent="Room/Solids"]
+polygon = PackedVector2Array(180, 149, 194, 149, 194, 158, 180, 158)
+
+[node name="CitrusStand" parent="Room"]
+position = Vector2(80, 160)
+
+[node name="CitrusFeet" parent="Room/Solids"]
+polygon = PackedVector2Array(59, 133, 101, 133, 101, 160, 59, 160)
+
+[node name="MelonStand" parent="Room"]
+position = Vector2(128, 160)
+
+[node name="MelonFeet" parent="Room/Solids"]
+polygon = PackedVector2Array(108, 133, 149, 133, 149, 160, 108, 160)
+
+[node name="LargeOrders" parent="Room" instance=ExtResource("DisplayTable")]
+position = Vector2(231, 203)
+
+[node name="Parcel" parent="Room/LargeOrders/Top" type="Sprite2D"]
+position = Vector2(-12, 1)
+texture = ExtResource("boxes")
+centered = false
+offset = Vector2(-14, -26)
+region_enabled = true
+region_rect = Rect2(332,265,29,26)
+
+[node name="BaggedOranges" parent="Room/LargeOrders/Top" instance=ExtResource("nets")]
+position = Vector2(13,0)
+
+[node name="CrateStock" parent="Room/LargeOrders/Lower" type="Sprite2D"]
+position = Vector2(5, 1)
+texture = ExtResource("boxes")
+centered = false
+offset = Vector2(-10, -20)
+region_enabled = true
+region_rect = Rect2(309,265,21,20)

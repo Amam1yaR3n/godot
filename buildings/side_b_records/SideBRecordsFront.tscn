@@ -1,0 +1,46 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://buildings/side_b_records/front.png" id="art"]
+
+[ext_resource type="PackedScene" path="res://buildings/side_b_records/entrance/SideBDoor.tscn" id="SideBEntrance"]
+
+[node name="SideBRecordsFront" type="Node2D"]
+texture_filter = 1
+y_sort_enabled = true
+z_index = 2
+
+[node name="Pavement" type="Sprite2D" parent="."]
+position = Vector2(0,32)
+z_index = -2
+centered = false
+offset = Vector2(-61,-62)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0,0,123,63)
+
+[node name="Shade" type="Sprite2D" parent="."]
+position = Vector2(0,22)
+z_index = -1
+centered = false
+offset = Vector2(-51,-44)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0,65,113,49)
+
+[node name="RecordShop" type="Sprite2D" parent="."]
+position = Vector2(0,22)
+z_index = 0
+centered = false
+offset = Vector2(-58,-110)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0,116,117,111)
+
+[node name="SideBEntrance" parent="." instance=ExtResource("SideBEntrance")]
+position = Vector2(26,23)
+z_index = 0
+
+[node name="Footprint" type="StaticBody2D" parent="."]
+
+[node name="RecordShop" type="CollisionPolygon2D" parent="Footprint"]
+polygon = PackedVector2Array(-56,-26,56,-26,56,22,-56,22)

@@ -42,13 +42,13 @@ def shrub(b, x,y,z, radius=7):
     b.pen.line((cx+1,cy-4,cx+r-2,cy-4),"#899e67")
 
 
-def lettering(f, x, height, word, ink):
+def lettering(f, x, height, word, ink, scale=1):
     """Three-by-five native sign lettering with one pixel between capitals."""
     rows = {
         'A':(2,5,7,5,5),'B':(6,5,6,5,6),'C':(3,4,4,4,3),'D':(6,5,5,5,6),
         'E':(7,4,6,4,7),'F':(7,4,6,4,4),'G':(3,4,5,5,3),'H':(5,5,7,5,5),
         'I':(7,2,2,2,7),'K':(5,5,6,5,5),'L':(4,4,4,4,7),'M':(5,7,7,5,5),
-        'N':(5,7,7,7,5),'O':(2,5,5,5,2),'P':(6,5,6,4,4),'R':(6,5,6,5,5),
+        'N':(5,7,7,7,5),'O':(2,5,5,5,2),'P':(6,5,6,4,4),'Q':(2,5,5,3,1),'R':(6,5,6,5,5),
         'S':(3,4,2,1,6),'T':(7,2,2,2,2),'U':(5,5,5,5,7),'V':(5,5,5,5,2),
         'W':(5,5,7,7,5),'Y':(5,5,2,2,2),' ':(0,0,0,0,0),
     }
@@ -57,7 +57,8 @@ def lettering(f, x, height, word, ink):
         for j,bits in enumerate(rows[ch]):
             for k in range(3):
                 if bits & (4>>k):
-                    f.pen.point((left+4*i+k,top+j),ink)
+                    px,py=left+(4*i+k)*scale,top+j*scale
+                    f.pen.rectangle((px,py,px+scale-1,py+scale-1),ink)
 
 
 def roof_shell(b, rect, base, profile, palette, along_x=False, seam_step=0, fascia_only=False):

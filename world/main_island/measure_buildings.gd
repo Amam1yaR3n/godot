@@ -8,7 +8,7 @@ func _initialize() -> void:
 		var directory := "res://buildings/" + family + "/"
 		for file in DirAccess.get_files_at(directory):
 			if not (file.ends_with("Front.tscn") or file.ends_with("Back.tscn")
-					or file.ends_with("Side.tscn")):
+					or file.ends_with("Side.tscn") or file.ends_with("West.tscn")):
 				continue
 			var scene: Node2D = load(directory + file).instantiate()
 			var floor_box := Rect2()

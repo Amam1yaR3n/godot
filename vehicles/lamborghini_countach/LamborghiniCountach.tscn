@@ -1,0 +1,49 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://vehicles/VehicleChassis.tscn" id="chassis"]
+[ext_resource type="Texture2D" path="res://vehicles/lamborghini_countach/body.png" id="body"]
+[ext_resource type="Texture2D" path="res://vehicles/lamborghini_countach/shadow.png" id="shadow"]
+[ext_resource type="Texture2D" path="res://vehicles/lamborghini_countach/lenses.png" id="lenses"]
+[ext_resource type="Shader" path="res://vehicles/rolling_tiles.gdshader" id="tiles"]
+[ext_resource type="Texture2D" path="res://vehicles/lamborghini_countach/wheel_map.png" id="wheel_map"]
+[ext_resource type="Texture2D" path="res://vehicles/lamborghini_countach/wheel_tiles.png" id="wheel_tiles"]
+
+[sub_resource type="ShaderMaterial" id="wheels"]
+shader = ExtResource("tiles")
+shader_parameter/wheel_map = ExtResource("wheel_map")
+shader_parameter/wheel_tiles = ExtResource("wheel_tiles")
+
+[node name="LamborghiniCountach" instance=ExtResource("chassis")]
+left_lenses = Array[Vector2]([Vector2(42, -12), Vector2(37, 8), Vector2(11, 20), Vector2(-22, 17), Vector2(-42, 1), Vector2(-37, -19), Vector2(-11, -31), Vector2(22, -28)])
+right_lenses = Array[Vector2]([Vector2(42, 1), Vector2(22, 17), Vector2(-11, 20), Vector2(-37, 8), Vector2(-42, -12), Vector2(-22, -28), Vector2(11, -31), Vector2(37, -19)])
+door_offsets = Array[Vector2]([Vector2(0, -19), Vector2(23, -14), Vector2(32, 0), Vector2(23, 14), Vector2(0, 19), Vector2(-23, 14), Vector2(-32, 0), Vector2(-23, -14)])
+body_extents = Array[Vector2]([Vector2(43, 31), Vector2(41, 43), Vector2(23, 44), Vector2(42, 43), Vector2(44, 31), Vector2(42, 35), Vector2(23, 32), Vector2(41, 35)])
+ground_outline = Array[Vector2]([Vector2(-43, -18), Vector2(-39, -21), Vector2(38, -21), Vector2(42, -18), Vector2(42, 18), Vector2(38, 21), Vector2(-39, 21), Vector2(-43, 18)])
+cabin_forward = 4
+wheel_radius = 7.6
+drive_speed = 369
+acceleration = 492
+braking = 704
+turn_speed = 119
+lateral_settle_time = 0.12
+combustion_engine = true
+enclosed_doors = true
+single_headlamp = false
+wheel_contact_offsets = PackedVector2Array(-24.5, -18.8, -24.5, 18.8, 24, -18.8, 24, 18.8)
+
+[node name="Sprite" parent="." index="1"]
+material = SubResource("wheels")
+region_enabled = true
+region_rect = Rect2(0, 0, 2832, 2144)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("body")
+
+[node name="SunShadow" parent="Sprite" index="0"]
+texture = ExtResource("shadow")
+frame = 0
+hframes = 1
+vframes = 8
+directional_sheet = ExtResource("shadow")
+
+[node name="Lenses" parent="Sprite" index="1"]
+texture = ExtResource("lenses")

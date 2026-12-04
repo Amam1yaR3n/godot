@@ -5,6 +5,7 @@ The mesh and lettering below are constructed independently of the concept PNGs.
 """
 from math import cos, floor, hypot, pi, sin
 from pathlib import Path
+import re
 import sys
 from PIL import Image, ImageChops, ImageColor, ImageDraw, ImageFilter, ImageOps
 
@@ -28,7 +29,13 @@ FONT = {
  "O":("111","101","101","101","111"), "P":("110","101","110","100","100"),
  "S":("111","100","111","001","111"), "T":("111","010","010","010","010"),
  "V":("101","101","101","101","010"), "Y":("101","101","010","010","010"),
- " ":("0",)*5
+ "C":("111","100","100","100","111"), "D":("110","101","101","101","110"),
+ "E":("111","100","110","100","111"), "F":("111","100","110","100","100"),
+ "G":("111","100","101","101","111"), "H":("101","101","111","101","101"),
+ "I":("111","010","010","010","111"), "K":("101","110","100","110","101"),
+ "N":("1001","1101","1011","1001","1001"), "R":("110","101","110","101","101"),
+ "U":("101","101","101","101","111"), "W":("10001","10001","10101","11011","10001"),
+ "X":("101","101","010","101","101"), " ":("0",)*5
 }
 
 
@@ -161,11 +168,11 @@ def sign(stop):
     return m
 
 
-def street():
+def street(upper="PALM AV", lower="BAY ST"):
     m=Model()
     m.cylinder((0,0,0),3,3,3,"z",PAINT)
-    m.cylinder((0,0,3),2.1,1.8,58,"z",PAINT)
-    for word,z,rot in [("PALM AV",67,HEADINGS[0]),("BAY   ST",53,HEADINGS[2])]:
+    m.cylinder((0,0,3),2.1,1.8,69,"z",PAINT)
+    for word,z in [(upper,67),(lower,50)]:
         plank=Model()
         def corners(w,h):
             return [(-w+2,z+h),(w-2,z+h),(w,z+h-2),(w,z-h+2),(w-2,z-h),
@@ -176,11 +183,47 @@ def street():
             panel(enamel,corners(19,5),1.15,GREEN)
             enamel.word(word,0,1.45,z)
             plank.append(enamel,orientation)
-        m.append(plank,rot)
+        m.append(plank,HEADINGS[0],(0,3,0))
     m.cylinder((0,0,72),1.4,1.4,1,"z",PAINT)
     m.cylinder((0,0,73),2.7,2.7,1.5,"z",PAINT)
     m.cylinder((0,0,74.5),2.4,1.3,2.3,"z",BRASS)
     return m
+
+
+def street_label(name):
+    short = {
+        "Highway": "HWY", "CivicMews": "CIV MEWS", "NorthGardens": "N GARDENS", "CapeGardens": "CAPE GDNS",
+        "BayGardens": "BAY GDNS", "SaltmeadowRoad": "SALT MDW", "WaterTowerLane": "W TOWER",
+        "SouthBankRoad": "S BANK RD", "SouthMarketStreet": "S MARKET", "PalmBeachLane": "PALM BCH",
+        "OrchardRise": "ORCH RISE", "LighthouseLane": "LIGHTHSE", "BathhouseLane": "BATHHOUSE",
+    }
+    words = re.findall(r"[A-Z][a-z]*", name)
+    suffix = {"Avenue":"AV", "Road":"RD", "Lane":"LN", "Street":"ST", "Drive":"DR",
+              "Court":"CT", "Terrace":"TER", "Cross":"X", "Close":"CL", "Row":"ROW"}
+    base = " ".join(words[:-1]).upper()
+    label = short.get(name, (base + " " + suffix.get(words[-1], words[-1].upper())).strip())
+    width = lambda text: sum(len(FONT[c][0])+1 for c in text)-1
+    if width(label) > 36:
+        label = base
+    if not label or width(label) > 36:
+        raise ValueError(f"No readable street blade for {name}")
+    return label
+
+
+def bake_street_plates(junctions, path):
+    # One atlas region per pair, with the same sprite offset and foot as StreetNames.
+    width, height = 64, 108
+    pairs = sorted(set(junctions))
+    atlas = Image.new("RGBA", (8*width, max(1,(len(pairs)+7)//8)*height))
+    regions = {}
+    for index, pair in enumerate(pairs):
+        model = street(*(street_label(road) for road in pair))
+        frame = render(model, HEADINGS[0], (width,height), (32,75))[0]
+        x, y = index%8*width, index//8*height
+        atlas.paste(frame, (x,y))
+        regions[pair] = (x,y,width,height)
+    atlas.save(path)
+    return regions
 
 
 def hydrant():
@@ -274,7 +317,11 @@ def drain_frame(heading,size,anchor):
     return image,empty,empty
 
 
-def signal():
+SIGNAL_ON = ("#fa7054", "#ffd267", "#64deb2")
+SIGNAL_OFF = ("#885a50", "#8a7854", "#506d60")
+
+
+def signal(phase=0):
     m=Model()
     m.box(-6,-6,0,12,12,4,("#a29582","#c1b7a3","#d6cdb7"))
     m.box(-4.8,-4.8,4,9.6,9.6,1.6,STEEL)
@@ -291,7 +338,8 @@ def signal():
     m.box(106,-1.7,60,10,.7,25,("#957943","#b49355","#c7ad70"))
     for z in [68,81]:
         m.box(108,-2,z,6,.8,1,STEEL)
-    for z,light in [(82,"#ee7e62"),(73,"#a18b54"),(64,"#5e806b")]:
+    for i,z in enumerate((82,73,64)):
+        light = SIGNAL_ON[i] if i == phase else SIGNAL_OFF[i]
         m.cylinder((111,4,z),4.1,4,.8,"y",("#504f48",)*3)
         panel(m,[(111+3.2*cos(2*pi*i/12),z+3.2*sin(2*pi*i/12)) for i in range(12)],5,light)
         # Only the upper half of each visor projects over the lens.
@@ -346,7 +394,7 @@ def ink_components(image, mask, inks):
 
 
 def render(model,heading,size,anchor,separate_head=False,*,ink="#605e54",materials=STREET_INKS,
-           face_outlines=None,outline_width=1):
+           face_outlines=None,outline_width=1,depth_out=None):
     w,h=size
     ox,oy=anchor
     image=Image.new("RGBA",size)
@@ -414,6 +462,8 @@ def render(model,heading,size,anchor,separate_head=False,*,ink="#605e54",materia
     if separate_head:
         head.paste(image,mask=upper)
         image.paste((0,0,0,0),(0,0,w,h),upper)
+    if depth_out is not None:
+        depth_out.extend(buffer)
     return image,shadow,head
 
 
@@ -443,3 +493,36 @@ if __name__=="__main__":
         for suffix,sheet in zip(("","_shadow","_overhead"),sheets):
             if sheet.getbbox():
                 sheet.save(ROOT/(name+suffix+".png"))
+
+    # Keep the original directional atlas layout for the impact/damage system.
+    for phase, suffix in [(1, "amber"), (2, "green")]:
+        sheet = Image.new("RGBA", (292*4,258))
+        model = signal(phase)
+        for i, rotation in enumerate(HEADINGS):
+            head = render(model,rotation,(292,258),(144,169),True)[2]
+            sheet.paste(head,(292*i,0))
+        sheet.save(ROOT / f"signal_{suffix}.png")
+
+
+def write_lens_emission(name, frames, highlights=()):
+    """Extract just the switched-on native lens pixels for a single unshaded draw."""
+    masks = []
+    for phase,frame in enumerate(frames):
+        lit = {ImageColor.getrgb(SIGNAL_ON[phase])+(255,)}
+        if highlights:
+            lit.add(ImageColor.getrgb(highlights[phase])+(255,))
+        mask = Image.new("RGBA",frame.size)
+        mask.putdata([c if c in lit else (0,0,0,0) for c in frame.getdata()])
+        masks.append(mask)
+    bounds = ImageChops.lighter(masks[0], ImageChops.lighter(masks[1],masks[2])).getbbox()
+    x,y,r,b = bounds
+    sheet = Image.new("RGBA",((r-x)*3,b-y))
+    for phase,mask in enumerate(masks):
+        sheet.paste(mask.crop(bounds),(phase*(r-x),0))
+    sheet.save(ROOT/(name+"_emission.png"))
+    return x,y
+
+
+if __name__=="__main__":
+    write_lens_emission("signal",[Image.open(ROOT/f"signal_{state}.png").crop((0,0,292,258))
+                                  for state in ("overhead","amber","green")])

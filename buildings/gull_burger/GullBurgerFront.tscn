@@ -1,0 +1,58 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://buildings/gull_burger/front.png" id="art"]
+
+[ext_resource type="PackedScene" path="res://buildings/gull_burger/entrance/BurgerDoor.tscn" id="Entrance"]
+
+[node name="GullBurgerFront" type="Node2D"]
+texture_filter = 1
+y_sort_enabled = true
+z_index = 2
+
+[node name="Pavement" type="Sprite2D" parent="."]
+position = Vector2(0,47)
+z_index = -2
+centered = false
+offset = Vector2(-110,-85)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0,0,227,86)
+
+[node name="Shade" type="Sprite2D" parent="."]
+position = Vector2(0,29)
+z_index = -1
+centered = false
+offset = Vector2(-97,-58)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0,88,205,63)
+
+[node name="Restaurant" type="Sprite2D" parent="."]
+position = Vector2(0,29)
+z_index = 0
+centered = false
+offset = Vector2(-107,-130)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0,153,215,131)
+
+[node name="Menu" type="Sprite2D" parent="."]
+position = Vector2(0,43)
+z_index = 0
+centered = false
+offset = Vector2(85,-27)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0,286,23,26)
+
+[node name="Entrance" parent="." instance=ExtResource("Entrance")]
+position = Vector2(34,30)
+z_index = 0
+
+[node name="Footprint" type="StaticBody2D" parent="."]
+
+[node name="Restaurant" type="CollisionPolygon2D" parent="Footprint"]
+polygon = PackedVector2Array(-102,-33,102,-33,102,29,-102,29)
+
+[node name="Menu" type="CollisionPolygon2D" parent="Footprint"]
+polygon = PackedVector2Array(87,34,105,34,105,43,87,43)

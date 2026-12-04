@@ -1,48 +1,75 @@
 extends Node
 
+const BodyPaint := preload("res://vehicles/body_paint.gd")
+const PropBreakage := preload("res://street_props/vehicle_breakage.gd")
 const Neighborhoods := preload("res://world/main_island/neighborhoods.gd")
 const PREFETCH := 400.0
 const KEEP_MARGIN := 512.0
 const MAX_REQUESTS := 4
-const INSTALL_BUDGET_USEC := 2000
+const PRIORITY_TILE := 64
+const RETIRE_BUDGET_USEC := 450
+const INSTALL_BUDGET_USEC := 1600
+const REPAIR_DELAY := 180.0
 
-# Packed scenes can be read on workers. Their physics and lighting nodes must
-# enter the live world on the main thread, a few placements at a time.
 class Installation:
-	var region: Rect2i
 	var cell: Node
+	var mounted: Array[Node]
+	var reuse_survivors := false
+	var repair_on_return := false
+
+class Region:
+	var core: PackedScene
+	var detail_path := ""
+	var repair_after := INF
+	var repair_on_return := false
+	var retiring := false
+	var core_ready := false
+	var detail_ready := false
+	var core_job: Installation
+	var detail_job: Installation
 	var mounted: Array[Node] = []
 
-var paths: Dictionary[Rect2i, String] = {}
+var regions: Dictionary[Rect2i, Region] = {}
 var grid: Dictionary[Vector2i, Array] = {}
-var active: Dictionary[Rect2i, Array] = {}
+var active: Dictionary[Rect2i, Region] = {}
 var requests: Dictionary[Rect2i, bool] = {}
 var cell_size: float
 var overhang: float
+var _play_seconds := 0.0
 var _paints: Dictionary
 var _game: Node2D
-var _installing: Installation
 var _settled_areas: Array[Rect2i] = []
+var _last_areas: Array[Rect2i] = []
+var _needed: Dictionary
+var _wanted: Dictionary
+var _ordered: Array
 
 
-# Move the authored block containers before Objects enters the tree. Lighting,
-# ambience and vehicles then see the same hierarchy as the complete island.
+func _region(coords: String) -> Region:
+	var fields := coords.split("_")
+	var key := Rect2i(int(fields[0]), int(fields[1]), int(fields[2]), int(fields[3]))
+	if not regions.has(key):
+		regions[key] = Region.new()
+		for y in range(key.position.y, key.end.y):
+			for x in range(key.position.x, key.end.x):
+				var cell := Vector2i(x, y)
+				if not grid.has(cell):
+					grid[cell] = []
+				grid[cell].append(key)
+	return regions[key]
+
+
 func prepare(game: Node2D) -> void:
 	_game = game
 	_paints = get_meta(&"paints")
 	cell_size = get_meta(&"cell_size")
 	overhang = get_meta(&"overhang")
+	var core: Dictionary = get_meta(&"core_scenes")
+	for coords: String in core:
+		_region(coords).core = core[coords]
 	for child in get_children():
 		if child is InstancePlaceholder:
-			var coords := String(child.name).split("_")
-			var region := Rect2i(int(coords[1]), int(coords[2]), int(coords[3]), int(coords[4]))
-			paths[region] = child.get_instance_path()
-			for y in range(region.position.y, region.end.y):
-				for x in range(region.position.x, region.end.x):
-					var cell := Vector2i(x, y)
-					if not grid.has(cell):
-						grid[cell] = []
-					grid[cell].append(region)
+			_region(String(child.name).trim_prefix("Detail_")).detail_path = child.get_instance_path()
 			child.free()
 		else:
 			var parent := game.get_node(NodePath(child.get_meta(&"mount_parent")))
@@ -52,14 +79,14 @@ func prepare(game: Node2D) -> void:
 	process_priority = 100
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_play_seconds += delta
 	update_view()
 
 
 func update_view() -> void:
 	var vp := get_viewport()
 	var view := vp.get_canvas_transform().affine_inverse() * vp.get_visible_rect()
-	var required := view.grow(overhang)
 	var focus: CharacterBody2D = _game.car if _game._driving else _game.player
 	var ahead := (focus.velocity * 1.5).limit_length(cell_size)
 	var future := view
@@ -69,67 +96,125 @@ func update_view() -> void:
 		future = Rect2(view.get_center() - view.size * zoom_ratio * 0.5, view.size * zoom_ratio)
 	var wanted := future.merge(Rect2(future.position + ahead, future.size)).grow(overhang + PREFETCH)
 	var near_player := Rect2(focus.global_position, Vector2.ZERO).grow(overhang + 96.0)
-	var retained := wanted.grow(KEEP_MARGIN)
-	var areas: Array[Rect2i] = [
-		_cell_rect(required), _cell_rect(near_player), _cell_rect(wanted), _cell_rect(retained)]
+	# Snap outward so motion inside a 64-unit tile needs no new urgency scan.
+	var visible_tiles := _cell_rect(view.grow(1), PRIORITY_TILE)
+	var focus_tiles := _cell_rect(Rect2(focus.global_position, Vector2.ZERO).grow(96), PRIORITY_TILE)
+	var areas: Array[Rect2i] = [_cell_rect(view.grow(overhang)), _cell_rect(near_player),
+		_cell_rect(wanted), _cell_rect(wanted.grow(KEEP_MARGIN)), visible_tiles, focus_tiles]
 	if areas == _settled_areas:
 		return
-	_settled_areas.clear()
-	var needed_cells := _regions(areas[0])
-	needed_cells.merge(_regions(areas[1]))
-	var wanted_cells := _regions(areas[2])
-	wanted_cells.merge(needed_cells)
-	if _installing and needed_cells.has(_installing.region):
-		_install(_installing, 0)
-		_installing = null
-	for key: Rect2i in needed_cells:
-		if not active.has(key):
-			var job := _begin(key)
-			if job:
-				_install(job, 0)
+	var changed := areas != _last_areas
+	# Crossing a 64-unit urgency tile does not change the 1024-unit region sets.
+	var regions_changed := (_last_areas.is_empty() or areas[0] != _last_areas[0]
+			or areas[1] != _last_areas[1] or areas[2] != _last_areas[2])
+	if changed:
+		_settled_areas.clear()
+		_last_areas = areas
+	if regions_changed:
+		_needed = _regions(areas[0])
+		_needed.merge(_regions(areas[1]))
+		_wanted = _regions(areas[2])
+		_wanted.merge(_needed)
+		_ordered = _wanted.keys()
+		var center := (future.get_center() + ahead) / cell_size
+		_ordered.sort_custom(func(a: Rect2i, b: Rect2i):
+			if _needed.has(a) != _needed.has(b):
+				return _needed.has(a)
+			return Rect2(a).get_center().distance_squared_to(center) < Rect2(b).get_center().distance_squared_to(center))
 
-	if _installing and not wanted_cells.has(_installing.region):
-		_installing.cell.free()
-		_unload(_installing.region)
-		_installing = null
 	var deadline := Time.get_ticks_usec() + INSTALL_BUDGET_USEC
-	for key: Rect2i in requests.keys():
-		var status := ResourceLoader.load_threaded_get_status(paths[key])
-		if status == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
-			continue
-		if not wanted_cells.has(key) or status != ResourceLoader.THREAD_LOAD_LOADED:
-			# Drain obsolete requests even after a teleport or zoom reversal.
-			ResourceLoader.load_threaded_get(paths[key])
-			requests.erase(key)
-		elif not _installing:
-			_installing = _begin(key)
-	if _installing and _install(_installing, deadline):
-		_installing = null
-
-	var pending: Array[Rect2i] = []
-	for key: Rect2i in wanted_cells:
-		if not active.has(key) and not requests.has(key):
-			pending.append(key)
-	var center := (future.get_center() + ahead) / cell_size
-	pending.sort_custom(func(a: Rect2i, b: Rect2i):
-		return Rect2(a).get_center().distance_squared_to(center) < Rect2(b).get_center().distance_squared_to(center))
-	for key in pending:
-		if requests.size() >= MAX_REQUESTS:
-			break
-		if ResourceLoader.load_threaded_request(paths[key], "PackedScene") == OK:
-			requests[key] = true
-
+	# Never wait for a decoration read to establish the playfield.
+	if changed:
+		var visible := Rect2(visible_tiles.position * PRIORITY_TILE, visible_tiles.size * PRIORITY_TILE)
+		var contact := Rect2(focus_tiles.position * PRIORITY_TILE, focus_tiles.size * PRIORITY_TILE)
+		for key: Rect2i in _needed:
+			_mount_core(key, 0, visible, contact)
+	var retiring := false
+	var retire_deadline := mini(deadline, Time.get_ticks_usec() + RETIRE_BUDGET_USEC)
 	for key: Rect2i in active.keys():
 		if not areas[3].intersects(key) and not areas[1].intersects(key):
-			_unload(key)
-			return
-	if not _installing and requests.is_empty() and pending.is_empty():
+			retiring = true
+			if Time.get_ticks_usec() >= retire_deadline:
+				break
+			_unload(key, retire_deadline)
+	# Spend the remaining budget on the predicted playfield before reading scenery.
+	var pending := false
+	for key: Rect2i in _ordered:
+		if regions[key].core_ready:
+			continue
+		if Time.get_ticks_usec() >= deadline:
+			pending = true
+			break
+		_mount_core(key, deadline)
+		if not regions[key].core_ready:
+			pending = true
+	for key: Rect2i in requests.keys():
+		var region := regions[key]
+		var status := ResourceLoader.load_threaded_get_status(region.detail_path)
+		if status == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			continue
+		if _wanted.has(key) and Time.get_ticks_usec() >= deadline:
+			continue
+		var scene := ResourceLoader.load_threaded_get(region.detail_path) as PackedScene
+		requests.erase(key)
+		if _wanted.has(key) and scene:
+			_activate(key)
+			region.detail_job = _begin(scene, region)
+
+	for key: Rect2i in _ordered:
+		if Time.get_ticks_usec() >= deadline:
+			pending = true
+			break
+		var region := regions[key]
+		if region.detail_job:
+			if _install(region.detail_job, deadline):
+				region.detail_job = null
+				region.detail_ready = true
+		if not region.detail_ready and not region.detail_path.is_empty():
+			# Web exports without threads can do the read inside the request.
+			if Time.get_ticks_usec() < deadline and not region.detail_job and not requests.has(key) and requests.size() < MAX_REQUESTS:
+				if ResourceLoader.load_threaded_request(region.detail_path, "PackedScene") == OK:
+					requests[key] = true
+			pending = true
+	if not pending and not retiring and requests.is_empty():
 		_settled_areas = areas
 
 
-func _cell_rect(area: Rect2) -> Rect2i:
-	var first := Vector2i((area.position / cell_size).floor())
-	var end := Vector2i((area.end / cell_size).ceil())
+func _activate(key: Rect2i) -> Region:
+	var region := regions[key]
+	if not active.has(key):
+		region.repair_on_return = _play_seconds >= region.repair_after
+		active[key] = region
+	return region
+
+
+func _mount_core(key: Rect2i, deadline: int, visible := Rect2(), contact := Rect2()) -> void:
+	var region := _activate(key)
+	if region.core_ready:
+		return
+	if region.core:
+		if not region.core_job:
+			region.core_job = _begin(region.core, region)
+		if not _install(region.core_job, deadline, visible, contact):
+			return
+		region.core_job = null
+	region.core_ready = true
+
+
+func _begin(scene: PackedScene, region: Region) -> Installation:
+	var job := Installation.new()
+	job.cell = scene.instantiate()
+	job.mounted = region.mounted
+	job.reuse_survivors = region.retiring
+	job.repair_on_return = region.repair_on_return
+	return job
+
+
+func _cell_rect(area: Rect2, size := 0.0) -> Rect2i:
+	if size == 0:
+		size = cell_size
+	var first := Vector2i((area.position / size).floor())
+	var end := Vector2i((area.end / size).ceil())
 	return Rect2i(first, end - first)
 
 
@@ -143,61 +228,180 @@ func _regions(area: Rect2i) -> Dictionary:
 	return cells
 
 
-func _begin(key: Rect2i) -> Installation:
-	var scene: PackedScene
-	if requests.erase(key):
-		scene = ResourceLoader.load_threaded_get(paths[key])
-	else:
-		scene = load(paths[key])
-	if not scene:
-		push_error("Cannot load island cell %s" % key)
-		return null
-	var job := Installation.new()
-	job.region = key
-	job.cell = scene.instantiate()
-	active[key] = job.mounted
-	return job
-
-
-func _install(job: Installation, deadline: int) -> bool:
-	while job.cell.get_child_count():
-		var group := job.cell.get_child(0)
-		var block := _game.get_node(group.get_meta(&"target"))
+func _install(job: Installation, deadline: int, visible := Rect2(), contact := Rect2()) -> bool:
+	for group in job.cell.get_children():
+		if visible.has_area():
+			var coverage: Rect2 = group.get_meta(&"coverage")
+			if not coverage.intersects(visible, true) and not coverage.intersects(contact, true):
+				continue
+		var target: NodePath = group.get_meta(&"target")
+		var block: Node
+		if target.get_name(0) == &"City":
+			block = _game.get_node("City/Terrain").get_node(target.slice(1))
+		else:
+			block = _game.get_node(target)
 		while group.get_child_count():
 			var item := group.get_child(0)
-			item.owner = null
-			group.remove_child(item)
-			if item.has_meta(&"paint_key"):
-				item.set_meta(&"facade_paint", _paints[item.get_meta(&"paint_key")])
-			# Preserve authored sibling order, including equal-depth Y-sort ties.
-			var index := block.get_children().bsearch_custom(item, _before)
-			block.add_child(item)
-			block.move_child(item, index)
-			if item.has_meta(&"facade_paint"):
+			if job.reuse_survivors and block.has_node(NodePath(item.name)):
+				item.free()
+				if deadline and Time.get_ticks_usec() >= deadline:
+					return false
+				continue
+			item = _mount_item(job, block, item)
+			if item and block.has_meta(&"broken_placements"):
+				_revisit(job, block, target, item)
+			if item and item.has_meta(&"facade_paint"):
 				Neighborhoods.apply_paint(item)
-			job.mounted.append(item)
 			if deadline and Time.get_ticks_usec() >= deadline:
 				return false
 		group.free()
+	if job.cell.get_child_count():
+		return false
 	job.cell.free()
 	return true
 
 
-func _before(a: Node, b: Node) -> bool:
-	return a.get_meta(&"placement_order") < b.get_meta(&"placement_order")
-
-
-func _unload(key: Rect2i) -> void:
-	for item: Node in active[key]:
+func _mount_item(job: Installation, block: Node, item: Node) -> Node:
+	# A destroyed placement is owned by its wreck timer, even across region reloads.
+	var health := -1
+	if block.has_meta(&"vehicle_health"):
+		health = block.get_meta(&"vehicle_health").get(item.name, -1)
+		if health == 0:
+			item.free()
+			return null
+	item.owner = null
+	item.get_parent().remove_child(item)
+	if item.has_meta(&"core_instance"):
+		var scene: PackedScene = item.get_meta(&"core_instance")
+		var prop := scene.instantiate() as Node2D
+		prop.name = item.name
+		prop.position = item.position
+		for key in item.get_meta_list():
+			if key != &"core_instance":
+				prop.set_meta(key, item.get_meta(key))
 		item.free()
+		item = prop
+	if item.has_meta(&"paint_key"):
+		item.set_meta(&"facade_paint", _paints[item.get_meta(&"paint_key")])
+	var index := _insertion_index(block, item.get_meta(&"placement_order"))
+	block.add_child(item)
+	if item.has_node(^"Condition"):
+		var mounted := job.mounted
+		item.get_node("Condition").destroyed.connect(func(): mounted.erase(item), CONNECT_ONE_SHOT)
+		if block.has_meta(&"vehicle_finishes"):
+			var finishes: Dictionary = block.get_meta(&"vehicle_finishes")
+			if finishes.has(item.name):
+				BodyPaint.apply(item, finishes[item.name])
+		if health > 0:
+			item.get_node("Condition").restore(health)
+	block.move_child(item, index)
+	job.mounted.append(item)
+	return item
+
+
+func _revisit(job: Installation, block: Node, target: NodePath, item: Node) -> void:
+	var broken: Dictionary = block.get_meta(&"broken_placements")
+	if not broken.has(item.name):
+		return
+	if not job.repair_on_return or not PropBreakage.repair_space_clear(item, broken[item.name]):
+		PropBreakage.restore(item, broken)
+		return
+
+	var links: Dictionary = block.get_meta(&"repair_links", {})
+	var members: Dictionary = links.get(item.name, {})
+	var fresh: Array[Node] = [item]
+	var clear := true
+	for member: StringName in members:
+		if member == item.name:
+			continue
+		# A live member may already have been seen in its damaged pose this visit.
+		if block.has_node(NodePath(member)) or members[member] == null:
+			clear = false
+			break
+		var peer := _mount_repair_peer(members[member], target, block, member)
+		if not peer:
+			clear = false
+			break
+		fresh.append(peer)
+		if not PropBreakage.repair_space_clear(peer, broken[member]):
+			clear = false
+			break
+	for placement in fresh:
+		if clear:
+			broken.erase(placement.name)
+			links.erase(placement.name)
+		else:
+			PropBreakage.restore(placement, broken)
+		if placement != item and placement.has_meta(&"facade_paint"):
+			Neighborhoods.apply_paint(placement)
+	if broken.is_empty():
+		block.remove_meta(&"broken_placements")
+	if links.is_empty() and block.has_meta(&"repair_links"):
+		block.remove_meta(&"repair_links")
+
+
+# Pull just the connected placement from its normal core job so both ends of
+# a cable can be checked and committed before rendering or physics resumes.
+func _mount_repair_peer(key: Rect2i, target: NodePath, block: Node, member: StringName) -> Node:
+	var region := regions[key]
+	if not active.has(key) and _play_seconds < region.repair_after:
+		return null
+	_activate(key)
+	if not region.repair_on_return or not region.core or region.core_ready:
+		return null
+	if not region.core_job:
+		region.core_job = _begin(region.core, region)
+	for group in region.core_job.cell.get_children():
+		if group.get_meta(&"target") == target:
+			var peer := group.get_node_or_null(NodePath(member))
+			if peer:
+				return _mount_item(region.core_job, block, peer)
+	return null
+
+
+func _insertion_index(block: Node, order: int) -> int:
+	var lo := 0
+	var hi := block.get_child_count()
+	while lo < hi:
+		var mid := (lo + hi) >> 1
+		if int(block.get_child(mid).get_meta(&"placement_order")) < order:
+			lo = mid + 1
+		else:
+			hi = mid
+	return lo
+
+
+func _unload(key: Rect2i, deadline: int) -> void:
+	var region := regions[key]
+	for job: Installation in [region.core_job, region.detail_job]:
+		if job:
+			job.cell.free()
+	region.core_job = null
+	region.detail_job = null
+	region.core_ready = false
+	region.detail_ready = false
+	region.retiring = true
+	region.repair_on_return = false
+	while not region.mounted.is_empty():
+		var item: Node = region.mounted.pop_back()
+		var block := item.get_parent()
+		if block.has_meta(&"repair_links"):
+			var links: Dictionary = block.get_meta(&"repair_links")
+			if links.has(item.name):
+				links[item.name][item.name] = key
+		item.free()
+		if Time.get_ticks_usec() >= deadline:
+			return
+	region.retiring = false
+	region.repair_after = _play_seconds + REPAIR_DELAY
 	active.erase(key)
 
 
 func _exit_tree() -> void:
-	if _installing:
-		_installing.cell.free()
-		_unload(_installing.region)
-		_installing = null
-	for key: Rect2i in requests:
-		ResourceLoader.load_threaded_get(paths[key])
+	for region in regions.values():
+		for job: Installation in [region.core_job, region.detail_job]:
+			if job:
+				job.cell.free()
+	for key in requests:
+		ResourceLoader.load_threaded_get(regions[key].detail_path)
 	requests.clear()

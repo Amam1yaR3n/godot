@@ -1,0 +1,46 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://buildings/palm_rx/beach_front.png" id="art"]
+
+[ext_resource type="PackedScene" path="res://buildings/palm_rx/entrance/BeachDoor.tscn" id="BeachEntrance"]
+
+[node name="BeachPalmRxFront" type="Node2D"]
+texture_filter = 1
+y_sort_enabled = true
+z_index = 2
+
+[node name="Pavement" type="Sprite2D" parent="."]
+position = Vector2(0,30)
+z_index = -2
+centered = false
+offset = Vector2(-72,-47)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0,0,145,48)
+
+[node name="Shade" type="Sprite2D" parent="."]
+position = Vector2(0,19)
+z_index = -1
+centered = false
+offset = Vector2(-65,-30)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0,50,141,35)
+
+[node name="Dispensary" type="Sprite2D" parent="."]
+position = Vector2(0,19)
+z_index = 0
+centered = false
+offset = Vector2(-71,-94)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0,87,143,96)
+
+[node name="BeachEntrance" parent="." instance=ExtResource("BeachEntrance")]
+position = Vector2(-54,21)
+z_index = 0
+
+[node name="Footprint" type="StaticBody2D" parent="."]
+
+[node name="Dispensary" type="CollisionPolygon2D" parent="Footprint"]
+polygon = PackedVector2Array(-70,-15,70,-15,70,19,-70,19)

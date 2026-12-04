@@ -9,10 +9,10 @@ from sport_motorcycle.draw import sportbike, GRIP as SPORT_GRIP
 from cruiser_motorcycle.draw import motorcycle, GRIP as MOTOR_GRIP
 
 
-def bake(directory, model, seat, grip, body_name):
+def bake(directory, model, seat, grip, body_name, rolling_path="rolling.png"):
     body = Image.open(directory / body_name).convert("RGBA")
     grips = Image.open(directory / "foreground.png").convert("RGBA")
-    rolling = Image.open(directory / "rolling.png").convert("RGBA")
+    rolling = Image.open(directory / rolling_path).convert("RGBA")
     columns = 12 if body_name == "pedaling.png" else 1
     w, h = body.width // columns, body.height // 8
     bw, bh = rolling.width // 12, rolling.height // 8

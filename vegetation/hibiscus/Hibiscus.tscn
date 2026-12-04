@@ -3,7 +3,15 @@
 [ext_resource type="Texture2D" path="res://vegetation/hibiscus/sprite.png" id="art"]
 [ext_resource type="Texture2D" path="res://vegetation/hibiscus/shadow.png" id="shadow"]
 
-[node name="Hibiscus" type="Node2D"]
+[ext_resource type="Script" path="res://vegetation/hibiscus/vehicle_contact.gd" id="contact"]
+
+[sub_resource type="CircleShape2D" id="stems"]
+radius = 8
+
+[node name="Hibiscus" type="Area2D"]
+script = ExtResource("contact")
+collision_layer = 0
+monitorable = false
 texture_filter = 1
 z_index = 2
 
@@ -17,3 +25,6 @@ texture = ExtResource("shadow")
 centered = false
 offset = Vector2(-16, -29)
 texture = ExtResource("art")
+
+[node name="Stems" type="CollisionShape2D" parent="."]
+shape = SubResource("stems")

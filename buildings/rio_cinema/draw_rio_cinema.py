@@ -7,6 +7,7 @@ from PIL import Image, ImageDraw
 OUT = Path(__file__).resolve().parent
 sys.path.insert(0, str(OUT.parents[1] / "art_tools"))
 from pixel_outline import ink_silhouette
+from mounted_sign import draw_mounted_sign
 
 SIZE = (354, 334)
 ORIGIN = (175, 229)
@@ -223,27 +224,24 @@ class RioCinema:
                         self.pen.point((left+n*4+col,top+row),fill=color)
 
     def sign(self):
+        draw_mounted_sign(self, "RioSign", (-55, 28, -34, 34), (-44, 31),
+                          RioCinema._paint_sign)
+
+    def _paint_sign(self):
         rect=(-55,28,-34,34)
-        self.layer("RioSign",rect)
         self.box(rect,72,140,"#dc9c83",CORAL)
-        if self.view!="Side":
-            y=34 if self.view=="Front" else 28
-            self.face([(-53,y,74),(-36,y,74),(-36,y,136),(-53,y,136)],TEAL,DARK)
-            if self.view=="Front":
-                sign_letters = [("1110","1001","1110","1010","1001","1001"),
-                                ("1111","0110","0110","0110","0110","1111"),
-                                ("0110","1001","1001","1001","1001","0110")]
-                for h,rows in zip((125,106,87),sign_letters):
-                    cx,cy=self.project(-44,y,h)
-                    for row,bits in enumerate(rows):
-                        for col,bit in enumerate(bits):
-                            if bit=="1":
-                                px,py=cx-4+col*2,cy-6+row*2
-                                self.pen.rectangle((px,py,px+1,py+1),fill=CREAM)
-            else:
-                for x in (-51,-38):
-                    for h in (77,132):
-                        self.pen.point(self.project(x,y,h),GOLD)
+        y=34
+        self.face([(-53,y,74),(-36,y,74),(-36,y,136),(-53,y,136)],TEAL,DARK)
+        sign_letters = [("1110","1001","1110","1010","1001","1001"),
+                        ("1111","0110","0110","0110","0110","1111"),
+                        ("0110","1001","1001","1001","1001","0110")]
+        for h,rows in zip((125,106,87),sign_letters):
+            cx,cy=self.project(-44,y,h)
+            for row,bits in enumerate(rows):
+                for col,bit in enumerate(bits):
+                    if bit=="1":
+                        px,py=cx-4+col*2,cy-6+row*2
+                        self.pen.rectangle((px,py,px+1,py+1),fill=CREAM)
 
     def save(self):
         view=self.view.lower()

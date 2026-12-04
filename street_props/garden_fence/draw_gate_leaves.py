@@ -58,6 +58,28 @@ def vehicle_gate():
     atlas.save(HERE / "vehicle_gate.png")
 
 
+def detached_parts():
+    from draw_fence import wood_post
+
+    atlas = Image.new("RGBA", (154, 126))
+    for pose in range(2):
+        for side, (hinge, direction) in enumerate(((6, 1), (70, -1))):
+            panel = Image.new("RGBA", (77, 42))
+            draw = ImageDraw.Draw(panel)
+            leaf(draw, hinge, 40, 32, direction, bool(pose))
+            if side == 0 and not pose:
+                draw.rectangle((35, 25, 41, 27), fill="#70634d")
+                draw.line((36, 26, 40, 26), fill="#c9ab79")
+                draw.line((39, 35, 39, 39), fill="#766b56")
+            atlas.paste(panel, (pose * 77, side * 42))
+        posts = Image.new("RGBA", (77, 42))
+        for x in (0, 70):
+            wood_post(ImageDraw.Draw(posts), x, 20)
+        atlas.paste(posts, (pose * 77, 84))
+    atlas.save(HERE / "vehicle_gate_parts.png")
+
+
 if __name__ == "__main__":
     wicket()
     vehicle_gate()
+    detached_parts()

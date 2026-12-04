@@ -3,6 +3,8 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "art_tools"))
 from commercial_pixel import Facade, draw_views, corners, INK, TRIM, GOLD, LIGHT, CREAM, SAND, FRAME
 
+from swing_door import swing_sheet
+
 HALL = (-100,-66,42,48)
 TOWER = (42,-66,75,48)
 STAIR = (75,-60,101,80)
@@ -32,12 +34,23 @@ def hall(b):
             for dx in (4,13,22):
                 f.rect(x+dx,12,x+dx+4,20,FRAME,INK)
             f.line(x+3,13,x+28,13,FRAME,2)
-        f.door(48,23,h=48)
-        f.door(71,22,h=48)
-        f.rect(42,50,99,62,MOSS,FRAME)
-        f.line(61,56,80,56,LIGHT,2)
-        for x in (60,64,77,81):
-            f.line(x,52,x,60,LIGHT,2)
+        f.rect(47,0,94,49,"#a69e84",FRAME)
+        f.rect(49,1,92,47,"#505d56","#495a51")
+        f.rect(54,14,85,21,"#95856d",FRAME)
+        f.line(48,1,93,1,LIGHT)
+        f.rect(27,51,112,67,"#52675d",FRAME)
+        f.line(29,65,110,65,"#a7b297")
+        for x in (32,35,47,50):
+            f.line(x,55,x,62,"#e5c88d",2)
+        f.line(36,59,47,59,"#e5c88d",2)
+        letters=((31,16,30,16,16),(14,17,17,17,14),(30,17,30,20,18),(15,16,23,17,15),(31,16,30,16,31))
+        for i,rows in enumerate(letters):
+            for j,row in enumerate(rows):
+                for k in range(5):
+                    if row & (16>>k):
+                        px,py=f.point(54+i*11+k*2,62)
+                        f.pen.rectangle((px,py+j*2,px+1,py+j*2+1),"#f6e7c1")
+        b.instance("ForgeEntrance","res://buildings/upstairs_gym/entrance/ForgeDoor.tscn",-30,50)
     else:
         for x in range(8,f.width-26,37):
             f.window(x,x+26,24,47,2)
@@ -100,4 +113,14 @@ def draw(b):
 
 
 if __name__=="__main__":
+    def leaf(s):
+        s.panel(0,0,20,36,"#728c78",FRAME)
+        s.panel(2,2,18,25,"#93a69a","#566e61")
+        s.line([(3,12),(10,4)],"#bfc4a8",2)
+        s.line([(2,19),(18,19)],"#e1c698",2)
+        s.panel(3,28,17,33,"#829282","#657b6c")
+        s.line([(16,17),(16,23)],LIGHT)
+    sheet=swing_sheet((50,50),(3,10),leaf)
+    sheet.alpha_composite(swing_sheet((50,50),(45,10),leaf,True))
+    sheet.save(Path(__file__).parent/"entrance/forge_leaf.png")
     draw_views(__file__,"UpstairsGym",draw)

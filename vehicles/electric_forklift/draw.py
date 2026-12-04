@@ -51,7 +51,7 @@ if __name__ == "__main__":
                (8,7.7),(7,9),(4,12.9),(-26,12.9),(-29,8.8)]
     bake(HERE,"ElectricForklift",m,size=(88,122),wheels=WHEELS,lamp=(9.5,6.3,11.4),
          footprint=footprint,door=(24,-10.5),density=2,inks=inks,driver_scene="ForkliftDriver.tscn",
-         handling=dict(drive_speed=106,acceleration=215,braking=390,turn_speed=210,
+         handling=dict(impact_mass=2.0,drive_speed=106,acceleration=215,braking=390,turn_speed=210,
                        combustion_engine="false",enclosed_doors="false"))
     hands=[wheel_holds(WHEEL,2.8,0,2.8,a) for a in (0,-32,32)]
     bake_rider(HERE,m,inks,seat=(0,-12.1,16.8),poses=[(-2,0)]*3,hand_poses=hands,

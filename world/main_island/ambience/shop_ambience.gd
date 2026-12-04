@@ -4,7 +4,7 @@ extends AudioStreamPlayer2D
 const FRONTAGES := {
 	"CornerMartFront": Vector2(0, 30), "CornerBooksFront": Vector2(12, 38),
 	"SportFlagshipFront": Vector2(60, 39), "FreshSupermarketFront": Vector2(28, 40),
-	"WalkupCoffeeFront": Vector2(-20, 26), "UpstairsGymFront": Vector2(87, 45),
+	"PalmPressFront": Vector2(-41, 25), "WalkupCoffeeFront": Vector2(-20, 26), "UpstairsGymFront": Vector2(87, 45),
 	"CitrusMarketFront": Vector2(0, 44), "PalmArcadeFront": Vector2(0, 44),
 	"ShellGalleryFront": Vector2(0, 33), "TideTerraceFront": Vector2(0, 37),
 	"TerraceMallFront": Vector2(0, 82), "CoastMotorsFront": Vector2(0, 44),

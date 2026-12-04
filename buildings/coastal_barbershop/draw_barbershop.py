@@ -7,6 +7,7 @@ from PIL import Image, ImageDraw
 OUT = Path(__file__).resolve().parent
 sys.path.insert(0, str(OUT.parents[1] / "art_tools"))
 from pixel_outline import ink_silhouette
+import port_cut
 
 SIZE = (225, 230)
 ORIGIN = (112, 161)
@@ -80,15 +81,15 @@ class CoastalBarbershop:
         self.trim((-51,9),(4,9),CREAM,2)
         self.panel(-50,43,3,55,CREAM,INK)
         cx,cy=self.project(*self.elevation(-23,48))
-        glyphs={"B":("110","101","110","101","110"),"A":("010","101","111","101","101"),
-                "R":("110","101","110","101","101"),"E":("111","100","110","100","111")}
-        for n,c in enumerate("BARBER"):
-            for j,row in enumerate(glyphs[c]):
-                for i,bit in enumerate(row):
-                    if bit=="1":
-                        self.pen.point((cx-11+n*4+i,cy-2+j),"#975f52")
-        for x in (-47,-9):
-            self.trim((x,48),(x+7,48),"#889b8b")
+        port_cut.enamel(self.pen,cx,cy)
+        # Mirror, pomade jar and shaving brush on the ledge behind the chair.
+        self.panel(-15,25,-5,39,BRASS,INK)
+        self.panel(-14,26,-6,38,"#8fa59a",DARK)
+        self.trim((-12,31),(-8,36),"#c2cbbb")
+        self.panel(-47,13,-37,16,"#b39c7d",INK)
+        self.panel(-46,16,-43,20,"#ba8e77",INK)
+        self.panel(-40,16,-38,20,BRASS)
+        self.trim((-40,21),(-38,21),CREAM,2)
         self.trim((-46,30),(-39,40),"#a0b2a3",2)
         # Chair in profile behind the glass, from footplate to padded headrest.
         def patch(points,color,edge=None):
@@ -103,10 +104,10 @@ class CoastalBarbershop:
         self.trim((-27,29),(-17,29),CREAM,2)
         self.trim((-18,26),(-18,29),CREAM)
         self.panel(17,1,43,51,CREAM,INK)
-        self.panel(20,2,40,48,"#82998b",DARK)
-        self.panel(22,14,38,45,GLASS,DARK)
-        self.trim((24,30),(32,40),"#a6b9a7",2)
-        self.trim((36,20),(36,27),BRASS,2)
+        self.panel(19,2,41,48,"#5c6658",DARK)
+        self.panel(20,4,40,46,"#515b51")
+        self.panel(21,9,39,12,"#9d876b")
+        self.trim((17,1),(43,1),CREAM)
 
     def service_wall(self):
         for x in (3,25):
@@ -205,6 +206,9 @@ class CoastalBarbershop:
         resources=[f'[ext_resource type="Texture2D" path="res://buildings/coastal_barbershop/{view}.png" id="art"]','']
         nodes=[f'[node name="CoastalBarbershop{self.view}" type="Node2D"]','texture_filter = 1',
                'y_sort_enabled = true','z_index = 2','']
+        if self.view == "Front":
+            resources.extend(['[ext_resource type="PackedScene" path="res://buildings/coastal_barbershop/entrance/PortCutDoor.tscn" id="entrance"]',''])
+            nodes.extend(['[node name="PortCutEntrance" parent="." instance=ExtResource("entrance")]','position = Vector2(30, 17)',''])
         rows=[]
         cursor=0
 
@@ -256,6 +260,7 @@ class CoastalBarbershop:
 
 
 if __name__ == "__main__":
+    port_cut.draw_leaf()
     for direction in ("Front","Back","Side"):
         shop=CoastalBarbershop(direction)
         shop.lot()

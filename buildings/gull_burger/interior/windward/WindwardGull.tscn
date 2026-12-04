@@ -1,0 +1,79 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://buildings/gull_burger/interior/GullBurgerInterior.tscn" id="parent"]
+[ext_resource type="Texture2D" path="res://buildings/gull_burger/interior/windward/ceiling_light.png" id="ceiling_light"]
+[ext_resource type="Texture2D" path="res://buildings/gull_burger/interior/windward/fitting_shadows.png" id="fitting_shadows"]
+[ext_resource type="Texture2D" path="res://buildings/gull_burger/interior/windward/board_rack.png" id="boards"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/counter/WaitingChair.tscn" id="WaitingChair"]
+
+[node name="WindwardGull" instance=ExtResource("parent")]
+register_area = Rect2(264,131,77,33)
+customer_spot = Vector2(300,150)
+ceiling_lamps = PackedVector2Array(87,100,166,115,282,110,112,175,263,185)
+greetings = PackedStringArray("板子可以放在门边。")
+
+[node name="CeilingLight" parent="."]
+texture = ExtResource("ceiling_light")
+
+[node name="FittingShadows" parent="Room"]
+texture = ExtResource("fitting_shadows")
+
+[node name="ServiceCounter" parent="Room"]
+position = Vector2(162, 130)
+
+[node name="Counter" parent="Room/Solids"]
+polygon = PackedVector2Array(163, 121, 190, 121, 195, 116, 374, 116, 374, 130, 163, 130)
+
+[node name="WindowBar" parent="Room"]
+position = Vector2(28, 107)
+
+[node name="WindowBar" parent="Room/Solids"]
+polygon = PackedVector2Array(29, 95, 183, 95, 183, 107, 29, 107)
+
+[node name="WestStool" parent="Room"]
+position = Vector2(50, 128)
+
+[node name="WestStool" parent="Room/Solids"]
+polygon = PackedVector2Array(43, 121, 57, 121, 57, 128, 43, 128)
+
+[node name="MiddleStool" parent="Room"]
+position = Vector2(98, 128)
+
+[node name="MiddleStool" parent="Room/Solids"]
+polygon = PackedVector2Array(91, 121, 105, 121, 105, 128, 91, 128)
+
+[node name="EastStool" parent="Room"]
+position = Vector2(146, 128)
+
+[node name="EastStool" parent="Room/Solids"]
+polygon = PackedVector2Array(139, 121, 153, 121, 153, 128, 139, 128)
+
+[node name="LeftSeat" parent="Room"]
+position = Vector2(64, 174)
+
+[node name="LeftTable" parent="Room"]
+position = Vector2(64, 201)
+
+[node name="RightSeat" parent="Room"]
+position = Vector2(128, 174)
+
+[node name="RightTable" parent="Room"]
+position = Vector2(128, 201)
+
+[node name="Return" parent="Room"]
+position = Vector2(346, 198)
+
+[node name="Clerk" parent="Room"]
+position = Vector2(309, 96)
+
+[node name="SurfboardRack" parent="Room" type="Sprite2D"]
+position = Vector2(216, 207)
+texture = ExtResource("boards")
+centered = false
+offset = Vector2(-23, -58)
+
+[node name="BoardStand" parent="Room/Solids" type="CollisionPolygon2D"]
+polygon = PackedVector2Array(196, 198, 236, 198, 236, 208, 196, 208)
+
+[node name="WaitingChair" parent="Room" instance=ExtResource("WaitingChair")]
+position = Vector2(309, 190)

@@ -1,0 +1,53 @@
+[gd_scene format=4]
+
+[ext_resource type="PackedScene" path="res://vegetation/blue_fescue/BlueFescue.tscn" id="StreetScenery_BlueFescue"]
+
+[ext_resource type="PackedScene" path="res://vegetation/agapanthus/DoubleAgapanthus.tscn" id="StreetScenery_DoubleAgapanthus"]
+
+[ext_resource type="Texture2D" path="res://ground/surface_joins/concrete_concrete/edge.png" id="SurfaceJoins_concrete_concrete"]
+
+[ext_resource type="Shader" path="res://world/main_island/join_tint.gdshader" id="SurfaceJoins_tint"]
+
+[sub_resource type="ShaderMaterial" id="SurfaceJoins_mat_brick_stone"]
+shader = ExtResource("SurfaceJoins_tint")
+shader_parameter/first_shift = Vector3(-0.04706, -0.14118, -0.10196)
+shader_parameter/second_shift = Vector3(0.02353, 0.01569, -0.00784)
+
+[node name="Cell" type="Node"]
+
+[node name="Batch0" type="Node" parent="."]
+metadata/target = NodePath("Objects/StreetScenery/GroveLane")
+
+[node name="DoubleAgapanthus116" parent="Batch0" instance=ExtResource("StreetScenery_DoubleAgapanthus")]
+position = Vector2(3384, -354)
+metadata/placement_order = 70
+
+[node name="DoubleAgapanthus117" parent="Batch0" instance=ExtResource("StreetScenery_DoubleAgapanthus")]
+position = Vector2(3384, -313)
+metadata/placement_order = 71
+
+[node name="BlueFescue117" parent="Batch0" instance=ExtResource("StreetScenery_BlueFescue")]
+position = Vector2(3384, -272)
+metadata/placement_order = 72
+
+[node name="DoubleAgapanthus118" parent="Batch0" instance=ExtResource("StreetScenery_DoubleAgapanthus")]
+position = Vector2(3384, -108)
+metadata/placement_order = 73
+
+[node name="Batch1" type="Node" parent="."]
+metadata/target = NodePath("Objects/StreetScenery/CollegeCommonCourt3")
+
+[node name="DoubleAgapanthus651" parent="Batch1" instance=ExtResource("StreetScenery_DoubleAgapanthus")]
+position = Vector2(3791, -8)
+metadata/placement_order = 1
+
+[node name="Batch2" type="Node" parent="."]
+metadata/target = NodePath("City/StreetSurfaces/SurfaceJoins")
+
+[node name="brick_stone_1_-1" type="Polygon2D" parent="Batch2"]
+texture = ExtResource("SurfaceJoins_concrete_concrete")
+material = SubResource("SurfaceJoins_mat_brick_stone")
+polygon = PackedVector2Array(3770, -25, 3770, -41, 3740, -25, 3740, -41)
+uv = PackedVector2Array(0, 0, 0, 16, 30, 0, 30, 16)
+polygons = [PackedInt32Array(0, 2, 3), PackedInt32Array(0, 3, 1)]
+metadata/placement_order = 8

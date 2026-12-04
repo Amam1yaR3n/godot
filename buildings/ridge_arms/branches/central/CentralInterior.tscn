@@ -1,0 +1,226 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/weapon_case/WeaponCase.tscn" id="weapon_case"]
+
+[ext_resource type="Script" path="res://buildings/ridge_arms/workbench/shop_dialogue.gd" id="dialogue"]
+[ext_resource type="Script" path="res://buildings/ridge_arms/workbench/catalogue.gd" id="catalogue"]
+[ext_resource type="Script" path="res://buildings/ridge_arms/workbench/counter.gd" id="interior"]
+[ext_resource type="Texture2D" path="res://buildings/ridge_arms/branches/central/room.png" id="room"]
+[ext_resource type="Texture2D" path="res://buildings/ridge_arms/interior/stock.png" id="stock"]
+[ext_resource type="PackedScene" path="res://characters/CharacterRig.tscn" id="rig"]
+[ext_resource type="PackedScene" path="res://characters/polo_man/PoloMan.tscn" id="player"]
+[ext_resource type="PackedScene" path="res://characters/OcclusionReveal.tscn" id="reveal"]
+[ext_resource type="Texture2D" path="res://characters/bookshop_owner/front.png" id="front"]
+[ext_resource type="Texture2D" path="res://characters/bookshop_owner/side.png" id="side"]
+[ext_resource type="Texture2D" path="res://characters/bookshop_owner/back.png" id="back"]
+[ext_resource type="Texture2D" path="res://characters/bookshop_owner/walk.png" id="walk"]
+[ext_resource type="Texture2D" path="res://characters/bookshop_owner/hand.png" id="hand"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/furniture/WallShelfSingle.tscn" id="WallShelfSingle"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/furniture/GlassCase.tscn" id="GlassCase"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/furniture/BaseCabinet.tscn" id="BaseCabinet"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/counter/CashRegister.tscn" id="CashRegister"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/counter/CardReader.tscn" id="CardReader"]
+
+[ext_resource type="Texture2D" path="res://buildings/ridge_arms/interior/fixtures.png" id="fixtures"]
+
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/walls/WallLamp.tscn" id="WallLamp"]
+
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/walls/FloorPlant.tscn" id="FloorPlant"]
+
+[sub_resource type="RectangleShape2D" id="vest_feet"]
+size = Vector2(45, 9)
+
+[node name="CentralInterior" type="CanvasLayer"]
+layer = 1
+process_mode = 1
+script = ExtResource("interior")
+ceiling_lamps = PackedVector2Array(205,79,252,152,198,205)
+customer_spot = Vector2(217,131)
+exit_point = Vector2(198,241)
+counter_area = Rect2(182,111,47,28)
+shelf_area = Rect2(226,152,52,29)
+
+[node name="Backdrop" type="Polygon2D" parent="."]
+z_index = -3
+color = Color(0.16, 0.17, 0.15, 1)
+polygon = PackedVector2Array(-16384,-16384,16384,-16384,16384,16384,-16384,16384)
+
+[node name="Room" type="Node2D" parent="."]
+texture_filter = 1
+y_sort_enabled = true
+
+[node name="Shell" type="Sprite2D" parent="Room"]
+z_index = -2
+centered = false
+texture = ExtResource("room")
+
+[node name="RidgeLandscape" type="Sprite2D" parent="Room"]
+position = Vector2(142, 59)
+centered = false
+offset = Vector2(-23, -29)
+texture = ExtResource("fixtures")
+region_enabled = true
+region_rect = Rect2(50, 50, 46, 29)
+
+[node name="ArmorStand" type="Sprite2D" parent="Room"]
+position = Vector2(145, 169)
+centered = false
+offset = Vector2(-24, -49)
+texture = ExtResource("fixtures")
+region_enabled = true
+region_rect = Rect2(50, 0, 49, 49)
+
+[node name="Footprint" type="StaticBody2D" parent="Room/ArmorStand"]
+collision_layer = 268435456
+collision_mask = 0
+
+[node name="Feet" type="CollisionShape2D" parent="Room/ArmorStand/Footprint"]
+position = Vector2(0, -4.5)
+shape = SubResource("vest_feet")
+
+[node name="FloorShadow" type="Polygon2D" parent="Room/ArmorStand"]
+z_index = -1
+color = Color(0.29, 0.25, 0.20, 0.17)
+polygon = PackedVector2Array(-22,-6, 22,-6, 26,0, 23,3, -20,3)
+
+[node name="SideShelf" parent="Room" instance=ExtResource("WallShelfSingle")]
+position = Vector2(252, 152)
+
+[node name="FloorShadow" type="Polygon2D" parent="Room/SideShelf"]
+z_index = -1
+color = Color(0.29, 0.25, 0.20, 0.17)
+polygon = PackedVector2Array(-27,-7, 29,-7, 34,0, 30,3, -25,3)
+
+[node name="WeaponCase" parent="Room/SideShelf/Upper1" instance=ExtResource("weapon_case")]
+frame = 1
+
+[node name="BoxedStock" type="Sprite2D" parent="Room/SideShelf/Middle1"]
+position = Vector2(-23, -15)
+centered = false
+texture = ExtResource("stock")
+region_enabled = true
+region_rect = Rect2(48, 51, 47, 16)
+
+[node name="BoxedStock" type="Sprite2D" parent="Room/SideShelf/Lower1"]
+position = Vector2(-23, -15)
+centered = false
+texture = ExtResource("stock")
+region_enabled = true
+region_rect = Rect2(0, 51, 47, 16)
+
+[node name="HandgunCase" parent="Room" instance=ExtResource("GlassCase")]
+position = Vector2(153, 111)
+
+[node name="FloorShadow" type="Polygon2D" parent="Room/HandgunCase"]
+z_index = -1
+color = Color(0.29, 0.25, 0.20, 0.17)
+polygon = PackedVector2Array(-26,-6, 27,-6, 31,0, 28,3, -23,3)
+
+[node name="Pistol" type="Sprite2D" parent="Room/HandgunCase/TrayLeft"]
+position = Vector2(-8, -9)
+centered = false
+texture = ExtResource("stock")
+region_enabled = true
+region_rect = Rect2(0, 17, 19, 11)
+
+[node name="Revolver" type="Sprite2D" parent="Room/HandgunCase/TrayRight"]
+position = Vector2(-10, -9)
+centered = false
+texture = ExtResource("stock")
+region_enabled = true
+region_rect = Rect2(20, 17, 19, 11)
+
+[node name="Checkout" parent="Room" instance=ExtResource("BaseCabinet")]
+position = Vector2(205, 111)
+
+[node name="FloorShadow" type="Polygon2D" parent="Room/Checkout"]
+z_index = -1
+color = Color(0.29, 0.25, 0.20, 0.17)
+polygon = PackedVector2Array(-23,-6, 22,-6, 27,0, 24,3, -21,3)
+
+[node name="Register" parent="Room/Checkout/Top" instance=ExtResource("CashRegister")]
+position = Vector2(-7, 0)
+
+[node name="Reader" parent="Room/Checkout/Top" instance=ExtResource("CardReader")]
+position = Vector2(16, 1)
+
+[node name="Clerk" parent="Room" instance=ExtResource("rig")]
+position = Vector2(218, 91)
+z_index = 0
+scale = Vector2(0.5, 0.5)
+collision_layer = 268435456
+collision_mask = 0
+front_texture = ExtResource("front")
+back_texture = ExtResource("back")
+side_texture = ExtResource("side")
+hand_texture = ExtResource("hand")
+walk_texture = ExtResource("walk")
+body_offset = Vector2(-48, -88)
+front_hand_offset = Vector2(31, -18)
+side_hand_offset = Vector2(0, -18)
+
+[node name="Player" parent="Room" instance=ExtResource("player")]
+position = Vector2(198, 215)
+z_index = 0
+collision_layer = 0
+collision_mask = 268435456
+facing = 1
+
+[node name="OcclusionReveal" parent="Room/Player" instance=ExtResource("reveal")]
+
+[node name="Walls" type="StaticBody2D" parent="Room"]
+collision_layer = 268435456
+collision_mask = 0
+
+[node name="CounterHUD" type="CanvasLayer" parent="."]
+layer = 4
+
+[node name="Shade" type="ColorRect" parent="CounterHUD"]
+visible = false
+anchor_right = 1
+anchor_bottom = 1
+color = Color(0.065,0.082,0.074,0.91)
+mouse_filter = 0
+
+[node name="Hint" type="Label" parent="CounterHUD"]
+visible = false
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 12
+offset_top = -30
+offset_bottom = -8
+mouse_filter = 2
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 13
+
+[node name="Catalogue" type="PanelContainer" parent="CounterHUD"]
+visible = false
+script = ExtResource("catalogue")
+
+[node name="Dialogue" type="PanelContainer" parent="CounterHUD"]
+visible = false
+script = ExtResource("dialogue")
+
+[node name="WallLamp0" parent="Room" instance=ExtResource("WallLamp")]
+position = Vector2(145,88)
+
+[node name="FloorPlant1" parent="Room" instance=ExtResource("FloorPlant")]
+position = Vector2(139,218)
+
+[node name="Wall1" type="CollisionPolygon2D" parent="Room/Walls"]
+polygon = PackedVector2Array(115, 10, 285, 10, 285, 69, 115, 69)
+
+[node name="Wall2" type="CollisionPolygon2D" parent="Room/Walls"]
+polygon = PackedVector2Array(283, 69, 287, 69, 287, 240, 283, 240)
+
+[node name="Wall3" type="CollisionPolygon2D" parent="Room/Walls"]
+polygon = PackedVector2Array(176, 252, 220, 252, 220, 258, 176, 258)
+
+[node name="Wall4" type="CollisionPolygon2D" parent="Room/Walls"]
+polygon = PackedVector2Array(115, 231, 177, 231, 177, 242, 115, 242)
+
+[node name="Wall5" type="CollisionPolygon2D" parent="Room/Walls"]
+polygon = PackedVector2Array(219, 231, 285, 231, 285, 242, 219, 242)
+
+[node name="Wall6" type="CollisionPolygon2D" parent="Room/Walls"]
+polygon = PackedVector2Array(113, 69, 117, 69, 117, 240, 113, 240)

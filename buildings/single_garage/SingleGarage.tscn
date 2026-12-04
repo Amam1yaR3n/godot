@@ -1,0 +1,167 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://street_props/yard_life/RepairWorkbench.tscn" id="RepairWorkbench"]
+
+[ext_resource type="Texture2D" path="res://buildings/single_garage/garage.png" id="atlas"]
+
+[ext_resource type="Texture2D" path="res://buildings/single_garage/shutter.png" id="slats"]
+
+[ext_resource type="Script" path="res://buildings/single_garage/garage_door.gd" id="door"]
+
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/weapon_case/WeaponCase.tscn" id="weapon_case"]
+
+[sub_resource type="CanvasItemMaterial" id="lamp"]
+light_mode = 1
+
+[sub_resource type="RectangleShape2D" id="West"]
+size = Vector2(4, 106)
+
+[sub_resource type="RectangleShape2D" id="East"]
+size = Vector2(4, 106)
+
+[sub_resource type="RectangleShape2D" id="North"]
+size = Vector2(120, 4)
+
+[sub_resource type="RectangleShape2D" id="WestPier"]
+size = Vector2(19, 5)
+
+[sub_resource type="RectangleShape2D" id="EastPier"]
+size = Vector2(19, 5)
+
+[sub_resource type="RectangleShape2D" id="CaseFoot"]
+size = Vector2(34, 9)
+
+[sub_resource type="RectangleShape2D" id="WestGuide"]
+size = Vector2(26, 50)
+
+[sub_resource type="RectangleShape2D" id="EastGuide"]
+size = Vector2(26, 50)
+
+[sub_resource type="RectangleShape2D" id="Barrier"]
+size = Vector2(82, 4)
+
+[sub_resource type="RectangleShape2D" id="Threshold"]
+size = Vector2(83, 12)
+
+[node name="SingleGarage" type="Node2D"]
+texture_filter = 1
+y_sort_enabled = true
+z_index = 2
+
+[node name="Slab" type="Sprite2D" parent="."]
+position = Vector2(0, 0)
+z_index = -1
+centered = false
+offset = Vector2(-60, -106)
+texture = ExtResource("atlas")
+region_enabled = true
+region_rect = Rect2(0, 0, 121, 136)
+
+[node name="Interior" type="Sprite2D" parent="."]
+position = Vector2(0, -106)
+z_index = 0
+centered = false
+offset = Vector2(-60, -48)
+texture = ExtResource("atlas")
+region_enabled = true
+region_rect = Rect2(0, 138, 121, 153)
+
+[node name="Piers" type="Sprite2D" parent="."]
+position = Vector2(0, 1)
+z_index = 0
+centered = false
+offset = Vector2(-60, -52)
+texture = ExtResource("atlas")
+region_enabled = true
+region_rect = Rect2(0, 293, 121, 52)
+
+[node name="Roof" type="Sprite2D" parent="."]
+position = Vector2(0, 2)
+z_index = 0
+centered = false
+offset = Vector2(-63, -188)
+texture = ExtResource("atlas")
+region_enabled = true
+region_rect = Rect2(0, 347, 127, 140)
+
+[node name="LampGlass" type="Sprite2D" parent="."]
+position = Vector2(0, 1)
+z_index = 0
+centered = false
+offset = Vector2(-52, -37)
+texture = ExtResource("atlas")
+region_enabled = true
+region_rect = Rect2(0, 489, 104, 6)
+material = SubResource("lamp")
+
+[node name="Walls" type="StaticBody2D" parent="."]
+
+[node name="West" type="CollisionShape2D" parent="Walls"]
+position = Vector2(-58, -53)
+shape = SubResource("West")
+
+[node name="East" type="CollisionShape2D" parent="Walls"]
+position = Vector2(58, -53)
+shape = SubResource("East")
+
+[node name="North" type="CollisionShape2D" parent="Walls"]
+position = Vector2(0, -104)
+shape = SubResource("North")
+
+[node name="WestPier" type="CollisionShape2D" parent="Walls"]
+position = Vector2(-50.5, -1.5)
+shape = SubResource("WestPier")
+
+[node name="EastPier" type="CollisionShape2D" parent="Walls"]
+position = Vector2(50.5, -1.5)
+shape = SubResource("EastPier")
+
+[node name="CaseFoot" type="CollisionShape2D" parent="Walls"]
+position = Vector2(-30, -94.5)
+shape = SubResource("CaseFoot")
+
+[node name="WheelGuides" type="StaticBody2D" parent="."]
+collision_layer = 2
+collision_mask = 0
+
+[node name="WestGuide" type="CollisionShape2D" parent="WheelGuides"]
+position = Vector2(-44, -61)
+shape = SubResource("WestGuide")
+visible = false
+
+[node name="EastGuide" type="CollisionShape2D" parent="WheelGuides"]
+position = Vector2(44, -61)
+shape = SubResource("EastGuide")
+visible = false
+
+[node name="RepairWorkbench" parent="." instance=ExtResource("RepairWorkbench")]
+position = Vector2(27, -92)
+z_index = 0
+
+[node name="RollerDoor" type="StaticBody2D" parent="."]
+script = ExtResource("door")
+travel_seconds = 0.65
+approach = Rect2(-45, -106, 90, 163)
+interior = Rect2(-58, -106, 116, 105)
+
+[node name="Barrier" type="CollisionShape2D" parent="RollerDoor"]
+shape = SubResource("Barrier")
+
+[node name="Slats" type="Sprite2D" parent="RollerDoor"]
+centered = false
+offset = Vector2(-41, -48)
+texture = ExtResource("slats")
+region_enabled = true
+region_rect = Rect2(0, 0, 82, 48)
+
+[node name="Threshold" type="Area2D" parent="RollerDoor"]
+collision_layer = 0
+collision_mask = 3
+monitorable = false
+
+[node name="Clearance" type="CollisionShape2D" parent="RollerDoor/Threshold"]
+shape = SubResource("Threshold")
+
+[node name="WeaponCase" parent="." instance=ExtResource("weapon_case")]
+position = Vector2(-30, -90)
+frame = 1

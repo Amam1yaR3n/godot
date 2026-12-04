@@ -53,7 +53,7 @@ def add_driver_view():
 
 if __name__ == "__main__":
     road_vehicle(HERE,"SheriffCruiser",patrol(),WHEELS,half_width=16,rear=-37,front=39,
-                 lamp=(12,35.5,12.7),door_y=4,speed=290,acceleration=408,brake=665,turn=146,
+                 lamp=(12,35.5,12.7),door_y=4,speed=224,acceleration=315,brake=665,turn=146,
                  height=36,density=2,inks={"#191b20":BLACK,"#777972":WHITE})
     add_beacons(HERE,"SheriffCruiser",BAR,siren="siren.ogg")
     add_driver_view()

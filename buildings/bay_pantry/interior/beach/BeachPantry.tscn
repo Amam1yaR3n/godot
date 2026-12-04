@@ -1,0 +1,83 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://buildings/bay_pantry/interior/BayPantryInterior.tscn" id="parent"]
+[ext_resource type="Texture2D" path="res://buildings/bay_pantry/interior/beach/ceiling_light.png" id="ceiling_light"]
+[ext_resource type="Texture2D" path="res://buildings/bay_pantry/interior/beach/fitting_shadows.png" id="fitting_shadows"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/goods/TextilesFull.tscn" id="TextilesFull"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/furniture/PostcardRack.tscn" id="PostcardRack"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/walls/PrintWave.tscn" id="PrintWave"]
+[ext_resource type="Texture2D" path="res://street_props/beach/lifebuoy.png" id="ring"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/goods/GiftBag.tscn" id="GiftBag"]
+
+[node name="BeachPantry" instance=ExtResource("parent")]
+register_area = Rect2(57,163,99,30)
+cash_tier = 1
+customer_spot = Vector2(119,181)
+greetings = PackedStringArray("海边的明信片在窗边。")
+ceiling_lamps = PackedVector2Array(101,104,168,102,285,105,99,176,256,180)
+
+[node name="CeilingLight" parent="."]
+texture = ExtResource("ceiling_light")
+
+[node name="FittingShadows" parent="Room"]
+texture = ExtResource("fitting_shadows")
+
+[node name="Till" parent="Room"]
+position = Vector2(84, 162)
+
+[node name="PackCounter" parent="Room"]
+position = Vector2(132, 162)
+
+[node name="Clerk" parent="Room"]
+position = Vector2(101, 134)
+
+[node name="StockDoor" parent="Room"]
+position = Vector2(79, 76)
+
+[node name="WallClock" parent="Room"]
+position = Vector2(111, 49)
+
+[node name="ShopBoard" parent="Room"]
+position = Vector2(330, 57)
+
+[node name="PantryShelf" parent="Room"]
+position = Vector2(263, 108)
+
+[node name="BreadShelf" parent="Room"]
+position = Vector2(158, 106)
+
+[node name="SoapTable" parent="Room"]
+position = Vector2(296, 167)
+
+[node name="LinenTable" parent="Room"]
+position = Vector2(222, 167)
+
+[node name="StreetWindow" parent="Room"]
+position = Vector2(66, 223)
+
+[node name="Baskets" parent="Room"]
+position = Vector2(331, 214)
+
+[node name="SunHatsAndTowels" parent="Room/LinenTable/Lower" instance=ExtResource("TextilesFull")]
+position = Vector2(-3, 0)
+
+[node name="Packets" parent="Room/LinenTable/Lower"]
+visible = false
+
+[node name="LocalPostcards" parent="Room" instance=ExtResource("PostcardRack")]
+position = Vector2(211, 217)
+
+[node name="SurfPrint" parent="Room" instance=ExtResource("PrintWave")]
+position = Vector2(134, 65)
+
+[node name="LifeRing" parent="Room" type="Sprite2D"]
+position = Vector2(338, 110)
+texture = ExtResource("ring")
+centered = false
+offset = Vector2(-13, -32)
+
+[node name="RingStand" parent="Room/Solids" type="CollisionPolygon2D"]
+polygon = PackedVector2Array(333, 106, 343, 106, 343, 111, 333, 111)
+
+[node name="BeachBag" parent="Room/SoapTable/Lower" instance=ExtResource("GiftBag")]
+position = Vector2(11, 0)

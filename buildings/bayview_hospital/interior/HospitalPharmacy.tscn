@@ -1,0 +1,49 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://buildings/palm_rx/interior/MedicalCounter.tscn" id="base"]
+[ext_resource type="Texture2D" path="res://buildings/bayview_hospital/interior/counter.png" id="counter"]
+[ext_resource type="Texture2D" path="res://buildings/bayview_hospital/interior/room.png" id="room"]
+[ext_resource type="Texture2D" path="res://buildings/bayview_hospital/interior/ceiling_light.png" id="ceiling_light"]
+[ext_resource type="Texture2D" path="res://buildings/bayview_hospital/interior/fitting_shadows.png" id="fitting_shadows"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/counter/WaitingBench.tscn" id="seat"]
+
+[node name="HospitalPharmacy" instance=ExtResource("base")]
+register_area = Rect2(180, 133, 124, 31)
+customer_spot = Vector2(195, 150)
+exit_point = Vector2(201, 234)
+ceiling_lamps = PackedVector2Array(242, 101, 90, 160, 305, 173, 201, 207)
+
+[node name="Shell" parent="Room"]
+texture = ExtResource("room")
+
+[node name="CeilingLight" parent="."]
+texture = ExtResource("ceiling_light")
+
+[node name="FittingShadows" parent="Room"]
+texture = ExtResource("fitting_shadows")
+
+[node name="DispensingCounter" parent="Room"]
+position = Vector2(242, 133)
+texture = ExtResource("counter")
+
+[node name="Clerk" parent="Room"]
+position = Vector2(245, 95)
+
+[node name="Player" parent="Room"]
+position = Vector2(201, 199)
+
+[node name="Bench" parent="Room"]
+position = Vector2(85, 145)
+
+[node name="Palm" parent="Room"]
+position = Vector2(339, 167)
+
+[node name="WaitingRow" parent="Room" instance=ExtResource("seat")]
+position = Vector2(91, 186)
+
+[node name="Perimeter" type="CollisionPolygon2D" parent="Room/Solids"]
+build_mode = 1
+polygon = PackedVector2Array(39, 80, 359, 80, 389, 108, 389, 186, 347, 231, 222, 231, 222, 249, 180, 249, 180, 231, 50, 231, 11, 188, 11, 109)
+
+[node name="SecurityCamera" parent="Room"]
+position = Vector2(339, 49)

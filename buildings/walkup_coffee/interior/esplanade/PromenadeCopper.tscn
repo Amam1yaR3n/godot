@@ -1,0 +1,57 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://buildings/walkup_coffee/interior/CopperCupInterior.tscn" id="parent"]
+[ext_resource type="Texture2D" path="res://buildings/walkup_coffee/interior/esplanade/ceiling_light.png" id="ceiling_light"]
+[ext_resource type="Texture2D" path="res://buildings/walkup_coffee/interior/esplanade/fitting_shadows.png" id="fitting_shadows"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/furniture/MagazineRack.tscn" id="MagazineRack"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/counter/WaitingChair.tscn" id="WaitingChair"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/walls/PrintWave.tscn" id="PrintWave"]
+
+[node name="PromenadeCopper" instance=ExtResource("parent")]
+register_area = Rect2(215,164,81,29)
+cash_tier = 1
+customer_spot = Vector2(251,178)
+ceiling_lamps = PackedVector2Array(89,128,154,121,251,120,303,133,229,173)
+greetings = PackedStringArray("窗边还有座位。")
+
+[node name="CeilingLight" parent="."]
+texture = ExtResource("ceiling_light")
+
+[node name="FittingShadows" parent="Room"]
+texture = ExtResource("fitting_shadows")
+
+[node name="BrewEnd" parent="Room"]
+position = Vector2(320, 125)
+
+[node name="PressBar" parent="Room"]
+position = Vector2(273, 125)
+
+[node name="GrindBar" parent="Room"]
+position = Vector2(226, 125)
+
+[node name="CoffeeSamples" parent="Room"]
+position = Vector2(205, 163)
+
+[node name="Till" parent="Room"]
+position = Vector2(252, 163)
+
+[node name="Pickup" parent="Room"]
+position = Vector2(85, 125)
+
+[node name="Clerk" parent="Room"]
+position = Vector2(265, 134)
+
+[node name="StandPlant" parent="Room"]
+position = Vector2(334, 175)
+
+[node name="Newspapers" parent="Room" instance=ExtResource("MagazineRack")]
+position = Vector2(146, 128)
+
+[node name="CafeChair" parent="Room" instance=ExtResource("WaitingChair")]
+position = Vector2(60, 155)
+
+[node name="WatchingChair" parent="Room" instance=ExtResource("WaitingChair")]
+position = Vector2(112, 155)
+
+[node name="WavePrint" parent="Room" instance=ExtResource("PrintWave")]
+position = Vector2(118, 83)

@@ -14,8 +14,21 @@ func _ready() -> void:
     for cell in get_used_cells():
         emission.set_cell(cell, get_cell_source_id(cell),
             get_cell_atlas_coords(cell) + GLOW_OFFSET, get_cell_alternative_tile(cell))
-    add_child(emission)
+    var canvas := get_canvas_layer_node()
+    if canvas and canvas.has_meta(&"emission_layer"):
+        var overlay: Node2D = canvas.get_meta(&"emission_layer")
+        overlay.add_child(emission)
+        emission.global_transform = global_transform
+        emission.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+    else:
+        add_child(emission)
     set_strength(0.0)
+
+func _exit_tree() -> void:
+    if emission:
+        emission.queue_free()
+        emission = null
+    request_ready()
 
 func set_strength(strength: float) -> void:
     emission.visible = strength > 0.001

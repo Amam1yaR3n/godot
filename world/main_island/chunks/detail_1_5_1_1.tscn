@@ -1,0 +1,42 @@
+[gd_scene format=4]
+
+[ext_resource type="PackedScene" path="res://vegetation/blue_fescue/BlueFescue.tscn" id="StreetScenery_BlueFescue"]
+
+[ext_resource type="PackedScene" path="res://vegetation/agapanthus/DoubleAgapanthus.tscn" id="StreetScenery_DoubleAgapanthus"]
+
+[ext_resource type="Texture2D" path="res://ground/surface_joins/grass_grass/edge.png" id="SurfaceJoins_grass_grass"]
+
+[ext_resource type="Shader" path="res://world/main_island/join_tint.gdshader" id="SurfaceJoins_tint"]
+
+[sub_resource type="ShaderMaterial" id="SurfaceJoins_mat_grass_lawn"]
+shader = ExtResource("SurfaceJoins_tint")
+shader_parameter/first_shift = Vector3(0.00000, 0.00000, 0.00000)
+shader_parameter/second_shift = Vector3(-0.00392, -0.00784, -0.00392)
+
+[node name="Cell" type="Node"]
+
+[node name="Batch0" type="Node" parent="."]
+metadata/target = NodePath("Objects/StreetScenery/CivicMews")
+
+[node name="DoubleAgapanthus87" parent="Batch0" instance=ExtResource("StreetScenery_DoubleAgapanthus")]
+position = Vector2(1374, 5546)
+metadata/placement_order = 46
+
+[node name="BlueFescue85" parent="Batch0" instance=ExtResource("StreetScenery_BlueFescue")]
+position = Vector2(1374, 5587)
+metadata/placement_order = 47
+
+[node name="BlueFescue86" parent="Batch0" instance=ExtResource("StreetScenery_BlueFescue")]
+position = Vector2(1374, 5628)
+metadata/placement_order = 48
+
+[node name="Batch1" type="Node" parent="."]
+metadata/target = NodePath("City/StreetSurfaces/SurfaceJoins")
+
+[node name="grass_lawn_0_2" type="Polygon2D" parent="Batch1"]
+texture = ExtResource("SurfaceJoins_grass_grass")
+material = SubResource("SurfaceJoins_mat_grass_lawn")
+polygon = PackedVector2Array(1074.858925, 6005.311223, 1074.859107, 6005.311305, 1075.000056, 6004.999843, 1074.999944, 6005.000157, 1072.600097, 6014.200025, 1072.599903, 6014.199975)
+uv = PackedVector2Array(0, 7.9999, 0, 8.0001, 0.341704, 7.9999, 0.341704, 8.0001, 9.849596, 7.9999, 9.849596, 8.0001)
+polygons = [PackedInt32Array(0, 2, 3), PackedInt32Array(0, 3, 1), PackedInt32Array(2, 4, 5), PackedInt32Array(2, 5, 3)]
+metadata/placement_order = 470

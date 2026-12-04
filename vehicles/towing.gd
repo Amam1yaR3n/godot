@@ -45,28 +45,30 @@ func park() -> void:
 	_signed_speed = 0
 	_skid = Vector2.ZERO
 
+func _receive_push(kick: Vector2, bounds: Rect2) -> void:
+	super(kick, bounds)
+	_skid += kick
+
 func drive(movement: Vector2, bounds: Rect2, delta: float, full_speed := false) -> void:
-	if delta <= 0.0:
+	if condition.wrecked or delta <= 0.0:
 		return
 	_begin_contact_step(delta)
-	var forward := Vector2.from_angle(_travel_angle) * DEPTH
-	var before_input := forward * _signed_speed + _skid
-	_skid = _skid.move_toward(Vector2.ZERO, acceleration * delta)
+	var grip := _traction()
+	var drag := deceleration * (grip if _skidding else 1.0)
+	_skid = _skid.move_toward(Vector2.ZERO, drag * delta)
 	var reverse := not movement.is_zero_approx() and absf(angle_difference(_travel_angle, movement.angle())) > PI * 0.60
 	var target := drive_speed if full_speed else drive_speed * cruise_speed_ratio
 	if reverse:
-		target = -reverse_speed
+		target = -reverse_speed * power
 	target *= movement.length()
-	var rate := acceleration
+	var rate := acceleration * power * grip
 	if movement.is_zero_approx():
-		rate = deceleration
+		rate = drag
 	elif _signed_speed * target < 0:
-		rate = braking
+		rate = braking * grip
 	_signed_speed = move_toward(_signed_speed, target, rate * delta)
-	var correction := _rebound_correction(forward * _signed_speed + _skid - before_input, movement)
-	var along := correction.dot(forward) / forward.length_squared()
-	_signed_speed += along
-	_skid += correction - forward * along
+	var forward := Vector2.from_angle(_travel_angle) * DEPTH
+	_advance_zoom_speed((forward * _signed_speed + _skid).length(), absf(target) * forward.length(), rate * delta)
 	if is_zero_approx(_signed_speed) and _skid.is_zero_approx():
 		velocity = Vector2.ZERO
 		return
@@ -78,11 +80,11 @@ func drive(movement: Vector2, bounds: Rect2, delta: float, full_speed := false) 
 	velocity = Vector2.from_angle(_travel_angle) * DEPTH * _signed_speed + _skid
 
 func _advance(input: Vector2, reverse: bool, bounds: Rect2, step: float) -> bool:
-	var angle := _travel_angle
+	var angle := _travel_angle + (_spin * step if _grip_time > 0.0 else 0.0)
 	var distance := _signed_speed * step
 	if not input.is_zero_approx():
 		var target_angle := input.angle() + (PI if reverse else 0.0)
-		var turn := deg_to_rad(turn_speed) * step * minf(1.0, absf(_signed_speed) / 44.0)
+		var turn := deg_to_rad(turn_speed) * step * _traction() * minf(1.0, absf(_signed_speed) / 44.0)
 		angle = rotate_toward(angle, target_angle, turn)
 	var center := global_position + Vector2.from_angle(lerp_angle(_travel_angle, angle, 0.5)) * distance * DEPTH + _skid * step
 	var axle: Vector2 = trailer.global_position
@@ -114,6 +116,7 @@ func _advance(input: Vector2, reverse: bool, bounds: Rect2, step: float) -> bool
 	var wall := _probe(self, global_transform, front_motion, contacts)
 	var front_count := contacts.size()
 	var wall_motion := front_motion
+	var foot: CollisionPolygon2D = $Footprint
 	var blocked := wall != null
 	var painted_hitch := _hitch_at(center, next_heading * SECTOR)
 	trailer.set_pose(next_axle, yaw, hitch, painted_hitch, 0)
@@ -125,6 +128,7 @@ func _advance(input: Vector2, reverse: bool, bounds: Rect2, step: float) -> bool
 	if not blocked:
 		wall = _probe(trailer, from, rear_motion, contacts)
 		wall_motion = rear_motion
+		foot = trailer.get_node("Footprint")
 		blocked = wall != null
 	if blocked:
 		if heading != old_heading:
@@ -133,7 +137,10 @@ func _advance(input: Vector2, reverse: bool, bounds: Rect2, step: float) -> bool
 		trailer.set_pose(axle, old_yaw, _hitch_at(old_center, old_angle), _hitch_at(old_center, old_heading * SECTOR), 0)
 		if wall:
 			var incoming := wall_motion / step
-			var response := front_motion / step + _wall_velocity(incoming, wall.get_normal()) - incoming
+			var response := front_motion / step + _resolve_impact(incoming, wall, foot, bounds) - incoming
+			if condition.wrecked:
+				_stepping = false
+				return false
 			var forward := Vector2.from_angle(old_angle) * DEPTH
 			_signed_speed = response.dot(forward) / forward.length_squared()
 			_skid = response - forward * _signed_speed

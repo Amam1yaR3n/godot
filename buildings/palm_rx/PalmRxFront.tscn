@@ -1,0 +1,46 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://buildings/palm_rx/front.png" id="art"]
+
+[ext_resource type="PackedScene" path="res://buildings/palm_rx/entrance/PharmacyDoor.tscn" id="PharmacyEntrance"]
+
+[node name="PalmRxFront" type="Node2D"]
+texture_filter = 1
+y_sort_enabled = true
+z_index = 2
+
+[node name="Pavement" type="Sprite2D" parent="."]
+position = Vector2(0,25)
+z_index = -2
+centered = false
+offset = Vector2(-52,-42)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0,0,105,43)
+
+[node name="Shade" type="Sprite2D" parent="."]
+position = Vector2(0,17)
+z_index = -1
+centered = false
+offset = Vector2(-45,-28)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0,45,101,33)
+
+[node name="Pharmacy" type="Sprite2D" parent="."]
+position = Vector2(0,17)
+z_index = 0
+centered = false
+offset = Vector2(-52,-98)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0,80,105,100)
+
+[node name="PharmacyEntrance" parent="." instance=ExtResource("PharmacyEntrance")]
+position = Vector2(29,19)
+z_index = 0
+
+[node name="Footprint" type="StaticBody2D" parent="."]
+
+[node name="Pharmacy" type="CollisionPolygon2D" parent="Footprint"]
+polygon = PackedVector2Array(-50,-15,50,-15,50,17,-50,17)

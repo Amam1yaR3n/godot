@@ -1,0 +1,140 @@
+[gd_scene format=4]
+
+[ext_resource type="PackedScene" path="res://vegetation/broadleaf_plantain/BroadleafPlantain.tscn" id="IslandMeadows_BroadleafPlantain"]
+
+[ext_resource type="PackedScene" path="res://vegetation/firebush/Firebush.tscn" id="IslandMeadows_Firebush"]
+
+[ext_resource type="PackedScene" path="res://vegetation/goosegrass/Goosegrass.tscn" id="IslandMeadows_Goosegrass"]
+
+[ext_resource type="PackedScene" path="res://vegetation/pink_muhly/PinkMuhly.tscn" id="IslandMeadows_PinkMuhly"]
+
+[ext_resource type="PackedScene" path="res://vegetation/sunshine_mimosa/SunshineMimosa.tscn" id="IslandMeadows_SunshineMimosa"]
+
+[ext_resource type="PackedScene" path="res://vegetation/agapanthus/Agapanthus.tscn" id="StreetScenery_Agapanthus"]
+
+[ext_resource type="PackedScene" path="res://vegetation/blue_fescue/BlueFescue.tscn" id="StreetScenery_BlueFescue"]
+
+[ext_resource type="PackedScene" path="res://vegetation/agapanthus/DoubleAgapanthus.tscn" id="StreetScenery_DoubleAgapanthus"]
+
+[ext_resource type="Texture2D" path="res://ground/surface_joins/concrete_parking/edge.png" id="SurfaceJoins_concrete_parking"]
+
+[ext_resource type="Texture2D" path="res://ground/surface_joins/grass_concrete/edge.png" id="SurfaceJoins_grass_concrete"]
+
+[ext_resource type="Texture2D" path="res://ground/surface_joins/grass_gravel/edge.png" id="SurfaceJoins_grass_gravel"]
+
+[ext_resource type="Texture2D" path="res://ground/surface_joins/soil_concrete/edge.png" id="SurfaceJoins_soil_concrete"]
+
+[ext_resource type="Shader" path="res://world/main_island/join_tint.gdshader" id="SurfaceJoins_tint"]
+
+[sub_resource type="ShaderMaterial" id="SurfaceJoins_mat_grass_parking"]
+shader = ExtResource("SurfaceJoins_tint")
+shader_parameter/first_shift = Vector3(0.00000, 0.00000, 0.00000)
+shader_parameter/second_shift = Vector3(-0.25098, -0.13333, -0.01569)
+
+[sub_resource type="ShaderMaterial" id="SurfaceJoins_mat_lawn_gravel"]
+shader = ExtResource("SurfaceJoins_tint")
+shader_parameter/first_shift = Vector3(-0.00392, -0.00784, -0.00392)
+shader_parameter/second_shift = Vector3(0.00000, 0.00000, 0.00000)
+
+[sub_resource type="ShaderMaterial" id="SurfaceJoins_mat_mulch_concrete"]
+shader = ExtResource("SurfaceJoins_tint")
+shader_parameter/first_shift = Vector3(-0.12157, -0.10980, -0.09020)
+shader_parameter/second_shift = Vector3(0.00000, 0.00000, 0.00000)
+
+[sub_resource type="ShaderMaterial" id="SurfaceJoins_mat_mulch_stone"]
+shader = ExtResource("SurfaceJoins_tint")
+shader_parameter/first_shift = Vector3(-0.12157, -0.10980, -0.09020)
+shader_parameter/second_shift = Vector3(0.02353, 0.01569, -0.00784)
+
+[node name="Cell" type="Node"]
+
+[node name="Batch0" type="Node" parent="."]
+metadata/target = NodePath("Objects/StreetScenery/HarborRoad")
+
+[node name="BlueFescue15" parent="Batch0" instance=ExtResource("StreetScenery_BlueFescue")]
+position = Vector2(-14740, 8491)
+metadata/placement_order = 64
+
+[node name="Batch1" type="Node" parent="."]
+metadata/target = NodePath("Objects/StreetScenery/ChapelGarden")
+
+[node name="DoubleAgapanthus1" parent="Batch1" instance=ExtResource("StreetScenery_DoubleAgapanthus")]
+position = Vector2(-14568, 8957)
+metadata/placement_order = 3
+
+[node name="Agapanthus1" parent="Batch1" instance=ExtResource("StreetScenery_Agapanthus")]
+position = Vector2(-14547, 8939)
+metadata/placement_order = 4
+
+[node name="Batch2" type="Node" parent="."]
+metadata/target = NodePath("City/StreetSurfaces/SurfaceJoins")
+
+[node name="concrete_parking_-8_4" type="Polygon2D" parent="Batch2"]
+texture = ExtResource("SurfaceJoins_concrete_parking")
+polygon = PackedVector2Array(-15054.5, 8538, -15054.5, 8522, -15149.5, 8538, -15149.5, 8522, -14605.613021, 8721.316619, -14606.386979, 8720.683381, -14606.840294, 8722.816619, -14607.614252, 8722.183381, -14606.99508, 8728.532951, -14613.186738, 8723.467049, -14604.308341, 8731.565902, -14616.691659, 8721.434098, -14604.962886, 8732.365901, -14617.346204, 8722.234099, -14647.208967, 8784, -14654.791033, 8768, -14782.791033, 8784, -14775.208967, 8768, -14825.037114, 8732.365901, -14812.653796, 8722.234099, -14825.691659, 8731.565902, -14813.308341, 8721.434098, -14823.00492, 8728.532951, -14816.813262, 8723.467049, -14823.159706, 8722.816619, -14822.385748, 8722.183381, -14824.386979, 8721.316619, -14823.613021, 8720.683381)
+uv = PackedVector2Array(0, 0, 0, 16, 95, 0, 95, 16, 0, 7.5, 0, 8.5, 1.938092, 7.5, 1.938092, 8.5, 6.460305, 4, 6.460305, 12, 7.106335, 0, 7.106335, 16, 8.139984, 0, 8.139984, 16, 71.063352, 0, 71.063352, 16, 199.063352, 0, 199.063352, 16, 261.98672, 0, 261.98672, 16, 263.020369, 0, 263.020369, 16, 263.666399, 4, 263.666399, 12, 268.188612, 7.5, 268.188612, 8.5, 270.126704, 7.5, 270.126704, 8.5)
+polygons = [PackedInt32Array(0, 2, 3), PackedInt32Array(0, 3, 1), PackedInt32Array(4, 6, 7), PackedInt32Array(4, 7, 5), PackedInt32Array(6, 8, 9), PackedInt32Array(6, 9, 7), PackedInt32Array(8, 10, 11), PackedInt32Array(8, 11, 9), PackedInt32Array(10, 12, 13), PackedInt32Array(10, 13, 11), PackedInt32Array(12, 14, 15), PackedInt32Array(12, 15, 13), PackedInt32Array(14, 16, 17), PackedInt32Array(14, 17, 15), PackedInt32Array(16, 18, 19), PackedInt32Array(16, 19, 17), PackedInt32Array(18, 20, 21), PackedInt32Array(18, 21, 19), PackedInt32Array(20, 22, 23), PackedInt32Array(20, 23, 21), PackedInt32Array(22, 24, 25), PackedInt32Array(22, 25, 23), PackedInt32Array(24, 26, 27), PackedInt32Array(24, 27, 25)]
+metadata/placement_order = 82
+
+[node name="grass_parking_-8_3" type="Polygon2D" parent="Batch2"]
+texture = ExtResource("SurfaceJoins_grass_concrete")
+material = SubResource("SurfaceJoins_mat_grass_parking")
+polygon = PackedVector2Array(-15157.5, 8530, -15141.5, 8530, -15157.5, 8287.296399, -15141.5, 8281.503601, -15172.747, 8269, -15165.253, 8253, -15311.313708, 8269, -15304.686292, 8253, -15330, 8250.313708, -15314, 8243.686292, -15330, 8192, -15314, 8192, -15330, 8088.571429, -15314, 8095.428571, -15309, 8068.571429, -15293, 8075.428571, -15309, 8012, -15293, 8028, -15055, 8012, -15071, 8028, -15055, 8074, -15071, 8090, -14983.686292, 8074, -14990.313708, 8090, -14964, 8093.686292, -14980, 8100.313708, -14964, 8192, -14980, 8192, -14964, 8252.313708, -14980, 8245.686292, -14980.686292, 8269, -14987.313708, 8253, -15030.372771, 8269, -15037.627229, 8253, -15046.5, 8287.408642, -15062.5, 8281.391358, -15046.5, 8530, -15062.5, 8530)
+uv = PackedVector2Array(0, 0, 0, 16, 245.6, 0, 245.6, 16, 276.059974, 0, 276.059974, 16, 415.059974, 0, 415.059974, 16, 434.858964, 0, 434.858964, 16, 489.858964, 0, 489.858964, 16, 589.858964, 0, 589.858964, 16, 618.858964, 0, 618.858964, 16, 670.858964, 0, 670.858964, 16, 908.858964, 0, 908.858964, 16, 970.858964, 0, 970.858964, 16, 1046.858964, 0, 1046.858964, 16, 1068.072167, 0, 1068.072167, 16, 1163.072167, 0, 1163.072167, 16, 1220.072167, 0, 1220.072167, 16, 1237.04273, 0, 1237.04273, 16, 1287.04273, 0, 1287.04273, 16, 1318.152375, 0, 1318.152375, 16, 1563.752375, 0, 1563.752375, 16)
+polygons = [PackedInt32Array(0, 2, 3), PackedInt32Array(0, 3, 1), PackedInt32Array(2, 4, 5), PackedInt32Array(2, 5, 3), PackedInt32Array(4, 6, 7), PackedInt32Array(4, 7, 5), PackedInt32Array(6, 8, 9), PackedInt32Array(6, 9, 7), PackedInt32Array(8, 10, 11), PackedInt32Array(8, 11, 9), PackedInt32Array(10, 12, 13), PackedInt32Array(10, 13, 11), PackedInt32Array(12, 14, 15), PackedInt32Array(12, 15, 13), PackedInt32Array(14, 16, 17), PackedInt32Array(14, 17, 15), PackedInt32Array(16, 18, 19), PackedInt32Array(16, 19, 17), PackedInt32Array(18, 20, 21), PackedInt32Array(18, 21, 19), PackedInt32Array(20, 22, 23), PackedInt32Array(20, 23, 21), PackedInt32Array(22, 24, 25), PackedInt32Array(22, 25, 23), PackedInt32Array(24, 26, 27), PackedInt32Array(24, 27, 25), PackedInt32Array(26, 28, 29), PackedInt32Array(26, 29, 27), PackedInt32Array(28, 30, 31), PackedInt32Array(28, 31, 29), PackedInt32Array(30, 32, 33), PackedInt32Array(30, 33, 31), PackedInt32Array(32, 34, 35), PackedInt32Array(32, 35, 33), PackedInt32Array(34, 36, 37), PackedInt32Array(34, 37, 35)]
+metadata/placement_order = 567
+
+[node name="lawn_gravel_-8_4" type="Polygon2D" parent="Batch2"]
+texture = ExtResource("SurfaceJoins_grass_gravel")
+material = SubResource("SurfaceJoins_mat_lawn_gravel")
+polygon = PackedVector2Array(-14679, 9016, -14663, 9016, -14679, 8975.952946, -14663, 8980.047054, -14670.132179, 8959.759534, -14658.067821, 8971.040466, -14614.68267, 8924.366231, -14619.51733, 8946.433769, -14589.830831, 8963.024648, -14611.969169, 8958.175352, -14633, 8990.584018, -14649, 8981.815982, -14633, 9016, -14649, 9016)
+uv = PackedVector2Array(0, 0, 0, 16, 38, 0, 38, 16, 52.365584, 0, 52.365584, 16, 108.123991, 0, 108.123991, 16, 138.081962, 0, 138.081962, 16, 185.65685, 0, 185.65685, 16, 215.45685, 0, 215.45685, 16)
+polygons = [PackedInt32Array(0, 2, 3), PackedInt32Array(0, 3, 1), PackedInt32Array(2, 4, 5), PackedInt32Array(2, 5, 3), PackedInt32Array(4, 6, 7), PackedInt32Array(4, 7, 5), PackedInt32Array(6, 8, 9), PackedInt32Array(6, 9, 7), PackedInt32Array(8, 10, 11), PackedInt32Array(8, 11, 9), PackedInt32Array(10, 12, 13), PackedInt32Array(10, 13, 11)]
+metadata/placement_order = 988
+
+[node name="mulch_concrete_-8_4" type="Polygon2D" parent="Batch2"]
+texture = ExtResource("SurfaceJoins_soil_concrete")
+material = SubResource("SurfaceJoins_mat_mulch_concrete")
+polygon = PackedVector2Array(-14752, 8522, -14752, 8538, -14728, 8522, -14728, 8538)
+uv = PackedVector2Array(0, 0, 0, 16, 24, 0, 24, 16)
+polygons = [PackedInt32Array(0, 2, 3), PackedInt32Array(0, 3, 1)]
+metadata/placement_order = 1049
+
+[node name="mulch_stone_-8_4" type="Polygon2D" parent="Batch2"]
+texture = ExtResource("SurfaceJoins_soil_concrete")
+material = SubResource("SurfaceJoins_mat_mulch_stone")
+polygon = PackedVector2Array(-14736, 8530, -14720, 8530, -14736, 8492.582601, -14720, 8489.417399, -14737.628259, 8488.628259, -14725.371741, 8476.371741, -14740, 8487.651659, -14740, 8470.348341, -14742.371741, 8488.628259, -14754.628259, 8476.371741, -14744, 8492.582601, -14760, 8489.417399, -14744, 8530, -14760, 8530)
+uv = PackedVector2Array(0, 0, 0, 16, 39, 0, 39, 16, 48.192388, 0, 48.192388, 16, 57.384776, 0, 57.384776, 16, 66.577164, 0, 66.577164, 16, 75.769553, 0, 75.769553, 16, 114.769553, 0, 114.769553, 16)
+polygons = [PackedInt32Array(0, 2, 3), PackedInt32Array(0, 3, 1), PackedInt32Array(2, 4, 5), PackedInt32Array(2, 5, 3), PackedInt32Array(4, 6, 7), PackedInt32Array(4, 7, 5), PackedInt32Array(6, 8, 9), PackedInt32Array(6, 9, 7), PackedInt32Array(8, 10, 11), PackedInt32Array(8, 11, 9), PackedInt32Array(10, 12, 13), PackedInt32Array(10, 13, 11)]
+metadata/placement_order = 1079
+
+[node name="Batch3" type="Node" parent="."]
+metadata/target = NodePath("Objects/IslandMeadows")
+
+[node name="ChapelGardenFirebush1" parent="Batch3" instance=ExtResource("IslandMeadows_Firebush")]
+position = Vector2(-14786, 8962)
+metadata/placement_order = 0
+
+[node name="ChapelGardenBroadleafPlantain1" parent="Batch3" instance=ExtResource("IslandMeadows_BroadleafPlantain")]
+position = Vector2(-14806, 8922)
+metadata/placement_order = 1
+
+[node name="ChapelGardenGoosegrass1" parent="Batch3" instance=ExtResource("IslandMeadows_Goosegrass")]
+position = Vector2(-14790, 8972)
+metadata/placement_order = 2
+
+[node name="ChapelGardenPinkMuhly1" parent="Batch3" instance=ExtResource("IslandMeadows_PinkMuhly")]
+position = Vector2(-14847, 8931)
+metadata/placement_order = 3
+
+[node name="ChapelGardenGoosegrass2" parent="Batch3" instance=ExtResource("IslandMeadows_Goosegrass")]
+position = Vector2(-14519, 8892)
+metadata/placement_order = 4
+
+[node name="ChapelGardenBroadleafPlantain2" parent="Batch3" instance=ExtResource("IslandMeadows_BroadleafPlantain")]
+position = Vector2(-14529, 8846)
+metadata/placement_order = 5
+
+[node name="ChapelGardenSunshineMimosa1" parent="Batch3" instance=ExtResource("IslandMeadows_SunshineMimosa")]
+position = Vector2(-14835, 8904)
+metadata/placement_order = 6

@@ -1,21 +1,27 @@
 """Bake the island's generated Godot layouts into independently loadable scenes."""
 import base64
 from collections import defaultdict
+from functools import lru_cache
 from math import floor
 from pathlib import Path
 import re
 import struct
 
+from build_map_places import bake_places
+
 ROOT = Path(__file__).resolve().parent
 DEST = ROOT / "chunks"
 CELL = 1024
+CORE_BATCH_SIZE = 256
 OVERHANG = 640  # Also covers the longest (20-module) authored boundary run.
 LAYERS = {
     "StreetScenery": ("Objects", 2), "Neighborhoods": ("Objects", 3),
     "CommercialDistricts": ("Objects", 4), "FrontagePaving": ("City", 6),
     "StreetSurfaces": ("City", 7), "CommercialPaving": ("City", 8),
+    "IslandMeadows": ("Objects", 5), "TrafficSignals": ("Objects", 6),
 }
 REF = re.compile(r'(Ext|Sub)Resource\("([^"]+)"\)')
+CONTACT_TYPE = re.compile(r'type="(?:[^"]*Body2D|Area2D|CollisionShape2D|CollisionPolygon2D|TileMapLayer|TileMap|Script)"')
 POSITION = re.compile(r'^position = Vector2\(([^,]+), ([^)]+)\)', re.M)
 
 
@@ -58,7 +64,7 @@ def reparent(section, target):
     return (header + "\n" + properties).rstrip()
 
 
-def ground_cell(section):
+def ground_bounds(section):
     if 'type="Polygon2D"' in section.split("\n", 1)[0]:
         points = re.search(r'^polygon = PackedVector2Array\(([^)]*)\)', section, re.M)[1]
         values = list(map(float, points.split(",")))
@@ -71,7 +77,13 @@ def ground_cell(section):
             return None
         xs = [x + (col + edge) * 32 for col, _ in tiles for edge in (0, 1)]
         ys = [y + (row + edge) * 32 for _, row in tiles for edge in (0, 1)]
-    x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys)
+    return min(xs), min(ys), max(xs), max(ys)
+
+
+def ground_cell(bounds):
+    if bounds is None:
+        return None
+    x0, y0, x1, y1 = bounds
     cx, cy = floor((x0 + x1) / (2 * CELL)), floor((y0 + y1) / (2 * CELL))
     # Long strips are indexed in every cell they cross and instantiated only once.
     if (x0 >= cx*CELL - OVERHANG and x1 <= (cx+1)*CELL + OVERHANG
@@ -81,7 +93,83 @@ def ground_cell(section):
     return left, top, floor(x1 / CELL) - left + 1, floor(y1 / CELL) - top + 1
 
 
+@lru_cache(None)
+def needs_physics(path):
+    # Scripts may create contacts or interaction areas in _ready. Keep unknown
+    # scripted props with the physical scene, including inherited attachments.
+    text = (ROOT.parents[1] / path.removeprefix("res://")).read_text()
+    if CONTACT_TYPE.search(text):
+        return True
+    return any(needs_physics(dep) for dep in
+               re.findall(r'ext_resource type="PackedScene"[^\n]*?path="([^"]+)"', text))
+
+
+def priority_batches(batches, resources):
+    core, detail = defaultdict(list), defaultdict(list)
+    bounds = {}
+    for target, rows in batches.items():
+        ground = LAYERS[target.split("/")[0]][0] == "City"
+        owners = {}
+        # A nested override can add a physics scene to otherwise decorative art.
+        extended = {parent.split("/")[0] for parent, row in rows
+                    if parent and ("instance=" in row.split("\n", 1)[0] or CONTACT_TYPE.search(row)
+                                   or "\nscript =" in row)}
+        for relative, section in rows:
+            if not relative:
+                header = section.split("\n", 1)[0]
+                name = re.search(r' name="([^"]+)"', header)[1]
+                if ground:
+                    # Boundary ribbons overlay the finished road and pavement.
+                    critical = "SurfaceJoins" not in target.split("/")
+                else:
+                    instance = re.search(r'instance=ExtResource\("([^"]+)"\)', header)
+                    critical = name in extended or not instance or needs_physics(
+                        re.search(r' path="([^"]+)"', resources["Ext", instance[1]])[1])
+                key = (target,)
+                if critical:
+                    if ground:
+                        box = ground_bounds(section)
+                    else:
+                        x, y = map(float, POSITION.search(section).groups())
+                        box = (x-OVERHANG, y-OVERHANG, x+OVERHANG, y+OVERHANG)
+                    key = (target, floor((box[0]+box[2])/(2*CORE_BATCH_SIZE)),
+                           floor((box[1]+box[3])/(2*CORE_BATCH_SIZE)))
+                    old = bounds.get(key, box)
+                    bounds[key] = (min(old[0], box[0]), min(old[1], box[1]),
+                                   max(old[2], box[2]), max(old[3], box[3]))
+                owners[name] = (core if critical else detail, key)
+            else:
+                name = relative.split("/", 1)[0]
+            output, key = owners[name]
+            output[key].append((relative, section))
+    return core, detail, bounds
+
+
+def defer_dense_instances(groups):
+    # Keep nested overrides and custom properties on their original PackedScene.
+    # Dense cells otherwise construct dozens of complete prop subtrees at once.
+    candidates = []
+    for entries in groups.values():
+        parents = {relative.split("/")[0] for relative, _ in entries if relative}
+        for i, (relative, section) in enumerate(entries):
+            header, _, properties = section.partition("\n")
+            instance = re.search(r' instance=(ExtResource\("[^"]+"\))\]$', header)
+            if relative or not instance or not POSITION.search(properties) or not re.fullmatch(
+                    r'\[node name="[^"]+" parent="[^"]+"', header[:instance.start()]):
+                continue
+            if re.search(r' name="([^"]+)"', header)[1] in parents:
+                continue
+            if all(line.startswith(("position = ", "metadata/")) for line in properties.splitlines()):
+                marker = header[:instance.start()] + ' type="Node2D"]'
+                candidates.append((entries, i, marker + "\n" + properties
+                                   + "\nmetadata/core_instance = " + instance[1]))
+    if len(candidates) >= 32:
+        for entries, i, section in candidates:
+            entries[i] = ("", section)
+
+
 def bake():
+    bake_places()
     DEST.mkdir(exist_ok=True)
     resources, chunks = {}, defaultdict(lambda: defaultdict(list))
     skeleton, paints = [], set()
@@ -117,7 +205,7 @@ def bake():
                     chunks[cell][batch].append((relative, section))
                 continue
             if ground:
-                cell = ground_cell(section)
+                cell = ground_cell(ground_bounds(section))
             else:
                 x, y = map(float, POSITION.search(section).groups())
                 cell = (floor(x / CELL), floor(y / CELL), 1, 1)
@@ -145,21 +233,40 @@ def bake():
     root += "\nmetadata/paints = {" + ", ".join(f'&"{p}": SubResource("{p}")' for p in sorted(paints)) + "}"
     index = [root, *skeleton]
     names = set()
+    core_paths = []
     for (x, y, width, height), batches in sorted(chunks.items()):
-        name = f"cell_{x}_{y}_{width}_{height}"
-        names.add(name)
-        index.append(f'[node name="{name}" parent="." instance_placeholder="res://world/main_island/chunks/{name}.tscn"]')
-        nodes = ['[node name="Cell" type="Node"]']
-        for i, (target, entries) in enumerate(batches.items()):
-            batch = f"Batch{i}"
-            nodes.append(f'[node name="{batch}" type="Node" parent="."]\nmetadata/target = NodePath("{LAYERS[target.split("/")[0]][0]}/{target}")')
-            for relative, section in entries:
-                nodes.append(reparent(section, batch + ("/" + relative if relative else "")))
-        write_scene(name, nodes, resources)
+        coords = f"{x}_{y}_{width}_{height}"
+        core, detail, bounds = priority_batches(batches, resources)
+        defer_dense_instances(core)
+        for phase, groups in (("core", core), ("detail", detail)):
+            if not groups:
+                continue
+            # Preserve the existing filename for single-phase regions.
+            name = ("detail_" if phase == "detail" and core else "cell_") + coords
+            names.add(name)
+            path = f"res://world/main_island/chunks/{name}.tscn"
+            if phase == "core":
+                resources["Ext", name] = f'[ext_resource type="PackedScene" path="{path}" id="{name}"]'
+                core_paths.append(f'"{coords}": ExtResource("{name}")')
+            else:
+                index.append(f'[node name="Detail_{coords}" parent="." instance_placeholder="{path}"]')
+            nodes = ['[node name="Cell" type="Node"]']
+            for i, (key, entries) in enumerate(groups.items()):
+                target = key[0]
+                batch = f"Batch{i}"
+                nodes.append(f'[node name="{batch}" type="Node" parent="."]\nmetadata/target = NodePath("{LAYERS[target.split("/")[0]][0]}/{target}")')
+                if phase == "core":
+                    left, top, right, bottom = bounds[key]
+                    nodes[-1] += f'\nmetadata/coverage = Rect2({left}, {top}, {right-left}, {bottom-top})'
+                for relative, section in entries:
+                    nodes.append(reparent(section, batch + ("/" + relative if relative else "")))
+            write_scene(name, nodes, resources)
+    index[0] += "\nmetadata/core_scenes = {" + ", ".join(core_paths) + "}"
     write_scene("SceneryChunks", index, resources)
-    for file in DEST.glob("cell_*_*.tscn"):
-        if file.stem not in names:
-            file.unlink()
+    for pattern in ("cell_*.tscn", "detail_*.tscn"):
+        for file in DEST.glob(pattern):
+            if file.stem not in names:
+                file.unlink()
 
 
 if __name__ == "__main__":

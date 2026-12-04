@@ -14,7 +14,7 @@ from shapely.affinity import scale as scale_geometry
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import split, substring, unary_union
 from build_commercial import chart_surfaces, districts
-from island_blocks import STREETS, HARBOR_BANK, BEACH_BAY, STRAND_SANDBANK, STRAND_SOUTH_APRON, JUNCTIONS
+from island_blocks import STREETS, HARBOR_BANK, BEACH_BAY, STRAND_SANDBANK, STRAND_SOUTH_APRON, LAGOON_STRAND, JUNCTIONS
 from island_blocks import HIGHWAY_WIDTH, HIGHWAY_MEDIAN_OFFSET, HIGHWAY_EDGE_INSET, MARKED_STREETS, ACCESS_LANE_MAX_WIDTH, BAKERY_PARKING
 from harbor_layout import GANGWAY, PONTOON, deck_on_map
 
@@ -195,7 +195,7 @@ def strand_grass(land, grass):
     # Taper into the old sand at both joins, away from the main bathing basin.
     for start, end, widths in (
         (STRAND_NORTH, (1115,223), (32,220,315,255,25)),
-        ((993,401), STRAND_SOUTH, (30,215,310,250,32)),
+        ((993,401), (1006,480), (30,215,310,250,32)),
     ):
         reach = coast_section(land.exterior,start,end)
         grass = grass.difference(strand_ribbon(reach,widths))
@@ -203,7 +203,8 @@ def strand_grass(land, grass):
 
 
 def southern_beach_apron():
-    return Polygon(world(curve([(x,y,0) for x,y in STRAND_SOUTH_APRON],True)[:,:2])).simplify(1.5)
+    return unary_union([Polygon(world(curve(bank,True))).simplify(1.5)
+                        for bank in (STRAND_SOUTH_APRON, LAGOON_STRAND)])
 
 
 def contours(full_size=True):
@@ -218,7 +219,8 @@ def contours(full_size=True):
 
 
 STRAND_NORTH = (1068,146)
-STRAND_SOUTH = (1006,480)
+LAGOON_MOUTH = (1055.25,482.1)
+STRAND_SOUTH = (742,636)
 
 
 def coast_section(rim, start, end):
@@ -424,7 +426,7 @@ COASTAL_LANDINGS = [
     ('BayNetLanding', 'NetWharf', (479,633)),
     ('BathingBeachLaunch', 'PaddleFloat', (1051,410)),
     ('SouthIslandLaunch', 'PaddleFloat', (370,855)),
-    ('LagoonLaunch', 'PaddleFloat', (890,515)),
+    ('LagoonLaunch', 'PaddleFloat', (891,564)),
     ('WestCoveMooring', 'SmallBoatDock', (813.25,245.4)),
     ('WestHarborMooring', 'SmallBoatDock', (106,747.3)),
 ]
@@ -467,18 +469,28 @@ def build(scene_path, layout_scale, units_per_hud_pixel, buildings, parcel_chart
     } if layout_scale == SCALE else {}
     if terrain:
         resources = ['[ext_resource type="Shader" path="res://world/main_island/frontage_paving.gdshader" id="tile"]',
+                     '[ext_resource type="Shader" path="res://vegetation/st_augustine_grass/turf.gdshader" id="turf"]',
+                     '[ext_resource type="Texture2D" path="res://vegetation/st_augustine_grass/runners.png" id="runners"]',
+                     '[ext_resource type="Texture2D" path="res://vegetation/common_yarrow/turf.png" id="common_yarrow"]',
+                     '[ext_resource type="Texture2D" path="res://vegetation/white_clover/turf.png" id="white_clover"]',
+                     '[ext_resource type="Texture2D" path="res://vegetation/bermuda_grass/turf.png" id="bermuda_grass"]',
                      '[ext_resource type="Shader" path="res://world/main_island/windblown_sand.gdshader" id="wind"]',
                      '[ext_resource type="Shader" path="res://world/main_island/beach_swash.gdshader" id="swash"]',
+                     '[ext_resource type="Shader" path="res://world/main_island/coastal_margin.gdshader" id="margin"]',
                      '[ext_resource type="PackedScene" path="res://street_props/beach_life/IntertidalFloor.tscn" id="intertidal_floor"]',
                      '[ext_resource type="Script" path="res://world/main_island/beach_tide.gd" id="tide_clock"]']
         for texture in sorted({t[0] for t in terrain.values()}):
             resources.append(f'[ext_resource type="Texture2D" path="res://ground/{texture}.png" id="{texture}"]')
         scene[2:2] = resources
         index = scene.index('[node name="MainIsland" type="Node2D"]')
-        materials = ['[sub_resource type="ShaderMaterial" id="WindSand"]','shader = ExtResource("wind")','']
+        materials = ['[sub_resource type="ShaderMaterial" id="WindSand"]','shader = ExtResource("wind")','',
+                     '[sub_resource type="ShaderMaterial" id="CoastalMargin"]','shader = ExtResource("margin")','']
         for key, (_, x, y, variants, _) in terrain.items():
             materials.extend([f'[sub_resource type="ShaderMaterial" id="Tile{key}"]',
-                              'shader = ExtResource("tile")',
+                              *(['shader = ExtResource("turf")',
+                                 *(f'shader_parameter/{name} = ExtResource("{name}")'
+                                   for name in ('runners', 'common_yarrow', 'white_clover', 'bermuda_grass'))]
+                                if key == 'Grass' else ['shader = ExtResource("tile")']),
                               f'shader_parameter/tile_origin = Vector2({32*x}, {32*y})',
                               f'shader_parameter/variants = {variants}.0',''])
         scene[index:index] = materials
@@ -490,6 +502,16 @@ def build(scene_path, layout_scale, units_per_hud_pixel, buildings, parcel_chart
                    f'color = {colour(terrain[name][4])}'] if name in terrain else
                   ['use_parent_material = true',f'color = {colour(hexcode)}']),
                 f'polygon = PackedVector2Array({coords(part.exterior.coords[:-1])})',''])
+    def margin(name, shape, width, midtone):
+        if not terrain:
+            return
+        boundary = shape.boundary
+        for i,ring in enumerate(getattr(boundary,'geoms',[boundary])):
+            scene.extend([f'[node name="{name}{i}" type="Line2D" parent="Ground"]',
+                          'material = SubResource("CoastalMargin")','texture_mode = 2','closed = true',
+                          f'width = {width}.0',f'default_color = {colour(midtone)}',
+                          f'points = PackedVector2Array({coords(ring.coords[:-1])})',''])
+
     land, grass, shelf, shallows = contours(layout_scale == SCALE)
     if ratio != 1:
         land, grass, shelf, shallows = (scale_geometry(shape, ratio, ratio, origin=(0, 0))
@@ -510,7 +532,9 @@ def build(scene_path, layout_scale, units_per_hud_pixel, buildings, parcel_chart
     ocean = box(*world((x0,y0),layout_scale),*world((x1,y1),layout_scale))
     surface('Ocean',ocean,'489eac')
     surface('Shelf',shelf,'60b6b8')
+    margin('OuterSoundings',shelf,42,'54aab2')
     surface('Shoal',shallows,'7dcfc2')
+    margin('InnerSoundings',shallows,32,'6ec3bd')
     surface('Swash',land.buffer(5),'d9ebd6')
     surface('WetSand',land,'d9b899')
     compact = layout_scale < SCALE
@@ -521,10 +545,16 @@ def build(scene_path, layout_scale, units_per_hud_pixel, buildings, parcel_chart
         scene[index:index] = ['[sub_resource type="ShaderMaterial" id="BeachSwash"]', 'resource_local_to_scene = true',
                               'shader = ExtResource("swash")',
                               f'shader_parameter/shore_length = {tide.length:.2f}', '']
-        dry = dry.difference(strand_ribbon(tide,(24,52,76,42,96,60,112,70,52,88,37,24)))
+        # Keep the wet band aligned with the existing intertidal art on the
+        # bathing shore. The broad lagoon coves have their own tidal widths.
+        mouth = tide.project(Point(world(LAGOON_MOUTH)))
+        bathing = strand_ribbon(substring(tide,0,mouth),(24,52,76,42,96,60,112,70,52,88,37,24))
+        lagoon = strand_ribbon(substring(tide,mouth,tide.length),(24,64,94,47,80,108,63,40,24))
+        dry = dry.difference(bathing.union(lagoon))
     surface('Sand',dry,'efd6b1')
+    margin('DryingSand',dry,12,'e4c7a4')
     if not compact:
-        exposed = Polygon(world(STRAND_SANDBANK)).union(Polygon(world(STRAND_SOUTH_APRON))).union(tide.buffer(450))
+        exposed = Polygon(world(STRAND_SANDBANK)).union(southern_beach_apron()).union(tide.buffer(450))
         for i,part in enumerate(polygons(dry.difference(grass).intersection(exposed))):
             scene.extend([f'[node name="SandRelief{i}" type="Polygon2D" parent="Ground"]',
                           'material = SubResource("WindSand")',
@@ -535,6 +565,7 @@ def build(scene_path, layout_scale, units_per_hud_pixel, buildings, parcel_chart
                       'texture_mode = 2', f'points = PackedVector2Array({coords(tide.coords)})', ''])
     surface('DuneEdge',grass.buffer(3),'b9bc91')
     surface('Grass',grass,'abcd9e')
+    margin('DuneRoots',grass,10,'b8c397')
 
     roads = [ROADS[0], *STREETS] if layout_scale == SCALE else ROADS
     paths = list(main_street_lines().values()) if layout_scale == SCALE else [road_centerline(p,layout_scale) for _,_,p in roads]
@@ -673,10 +704,10 @@ if __name__ == '__main__':
     from build_neighborhoods import build_frontages, write_overview
     write_districts()
     from build_surface_joins import build_joins
-    layout = build_frontages(args.godot, bake_joins=False)
-    build(ROOT/'MainIsland.tscn', SCALE, 80, read_buildings(args.godot, 'res://world/main_island/FullIsland.tscn'), layout.parcel_chart, layout.car_start)
     from build_traffic_lanes import bake as bake_traffic
     bake_traffic()
+    layout = build_frontages(args.godot, bake_joins=False)
+    build(ROOT/'MainIsland.tscn', SCALE, 80, read_buildings(args.godot, 'res://world/main_island/FullIsland.tscn'), layout.parcel_chart, layout.car_start)
     build_joins()
     write_overview(layout.lots, layout.models)
     if args.test_island:

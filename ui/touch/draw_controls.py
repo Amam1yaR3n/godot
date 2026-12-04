@@ -18,12 +18,13 @@ def disc(radius, fill):
     return image
 
 
-pad = disc(31, FACE)
+radius = 42
+pad = disc(radius, FACE)
 d = ImageDraw.Draw(pad)
-for x, y, dx, dy in [(31, 5, 0, 3), (31, 57, 0, -3), (5, 31, 3, 0), (57, 31, -3, 0)]:
+for x, y, dx, dy in [(42, 5, 0, 4), (42, 79, 0, -4), (5, 42, 4, 0), (79, 42, -4, 0)]:
     d.line((x, y, x + dx, y + dy), fill=EDGE)
 pad.save(OUT / "pad.png")
-disc(9, (210, 210, 210, 180)).save(OUT / "thumb.png")
+disc(13, (210, 210, 210, 180)).save(OUT / "thumb.png")
 button = disc(15, (30, 30, 30, 145))
 button.save(OUT / "button.png")
 
@@ -37,22 +38,8 @@ d.line([(15,10),(13,13)], fill=SHADOW)
 d.line([(18,11),(16,14)], fill=SHADOW)
 d.line([(21,13),(18,16)], fill=SHADOW)
 button.save(OUT / "punch.png")
-aim = Image.new("RGBA", (21, 21))
-d = ImageDraw.Draw(aim)
-d.ellipse((3, 3, 17, 17), outline=INK, width=2)
-for segment in [(10, 0, 10, 5), (10, 15, 10, 20), (0, 10, 5, 10), (15, 10, 20, 10)]:
-    d.line(segment, fill=INK, width=2)
-d.rectangle((10, 10, 11, 11), fill=INK)
-aim.save(OUT / "aim.png")
 
-# Keep the roof meter exactly aligned with the keyboard version.
-roof = Image.open(OUT.parent / "vehicle_key.png").convert("RGBA")
-d = ImageDraw.Draw(roof)
-for x in range(0, roof.width, roof.height):
-    d.rectangle((x + 9, 7, x + 18, 20), fill=(0, 0, 0, 0))
-    d.polygon([(x + 7, 14), (x + 10, 10), (x + 17, 10), (x + 20, 14),
-               (x + 20, 18), (x + 7, 18)], fill=INK, outline=(24, 24, 24, 255))
-    d.rectangle((x + 11, 12, x + 16, 13), fill=(56, 56, 56, 255))
-    for wheel in (8, 17):
-        d.rectangle((x + wheel, 17, x + wheel + 2, 19), fill=(24, 24, 24, 255))
-roof.save(OUT / "vehicle_meter.png")
+# Isolate the rightmost loose round from the existing gun-counter pixel art.
+counter_art = OUT.parents[1] / "buildings/ridge_arms/workbench/ammo/pistol.png"
+with Image.open(counter_art) as pistol:
+    pistol.crop((97, 42, 118, 79)).save(OUT / "aim.png")

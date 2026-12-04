@@ -1,0 +1,46 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://buildings/eight_ball/front.png" id="art"]
+
+[ext_resource type="PackedScene" path="res://buildings/eight_ball/entrance/BilliardDoor.tscn" id="BilliardEntrance"]
+
+[node name="EightBallFront" type="Node2D"]
+texture_filter = 1
+y_sort_enabled = true
+z_index = 2
+
+[node name="Pavement" type="Sprite2D" parent="."]
+position = Vector2(0,29)
+z_index = -2
+centered = false
+offset = Vector2(-64,-60)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0,0,129,61)
+
+[node name="Shade" type="Sprite2D" parent="."]
+position = Vector2(0,23)
+z_index = -1
+centered = false
+offset = Vector2(-56,-47)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0,63,123,52)
+
+[node name="BilliardRoom" type="Sprite2D" parent="."]
+position = Vector2(0,23)
+z_index = 0
+centered = false
+offset = Vector2(-62,-108)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0,117,125,109)
+
+[node name="BilliardEntrance" parent="." instance=ExtResource("BilliardEntrance")]
+position = Vector2(27,24)
+z_index = 0
+
+[node name="Footprint" type="StaticBody2D" parent="."]
+
+[node name="BilliardRoom" type="CollisionPolygon2D" parent="Footprint"]
+polygon = PackedVector2Array(-61,-28,61,-28,61,23,-61,23)

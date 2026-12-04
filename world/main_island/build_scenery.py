@@ -5,6 +5,7 @@ import base64
 from collections import Counter, defaultdict
 from math import ceil
 import struct
+import sys
 
 import numpy as np
 from shapely.geometry import LineString, Point, Polygon, box
@@ -16,13 +17,18 @@ from shapely.strtree import STRtree
 from boundary_materials import RUN_MODULES, WALL_MODULES
 from build_commercial import districts, public_road_outlines
 from build_yard_edges import HOMES as YARD_HOMES, SHARED, boundary_runs, home_plot
+from build_map_places import INSTANCE, NODE, position
+from build_traffic_signals import replaces_stop_sign
 from build_outbuildings import build_outbuildings, register_assets
 from build_strand import furnish_strand, link_beach_walks
 from build_yard_life import furnish_houses, plan_side_drives
 from build_interiors import build_interiors, existing_courts, planted_beds, surface as plot_surface
-from island_blocks import (WALK_EDGE, PROFILES, HIGH_STREET, STREET_PROFILES, PUBLIC_PARCELS, BAY_CLEARINGS,
+from island_blocks import (CROSSINGS, SIDEWALK_CROSSINGS, WALK_EDGE, FURNITURE_STRIP, PROFILES, HIGH_STREET, STREET_PROFILES, PUBLIC_PARCELS, BAY_CLEARINGS,
                            STRAND_SANDBANK, BEACH_COURTS, BEACH_POCKETS, STRAND_DUNE_GROUPS)
 from build_map import ROADS, ROOT, SCALE, coastal_bridge, colour, coords, coastal_landings, marina_dock, polygons, strand_waterline_walk, world
+
+sys.path.insert(0, str(ROOT.parents[1] / 'street_props' / 'traffic'))
+from draw_traffic import bake_street_plates
 
 # Half extents at the feet, including room to pass around the object. A side-facing
 # prop exchanges width and depth using the same .6 projection as ground_footprint.gd.
@@ -34,17 +40,18 @@ SIZES = {
     'WindsweptShrub':(27,9), 'SandstoneLedge':(27,14), 'PelicanPerch':(9,7),
     'MediumSeaOats':(16,10), 'SeaOats':(12,8), 'RootedHummock':(20,11),
     'ShortBench':(24,9), 'DrinkingFountain':(7,5), 'WrackLine':(34,10), 'TowelRail':(17,5), 'LifebuoyStand':(11,7), 'BeachEntry': (8,6), 'WheelStop': (19,4), 'AccessibleParkingSign': (5,5),
-    'BeachPatrolATV': (26,29), 'WeatheredPile': (8,6), 'StreetLamp': (8,6), 'StreetBench': (25,10), 'StreetLitterBin': (10,7),
+    'WeatheredPile': (8,6), 'StreetLamp': (8,6), 'StreetBench': (25,10), 'StreetLitterBin': (10,7),
     'StreetTree': (28,15), 'StreetTreeSoil': (28,15), 'RoyalPalm': (35,16), 'CoconutPalm': (37,20),
     'SawPalmetto': (29,15), 'DuneGrass': (20,9), 'RedMangrove': (43,25),
     'MangroveSeedling': (12,8), 'SeagrassBed': (26,14), 'Limestone': (18,11),
-    'PatioTable': (43,20), 'CafecitoCart': (35,16), 'BikeRack': (26,10),
+    'PatioTable': (43,20), 'CafecitoCart': (32,8), 'ClusterMailboxes': (18,6),
+    'ConstructionDrum': (10,6), 'ReflectivePost': (5,4), 'BikeRack': (26,10),
     'StreetNames': (7,6), 'PostMailbox': (9,6),
     'WheelieBin': (11,9), 'FoldingPatioChair': (14,11), 'GardenHose': (16,10),
-    'ParkedPickup': (21,28), 'EmptyBoatTrailer': (24,40), 'StackedCrabPots': (23,18),
+    'StackedCrabPots': (23,18),
     'FishCleaningTable': (27,10), 'DrinkCrates': (17,10), 'PaddleboardRack': (40,20),
     'BeachLinen': (31,19), 'BeachUmbrella': (25,14), 'FoldingLounger': (16,26), 'RescueBoard': (17,13),
-    'FootRinse': (15,10), 'BusStop': (7,5), 'PortableCooler': (15,9),
+    'FootRinse': (15,10), 'PortableCooler': (15,9),
     'ChalkMenu': (16,8), 'HandTruck': (12,9), 'PeriodicalRack': (16,9),
     'NewspaperBox': (11,8), 'CoiledHawser': (22,12), 'CrabPot': (18,14),
     'Hydrant': (10,6), 'StopSign': (7,6), 'StormDrain': (16,5),
@@ -52,11 +59,11 @@ SIZES = {
 }
 FACINGS = {'Front': (0,1), 'Back': (0,-1)}
 SERVICE = {
-    'CubanBakery': ('ChalkMenu','CafecitoCart'), 'RioCinema': ('PeriodicalRack','StreetLamp'),
+    'CubanBakery': ('ChalkMenu',), 'RioCinema': ('PeriodicalRack','StreetLamp'),
     'CoastalBarbershop': ('NewspaperBox','StreetBench'), 'Diner': ('ChalkMenu','PatioTable'),
     'ProduceMarket': ('DrinkCrates','HandTruck'), 'ShopRow': ('PeriodicalRack','StreetLitterBin'),
     'BikeRental': ('BikeRack','StreetLitterBin'), 'CommunityClinic': ('StreetBench','StreetTree'),
-    'IslandPostOffice': ('NewspaperBox','StreetBench'), 'IslandBusStation': ('BusStop','StreetBench'),
+    'IslandPostOffice': ('NewspaperBox','StreetBench'), 'IslandBusStation': ('StreetBench',),
     'DecoBeachHotel': ('RoyalPalm','StreetBench'), 'SurfShop': ('PaddleboardRack','RescueBoard'),
     'BeachBathhouse': ('FootRinse','StreetLitterBin'), 'MarinaOffice': ('StreetLamp','CoiledHawser'),
     'DockFishMarket': ('StackedCrabPots','FishCleaningTable'), 'HarborIcePlant': ('HandTruck','PortableCooler'),
@@ -64,19 +71,12 @@ SERVICE = {
     'OldChapel': ('StreetBench','StreetTree'), 'IbisClub': ('PatioTable','ChalkMenu'),
 }
 SURFACES = {
-    'brick': ('coral_plaza',6,5,'eedaca'), 'concrete': ('city_sidewalk',6,5,'c8c1b2'),
+    'brick': ('coral_plaza',6,5,'eedaca'), 'concrete': ('sidewalk',0,0,'d0cdbe'),
+    'parking': ('coastal_streets',13,5,'eff4ed'),
     'wood': ('harbor_boardwalk',6,5,'dbcdb6'), 'mud': ('salt_mud',1,4,'ffffff'),
 }
 
 
-CROSSINGS = [
-    ('HarborRoad',(337,750),True),('HarborRoad',(251,751),True),
-    ('MarketCross',(296,770),False),('Highway',(299,775),True),
-    ('Highway',(623,609),False),('RetailCross',(657,620),True),
-    ('CivicRoad',(690,648),True),('Highway',(918,300),False),
-    ('BeachStreet',(998,289),True),('StrandRoad',(1006.8,313),True),
-    ('BayGardens',(472,714),True),('LighthouseLane',(944,247),True),
-]
 SIZES.update({
     **dict.fromkeys(('GlobeLamp','GooseneckLamp','WestArmLamp','EastArmLamp',
                      'CourtyardLamp','ResidentialShortArm','HarborFingerpost'), (7,5)),
@@ -93,7 +93,47 @@ SURFACES.update(sandtrail=('dry_sand',0,4,'f3eedf'), sandmargin=('dry_sand',0,4,
                 mulch=('planting_surfaces/mulch',1,1,'ffffff'),
                 litter=('planting_surfaces/leaf_litter',0,0,'ffffff'), stone=('sidewalk',0,0,'e6ddcd'), lawn=('managed_lawn/mown',0,0,'ffffff'),
                 gravel=('planting_surfaces/gravel',1,1,'ffffff'))
-FLAT = {'curb':'daccb1','gutter':'ac9f8d','parking':'89999d','paint':'d3cbb5'}
+FLAT = {'curb':'daccb1','gutter':'ac9f8d','paint':'d3cbb5'}
+
+
+# Solid outlines in the game projection, relative to the feet. Lamp arms and
+# leaning crowns are asymmetric. These reservations only guide the offline
+# placement of independent street furniture; footpaths use the ground sizes.
+STREET_VIEWS = {
+    'StreetNames': (-20,-62,21,3), 'StopSign': (-13,-51,14,1),
+    'SpeedLimit': (-16,-55,16,2), 'CurveSign': (-16,-55,16,2),
+    'IslandWayfinder': (-22,-62,22,3), 'HarborFingerpost': (-17,-44,18,2),
+    'GlobeLamp': (-8,-66,8,3), 'ResidentialShortArm': (-5,-62,24,3),
+    'EastArmLamp': (-6,-82,35,3), 'WestArmLamp': (-34,-82,7,3),
+    'GooseneckLamp': (-5,-64,31,2), 'StreetLamp': (-12,-68,12,1),
+    'CourtyardLamp': (-7,-31,8,2), 'MidAgeStreetTree': (-16,-59,19,3),
+    'OpenCrownTree': (-27,-82,34,3), 'StreetTree': (-42,-81,42,3),
+    'StreetTreeSoil': (-42,-81,42,3), 'RoyalPalm': (-69,-175,72,3),
+    'LiveOak': (-47,-77,52,3), 'SilkTree': (-45,-69,55,3),
+    'DwarfAgave': (-17,-25,17,2), 'Frangipani': (-26,-53,29,3), 'SeaGrape': (-21,-21,25,2),
+    'SawPalmetto': (-36,-45,38,5), 'CoconutPalm': (-27,-145,105,3),
+    'PostMailbox': (-14,-38,11,3), 'WheelieBin': (-11,-33,13,7),
+    'GardenHose': (-31,-11,32,19), 'StreetLitterBin': (-8,-21,9,4),
+    'ModernSignal': (-72,-84,72,3), 'CurbSignal': (-10,-62,10,3), 'MastArmSignal': (-6,-77,131,5),
+    'FoldingPatioChair': (-15,-32,16,7), 'HandTruck': (-12,-34,13,5),
+    'PedestrianRail': (-15,-23,15,3), 'CycleAFrame': (-13,-28,14,3),
+    'PerforatedBench': (-25,-27,25,4), 'ShortBench': (-25,-24,25,4),
+    'StreetBench': (-25,-23,25,5), 'ChalkMenu': (-14,-33,15,7),
+}
+
+
+FRONTAGE_SITES = {
+    ('PostMailbox',6768,-2314): (6768,-2286), ('GardenHose',6768,-2172): (6768,-2200),
+    ('PostMailbox',6478,-4330): (6498,-4330), ('PostMailbox',6489,-4906): (6503,-4906),
+}
+
+
+def street_view(kind, point):
+    if kind not in STREET_VIEWS:
+        return None
+    x, y = map(round, point)
+    l, t, r, b = STREET_VIEWS[kind]
+    return box(x+l-2, y+t-2, x+r+2, y+b+2)
 
 
 class Streetscape:
@@ -123,6 +163,16 @@ class Streetscape:
         self.phase = "Footways"
         self.marks = []
         self.taken = defaultdict(list)
+        self.street_views = defaultdict(list)
+        self.street_names = {}
+        self.signal_views = []
+        for _, header, properties in NODE.findall((ROOT/'TrafficSignals.tscn').read_text()):
+            signal = INSTANCE.search(header)
+            if signal:
+                bounds = street_view(signal[1], position(properties))
+                if bounds is not None:
+                    self.reserve_view(bounds)
+                    self.signal_views.append(bounds)
         fixed = [lot for *_,lot in layout.lots] + [p for _,_,p in layout.paths]
         fixed.extend(layout.fitted)
         fixed.extend(bay.walk for bay in layout.bays)
@@ -173,7 +223,21 @@ class Streetscape:
         self.emit(kind,(x,y),facing,frame)
         return True
 
+    def clear_view(self, kind, point):
+        bounds = street_view(kind, point)
+        return bounds is None or self.visible_space(bounds)
+
+    def visible_space(self, bounds):
+        return not any(bounds.intersects(other) for cell in self.layout.cells(bounds)
+                       for other in self.street_views[cell])
+
+    def reserve_view(self, bounds):
+        if bounds is not None:
+            for cell in self.layout.cells(bounds):
+                self.street_views[cell].append(bounds)
+
     def emit(self,kind,point,face,frame):
+        self.reserve_view(street_view(kind, point))
         self.props.append((kind,point,face,frame))
         self.blocks.append(self.block)
 
@@ -208,19 +272,21 @@ class Streetscape:
             self.block = block
             margin = 28 if profile in ('center','oldtown') else 16 if profile in ('strand','quay','civic') else 8
             edge = 5 + WALK_EDGE + margin
-            floor = 'wood' if block == 'FishLane' else 'stone' if profile in ('gardens','grove','cape','marsh') else 'concrete'
             verge = line.buffer(width/2+edge,cap_style='round',quad_segs=8)
-            self.patch(floor,verge)
+            # The public pavement continues around corners and behind pullouts.
+            # Timber starts at the landings, stone terraces at the property line.
+            self.patch('concrete',verge)
         for block, outline in public_road_outlines():
             self.block = block
             self.patch('concrete', Polygon(outline).buffer(5 + WALK_EDGE + 16))
         # Flush openings follow the actual driveway and crosswalk landings.
-        openings = [*self.layout.driveways, *(bay.walk.buffer(2) for bay in self.layout.bays)]
+        openings = [*self.layout.driveways, *(bay.asphalt for bay in self.layout.bays)]
         for _,point,horizontal in CROSSINGS:
             x,y = world(point)
             openings.append(box(x-23,y-123,x+23,y+123) if horizontal else box(x-123,y-23,x+123,y+23))
         cuts = unary_union([fitted,*openings])
         public = self.layout.paved
+        self.planted_verges(openings)
         self.block = 'PublicCurbs'
         for band,color in ((3,'gutter'),(1.3,'curb')):
             rim = public.buffer(band,quad_segs=4).difference(public).difference(cuts).intersection(self.layout.land)
@@ -238,6 +304,26 @@ class Streetscape:
                 self.add('ParkingPayStation',bay.point(-bay.length/2-18,55+WALK_EDGE))
 
 
+    def planted_verges(self, openings):
+        streets = list(self.streets())
+        mouths = [line.buffer(width/2+WALK_EDGE+12) for _,_,line,width in streets]
+        entrances = STRtree([*openings,*self.layout.fitted,*(p for _,_,p in self.layout.paths),
+                             *(bay.walk for bay in self.layout.bays)])
+        for i,(block,profile,line,width) in enumerate(streets):
+            if block not in STREET_PROFILES or profile not in ('gardens','marsh','grove','cape'):
+                continue
+            self.block = block
+            window = mouths[i]
+            cuts = [other for j,other in enumerate(mouths) if j!=i and other.intersects(window)]
+            cuts.extend(entrances.geometries[entrances.query(window,predicate='intersects')])
+            stop = unary_union(cuts).buffer(16)
+            for side in (-1,1):
+                axis = line.offset_curve(side*(width/2+5+FURNITURE_STRIP/2))
+                runs = axis.difference(stop).intersection(self.layout.grass)
+                for run in getattr(runs,'geoms',[runs]):
+                    if run.geom_type=='LineString' and run.length>=112:
+                        self.patch('lawn',run.buffer(8,quad_segs=3))
+
     def patch(self, kind, shape):
         for part in polygons(shape.difference(self.layout.paved).intersection(self.layout.land)):
             self.ground.append((self.phase,self.block,kind,part))
@@ -250,13 +336,22 @@ class Streetscape:
         for cell in self.layout.cells(shape):
             self.taken[cell].append(shape)
 
-    def pedestrian_rail(self, point, count, horizontal, fitted=False):
+    def pedestrian_rail(self, point, count, horizontal, fitted=False, outward=0):
         # Native modules join at 28 × 16 px. Both end posts expose just the
         # inward port. Reserve a complete run or leave it out at a driveway.
-        x,y = map(round,point)
         dx,dy = (28,0) if horizontal else (0,16)
-        area = box(x-6,y-5,x+dx*(count-1)+6,y+dy*(count-1)+5)
-        if not fitted and (not self.free(area) or not self.layout.land_test.covers(area)):
+        for step in range(5 if outward else 1):
+            x = round(point[0]) + step*outward*dx
+            y = round(point[1]) + step*outward*dy
+            area = box(x-6,y-5,x+dx*(count-1)+6,y+dy*(count-1)+5)
+            if outward:
+                outline = box(x-6,y-23,x+dx*(count-1)+6,y+dy*(count-1)+5)
+                if any(signal.intersects(outline) for signal in self.signal_views):
+                    continue
+            if fitted or (self.free(area) and self.layout.land_test.covers(area)):
+                break
+            return
+        else:
             return
         for i in range(count):
             pos = (x+i*dx,y+i*dy)
@@ -421,32 +516,57 @@ class Streetscape:
 
         furnish_strand(self,shoreline)
 
-    def crossings(self):
-        for road,point,horizontal in CROSSINGS:
+    def crossings(self, sites, rails=False):
+        for road,point,horizontal in sites:
             self.block = road if road != 'Highway' else 'HighStreetCrossings'
             street = self.layout.streets[road]
             p = world(point)
             along = np.array((1,0) if horizontal else (0,1))
             cross = np.array((0,1) if horizontal else (1,0))
             count = int(street.width//32)
-            start = p-street.width/2*cross-16*along
+            # When the street ends partway through a panel, overlap only at
+            # whole stripe intervals and center the run between the curbs.
+            tail = int(street.width % 32) // 11 * 11
+            start = np.rint(p - (count*32 + tail)/2*cross - 16*along)
             panel = (19,3,1,0 if horizontal else 16384)
             self.tiles('Crosswalk',start,[(int(i*cross[0]),int(i*cross[1]),*panel) for i in range(count)])
-            if street.width%32:
-                self.tiles('CrosswalkEnd',start+(street.width-32)*cross,[(0,0,*panel)])
+            if tail:
+                self.tiles('CrosswalkEnd',start+((count-1)*32+tail)*cross,[(0,0,*panel)])
             for sign in (-1,1):
                 edge = p+cross*sign*(street.width/2+10)
                 self.tiles('WarningPavers',edge-([16,24] if horizontal else [24,16]),[(0,0,21,6 if horizontal else 7,0,0)])
                 self.reserve(box(*(edge-[22,20]),*(edge+[22,20])))
-            self.add('StreetNames',p+(street.width/2+17)*cross+along*39,0)
-            if road in ('RetailCross','CivicRoad','MarketCross','StrandRoad') or point==(623,609):
+            if rails and (road in ('RetailCross','CivicRoad','MarketCross','StrandRoad') or point==(623,609)):
                 for side in (-1,1):
                     for run in (-1,1):
                         stride = 28 if horizontal else 16
                         offset = 50 if run>0 else -50-4*stride
-                        self.pedestrian_rail(p+along*offset+cross*side*(street.width/2+17),5,horizontal)
+                        self.pedestrian_rail(p+along*offset+cross*side*(street.width/2+17),5,horizontal,outward=run)
+
+    def open_crossing_curbs(self):
+        # Split the two existing curb lips without renumbering the other baked
+        # paving pieces. The original survey already cut its crossings above.
+        openings = []
+        for road, point, horizontal in SIDEWALK_CROSSINGS:
+            center = world(point)
+            reach = self.layout.streets[road].width / 2 + 12
+            extent = np.array((23,reach) if horizontal else (reach,23))
+            openings.append(box(*(center-extent), *(center+extent)))
+        cuts = unary_union(openings)
+        extra = []
+        for i, (phase, block, material, poly) in enumerate(self.ground):
+            if block != 'PublicCurbs' or not cuts.intersects(poly):
+                continue
+            parts = list(polygons(poly.difference(cuts)))
+            if parts:
+                self.ground[i] = (phase, block, material, parts[0])
+                extra.extend((phase, block, material, part) for part in parts[1:])
+            else:
+                self.ground[i] = None
+        self.ground = [piece for piece in self.ground if piece is not None] + extra
 
     def junction_signs(self):
+        marked = []
         for name,street in self.layout.streets.items():
             if name=='Highway':
                 continue
@@ -454,25 +574,92 @@ class Streetscape:
             for start in (True,False):
                 line = street.line
                 point = Point(line.coords[0 if start else -1])
-                majors = [s for other,s in self.layout.streets.items()
-                          if other!=name and s.width>street.width and s.line.distance(point)<16]
+                majors = [(s.width, other) for other,s in self.layout.streets.items()
+                          if other!=name and s.width>=street.width and s.line.distance(point)<16]
                 if not majors:
                     continue
-                width = max(s.width for s in majors)
+                width, major = max(majors)
                 d = width/2 + 31
                 p = np.array(line.interpolate(d if start else line.length-d).coords[0])
                 incoming = np.array(point.coords[0])-p
                 incoming /= np.linalg.norm(incoming)
                 right = np.array([-incoming[1],incoming[0]])
-                facing = (2 if incoming[0]>0 else 3) if abs(incoming[0])>abs(incoming[1]) else (0 if incoming[1]<0 else 1)
-                self.add('StopSign',p+right*(street.width/2+15),facing)
-                self.add('StreetNames',p-right*(street.width/2+16),facing)
+                if width > street.width:
+                    self.add('StopSign',p+right*(street.width/2+15))
+                if any(point.distance(previous)<32 for previous in marked):
+                    continue
+                curb = p-right*(street.width/2+16)
+                for offset in (0,28,56,84):
+                    site = curb-incoming*offset
+                    if self.clear_view('StreetNames',site) and self.add('StreetNames',site):
+                        self.street_names[self.props[-1][1]] = (major, name)
+                        marked.append(point)
+                        break
         for block,point,kind,face in [
-            ('BridgeApproach',(160,780),'IslandWelcome',2),('LightkeeperRoad',(996,180),'SpeedLimit',0),
+            ('LightkeeperRoad',(996,180),'SpeedLimit',0),
             ('CentralAvenue',(619,632),'IslandWayfinder',None),('BeachHighStreet',(922,320),'IslandWayfinder',None),
-            ('MarshApproach',(608,704),'CurveSign',2)]:
+            ('MarshApproach',(608,704),'CurveSign',0)]:
             self.block = block
             self.add(kind,world(point),face)
+
+    def landmark_props(self):
+        # Surveyed feet sit in the street furniture strip or on the building's
+        # own frontage. Test them after furnishing so a changed lot can't bury one.
+        for block,kind,points in [
+                ('BridgeApproach','IslandWelcome',[(-15665,9624)]),
+                ('MarketCross','CafecitoCart',[(-11117,9228)]),
+                ('CanalLane','ClusterMailboxes',[(-2038,6152)]),
+                ('MarshApproach','ReflectivePost',[(-1136,7149),(-1082,7142),(-1033,7131)]),
+                ('BoatyardLane','ConstructionDrum',[(-13470,7330),(-13418,7330)])]:
+            self.block = block
+            for point in points:
+                if not self.add(kind,point):
+                    raise ValueError(f'{block}: obstructed {kind} at {point}')
+
+        # Each span runs 48 px east from its anchor. Both panels supply a post
+        # at the gate, keeping the middle leaf independent when hit.
+        self.block = 'BoatyardLane'
+        fence = box(-13524,7309,-13376,7315)
+        if not self.free(fence) or not self.layout.land_test.covers(fence):
+            raise ValueError('BoatyardLane: obstructed side gate')
+        self.reserve(fence)
+        self.emit('ChainLinkPanel',(-13522,7312),0,None)
+        self.emit('ChainLinkGate',(-13474,7312),0,None)
+        self.court_options['ChainLinkGate',(-13474,7312)] = ('own_posts','0')
+        self.emit('ChainLinkPanel',(-13426,7312),0,None)
+
+    def district_fittings(self):
+        # Mounts are in world ground pixels. The two wall caps sit immediately
+        # in front of the existing masonry so the car can reach the glass.
+        for block,items in [
+                ('BoatyardLane',[('PowerCabinet',-13380,7350)]),
+                ('BeachStreet',[('NeonArrow',10649,-6022)]),
+                ('CivicRoad',[('VergePowerCabinet',-255,5518)]),
+                ('BayGardens',[('WallHoseReel',-5986,7368),('BrickFlowerBed',-6040,7356),
+                               ('HalfLowRail',-7157,7625),('PedestrianGate',-7133,7625),('HalfLowRail',-7109,7625)]),
+                ('OrchardLane',[('VehicleGate',-13288,10467)]),
+                ('BeachStreet',[('CubeTopiary',10091,-6245),('CubeTopiary',10197,-6245),
+                                ('ClippedHedge',10262,-6316)]),
+                ('StrandGuestGardensCourt1',[('WallCapLamp',9825,-6558),('WallCapLamp',9889,-6558)]),
+                ('ChapelGreen',[('RecessedStepLight',-14419,9029),('RecessedStepLight',-14381,9029)]),
+                ('HarborNetLanding',[('TireFender',-11041,6777),('TireFender',-10992,6777),
+                                     ('ChainBollards',-10878,6927)]),
+                ('WestHarborMooring',[('RopeRail',-17340,8604)])]:
+            self.block = block
+            for kind,x,y in items:
+                self.emit(kind,(x,y),None,None)
+                if kind == 'WallCapLamp':
+                    self.court_options[kind,(x,y)] = ('mount_height','16')
+                if kind in ('VehicleGate','PedestrianGate'):
+                    self.court_options[kind,(x,y)] = ('open','true')
+
+        # Fold the flower strip round the lawn, clear of the chapel steps.
+        self.block = 'ChapelGarden'
+        x,y = next((gx,gy) for name,gx,gy,*_ in self.layout.greens if name == self.block)
+        for kind,dx,dy,frame in [('RoundFlowerEnd',-31,-149,1),('FlowerBorder',-1,-149,0),
+                                 ('OutsideFlowerCorner',27,-147,1),('InsideFlowerCorner',28,-129,2),
+                                 ('FlowerBorder',55,-125,0),('RoundFlowerEnd',85,-125,0)]:
+            self.emit(kind,(x+dx,y+dy),None,frame)
 
     def roadside(self):
         for block,profile,line,width in self.streets():
@@ -490,7 +677,7 @@ class Streetscape:
                             verge = (19 if boulevard else 17) if kind==lamp else 5 + WALK_EDGE + 34
                             q = p+normal*(width/2+verge)
                             model = ('EastArmLamp' if normal[0]<-.6 else 'WestArmLamp') if lamp=='WestArmLamp' and kind==lamp else kind
-                            if self.add(model,q):
+                            if self.clear_view(model,q) and self.add(model,q):
                                 break
 
     def greens(self):
@@ -596,7 +783,7 @@ class Streetscape:
                     frames = (7,9,1) if vertical else (6,8,0)
                     frame = frames[0] if j==0 else frames[1] if j==len(best)-1 else frames[2]
                     self.court_options[kind,pos] = ('piece',str(frame))
-        return [(kind,vertical,span)]
+        return [span]
 
     def house_yard(self, family, view, origin, lot, i, setbacks, access):
         l,n,r,s = lot.bounds
@@ -634,6 +821,9 @@ class Streetscape:
         allowed = prep(yard.buffer(1))
         before = len(self.props)
         runs = boundary_runs(self,yard,lot,front,family,seed,access)
+        for span in runs:
+            x0,y0,x1,y1 = span.bounds
+            self.reserve_view(box(x0,y0-20,x1,y1))
         for index in range(before,len(self.props)):
             self.boundary_owners[index] = (round(l),round(n))
         if runs:
@@ -707,6 +897,9 @@ class Streetscape:
             else:
                 self.add('Limestone',p+n*12,frame=int(station/271)%3)
                 self.add('SeaGrape',p+n*96,terrain='grass')
+        fixtures = STRtree(self.signal_views + [
+            street_view(kind, pt) for kind, pt, _, _ in self.props
+            if kind in STREET_VIEWS and 'street_props' in self.assets[kind].parts])
         left,top,right,bottom = self.layout.grass.bounds
         for y in np.arange(top,bottom,416):
             for x in np.arange(left,right,491):
@@ -724,12 +917,23 @@ class Streetscape:
                     self.block='CapeGroves'
                     kinds=('SeaGrape','CoconutPalm','BroadSaltScrub','DwarfAgave')
                 for i in range(int(self.rng.integers(3,8))):
-                    self.add(kinds[i%len(kinds)],q+self.rng.integers(-100,101,2),terrain='grass')
+                    kind = kinds[i%len(kinds)]
+                    point = q+self.rng.integers(-100,101,2)
+                    crown = street_view(kind, point)
+                    if crown is None or not len(fixtures.query(crown, predicate='intersects')):
+                        self.add(kind, point, terrain='grass')
 
     def frontages(self, east_side, homes):
         for i,(family,view,pos,_,lot) in enumerate(self.layout.lots):
             self.block = self.layout.blocks[i]
             if self.block in BEACH_COURTS:
+                continue
+            if pos in self.layout.fuel_courts:
+                # The shop's two short-stay spaces run beside the pump lane.
+                # Its loading area and refuse bin are part of the station scene.
+                x, y = pos
+                for edge in (-165, -125, -85):
+                    self.ground.append((self.phase, self.block, 'paint', box(x+edge,y+42,x+edge+2,y+82)))
                 continue
             direction = FACINGS.get(view, (1,0) if family in east_side else (-1,0))
             face = {(0,1):0,(0,-1):1,(-1,0):2,(1,0):3}[direction]
@@ -754,7 +958,12 @@ class Streetscape:
                     for lateral,depth in [(half-13,17),(half+18,6),(half+26,-18),
                                           (half+35,-39),(half-18,36),(half+19,36)]:
                         q = front + across*side*lateral + forward*depth
-                        if self.add(kind,q,rotate):
+                        # These side-facing yards meet tall clipped hedges at the front corners.
+                        # Keep the fittings on the house side of the hedge ends.
+                        q = np.array(FRONTAGE_SITES.get((kind,*np.rint(q)),q))
+                        if (kind not in ('WheelieBin','GardenHose') or self.clear_view(kind,q)) and self.add(kind,q,rotate):
+                            if kind == 'BikeRack' and family == 'BikeRental' and self.block == 'MarketCross':
+                                self.props[-1] = ('HoopRack',self.props[-1][1],None,None)
                             if kind == 'BikeRack' and rotate == 0:
                                 self.bike_bay(q)
                             break
@@ -772,11 +981,6 @@ class Streetscape:
                 q = np.array(curb.coords[0])-forward*(nearest.width/2-16)
                 cells = [(0,n,29,n,3,16384) for n in range(3)] if forward[0] else [(n,0,29,n,3,0) for n in range(3)]
                 self.tiles('FireLane',q-([16,48] if forward[0] else [48,16]),cells)
-            if family == 'IslandBusStation' and view == 'Front':
-                nearest = min(self.layout.streets.values(),key=lambda s:s.line.distance(Point(front)))
-                road = nearest.line.interpolate(nearest.line.project(Point(front)))
-                q = np.array(road.coords[0])-[96,nearest.width/2+54]
-                self.tiles('BusBay',q,[(x,0,28,x,0,0) for x in (0,2,3,4)])
 
     def bike_bay(self, rack):
         origin = rack-[52,24]
@@ -789,6 +993,10 @@ class Streetscape:
         for kind in sorted({p[0] for p in self.props}):
             path = self.assets[kind].relative_to(ROOT.parents[1]).as_posix()
             objects.append(f'[ext_resource type="PackedScene" path="res://{path}" id="{kind}"]')
+        regions = bake_street_plates(self.street_names.values(), ROOT/'street_plates.png')
+        objects.append('[ext_resource type="Texture2D" path="res://world/main_island/street_plates.png" id="StreetPlates"]')
+        objects.append('[ext_resource type="Texture2D" path="res://street_props/marina/coastal/NetWharf_BareDeck.png" id="BareWharfDeck"]')
+        objects.append('[ext_resource type="PackedScene" path="res://vegetation/spanish_moss/SpanishMoss.tscn" id="SpanishMoss"]')
         for finish in sorted(set(self.gate_finishes.values())):
             objects.append(f'[ext_resource type="Texture2D" path="res://street_props/boundaries/{finish}_gate.png" id="{finish}GateArt"]')
         objects.extend(['','[node name="StreetScenery" type="Node2D"]','y_sort_enabled = true'])
@@ -803,6 +1011,8 @@ class Streetscape:
                                 f'metadata/public_access = {str(opened).lower()}'])
         for index,(block,(kind,point,face,frame)) in enumerate(zip(self.blocks,self.props)):
             counts[kind] += 1
+            if kind == "StopSign" and replaces_stop_sign(point):
+                continue
             objects.extend(['',f'[node name="{kind}{counts[kind]}" parent="{block}" instance=ExtResource("{kind}")]',
                             f'position = Vector2({coords([point])})'])
             half = (kind,tuple(point)) in self.half_bays
@@ -826,6 +1036,16 @@ class Streetscape:
                 objects.append(f'facing = {face}')
             if frame is not None:
                 objects.append(f'frame = {frame}')
+            if kind == "LiveOak" and tuple(point) in {(1344,64), (2368,32), (9312,463), (-14744,8935), (-11696,9646)}:
+                objects.extend(["", f'[node name="SpanishMoss" parent="{block}/LiveOak{counts[kind]}/Art" instance=ExtResource("SpanishMoss")]'])
+            if kind == 'StreetNames':
+                region = regions[self.street_names[tuple(point)]]
+                objects.extend(['', f'[node name="Art" parent="{block}/{kind}{counts[kind]}"]',
+                                'texture = ExtResource("StreetPlates")', 'hframes = 1',
+                                'region_enabled = true', f'region_rect = Rect2{region}'])
+            if kind == 'NetWharf' and block == 'HarborNetLanding':
+                objects.extend(['',f'[node name="Deck" parent="{block}/{kind}{counts[kind]}"]',
+                                'texture = ExtResource("BareWharfDeck")'])
             if kind in RUN_MODULES:
                 key = kind, tuple(point)
                 piece = int(self.court_options[key][1])
@@ -843,11 +1063,14 @@ class Streetscape:
         ground = ['[gd_scene format=4]','',
                   '[ext_resource type="PackedScene" path="res://world/main_island/SurfaceJoins.tscn" id="joins"]',
                   '[ext_resource type="TileSet" path="res://ground/ground_tileset.tres" id="tiles"]',
+                  '[ext_resource type="ShaderMaterial" path="res://vegetation/st_augustine_grass/mown.tres" id="mat_lawn"]',
                   '[ext_resource type="Shader" path="res://world/main_island/frontage_paving.gdshader" id="tile"]']
         used = sorted({k for _,_,k,_ in self.ground if k not in FLAT})
         for kind in used:
             ground.append(f'[ext_resource type="Texture2D" path="res://ground/{SURFACES[kind][0]}.png" id="{kind}"]')
         for kind in used:
+            if kind == "lawn":
+                continue
             _,x,y,_ = SURFACES[kind]
             variety = kind in ('needles','mulch','damp','gravel')
             if variety:
@@ -856,11 +1079,16 @@ class Streetscape:
                            f'shader_parameter/tile_origin = Vector2({32*x}, {32*y})'])
             if kind in ('sandtrail','sandmargin'):
                 ground.append('shader_parameter/variants = 4.0')
+            if kind in ('stone','concrete'):
+                ground.append('shader_parameter/repeat_size = Vector2(64, 64)')
             if variety:
                 ground.extend(['shader_parameter/variants = 3.0','shader_parameter/variant_step = Vector2(0, 32)'])
         ground.extend(['','[node name="StreetSurfaces" type="Node2D"]'])
         groups = [(phase,block) for phase,block,_,_ in self.ground]
-        for phase in dict.fromkeys(phase for phase,_ in groups):
+        # Private apron scraps at bends must end at the outside of the public
+        # walk. Keep flush road openings and all parking markings on top of it.
+        phases = dict.fromkeys(phase for phase,_ in groups)
+        for phase in [*(p for p in phases if p not in ('Footways','Pullouts')),'Footways','Pullouts']:
             ground.extend(['',f'[node name="{phase}" type="Node2D" parent="."]'])
         ground.append('[node name="SurfaceJoins" parent="." instance=ExtResource("joins")]')
         groups.extend(('Markings',block) for block,_,_,_ in self.marks)
@@ -872,7 +1100,8 @@ class Streetscape:
             if kind in FLAT:
                 ground.extend([f'color = {colour(FLAT[kind])}',f'metadata/ground_material = &"{kind}"'])
             else:
-                ground.extend([f'texture = ExtResource("{kind}")',f'material = SubResource("mat_{kind}")',
+                ref = "ExtResource" if kind == "lawn" else "SubResource"
+                ground.extend([f'texture = ExtResource("{kind}")',f'material = {ref}("mat_{kind}")',
                                f'color = {colour(SURFACES[kind][3])}'])
             ground.append(f'polygon = PackedVector2Array({coords(poly.exterior.coords[:-1])})')
         for i,(block,name,pos,data) in enumerate(self.marks):
@@ -924,7 +1153,8 @@ def build_scenery(layout, east_side, homes):
     scenery.phase = 'Courts'
     scenery.marina()
     scenery.beach()
-    scenery.crossings()
+    scenery.crossings(CROSSINGS, rails=True)
+    scenery.crossings(SIDEWALK_CROSSINGS)
     scenery.public_parcels()
     scenery.bay_walk()
     scenery.established_courts, easements = existing_courts()
@@ -939,16 +1169,15 @@ def build_scenery(layout, east_side, homes):
     scenery.roadside()
     scenery.fixed = regular_lots
     build_interiors(scenery)
-    scenery.landscape()
     scenery.ground.extend(pads)
     for _,_,material,pad in pads:
         layout.parcel_chart.append((pad.exterior.coords,'#c6ba9f' if material=='gravel' else '#c1bdae'))
     # Keep fishing gear off the landing throat and the beach through-route.
     shoreside = {
         'HarborNetLanding': [('FishCleaningTable', -48, 66), ('CrabPot', -100, 61)],
-        'BayNetLanding': [('CoiledHawser', 59, 45), ('HandTruck', 52, 76)],
+        'BayNetLanding': [('CoiledHawser', 59, 45), ('HandTruck', 88, 76)],
         'SouthIslandLaunch': [('PaddleboardRack', 65, -72)],
-        'LagoonLaunch': [('TowelRail', -59, -53)],
+        'LagoonLaunch': [('TowelRail', 90, -118)],
         'WestHarborMooring': [('BaitBucket', 155, 32)],
     }
     for name, kind, origin, facing, _ in coastal_landings(layout.land):
@@ -957,5 +1186,9 @@ def build_scenery(layout, east_side, homes):
         for prop, dx, dy in shoreside.get(name, ()):
             if not scenery.add(prop, (origin[0]+dx, origin[1]+dy)):
                 raise ValueError(f'{name}: obstructed shoreside {prop}')
+    scenery.landscape()
     furnish_houses(scenery)
+    scenery.landmark_props()
+    scenery.district_fittings()
+    scenery.open_crossing_curbs()
     scenery.write()

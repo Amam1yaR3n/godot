@@ -49,7 +49,10 @@ def bake(name):
 [ext_resource type="Script" path="res://street_props/traffic/traffic_prop.gd" id="orient"]
 [ext_resource type="Texture2D" path="res://street_props/yard_life/{name}.png" id="art"]
 
-[node name="{name}" type="Node2D"]
+[sub_resource type="RectangleShape2D" id="post"]
+size = Vector2(7, 5)
+
+[node name="{name}" type="StaticBody2D"]
 z_index = 4
 texture_filter = 1
 script = ExtResource("orient")
@@ -59,6 +62,10 @@ texture = ExtResource("art")
 hframes = 4
 centered = false
 offset = Vector2({left-anchor[0]}, {top-anchor[1]})
+
+[node name="Support" type="CollisionShape2D" parent="."]
+position = Vector2(40, 48)
+shape = SubResource("post")
 ''')
         return
     options = {"script":"res://street_props/yard_life/seedling_flat.gd"} if name=="SeedlingFlat" else {}

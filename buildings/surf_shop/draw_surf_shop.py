@@ -7,6 +7,7 @@ from PIL import Image, ImageDraw
 OUT = Path(__file__).resolve().parent
 sys.path.insert(0, str(OUT.parents[1] / "art_tools"))
 from pixel_outline import ink_silhouette
+from mounted_sign import place_sign
 
 SIZE = (225, 210)
 ORIGIN = (112, 127)
@@ -148,11 +149,17 @@ class SurfShop:
         for x in range(-59,64,13):
             self.line([(x,-32,self.h(x)+1),(x,31,self.h(x)+1)],"#899b9a")
             self.line([(x+1,-32,self.h(x)+1),(x+1,31,self.h(x)+1)],"#c5ccc1")
-        if self.view=="Front":
-            self.sign()
+        self.sign()
         self.solids.append(("Walls",WALL))
 
     def sign(self):
+        front = SurfShop("Front")
+        front.layer("Sign", WALL)
+        front._paint_sign()
+        mount = (-26, 32)
+        place_sign(self.image, front.image, self.project(*mount), front.project(*mount))
+
+    def _paint_sign(self):
         outline=[(-55,59),(-50,64),(-40,67),(-13,67),(-4,65),(2,61),
                  (-4,57),(-14,54),(-42,54),(-51,56)]
         for x in (-43,-10):

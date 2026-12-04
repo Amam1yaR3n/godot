@@ -1,0 +1,242 @@
+[gd_scene format=3]
+[ext_resource type="Texture2D" path="res://buildings/morrow_trinkets/interior/case2_glass.png" id="case2_glass"]
+[ext_resource type="Texture2D" path="res://buildings/morrow_trinkets/interior/case1_glass.png" id="case1_glass"]
+[ext_resource type="Texture2D" path="res://buildings/morrow_trinkets/interior/case0_glass.png" id="case0_glass"]
+[ext_resource type="Texture2D" path="res://buildings/morrow_trinkets/interior/customer_chair.png" id="customer_chair"]
+[ext_resource type="Texture2D" path="res://buildings/morrow_trinkets/interior/workbench.png" id="special_fitting"]
+[ext_resource type="Script" path="res://buildings/jewelry/jewelry_interior.gd" id="script"]
+[ext_resource type="PackedScene" path="res://characters/polo_man/PoloMan.tscn" id="player"]
+[ext_resource type="PackedScene" path="res://characters/OcclusionReveal.tscn" id="reveal"]
+[ext_resource type="PackedScene" path="res://characters/CharacterRig.tscn" id="rig"]
+[ext_resource type="Texture2D" path="res://characters/coffee_clerk/front.png" id="clerk_front"]
+[ext_resource type="Texture2D" path="res://characters/coffee_clerk/back.png" id="clerk_back"]
+[ext_resource type="Texture2D" path="res://characters/coffee_clerk/side.png" id="clerk_side"]
+[ext_resource type="Texture2D" path="res://characters/coffee_clerk/walk.png" id="clerk_walk"]
+[ext_resource type="Texture2D" path="res://characters/coffee_clerk/hand.png" id="clerk_hand"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/goods/GiftBox.tscn" id="GiftBox"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/service/StackedCartons.tscn" id="Cartons"]
+[ext_resource type="Texture2D" path="res://buildings/morrow_trinkets/interior/room.png" id="room"]
+[ext_resource type="Texture2D" path="res://buildings/morrow_trinkets/interior/safe.png" id="safe"]
+[ext_resource type="Texture2D" path="res://buildings/morrow_trinkets/interior/cashier.png" id="cashier"]
+[ext_resource type="Texture2D" path="res://buildings/morrow_trinkets/interior/case0.png" id="case0"]
+[ext_resource type="Texture2D" path="res://buildings/morrow_trinkets/interior/case1.png" id="case1"]
+[ext_resource type="Texture2D" path="res://buildings/morrow_trinkets/interior/case2.png" id="case2"]
+[ext_resource type="Texture2D" path="res://buildings/morrow_trinkets/interior/case3.png" id="case3"]
+
+[node name="MorrowInterior" type="CanvasLayer"]
+layer = 1
+process_mode = 1
+script = ExtResource("script")
+room_size = Vector2(362,228)
+exit_point = Vector2(186,223)
+customer_spot = Vector2(196,174)
+ceiling_lamps = PackedVector2Array(120,114,241,114)
+restock_seconds = 240
+risk_ceiling = 2
+
+[node name="Backdrop" type="Polygon2D" parent="."]
+z_index = -3
+color = Color(0.17,0.18,0.17,1)
+polygon = PackedVector2Array(-16384,-16384,16384,-16384,16384,16384,-16384,16384)
+
+[node name="Room" type="Node2D" parent="."]
+texture_filter = 1
+y_sort_enabled = true
+
+[node name="Shell" type="Sprite2D" parent="Room"]
+centered = false
+z_index = -2
+texture = ExtResource("room")
+
+[node name="GiftBox" parent="Room" instance=ExtResource("GiftBox")]
+position = Vector2(321,60)
+
+[node name="Cartons" parent="Room" instance=ExtResource("Cartons")]
+position = Vector2(340,118)
+
+[node name="SpecialtyBench" type="Sprite2D" parent="Room"]
+position = Vector2(54,79)
+centered = false
+offset = Vector2(-44,-57)
+texture = ExtResource("special_fitting")
+
+[node name="customer_chair" type="Sprite2D" parent="Room"]
+position = Vector2(34,180)
+centered = false
+offset = Vector2(-24,-58)
+texture = ExtResource("customer_chair")
+
+[node name="case0" type="Sprite2D" parent="Room" groups=["jewelry_fixtures"]]
+position = Vector2(98,173)
+centered = false
+offset = Vector2(-39,-54)
+texture = ExtResource("case0")
+hframes = 3
+metadata/label = "二手腕表"
+metadata/price = 65
+metadata/kind = 0
+metadata/icon = "watch"
+metadata/safe_contents = ""
+metadata/items = ["二手手动腕表", "旧计时表", "修复腕表"]
+metadata/icons = ["watch", "chrono", "watch"]
+metadata/glass = true
+metadata/pane = ExtResource("case0_glass")
+metadata/solo = false
+metadata/width = 69
+
+[node name="case1" type="Sprite2D" parent="Room" groups=["jewelry_fixtures"]]
+position = Vector2(184,130)
+centered = false
+offset = Vector2(-41,-49)
+texture = ExtResource("case1")
+hframes = 3
+metadata/label = "替换表带"
+metadata/price = 22
+metadata/kind = 0
+metadata/icon = "strap"
+metadata/safe_contents = ""
+metadata/items = ["棕皮表带", "翻毛表带", "压纹表带"]
+metadata/icons = ["strap", "strap", "strap"]
+metadata/glass = true
+metadata/pane = ExtResource("case1_glass")
+metadata/solo = false
+metadata/width = 73
+
+[node name="case2" type="Sprite2D" parent="Room" groups=["jewelry_fixtures"]]
+position = Vector2(265,116)
+centered = false
+offset = Vector2(-38,-54)
+texture = ExtResource("case2")
+hframes = 3
+metadata/label = "耳夹与手镯"
+metadata/price = 38
+metadata/kind = 0
+metadata/icon = "ring"
+metadata/safe_contents = ""
+metadata/items = ["夹式耳环", "细手镯", "二手戒指"]
+metadata/icons = ["earring", "bangle", "ring"]
+metadata/glass = true
+metadata/pane = ExtResource("case2_glass")
+metadata/solo = false
+metadata/width = 67
+
+[node name="case3" type="Sprite2D" parent="Room" groups=["jewelry_fixtures"]]
+position = Vector2(246,179)
+centered = false
+offset = Vector2(-42,-60)
+texture = ExtResource("case3")
+hframes = 3
+metadata/label = "待取首饰"
+metadata/price = 95
+metadata/kind = 0
+metadata/icon = "parcel"
+metadata/safe_contents = ""
+metadata/items = ["待取耳饰纸包", "修好的腕表", "封好的维修件"]
+metadata/icons = ["parcel", "watch", "parcel"]
+metadata/glass = false
+metadata/solo = false
+metadata/width = 75
+
+[node name="cashier" type="Sprite2D" parent="Room" groups=["jewelry_fixtures"]]
+position = Vector2(156,79)
+centered = false
+offset = Vector2(-43,-55)
+texture = ExtResource("cashier")
+hframes = 3
+metadata/label = "收银机"
+metadata/price = 170
+metadata/kind = 1
+metadata/icon = "cash"
+metadata/safe_contents = ""
+metadata/items = []
+metadata/icons = []
+metadata/glass = false
+metadata/solo = false
+metadata/width = 78
+
+[node name="safe" type="Sprite2D" parent="Room" groups=["jewelry_fixtures"]]
+position = Vector2(328,179)
+centered = false
+offset = Vector2(-30,-48)
+texture = ExtResource("safe")
+hframes = 3
+metadata/label = "保险箱"
+metadata/price = 360
+metadata/kind = 2
+metadata/icon = "box"
+metadata/safe_contents = "修复老表匣"
+metadata/items = []
+metadata/icons = []
+metadata/glass = false
+metadata/solo = false
+metadata/width = 52
+
+[node name="Player" parent="Room" instance=ExtResource("player")]
+position = Vector2(186,200)
+z_index = 0
+collision_layer = 0
+collision_mask = 268435456
+facing = 1
+
+[node name="OcclusionReveal" parent="Room/Player" instance=ExtResource("reveal")]
+
+[node name="Clerk" parent="Room" instance=ExtResource("rig")]
+position = Vector2(154,54)
+z_index = 0
+scale = Vector2(0.5,0.5)
+collision_layer = 0
+collision_mask = 0
+front_texture = ExtResource("clerk_front")
+back_texture = ExtResource("clerk_back")
+side_texture = ExtResource("clerk_side")
+walk_texture = ExtResource("clerk_walk")
+hand_texture = ExtResource("clerk_hand")
+body_offset = Vector2(-48,-88)
+front_hand_offset = Vector2(20,-15)
+side_hand_offset = Vector2(0,-15)
+
+[node name="Solids" type="StaticBody2D" parent="Room"]
+collision_layer = 268435456
+collision_mask = 0
+
+[node name="North" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(0,0,362,0,362,60,0,60)
+
+[node name="West" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(0,56,9,56,9,228,0,228)
+
+[node name="East" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(353,56,362,56,362,228,353,228)
+
+[node name="FrontLeft" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(0,212,166,212,166,232,0,232)
+
+[node name="FrontRight" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(206,212,362,212,362,232,206,232)
+
+[node name="Sill" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(166,230,206,230,206,235,166,235)
+
+[node name="SpecialtyBench" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(14,68,94,68,94,79,14,79)
+
+[node name="customer_chair" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(13,167,55,167,55,180,13,180)
+
+[node name="case0" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(64,158,132,158,132,173,64,173)
+
+[node name="case1" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(148,115,220,115,220,130,148,130)
+
+[node name="case2" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(232,101,298,101,298,116,232,116)
+
+[node name="case3" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(209,164,283,164,283,179,209,179)
+
+[node name="cashier" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(117,64,195,64,195,79,117,79)
+
+[node name="safe" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(313,164,354,164,354,179,313,179)

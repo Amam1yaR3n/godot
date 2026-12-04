@@ -13,8 +13,8 @@ def mown():
         tile = Image.new("RGBA", (32, 32))
         draw = ImageDraw.Draw(tile)
         rng = Random(338 + col)
-        for y0, base, shade, tip in ((0, "#a7c89a", "#9dbb90", "#b5cfa5"),
-                                    (16, "#aecda0", "#a3c095", "#bbd5ac")):
+        for y0, base, shade, tip in ((0, "#aacb9c", "#9dbb90", "#b5cfa5"),
+                                    (16, "#adcda0", "#a3c095", "#bbd5ac")):
             draw.rectangle((0, y0, 31, y0 + 15), fill=base)
             for _ in range(3):
                 x, y = rng.randrange(2, 28), y0 + rng.randrange(2, 14)

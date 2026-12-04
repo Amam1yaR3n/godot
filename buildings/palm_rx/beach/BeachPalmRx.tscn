@@ -1,0 +1,55 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://buildings/palm_rx/interior/MedicalCounter.tscn" id="base"]
+[ext_resource type="Texture2D" path="res://buildings/palm_rx/beach/counter.png" id="counter"]
+[ext_resource type="Texture2D" path="res://buildings/palm_rx/beach/room.png" id="room"]
+[ext_resource type="Texture2D" path="res://buildings/palm_rx/beach/ceiling_light.png" id="ceiling_light"]
+[ext_resource type="Texture2D" path="res://buildings/palm_rx/beach/fitting_shadows.png" id="fitting_shadows"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/furniture/WallShelfSingle.tscn" id="rack"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/goods/CartonsFull.tscn" id="boxes"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/goods/PacketsPicked.tscn" id="packs"]
+
+[node name="BeachPalmRx" instance=ExtResource("base")]
+register_area = Rect2(63, 145, 124, 31)
+customer_spot = Vector2(78, 162)
+exit_point = Vector2(250, 236)
+ceiling_lamps = PackedVector2Array(125, 113, 90, 160, 305, 173, 250, 207)
+
+[node name="Shell" parent="Room"]
+texture = ExtResource("room")
+
+[node name="CeilingLight" parent="."]
+texture = ExtResource("ceiling_light")
+
+[node name="FittingShadows" parent="Room"]
+texture = ExtResource("fitting_shadows")
+
+[node name="DispensingCounter" parent="Room"]
+position = Vector2(125, 145)
+texture = ExtResource("counter")
+
+[node name="Clerk" parent="Room"]
+position = Vector2(128, 107)
+
+[node name="Player" parent="Room"]
+position = Vector2(250, 201)
+
+[node name="Bench" parent="Room"]
+position = Vector2(307, 137)
+
+[node name="Palm" parent="Room"]
+position = Vector2(350, 159)
+
+[node name="StockShelf" parent="Room" instance=ExtResource("rack")]
+position = Vector2(243, 110)
+
+[node name="Boxes" parent="Room/StockShelf/Middle1" instance=ExtResource("boxes")]
+
+[node name="Packets" parent="Room/StockShelf/Upper1" instance=ExtResource("packs")]
+
+[node name="Perimeter" type="CollisionPolygon2D" parent="Room/Solids"]
+build_mode = 1
+polygon = PackedVector2Array(32, 83, 354, 83, 379, 110, 379, 182, 326, 233, 271, 233, 271, 251, 229, 251, 229, 233, 79, 233, 20, 182, 20, 106)
+
+[node name="SecurityCamera" parent="Room"]
+position = Vector2(129, 53)

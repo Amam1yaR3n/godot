@@ -1,0 +1,84 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://vehicles/VehicleChassis.tscn" id="chassis"]
+[ext_resource type="Script" path="res://vehicles/flying_nimbus/nimbus.gd" id="nimbus"]
+[ext_resource type="Texture2D" path="res://vehicles/flying_nimbus/cloud.png" id="cloud"]
+[ext_resource type="Texture2D" path="res://vehicles/flying_nimbus/shadow.png" id="shadow"]
+[ext_resource type="Texture2D" path="res://vehicles/flying_nimbus/foreground.png" id="cover"]
+[ext_resource type="PackedScene" path="res://characters/polo_man/PoloMan.tscn" id="rider"]
+[ext_resource type="Script" path="res://vehicles/flying_nimbus/rider.gd" id="balance"]
+
+[ext_resource type="Script" path="res://vehicles/flying_nimbus/wake.gd" id="wake"]
+[ext_resource type="PackedScene" path="res://vehicles/flying_nimbus/FlightWind.tscn" id="wind"]
+
+[node name="FlyingNimbus" groups=["saddle_vehicles"] instance=ExtResource("chassis")]
+script = ExtResource("nimbus")
+combustion_engine = false
+enclosed_doors = false
+single_headlamp = true
+drive_speed = 420.0
+cruise_speed_ratio = 0.65
+acceleration = 5400.0
+deceleration = 7200.0
+impact_mass = 0.32
+ground_outline = Array[Vector2]([Vector2(-22,-10),Vector2(-12,-16),Vector2(13,-16),Vector2(22,-9),Vector2(22,9),Vector2(13,16),Vector2(-12,16),Vector2(-22,10)])
+body_extents = Array[Vector2]([Vector2(42,28), Vector2(31,39), Vector2(22,47), Vector2(32,40), Vector2(43,28), Vector2(31,29), Vector2(22,33), Vector2(31,29)])
+door_offsets = Array[Vector2]([Vector2(0,-18),Vector2(20,-14),Vector2(27,0),Vector2(20,14),Vector2(0,18),Vector2(-20,14),Vector2(-27,0),Vector2(-20,-14)])
+
+[node name="Sprite" parent="." index="1"]
+scale = Vector2(0.5,0.5)
+texture = ExtResource("cloud")
+offset = Vector2(0,-36)
+region_enabled = true
+region_rect = Rect2(0,0,176,960)
+hframes = 1
+vframes = 8
+frame = 2
+
+[node name="SunShadow" parent="Sprite" index="0"]
+texture = ExtResource("shadow")
+offset = Vector2(4,2)
+region_enabled = true
+region_rect = Rect2(0,0,180,864)
+directional_sheet = ExtResource("shadow")
+hframes = 1
+vframes = 8
+
+[node name="DriverView" type="Node2D" parent="Sprite"]
+visible = false
+script = ExtResource("balance")
+
+[node name="Driver" parent="Sprite/DriverView" instance=ExtResource("rider")]
+position = Vector2(0,-35)
+scale = Vector2(1,1)
+z_index = 0
+collision_layer = 0
+collision_mask = 0
+
+[node name="Feet" parent="Sprite/DriverView/Driver" index="0"]
+disabled = true
+
+[node name="SunShadow" parent="Sprite/DriverView/Driver" index="1"]
+visible = false
+
+[node name="ContactShadow" parent="Sprite/DriverView/Driver" index="2"]
+visible = false
+
+[node name="Foreground" type="Sprite2D" parent="Sprite/DriverView"]
+texture = ExtResource("cover")
+offset = Vector2(0,-8)
+region_enabled = true
+region_rect = Rect2(0,0,68,512)
+vframes = 8
+
+[node name="LeftHeadlight" parent="." index="2"]
+visible = false
+
+[node name="Wake" type="Node2D" parent="."]
+z_as_relative = false
+z_index = 1
+script = ExtResource("wake")
+
+[node name="FlightWind" parent="." instance=ExtResource("wind")]
+
+[editable path="Sprite/DriverView/Driver"]

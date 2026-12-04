@@ -63,6 +63,7 @@ if __name__=="__main__":
 [ext_resource type="PackedScene" path="res://vehicles/pickup/Pickup.tscn" id="pickup"]
 
 [node name="BoatTow" instance=ExtResource("pickup")]
+impact_mass = 2.2
 drive_speed = 178.0
 acceleration = 214.0
 braking = 419.0

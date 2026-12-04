@@ -1,0 +1,46 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://buildings/pixel_pier/front.png" id="art"]
+
+[ext_resource type="PackedScene" path="res://buildings/pixel_pier/entrance/ArcadeDoor.tscn" id="ArcadeEntrance"]
+
+[node name="PixelPierFront" type="Node2D"]
+texture_filter = 1
+y_sort_enabled = true
+z_index = 2
+
+[node name="Pavement" type="Sprite2D" parent="."]
+position = Vector2(0,28)
+z_index = -2
+centered = false
+offset = Vector2(-67,-60)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0,0,135,61)
+
+[node name="Shade" type="Sprite2D" parent="."]
+position = Vector2(0,22)
+z_index = -1
+centered = false
+offset = Vector2(-59,-46)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0,63,129,51)
+
+[node name="GameHall" type="Sprite2D" parent="."]
+position = Vector2(0,22)
+z_index = 0
+centered = false
+offset = Vector2(-66,-105)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0,116,133,106)
+
+[node name="ArcadeEntrance" parent="." instance=ExtResource("ArcadeEntrance")]
+position = Vector2(-45,23)
+z_index = 0
+
+[node name="Footprint" type="StaticBody2D" parent="."]
+
+[node name="GameHall" type="CollisionPolygon2D" parent="Footprint"]
+polygon = PackedVector2Array(-64,-28,64,-28,64,22,-64,22)

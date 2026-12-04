@@ -8,6 +8,7 @@ from PIL import Image, ImageDraw
 OUT = Path(__file__).resolve().parent
 sys.path.insert(0, str(OUT.parents[1] / 'art_tools'))
 from pixel_outline import ink_silhouette
+from swing_door import swing_sheet
 
 SIZE, ORIGIN = (306, 314), (144, 186)
 INK, DEEP = '#64574d', '#40584f'
@@ -155,6 +156,18 @@ class View:
         if self.name=='Front':
             x,b=self.p(0,49)
             inner_doors(d,x,b)
+        elif self.name=='Back':
+            x,b=self.p(0,-68)
+            panel(d,(x-31,b-40,x-3,b),CREAM)
+            panel(d,(x-28,b-37,x-6,b-1),'#515d54',PLUM)
+            d.line((x-26,b-16,x-8,b-16),fill=WOOD,width=2)
+            panel(d,(x+7,b-40,x+44,b-13),OAK)
+            panel(d,(x+9,b-38,x+42,b-15),'#6d8279',DEEP)
+            for i,h in enumerate((7,10,8,6,10)):
+                a=x+12+i*6
+                panel(d,(a,b-18-h,a+3,b-18),(SAGE,GOLD,PEACH)[i%3],DEEP)
+                d.line((a+1,b-20-h,a+1,b-18-h),fill=CREAM)
+            d.line((x+10,b-17,x+41,b-17),fill=CREAM)
         elif self.name=='Side':
             # The uninterrupted east wall extends forward alongside the recessed door.
             self.poly(d,[(72,-68,0),(72,74,0),(72,74,85),(72,-68,85)],PINK)
@@ -213,6 +226,18 @@ class View:
         for x in range(-56,60,9):
             self.line(d,[(x,-133,71),(x,-68,80)],'#627b6f',2)
             self.line(d,[(x+2,-133,71),(x+2,-68,80)],'#a6b9a0')
+        if self.name=='Back':
+            x,y=self.p(0,-134,72)
+            d.rounded_rectangle((x-43,y-10,x+43,y+6),3,fill=PLUM,outline=INK)
+            d.line((x-40,y-8,x+40,y-8),fill=PEACH)
+            letters={"I":(7,2,2,2,7),"B":(6,5,6,5,6),"S":(3,4,2,1,6),
+                     " ":(0,0,0,0,0),"A":(2,5,7,5,5),"R":(6,5,6,5,5)}
+            for i,ch in enumerate("IBIS BAR"):
+                for j,row in enumerate(letters[ch]):
+                    for k in range(3):
+                        if row & (4>>k):
+                            px,py=x-30+i*8+k*2,y-6+j*2
+                            d.rectangle((px,py,px+1,py+1),fill="#f4dbac")
         return im
 
     def column(self,rect):
@@ -312,6 +337,10 @@ def build(name):
     for tile,y in tiles:
         atlas.paste(tile,(0,y))
     atlas.save(OUT/f'{name.lower()}.png')
+    if name=='Back':
+        nodes.insert(3,'[ext_resource type="PackedScene" path="res://buildings/ibis_club/entrance/BarDoor.tscn" id="door"]')
+        nodes.extend(['[node name="BarEntrance" parent="." instance=ExtResource("door")]',
+                      'position = Vector2(-17,42)',''])
     nodes.extend(['[node name="Walls" type="StaticBody2D" parent="."]',''])
     solids=[('MainWall',MAIN)]+[(f'PorchSide{i+1}',r) for i,r in enumerate(PILLARS)]+[(f'StagePier{i+1}',r) for i,r in enumerate(POSTS)]+GEAR
     for label,rect in solids:
@@ -322,5 +351,13 @@ def build(name):
 
 
 if __name__=='__main__':
+    def bar_leaf(s):
+        s.panel(0,0,20,35,WINE,PLUM)
+        s.panel(3,22,17,31,"#925d5d",PLUM)
+        s.panel(5,4,15,16,GOLD,PLUM)
+        s.panel(7,6,13,14,"#78968b",DEEP)
+        s.line([(8,11),(11,8)],IVORY)
+        s.line([(16,17),(16,21)],GOLD,2)
+    swing_sheet((27,50),(2,10),bar_leaf).save(OUT/"entrance/ibis_leaf.png")
     for direction in ('Front','Back','Side'):
         build(direction)

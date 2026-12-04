@@ -27,7 +27,8 @@ func _init() -> void:
 
 
 func install(building: Node2D) -> void:
-	var key := building.scene_file_path.get_file().get_basename()
+	var facade_path: String = building.get_meta(&"host_facade", building.scene_file_path)
+	var key := facade_path.get_file().get_basename()
 	var layout: Dictionary = LAYOUTS.data.get(key, {})
 	if layout.is_empty():
 		return

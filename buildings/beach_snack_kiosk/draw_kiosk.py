@@ -8,6 +8,7 @@ from PIL import Image, ImageDraw
 OUT = Path(__file__).resolve().parent
 sys.path.insert(0, str(OUT.parents[1] / "art_tools"))
 from pixel_outline import ink_silhouette
+from mounted_sign import place_sign
 
 SIZE = (225, 210)
 ORIGIN = (112, 127)
@@ -145,6 +146,13 @@ class SnackKiosk:
         self.orange_sign()
 
     def orange_sign(self):
+        front = SnackKiosk("Front")
+        front.layer("Sign", WALL)
+        front._paint_sign()
+        mount = (0, -5)
+        place_sign(self.image, front.image, self.project(*mount), front.project(*mount))
+
+    def _paint_sign(self):
         def arc(radius,y,base):
             return [(radius*cos(i*pi/32),y,base+radius*sin(i*pi/32)) for i in range(33)]
         for x in (-12,12):
@@ -152,13 +160,6 @@ class SnackKiosk:
         front,back = arc(23,-3,75),arc(23,-7,75)
         for i in range(32):
             self.face([back[i],back[i+1],front[i+1],front[i]],"#c98c5c")
-        if self.view=="Side":
-            return
-        if self.view=="Back":
-            self.face(back,"#c8bda6",INK)
-            for x in (-12,12):
-                self.line([(x,-7,76),(x,-7,80)],"#929383",2)
-            return
         self.face(front,ORANGE,"#93694d")
         self.face(arc(20,-3,76),"#f3d7a2")
         for i in range(5):

@@ -1,0 +1,57 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://buildings/hardware_flats/tally_front.png" id="art"]
+[ext_resource type="PackedScene" path="res://buildings/hardware_flats/entrance/TallyDoor.tscn" id="receiving"]
+
+
+[node name="TallySalvageFront" type="Node2D"]
+texture_filter = 1
+y_sort_enabled = true
+z_index = 2
+
+[node name="TallyEntrance" parent="." instance=ExtResource("receiving")]
+position = Vector2(43,33)
+
+[node name="Pavement" type="Sprite2D" parent="."]
+position = Vector2(0, 0)
+z_index = -2
+centered = false
+offset = Vector2(-92, -34)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0, 0, 199, 81)
+
+[node name="Shadow" type="Sprite2D" parent="."]
+position = Vector2(0, 0)
+z_index = -1
+centered = false
+offset = Vector2(-89, -32)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0, 83, 206, 73)
+
+[node name="Building" type="Sprite2D" parent="."]
+position = Vector2(0, 32)
+z_index = 0
+centered = false
+offset = Vector2(-91, -202)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0, 158, 169, 203)
+
+[node name="OutsideStair" type="Sprite2D" parent="."]
+position = Vector2(0, 31)
+z_index = 0
+centered = false
+offset = Vector2(75, -143)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0, 363, 29, 144)
+
+[node name="Walls" type="StaticBody2D" parent="."]
+
+[node name="ShopFootprint" type="CollisionPolygon2D" parent="Walls"]
+polygon = PackedVector2Array(-89, -32, 75, -32, 75, 32, -89, 32)
+
+[node name="StairFootprint" type="CollisionPolygon2D" parent="Walls"]
+polygon = PackedVector2Array(75, -32, 103, -32, 103, 31, 75, 31)

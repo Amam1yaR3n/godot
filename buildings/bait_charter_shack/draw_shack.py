@@ -7,6 +7,7 @@ from PIL import Image, ImageDraw
 OUT = Path(__file__).resolve().parent
 sys.path.insert(0, str(OUT.parents[1] / 'art_tools'))
 from pixel_outline import ink_silhouette
+from mounted_sign import place_sign
 
 SIZE, ORIGIN = (300,280),(132,164)
 HOUSE = (-60,-32,60,35)
@@ -118,12 +119,18 @@ class Shack:
         d.rectangle((x-7,b-19,x-5,b-17),fill='#ddbf7b')
 
     def sailfish(self):
-        # The enamel sign sits obliquely across the ridge, giving its thin edge a distinct side view.
+        front = Shack("Front")
+        front.layer("Sign", HOUSE)
+        front._paint_sign()
+        mount = (0, 0)
+        place_sign(self.layers[-1][1], front.layers[-1][1], self.p(*mount), front.p(*mount))
+
+    def _paint_sign(self):
         def pt(u,h):
-            return u,u*.24,100+(h-96)*1.32+u*.075
+            return u,0,100+(h-96)*1.32+u*.075
         for u in (-17,15):
-            self.line([(u,u*.24,78),pt(u,98)],INK,3)
-            self.line([(u,u*.24,79),pt(u,98)],TRIM)
+            self.line([(u,0,78),pt(u,98)],INK,3)
+            self.line([(u,0,79),pt(u,98)],TRIM)
         shape=[(-45,109),(-36,106),(-28,98),(-20,100),(-13,104),(-11,113),(-15,119),
                (-9,118),(-1,114),(8,108),(13,104),(21,103),(28,100),(48,101),(28,97),
                (17,96),(7,92),(1,89),(4,95),(-10,94),(-25,96),(-29,95),(-36,87),(-43,84),

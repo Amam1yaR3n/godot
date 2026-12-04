@@ -190,18 +190,20 @@ def office(v,d):
     # Two brackets mount the sign to the reception roof edge.
     for z in (58,80):
         v.stroke(d,[(-172,89,z),(-163,89,z)],EDGE,3)
-    x,t,r,_=v.rect((-189,85,-167,92),116)
-    _,_,_,b=v.rect((-189,85,-167,92),42)
+    # The brackets follow the roof. The enamel face stays square to the camera.
+    x,b=v.point(-178,89,42)
+    x-=11
+    b+=2
+    r,t=x+22,b-63
     panel(d,(x,t,r,b),'#ae7267',EDGE,3)
     panel(d,(x+1,t+1,r-1,b-2),'#d78271','#bf7565',2)
     d.line((x+2,t+3,x+2,b-4),fill='#e99b83')
-    if v.name=='Front':
-        for row,letter in enumerate('MOTEL'):
-            for yy,bits in enumerate(GLYPHS[letter]):
-                for xx,bit in enumerate(bits):
-                    if bit=='1':
-                        d.rectangle((x+6+2*xx,t+6+row*10+yy,
-                                     x+7+2*xx,t+6+row*10+yy),fill=LIGHT)
+    for row,letter in enumerate('MOTEL'):
+        for yy,bits in enumerate(GLYPHS[letter]):
+            for xx,bit in enumerate(bits):
+                if bit=='1':
+                    d.rectangle((x+6+2*xx,t+6+row*10+yy,
+                                 x+7+2*xx,t+6+row*10+yy),fill=LIGHT)
 
 
 def rail(v,d,start,end,z,rise=0):

@@ -21,9 +21,16 @@ enum Motion { FIXED, SCOOTER_LEAN, CRUISER_PEDAL, STEERING }
 @onready var cover: Sprite2D = $Foreground
 
 @onready var player_cover := cover.texture
+var _aim_offsets: Dictionary[int, Vector2] = {}
+var base_material: Material
+var base_cover_material: Material
+var _armor_model := ""
+var _cover_paint: ShaderMaterial
 
 
 func _ready() -> void:
+	base_material = rig.resting_body_material
+	base_cover_material = cover.material
 	rig.get_node("Feet").disabled = true
 	rig.get_node("SunShadow").hide()
 	rig.get_node("ContactShadow").hide()
@@ -38,7 +45,34 @@ func _ready() -> void:
 	turn(0)
 
 
+func set_body_paint(material: ShaderMaterial) -> void:
+	_cover_paint = material
+	wear_armor(_armor_model)
+
+
+func wear_armor(model: String) -> void:
+	_armor_model = model
+	if model.is_empty():
+		rig.resting_body_material = base_material
+		cover.material = _cover_paint if _cover_paint else base_cover_material
+		return
+	var folder := body_texture.resource_path.get_base_dir().get_file()
+	var material := ShaderMaterial.new()
+	material.shader = preload("res://characters/armor/rider_armor.gdshader")
+	material.set_shader_parameter("fit_map", load("res://characters/armor/riders/%s.png" % folder))
+	material.set_shader_parameter("vest", load("res://characters/armor/%s/vest.png" % model))
+	material.set_shader_parameter("feet_world_y", rig.global_position.y)
+	rig.resting_body_material = material
+	var near := material.duplicate() as ShaderMaterial
+	near.set_shader_parameter("foreground", true)
+	if _cover_paint:
+		for key in [&"source_inks", &"ink_count", &"finish"]:
+			near.set_shader_parameter(key, _cover_paint.get_shader_parameter(key))
+	cover.material = near
+
+
 func set_resident(look: Dictionary) -> void:
+	_aim_offsets.clear()
 	var hand := rig.hand_texture
 	if look.is_empty():
 		rig.body.texture = body_texture
@@ -56,6 +90,25 @@ func set_resident(look: Dictionary) -> void:
 	for palm in rig.hands:
 		palm.texture = hand
 	turn(vehicle.heading)
+
+
+# Choose a painted torso pixel in the current pose. Reuse the local point as the bike moves.
+func aim_point() -> Vector2:
+	var body := rig.body
+	if not _aim_offsets.has(body.frame):
+		var rect := body.get_rect()
+		var point := body.to_local(rig.hands[0].global_position.lerp(rig.hands[1].global_position, 0.5))
+		point.y = floorf(point.y - 8.0)
+		for x in range(floori(rect.position.x), ceili(rect.end.x)):
+			point.x = x
+			if body.is_pixel_opaque(point):
+				var left := x
+				while point.x < rect.end.x and body.is_pixel_opaque(point):
+					point.x += 1
+				point.x = floorf((left + point.x - 1) * 0.5)
+				break
+		_aim_offsets[body.frame] = point if body.is_pixel_opaque(point) else body.to_local(rig.hands[0].global_position)
+	return body.to_global(_aim_offsets[body.frame])
 
 
 func turn(heading: int) -> void:

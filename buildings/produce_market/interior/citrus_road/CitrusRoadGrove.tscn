@@ -1,0 +1,79 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://buildings/produce_market/interior/GroveInterior.tscn" id="parent"]
+[ext_resource type="Texture2D" path="res://buildings/produce_market/interior/citrus_road/ceiling_light.png" id="ceiling_light"]
+[ext_resource type="Texture2D" path="res://buildings/produce_market/interior/citrus_road/fitting_shadows.png" id="fitting_shadows"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/furniture/BaseCabinet.tscn" id="BaseCabinet"]
+[ext_resource type="PackedScene" path="res://buildings/citrus_market/interior/fittings/JuicePress.tscn" id="JuicePress"]
+[ext_resource type="PackedScene" path="res://buildings/citrus_market/interior/fittings/OrangeNetFlat.tscn" id="OrangeNetFlat"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/counter/WaitingBench.tscn" id="WaitingBench"]
+
+[node name="CitrusRoadGrove" instance=ExtResource("parent")]
+register_area = Rect2(166,155,66,29)
+cash_tier = 0
+customer_spot = Vector2(202,169)
+ceiling_lamps = PackedVector2Array(87,117,165,122,257,98,263,159,165,190)
+greetings = PackedStringArray("这一筐橙子适合榨汁。")
+
+[node name="CeilingLight" parent="."]
+texture = ExtResource("ceiling_light")
+
+[node name="FittingShadows" parent="Room"]
+texture = ExtResource("fitting_shadows")
+
+[node name="Pantry" parent="Room"]
+position = Vector2(251, 103)
+
+[node name="Chiller" parent="Room"]
+position = Vector2(114, 101)
+
+[node name="Packing" parent="Room"]
+position = Vector2(156, 154)
+
+[node name="Till" parent="Room"]
+position = Vector2(203, 154)
+
+[node name="Clerk" parent="Room"]
+position = Vector2(189, 122)
+
+[node name="Crates" parent="Room"]
+position = Vector2(347, 98)
+
+[node name="Delivery" parent="Room"]
+position = Vector2(365, 137)
+
+[node name="DoorPlant" parent="Room"]
+position = Vector2(335, 192)
+
+[node name="ShoppingBaskets" parent="Room"]
+position = Vector2(44, 201)
+
+[node name="CitrusStand" parent="Room"]
+position = Vector2(53, 153)
+
+[node name="CitrusFeet" parent="Room/Solids"]
+polygon = PackedVector2Array(32, 126, 74, 126, 74, 153, 32, 153)
+
+[node name="MelonStand" parent="Room"]
+position = Vector2(303, 146)
+
+[node name="MelonFeet" parent="Room/Solids"]
+polygon = PackedVector2Array(283, 119, 324, 119, 324, 146, 283, 146)
+
+[node name="WeighStation" parent="Room"]
+position = Vector2(267, 177)
+
+[node name="ScaleFoot" parent="Room/Solids"]
+polygon = PackedVector2Array(260, 170, 274, 170, 274, 179, 260, 179)
+
+[node name="PressStation" parent="Room" instance=ExtResource("BaseCabinet")]
+position = Vector2(109, 154)
+
+[node name="Squeezer" parent="Room/PressStation/Top" instance=ExtResource("JuicePress")]
+position = Vector2(-6, 0)
+
+[node name="CitrusNet" parent="Room/PressStation/Top" instance=ExtResource("OrangeNetFlat")]
+position = Vector2(12, 0)
+
+[node name="JuiceBench" parent="Room" instance=ExtResource("WaitingBench")]
+position = Vector2(172, 207)

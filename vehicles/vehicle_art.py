@@ -100,15 +100,17 @@ def vectors(points):
     return "Array[Vector2]([" + ", ".join(f"Vector2({x}, {y})" for x,y in points) + "])"
 
 
-def render_at_density(model, angle, size, inks, density):
+def render_at_density(model, angle, size, inks, density, *, depth_out=None):
     if density > 1:
         pixels = Model()
         pixels.faces = [([(x*density,y*density,z*density) for x,y,z in vertices], material)
                         for vertices,material in model.faces]
+        pixels.part_ids = model.part_ids
+        pixels.part_inks = model.part_inks
         model = pixels
     rotation = (round(cos(angle),12),round(sin(angle),12))
     return render(model,rotation,size,(size[0]//2,size[1]//2),ink="#514d47",materials={**INKS,**inks},
-                  face_outlines=WINDOW_OUTLINES,outline_width=density)
+                  face_outlines=WINDOW_OUTLINES,outline_width=density,depth_out=depth_out)
 
 
 def rolling_sheets(model, size, wheels, inks, density=1, pose_model=None, rubber=RUBBER, driver=None):
@@ -187,17 +189,27 @@ def lens_anchors(sheet, points, density):
     return fitted
 
 
-def bake(directory, name, model, *, size, wheels, lamp, footprint, door, handling, inks, driver=None, density=1, pose_model=None, rubber=RUBBER, driver_scene=None):
+def bake(directory, name, model, *, size, wheels, lamp, footprint, door, handling, inks, driver=None, density=1, pose_model=None, rubber=RUBBER, driver_scene=None, compact_rolling=False):
     """Bake one authored body with eight fixed projections and twelve wheel phases."""
     body, shadow, lenses, foreground, extents = rolling_sheets(model,size,wheels,inks,density,pose_model,rubber,driver)
-    body.save(directory/"rolling.png")
+    if compact_rolling:
+        from rolling_tiles import pack
+        pack(directory, body)
+        body.save(directory/"art"/"rolling.png")
+    else:
+        body.save(directory/"rolling.png")
     shadow.save(directory/"shadow.png")
     lenses.save(directory/"lenses.png")
     res = "res://vehicles/"+directory.name+"/"
     text = ['[gd_scene format=3]', '',
             '[ext_resource type="PackedScene" path="res://vehicles/VehicleChassis.tscn" id="chassis"]']
-    for key in ("rolling","shadow","lenses"):
+    body_key = "body" if compact_rolling else "rolling"
+    for key in (body_key,"shadow","lenses"):
         text.append(f'[ext_resource type="Texture2D" path="{res}{key}.png" id="{key}"]')
+    if compact_rolling:
+        text.append('[ext_resource type="Shader" path="res://vehicles/rolling_tiles.gdshader" id="tiles"]')
+        for key in ("wheel_map","wheel_tiles"):
+            text.append(f'[ext_resource type="Texture2D" path="{res}{key}.png" id="{key}"]')
     if driver_scene:
         text.append(f'[ext_resource type="PackedScene" path="{res}{driver_scene}" id="custom_driver"]')
     if driver:
@@ -205,7 +217,19 @@ def bake(directory, name, model, *, size, wheels, lamp, footprint, door, handlin
         text.extend([f'[ext_resource type="Texture2D" path="{res}foreground.png" id="foreground"]',
                      '[ext_resource type="Script" path="res://vehicles/driver_view.gd" id="driver_view"]',
                      '[ext_resource type="PackedScene" path="res://characters/polo_man/PoloMan.tscn" id="actor"]'])
-    text.extend(['',f'[node name="{name}" instance=ExtResource("chassis")]'])
+    if compact_rolling:
+        text.extend(['','[sub_resource type="ShaderMaterial" id="wheels"]','shader = ExtResource("tiles")',
+                     'shader_parameter/wheel_map = ExtResource("wheel_map")',
+                     'shader_parameter/wheel_tiles = ExtResource("wheel_tiles")'])
+    vehicle_groups = {
+        "BeachCruiser": "pedal_cycles", "CargoBicycle": "pedal_cycles", "MarketCargoBicycle": "pedal_cycles",
+        "Pedicab": "pedal_cycles", "DirtBike": "motorcycles", "SportMotorcycle": "motorcycles",
+        "CruiserMotorcycle": "motorcycles", "SidecarMotorcycle": "motorcycles",
+        "DeliveryScooter": "motor_scooters", "BeachATV": "saddle_vehicles",
+    }
+    group = f' groups=["{vehicle_groups[name]}"]' if name in vehicle_groups else ""
+    chassis_node = f'[node name="{name}"{group} instance=ExtResource("chassis")]'
+    text.extend(['', chassis_node])
     for key,point in [('left_lenses',lamp),('right_lenses',(-lamp[0],*lamp[1:])),
                       ('door_offsets',(door[0],0,0))]:
         points = [project(point,h) for h in range(8)]
@@ -215,12 +239,16 @@ def bake(directory, name, model, *, size, wheels, lamp, footprint, door, handlin
     text.extend(['body_extents = '+vectors(extents), 'ground_outline = '+vectors(footprint),
                  f'cabin_forward = {door[1]}',f'wheel_radius = {wheels[2]}'])
     text.extend(f'{key} = {val}' for key,val in handling.items())
-    text.extend(['','[node name="Sprite" parent="." index="1"]','texture = ExtResource("rolling")','',
+    text.extend(['','[node name="Sprite" parent="." index="1"]',f'texture = ExtResource("{body_key}")','',
                  '[node name="SunShadow" parent="Sprite" index="0"]','texture = ExtResource("shadow")',
                  'frame = 0','hframes = 1','vframes = 8','directional_sheet = ExtResource("shadow")','',
                  '[node name="Lenses" parent="Sprite" index="1"]','texture = ExtResource("lenses")',''])
+    if compact_rolling:
+        at = text.index('texture = ExtResource("body")')
+        text[at:at] = ['material = SubResource("wheels")','region_enabled = true',
+                       f'region_rect = Rect2(0, 0, {body.width}, {body.height})']
     if density != 1:
-        text.insert(text.index('texture = ExtResource("rolling")'),f'scale = Vector2({1/density}, {1/density})')
+        text.insert(text.index(f'texture = ExtResource("{body_key}")'),f'scale = Vector2({1/density}, {1/density})')
     if driver:
         seat,grips,scale = driver[:3]
         text.extend(['[node name="DriverView" type="Node2D" parent="Sprite"]','visible = false',
@@ -231,7 +259,7 @@ def bake(directory, name, model, *, size, wheels, lamp, footprint, door, handlin
                      '[node name="Foreground" type="Sprite2D" parent="Sprite/DriverView"]',
                      'texture = ExtResource("foreground")','hframes = 12','vframes = 8',''])
     if driver and (directory/"pedaling.png").is_file():
-        text.insert(text.index(f'[node name="{name}" instance=ExtResource("chassis")]')-1,
+        text.insert(text.index(chassis_node)-1,
                     f'[ext_resource type="Texture2D" path="{res}pedaling.png" id="pedaling"]')
         text.insert(text.index('script = ExtResource("driver_view")')+1,'pedaling = ExtResource("pedaling")')
     if driver and density != 1:
@@ -250,17 +278,23 @@ def mirrors(m, w, y, z, paint):
 
 def road_vehicle(directory, name, model, wheels, *, half_width, rear, front, lamp, door_y,
                  speed, acceleration, brake, turn, inks, height=34, driver=None, lateral_settle_time=0.0,
-                 density=1, pose_model=None, combustion=True, enclosed=True, single_lamp=False, rubber=RUBBER, driver_scene=None):
+                 density=1, pose_model=None, combustion=True, enclosed=True, single_lamp=False, rubber=RUBBER, driver_scene=None,
+                 frame_size=None, compact_rolling=False, authored_contacts=False):
     # Size the canvas for every heading, including mirrors and upper-body projection.
     radius = max(abs(rear),front) + half_width * .5 + 8
-    size = (2*ceil(radius), 2*ceil(.6*radius+.8*height+4))
+    size = frame_size or (2*ceil(radius), 2*ceil(.6*radius+.8*height+4))
     w = half_width
     foot = [(rear,-w+3),(rear+4,-w),(front-4,-w),(front,-w+3),(front,w-3),
             (front-4,w),(rear+4,w),(rear,w-3)]
+    handling = dict(drive_speed=speed,acceleration=acceleration,braking=brake,turn_speed=turn,
+                    lateral_settle_time=lateral_settle_time,combustion_engine=str(combustion).lower(),
+                    enclosed_doors=str(enclosed).lower(),single_headlamp=str(single_lamp).lower())
+    if authored_contacts:
+        sides = (-1, 1) if wheels[0] else (0,)
+        contacts = ", ".join(f"{axle}, {side*wheels[0]}" for axle in wheels[1] for side in sides)
+        handling["wheel_contact_offsets"] = f"PackedVector2Array({contacts})"
     bake(directory,name,model,size=size,wheels=wheels,lamp=lamp,footprint=foot,
-         door=(w+11,door_y),handling=dict(drive_speed=speed,acceleration=acceleration,
-         braking=brake,turn_speed=turn,lateral_settle_time=lateral_settle_time,
-         combustion_engine=str(combustion).lower(),enclosed_doors=str(enclosed).lower(),single_headlamp=str(single_lamp).lower()),inks=inks,driver=driver,
+         door=(w+11,door_y),handling=handling,inks=inks,driver=driver,compact_rolling=compact_rolling,
          density=density,pose_model=pose_model,rubber=rubber,driver_scene=driver_scene)
 
 

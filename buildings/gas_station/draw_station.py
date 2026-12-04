@@ -88,12 +88,10 @@ def shop_art(draw, direction):
         glazing(draw,x+9,b-39,x+51,b-15,2,True)
         glazing(draw,x+97,b-40,r-8,b-15,4,True)
         face(draw,(x+58,b-39,x+88,b),TEAL,DARK)
-        for left in (x+60,x+75):
-            face(draw,(left,b-37,left+11,b-8),GLASS,None)
-            draw.line((left+3,b-26,left+9,b-32),fill=PALE,width=2)
-        draw.line((x+72,b-38,x+72,b-2),fill=DARK)
-        for j in (70,75):
-            draw.line((x+j,b-19,x+j,b-15),fill=IVORY)
+        face(draw,(x+61,b-37,x+85,b-2),'#4c594c',DARK)
+        face(draw,(x+62,b-24,x+84,b-19),'#a58c6d','#706953')
+        for dx,colour in ((64,'#ca9072'),(69,CREAM),(77,'#9eae92')):
+            draw.rectangle((x+dx,b-29,x+dx+3,b-25),fill=colour)
         draw.line((x+57,b,x+89,b), fill=SAND,width=2)
         # Sloped canvas panels, alternating scallops and a cast shade.
         l=x+4
@@ -146,6 +144,49 @@ def shop_art(draw, direction):
     for yy in (k-6,k-4,k-2):
         draw.line((a+3,yy,c-5,yy),fill='#786f62')
 
+    if direction == 'Front':
+        # A separate enamel sign above the striped awning remains visible past the pump canopy.
+        cx, cy = x+69, b-64
+        for dx in (-24,21):
+            face(draw,(cx+dx,cy+7,cx+dx+3,cy+15),'#9e9781',INK)
+        face(draw,(cx-47,cy-11,cx+47,cy+9),'#ae8063','#61594d',4)
+        face(draw,(cx-46,cy-12,cx+46,cy+7),'#385e56',DARK,3)
+        draw.arc((cx-40,cy-7,cx-26,cy+7),180,360,fill='#f1bd78',width=3)
+        for dx,dy in ((0,1),(2,4)):
+            draw.line((cx-40+dx,cy+dy,cx-26-dx,cy+dy),fill=PEACH,width=2)
+        glyphs = {'S':(7,4,7,1,7), 'U':(5,5,5,5,7), 'N':(9,13,11,9,9),
+                  'T':(7,2,2,2,2), 'O':(7,5,5,5,7), 'P':(6,5,6,4,4)}
+        left = cx-21
+        for letter in 'SUNSTOP':
+            width = 4 if letter=='N' else 3
+            for row,bits in enumerate(glyphs[letter]):
+                for col in range(width):
+                    if bits & (1 << (width-col-1)):
+                        px,py=left+col*2,cy-7+row*2
+                        draw.rectangle((px,py,px+1,py+1),fill='#ffeaca')
+            left += width*2+2
+
+
+def store_door():
+    from math import cos, radians, sin
+    atlas = Image.new('RGBA',(32*7,42))
+    for idx in range(7):
+        panel = Image.new('RGBA',(32,42))
+        pen = ImageDraw.Draw(panel)
+        angle = radians(78*idx/6)
+        def pt(x,y):
+            return 2+round(x*cos(angle)),3+y-round(x*.4*sin(angle))
+        def quad(l,t,r,b,fill,edge):
+            pen.polygon([pt(l,t),pt(r,t),pt(r,b),pt(l,b)],fill,edge)
+        quad(0,0,24,36,TEAL,DARK)
+        quad(2,2,22,28,GLASS,'#39615e')
+        pen.line([pt(3,12),pt(11,4)],PALE,2)
+        quad(3,17,21,19,CREAM,SAND)
+        quad(3,30,21,34,'#90a098','#697e70')
+        pen.line([pt(20,20),pt(20,26)],IVORY,2)
+        atlas.paste(panel,(idx*32,0))
+    atlas.save(OUT/'entrance/store_leaf.png')
+
 
 def canopy_art(draw, direction):
     x,t,r,b = screen(CANOPY,direction)
@@ -159,6 +200,26 @@ def canopy_art(draw, direction):
     draw.pieslice((mid-9,b,mid+9,b+15),180,360,fill='#f1bd78')
     draw.line((mid-8,b+9,mid+8,b+9),fill=PEACH)
     draw.line((mid-5,b+11,mid+5,b+11),fill=CORAL)
+    if direction == 'Front':
+        # The forecourt name reads from the lane, independently of the shop fascia.
+        draw.rectangle((mid-70,b+1,mid+80,b+12),fill=TEAL)
+        draw.pieslice((mid-65,b+2,mid-49,b+15),180,360,fill='#f1bd78')
+        draw.line((mid-65,b+9,mid-49,b+9),fill=PEACH)
+        draw.line((mid-61,b+11,mid-52,b+11),fill=CORAL)
+        glyphs = {'S':(15,16,14,1,30),'U':(17,17,17,17,14),'N':(17,25,21,19,17),
+                  'T':(31,4,4,4,4),'O':(14,17,17,17,14),'P':(30,17,30,16,16),
+                  'F':(31,16,30,16,16),'E':(31,16,30,16,31),'L':(16,16,16,16,31)}
+        cursor=mid-44
+        for letter in 'SUNSTOP FUEL':
+            if letter==' ':
+                cursor+=4
+                continue
+            for j,row in enumerate(glyphs[letter]):
+                for k in range(5):
+                    if row&(16>>k):
+                        a,c=cursor+k*2,b+2+j*2
+                        draw.rectangle((a,c,a+1,c+1),fill='#f6e4be')
+            cursor+=11
     face(draw,(x,t-2,r,b),CREAM,INK,5)
     face(draw,(x+2,t,r-2,b-2),IVORY,None,4)
     face(draw,(x+5,t+2,r-5,b-4),'#e6d7ba',None,3)
@@ -190,6 +251,15 @@ def island_art(draw, direction, index):
             face(draw,(l,u-66,end,v-4),CREAM)
             draw.line((l+1,u-64,l+1,v-6),fill=IVORY)
             face(draw,(l-1,v-12,end+1,v-3),'#879e89',TEAL,1)
+            if direction == 'Front':
+                # The low bay number remains visible underneath the canopy.
+                mx=(l+end)//2
+                face(draw,(mx-4,v-38,mx+4,v-29),TEAL,DARK,1)
+                rows=(2,6,2,2,7) if index==0 else (6,1,2,4,7)
+                for j,row in enumerate(rows):
+                    for k in range(3):
+                        if row & (4>>k):
+                            draw.point((mx-1+k,v-36+j),fill=IVORY)
         else:
             l,u,end,v=screen((pump-8,87,pump+8,97),direction)
             face(draw,(l-1,u-29,end+1,v-4),'#829d8e',DARK,2)
@@ -253,7 +323,7 @@ def dress_yard(direction, nodes):
     nodes.extend(['[node name="CurbCut" parent="ForecourtGround" instance=ExtResource("apron")]',
                   f'position = Vector2({x}, {round(y*.6)})', 'z_index = 0', f'facing = {facing}', ''])
     x, y = oriented(43, 64, direction)
-    nodes.extend(['[node name="PumpSlab" type="Sprite2D" parent="ForecourtGround"]',
+    nodes.extend(['[node name="PumpSlab" type="Sprite2D" parent="ForecourtGround" groups=["fuel_forecourts"]]',
                   f'position = Vector2({x}, {round(y*.6)})', 'texture = ExtResource("slab")',
                   'hframes = 4', f'frame = {facing}', ''])
     for name, asset, x, y in FITTINGS:
@@ -287,6 +357,8 @@ def build(direction):
     header.append('[ext_resource type="Texture2D" path="res://street_props/service/service_lane.png" id="lane"]')
     header.append('[ext_resource type="Texture2D" path="res://street_props/service/fuel_apron.png" id="slab"]')
     header.append('[ext_resource type="PackedScene" path="res://street_props/residential/DrivewayApron.tscn" id="apron"]')
+    if direction == 'Front':
+        header.append('[ext_resource type="PackedScene" path="res://buildings/gas_station/entrance/StoreDoor.tscn" id="entrance"]')
     for asset in dict.fromkeys(item[1] for item in FITTINGS):
         header.append(f'[ext_resource type="PackedScene" path="res://street_props/service/{asset}.tscn" id="{asset}"]')
     header.append('')
@@ -313,11 +385,15 @@ def build(direction):
                   f'offset = Vector2({left}, {top-depth})','texture = ExtResource("atlas")',
                   'region_enabled = true',f'region_rect = Rect2(0, {row}, {im.width}, {im.height})','']
         row+=im.height+2
+    if direction == 'Front':
+        nodes.extend(['[node name="Entrance" parent="." instance=ExtResource("entrance")]',
+                      'position = Vector2(-72, -5)', ''])
     dress_yard(direction, nodes)
     atlas.save(OUT/f'{direction.lower()}.png')
     (OUT/f'GasStation{direction}.tscn').write_text('\n'.join(header+nodes))
 
 
 if __name__=='__main__':
+    store_door()
     for view in ('Front','Back','Side'):
         build(view)

@@ -1,0 +1,55 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://vehicles/optimus_prime/trailer/semitrailer.gd" id="control"]
+[ext_resource type="Texture2D" path="res://vehicles/optimus_prime/trailer/body.png" id="body"]
+[ext_resource type="Texture2D" path="res://vehicles/optimus_prime/trailer/shadow.png" id="shadow"]
+
+[ext_resource type="Shader" path="res://vehicles/optimus_prime/trailer/overlap.gdshader" id="tiles"]
+[ext_resource type="Texture2D" path="res://vehicles/optimus_prime/trailer/wheel_map.png" id="map"]
+[ext_resource type="Texture2D" path="res://vehicles/optimus_prime/trailer/wheel_tiles.png" id="wheel_tiles"]
+
+[ext_resource type="Texture2D" path="res://vehicles/optimus_prime/trailer/tractor_elevation.png" id="tractor_z"]
+[ext_resource type="Texture2D" path="res://vehicles/optimus_prime/trailer/trailer_elevation.png" id="trailer_z"]
+
+[sub_resource type="ShaderMaterial" id="material"]
+resource_local_to_scene = true
+shader = ExtResource("tiles")
+shader_parameter/tractor_elevation = ExtResource("tractor_z")
+shader_parameter/trailer_elevation = ExtResource("trailer_z")
+shader_parameter/wheel_map = ExtResource("map")
+shader_parameter/wheel_tiles = ExtResource("wheel_tiles")
+
+[node name="ConvoyTrailer" type="CharacterBody2D"]
+collision_mask = 3
+texture_filter = 1
+motion_mode = 1
+script = ExtResource("control")
+ground_outline = PackedVector2Array(-26,-17.7,68,-17.7,70,-16,70,16,68,17.7,-26,17.7)
+tongue_base = Vector2(57, 2)
+hitch_height = 17
+wheel_radius = 7.5
+
+[node name="Footprint" type="CollisionPolygon2D" parent="."]
+
+[node name="Tongue" type="CollisionPolygon2D" parent="."]
+disabled = true
+
+[node name="Shadow" type="Sprite2D" parent="."]
+z_index = -1
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("shadow")
+vframes = 8
+
+[node name="Drawbar" type="Line2D" parent="."]
+visible = false
+width = 2.0
+default_color = Color(0.40, 0.44, 0.42, 1)
+
+[node name="Sprite" type="Sprite2D" parent="."]
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("body")
+material = SubResource("material")
+region_enabled = true
+region_rect = Rect2(0,0,4032,2752)
+hframes = 12
+vframes = 8

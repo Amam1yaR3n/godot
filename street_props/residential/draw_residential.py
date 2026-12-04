@@ -53,7 +53,7 @@ def mailbox():
     return m
 
 
-def wheeled_bin():
+def wheeled_bin(lid_angle=0.0):
     m = Model()
     def ring(w,d,z):
         b=1.6
@@ -66,12 +66,24 @@ def wheeled_bin():
         tube(m,(x*.85,7.6,5),(x,9.1,24),.62,PINE)
         tube(m,(x,-8,26),(x,-11,32),1.2,LID)
     tube(m,(-6.4,-11,32),(6.4,-11,32),1.2,LID)
+    if lid_angle:
+        # Inner mouth, inset below the molded rim exposed by the swinging lid.
+        m.face(ring(9.2,7.8,27.05),"#34463a")
+        m.face(ring(8.4,7.0,27.10),"#293a32")
+    lid_start = len(m.faces)
     m.part("#3b5041")
     bevel_box(m,0,0,26,23,20,3.4,1.2,LID)
     for y in (-3,2):
         bevel_box(m,0,y,29.4,13,1.6,.9,.35,LID)
     m.part()
     m.box(-3.5,9.2,27,7,1.8,1.5,PINE)
+    if lid_angle:
+        # The rear hinge is shared by the lid and its front lifting lip.
+        c,s = cos(lid_angle),sin(lid_angle)
+        for i in range(lid_start,len(m.faces)):
+            points,color = m.faces[i]
+            m.faces[i] = ([(x,-9+(y+9)*c-(z-27)*s,27+(y+9)*s+(z-27)*c)
+                           for x,y,z in points],color)
     m.face([(-2,9.15,22),(2,9.15,22),(2,9.15,23),(-2,9.15,23)],"#a0ad91")
     return m
 
@@ -257,6 +269,22 @@ SPECS = {
 }
 
 
+def draw_bin_hinge():
+    w,h = 68,60
+    sheet = Image.new("RGBA",(4*w,9*h))
+    # Match the established closed frame exactly at the moment of impact.
+    with Image.open(ROOT/"bin.png") as closed:
+        for col in range(4):
+            frame = closed.crop((38*col,0,38*col+38,46))
+            sheet.paste(frame,(col*w+15,14))
+    for step in range(1,9):
+        model = wheeled_bin(step*pi/12)
+        for col,heading in enumerate(HEADINGS):
+            art,_,_ = render(model,heading,(w,h),(34,49),ink="#394d40",materials=INKS)
+            sheet.paste(art,(col*w,step*h))
+    sheet.save(ROOT/"bin_hinge.png")
+
+
 if __name__=="__main__":
     for name,(make,size,anchor,ink) in SPECS.items():
         w,h=size
@@ -275,3 +303,4 @@ if __name__=="__main__":
         sheet.save(ROOT/(name+".png"))
         if shadows.getbbox():
             shadows.save(ROOT/(name+"_shadow.png"))
+    draw_bin_hinge()

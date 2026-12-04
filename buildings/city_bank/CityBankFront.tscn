@@ -2,6 +2,10 @@
 
 [ext_resource type="Texture2D" path="res://buildings/city_bank/front.png" id="art"]
 
+[ext_resource type="PackedScene" path="res://buildings/city_bank/entrance/BronzeDoor.tscn" id="WestEntrance"]
+
+[ext_resource type="PackedScene" path="res://buildings/city_bank/entrance/BronzeDoor.tscn" id="EastEntrance"]
+
 [node name="CityBankFront" type="Node2D"]
 texture_filter = 1
 y_sort_enabled = true
@@ -11,28 +15,28 @@ z_index = 2
 position = Vector2(0,64)
 z_index = -2
 centered = false
-offset = Vector2(-166,-120)
+offset = Vector2(-175,-198)
 texture = ExtResource("art")
 region_enabled = true
-region_rect = Rect2(0,0,333,121)
+region_rect = Rect2(0,0,351,199)
 
 [node name="Shade" type="Sprite2D" parent="."]
 position = Vector2(0,45)
 z_index = -1
 centered = false
-offset = Vector2(-150,-90)
+offset = Vector2(-165,-170)
 texture = ExtResource("art")
 region_enabled = true
-region_rect = Rect2(0,123,311,95)
+region_rect = Rect2(0,201,341,175)
 
 [node name="BankingHall" type="Sprite2D" parent="."]
 position = Vector2(0,45)
 z_index = 0
 centered = false
-offset = Vector2(-159,-201)
+offset = Vector2(-174,-297)
 texture = ExtResource("art")
 region_enabled = true
-region_rect = Rect2(0,220,319,202)
+region_rect = Rect2(0,378,349,298)
 
 [node name="FlowerBox0" type="Sprite2D" parent="."]
 position = Vector2(0,53)
@@ -41,7 +45,7 @@ centered = false
 offset = Vector2(-123,-20)
 texture = ExtResource("art")
 region_enabled = true
-region_rect = Rect2(0,424,29,21)
+region_rect = Rect2(0,678,29,21)
 
 [node name="FlowerBox1" type="Sprite2D" parent="."]
 position = Vector2(0,53)
@@ -50,12 +54,20 @@ centered = false
 offset = Vector2(33,-20)
 texture = ExtResource("art")
 region_enabled = true
-region_rect = Rect2(0,447,29,21)
+region_rect = Rect2(0,701,29,21)
+
+[node name="WestEntrance" parent="." instance=ExtResource("WestEntrance")]
+position = Vector2(-68,46)
+z_index = 0
+
+[node name="EastEntrance" parent="." instance=ExtResource("EastEntrance")]
+position = Vector2(4,46)
+z_index = 0
 
 [node name="Footprint" type="StaticBody2D" parent="."]
 
 [node name="BankingHall" type="CollisionPolygon2D" parent="Footprint"]
-polygon = PackedVector2Array(-155,-49,155,-49,155,45,-155,45)
+polygon = PackedVector2Array(-170,-129,170,-129,170,45,-170,45)
 
 [node name="FlowerBox0" type="CollisionPolygon2D" parent="Footprint"]
 polygon = PackedVector2Array(-122,46,-98,46,-98,53,-122,53)

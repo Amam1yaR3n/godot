@@ -2,12 +2,18 @@ extends StaticBody2D
 
 @export var closed_span := Vector2(66,0)
 var lift := 0.0
+var registry: Node
 
 
 func _physics_process(delta: float) -> void:
+    if not is_instance_valid(registry):
+        registry = get_tree().get_first_node_in_group(&"garage_registry")
+    var allowed := registry == null or bool(registry.can_enter(get_parent().name))
+    if not allowed and lift == 0:
+        return
     var occupied := false
     for visitor in $Approach.get_overlapping_bodies():
-        if visitor is CharacterBody2D:
+        if visitor is CharacterBody2D and (allowed or (lift > 0 and absf(to_local(visitor.global_position).y) < 25)):
             occupied = true
             break
     var next := move_toward(lift, float(occupied), delta * 2.5)

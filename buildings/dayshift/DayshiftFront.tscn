@@ -1,0 +1,58 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://buildings/dayshift/front.png" id="art"]
+
+[ext_resource type="PackedScene" path="res://buildings/dayshift/entrance/WorkwearDoor.tscn" id="Entrance"]
+
+[node name="DayshiftFront" type="Node2D"]
+texture_filter = 1
+y_sort_enabled = true
+z_index = 2
+
+[node name="Pavement" type="Sprite2D" parent="."]
+position = Vector2(0,42)
+z_index = -2
+centered = false
+offset = Vector2(-79,-74)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0,0,160,75)
+
+[node name="Shade" type="Sprite2D" parent="."]
+position = Vector2(0,25)
+z_index = -1
+centered = false
+offset = Vector2(-68,-49)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0,77,147,54)
+
+[node name="Outfitter" type="Sprite2D" parent="."]
+position = Vector2(0,25)
+z_index = 0
+centered = false
+offset = Vector2(-76,-128)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0,133,153,129)
+
+[node name="BootRack" type="Sprite2D" parent="."]
+position = Vector2(0,36)
+z_index = 0
+centered = false
+offset = Vector2(31,-21)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0,264,36,21)
+
+[node name="Entrance" parent="." instance=ExtResource("Entrance")]
+position = Vector2(-48,26)
+z_index = 0
+
+[node name="Footprint" type="StaticBody2D" parent="."]
+
+[node name="Outfitter" type="CollisionPolygon2D" parent="Footprint"]
+polygon = PackedVector2Array(-73,-28,73,-28,73,25,-73,25)
+
+[node name="BootRack" type="CollisionPolygon2D" parent="Footprint"]
+polygon = PackedVector2Array(31,26,66,26,66,36,31,36)
