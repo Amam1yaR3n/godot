@@ -25,6 +25,12 @@ def draw():
         d.polygon([(x-4,4),(x,1),(x+4,4),(x+4,7),(x-4,7)],fill="#86988a",outline="#647569")
         d.line((x-3,4,x,2),fill="#b3bfaa")
         d.line((x-3,8,x+3,8),fill="#a89980")
+    # One replacement slat, one knot broken from the adjacent lower edge.
+    d.polygon([(34,13),(37,10),(40,12),(40,26),(35,26)],fill="#d5bc97",outline=EDGE)
+    d.line((36,14,36,24),fill="#e3ceac")
+    d.point((37,15),fill="#948671")
+    d.line((51,27,52,26),fill=(0,0,0,0))
+    d.line((4,26,4,29),fill="#8b826d")
     fence.save(HERE/"sprite.png")
     sh=Image.new("RGBA",SIZE)
     d=ImageDraw.Draw(sh)

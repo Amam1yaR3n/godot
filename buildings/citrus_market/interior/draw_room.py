@@ -76,14 +76,21 @@ def room():
 def fruit_island():
     image=Image.new("RGBA",(113,34))
     d=ImageDraw.Draw(image)
-    d.rounded_rectangle((3,10,109,32),2,fill="#819371",outline=DARK)
-    for x in range(8,108,10):
-        d.line((x,14,x,28),fill="#718469")
-        d.line((x+1,15,x+1,27),fill="#95a485")
-    d.rectangle((4,29,108,32),fill="#a78b67",outline=TRIM)
-    d.rounded_rectangle((0,0,112,13),2,fill="#d3af7e",outline=TRIM)
-    d.line((3,2,110,2),fill="#e7cba0")
-    d.line((1,11,111,11),fill="#b28e65")
+    for x in (5, 99):
+        d.rectangle((x, 24, x+8, 33), fill="#a6805e", outline=TRIM)
+        d.line((x+1, 29, x+7, 29), fill="#bc9670")
+    d.rectangle((3, 10, 109, 29), fill="#839178", outline=DARK)
+    for x in range(7, 108, 10):
+        d.line((x, 13, x, 27), fill="#667a65")
+        d.line((x+1, 15, x+1, 25), fill="#929f87")
+    d.line((5, 28, 107, 28), fill="#677961")
+    d.polygon([(4,0),(108,0),(112,7),(112,11),(109,14),
+               (3,14),(0,11),(0,7)], fill="#cba575", outline=TRIM)
+    d.line((5,1,106,1), fill="#e6c493")
+    d.line((3,8,109,8), fill="#e0bb87")
+    d.line((2,11,110,11), fill="#aa8057")
+    for x in (16, 61, 87):
+        d.line((x,5,x+8,5), fill="#c09868")
     image.save(HERE/"fruit_island.png")
 
 

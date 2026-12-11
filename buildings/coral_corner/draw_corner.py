@@ -4,6 +4,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[2]/'art_tools'))
 from commercial_pixel import Building, Facade, draw_views, CREAM, LIGHT, SAND, TRIM, INK, GLASS, FRAME, CORAL, JADE, GOLD
 
 import snap
+from window_displays import display
 
 WALL=(-77,-38,77,38)
 
@@ -36,7 +37,7 @@ def draw(b,curve):
                 b.instance("SnapEntrance","res://buildings/coral_corner/entrance/SnapDoor.tscn",36,40)
                 continue
             f.door(l,21,h=47)
-            f.window(l+22,l+45,6,43,2)
+            display(f,l+22,i)
             f.rect(l,49,l+45,61,color,TRIM)
             # Cup, spectacles and phone are readable without a text label.
             x,y=f.point(l+22,55)

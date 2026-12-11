@@ -6,6 +6,7 @@ const Sedan := preload("res://vehicles/compact_sedan/CompactSedan.tscn")
 const DT := 1.0 / 60.0
 
 class TestWorld extends Node2D:
+	var _shop: Node2D
 	var _map_bounds := Rect2(-2000, -2000, 4000, 4000)
 
 var scene := TestWorld.new()
@@ -130,7 +131,7 @@ func run() -> void:
 	await check_stalled_junction()
 	await check_three_car_gridlock(Sedan, Sedan, Sedan)
 	await check_three_car_gridlock(preload("res://vehicles/ferrari_f40/FerrariF40.tscn"),
-			preload("res://vehicles/mercedes_300_sl/Mercedes300SL.tscn"), preload("res://vehicles/delivery_van/DeliveryVan.tscn"))
+			preload("res://vehicles/lamborghini_countach/LamborghiniCountach.tscn"), preload("res://vehicles/delivery_van/DeliveryVan.tscn"))
 	await check_blocked_reverse()
 	await check_conflicting_junction_turn()
 	await check_breakaway_detour(false)

@@ -5,6 +5,7 @@ from PIL import Image, ImageDraw
 
 HERE=Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE.parents[1]/"jewelry"))
+from draw_envelope import draw as draw_envelope
 from consignment import draw_furnishings
 from room_scene import write_room
 
@@ -48,10 +49,6 @@ def floor_and_walls():
     p.polygon([(28,31),(44,23),(50,17),(56,17),(59,20),(65,21),(58,23),(54,29),(45,30)],"#4d5150")
     p.polygon([(36,28),(47,23),(52,22),(47,26)],CREAM)
     p.point((55,19),CREAM);p.ellipse((62,21,68,28),outline="#967448",width=2)
-    # Repair envelopes clipped to the notice rail.
-    for x,y in [(91,21),(100,24),(110,19)]:
-        p.rectangle((x,y,x+7,y+13),"#d2b896",INK);p.line((x+1,y+3,x+5,y+3),WOOD)
-        p.point((x+3,y+1),BRASS)
     # Worn paint follows the board grain near the entry and the side of the tills.
     for x,y,length in ((37,170,9),(45,169,5),(46,180,11),(75,167,7),(102,112,13),
                        (144,99,5),(199,139,7),(30,124,9),(232,180,14),(264,171,6)):
@@ -64,9 +61,12 @@ def floor_and_walls():
 
 def build():
     floor_and_walls()
+    draw_envelope()
     draw_furnishings(HERE)
-    cases=[("银戒与耳环",["ring","earring","ring"],35,(118,124)),
-           ("旧银链与胸针",["chain","brooch","pendant"],55,(233,123)),
-           ("寄售腕表与银镯",["watch","bangle","watch"],85,(169,176))]
-    write_room(HERE,"MagpieInterior",(330,222),60,cases,(52,86),(295,172),220,480,clerk_depth=25)
+    cases=[("银戒与耳环",["ring","earring","ring"],280,(118,124)),
+           ("旧银链与胸针",["chain","brooch","pendant"],440,(233,123)),
+           ("寄售腕表与银镯",["watch","bangle","watch"],680,(169,176))]
+    write_room(HERE,"MagpieInterior",(330,222),60,cases,(52,86),220,clerk_depth=25,
+               wall_props=[("Ticket1","repair_envelope",90,18),("Ticket2","repair_envelope",100,21),
+                           ("Ticket3","repair_envelope",111,16)])
 if __name__=="__main__":build()

@@ -7,6 +7,7 @@ const USE_DURATION := 0.9
 const AT_MOUTH := 0.20
 
 @export var item_name: String
+@export var buff: PlayerVitals.Buff
 @export var use_label: String
 @export var use_sound: AudioStream
 @export var use_at_torso := false
@@ -104,5 +105,6 @@ func finish_use(player: CharacterRig, completed: bool, vitals: PlayerVitals = nu
 	player.rest_hand(HAND)
 
 
-func apply_effect(_vitals: PlayerVitals) -> void:
-	pass
+func apply_effect(vitals: PlayerVitals) -> void:
+	if buff:
+		vitals.consume(buff)

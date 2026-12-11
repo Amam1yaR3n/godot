@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Texture2D" path="res://buildings/shop_fittings/locked_doors/citrus_market.png" id="locked_leaf"]
 [ext_resource type="Script" path="res://buildings/food_counter/food_counter.gd" id="interior"]
 [ext_resource type="PackedScene" path="res://buildings/food_counter/OrderHUD.tscn" id="order_hud"]
 [ext_resource type="PackedScene" path="res://characters/polo_man/PoloMan.tscn" id="player"]
@@ -11,7 +12,9 @@
 [ext_resource type="Texture2D" path="res://characters/coffee_clerk/side.png" id="side"]
 [ext_resource type="Texture2D" path="res://characters/coffee_clerk/walk.png" id="walk"]
 [ext_resource type="PackedScene" path="res://buildings/produce_market/interior/ProduceChiller.tscn" id="ProduceChiller"]
-[ext_resource type="PackedScene" path="res://buildings/produce_market/interior/ProduceCrate.tscn" id="ProduceCrate"]
+[ext_resource type="PackedScene" path="res://buildings/produce_market/interior/CabbageCrate.tscn" id="CabbageCrate"]
+[ext_resource type="PackedScene" path="res://buildings/produce_market/interior/GreensCrate.tscn" id="GreensCrate"]
+[ext_resource type="PackedScene" path="res://buildings/produce_market/interior/CarrotCrate.tscn" id="CarrotCrate"]
 [ext_resource type="PackedScene" path="res://buildings/produce_market/interior/BagRoll.tscn" id="BagRoll"]
 [ext_resource type="PackedScene" path="res://buildings/shop_fittings/furniture/BaseCabinet.tscn" id="BaseCabinet"]
 [ext_resource type="PackedScene" path="res://buildings/shop_fittings/counter/CashRegister.tscn" id="CashRegister"]
@@ -56,14 +59,14 @@
 layer = 1
 process_mode = 1
 script = ExtResource("interior")
-register_area = Rect2(311, 140, 62, 28)
+register_area = Rect2(285, 140, 62, 28)
 cash_tier = 2
 browse_label = "选购"
 greetings = PackedStringArray("今天想带点什么？", "熟食在这边。")
 ceiling_lamps = PackedVector2Array(72,95,127,153,267,108,341,141,206,201)
 lamp_spread = Vector2(82, 64)
 lamp_color = Color(1, 0.95, 0.80, 1)
-customer_spot = Vector2(331, 154)
+customer_spot = Vector2(305, 154)
 exit_point = Vector2(201, 235)
 
 [node name="Backdrop" parent="." type="Polygon2D"]
@@ -94,17 +97,14 @@ texture = ExtResource("ceiling_light")
 [node name="ProduceChiller" parent="Room" instance=ExtResource("ProduceChiller")]
 position = Vector2(59, 97)
 
-[node name="Cabbages" parent="Room/ProduceChiller/UpperLeft" instance=ExtResource("ProduceCrate")]
+[node name="Cabbages" parent="Room/ProduceChiller/UpperLeft" instance=ExtResource("CabbageCrate")]
 position = Vector2(0, 0)
-frame = 1
 
-[node name="Greens" parent="Room/ProduceChiller/UpperRight" instance=ExtResource("ProduceCrate")]
+[node name="Greens" parent="Room/ProduceChiller/UpperRight" instance=ExtResource("GreensCrate")]
 position = Vector2(0, 0)
-frame = 2
 
-[node name="Carrots" parent="Room/ProduceChiller/LowerLeft" instance=ExtResource("ProduceCrate")]
+[node name="Carrots" parent="Room/ProduceChiller/LowerLeft" instance=ExtResource("CarrotCrate")]
 position = Vector2(0, 0)
-frame = 3
 
 [node name="FreshJuice" parent="Room/ProduceChiller/LowerRight" instance=ExtResource("fresh_orange_juice")]
 position = Vector2(0, 0)
@@ -122,7 +122,11 @@ position = Vector2(0, 0)
 position = Vector2(0, 0)
 
 [node name="StaffDoor" parent="Room" instance=ExtResource("StaffDoor")]
-position = Vector2(350, 76)
+position = Vector2(350, 66)
+texture = ExtResource("locked_leaf")
+centered = false
+offset = Vector2(-14, -47)
+region_enabled = false
 
 [node name="PrepLeft" parent="Room" instance=ExtResource("BaseCabinet")]
 position = Vector2(253, 91)
@@ -142,38 +146,49 @@ position = Vector2(6, 0)
 [node name="PanEmpty" parent="Room/PrepRight/Top" instance=ExtResource("PanEmpty")]
 position = Vector2(-10, 0)
 
+[node name="Corn" parent="Room/PrepRight/Top/PanEmpty" instance=ExtResource("grilled_sweet_corn")]
+position = Vector2(-2, -3)
+scale = Vector2(0.6, 0.5)
+
 [node name="SecurityCamera" parent="Room" instance=ExtResource("SecurityCamera")]
 position = Vector2(377, 31)
 
 [node name="DeliCold" parent="Room" instance=ExtResource("GlassCase")]
-position = Vector2(242, 140)
+position = Vector2(216, 140)
+
+[node name="Stock" parent="Room/DeliCold" index="1"]
+visible = false
 
 [node name="DeliBakery" parent="Room" instance=ExtResource("GlassCase")]
-position = Vector2(298, 140)
+position = Vector2(272, 140)
+
+[node name="CashDrop" type="Marker2D" parent="Room/DeliBakery"]
+unique_name_in_owner = true
+position = Vector2(-7, -29)
 
 [node name="Sandwich" parent="Room/DeliBakery/TrayMiddle" instance=ExtResource("ham_cheese_sandwich")]
-position = Vector2(2, 0)
-
-[node name="Corn" parent="Room/DeliCold/TrayMiddle" instance=ExtResource("grilled_sweet_corn")]
 position = Vector2(-1, 0)
+scale = Vector2(0.67, 0.67)
 
 [node name="Turnover" parent="Room/DeliBakery/TrayLeft" instance=ExtResource("meat_turnover")]
-position = Vector2(1, 0)
+position = Vector2(0, 0)
+scale = Vector2(0.75, 0.75)
 
 [node name="Roll" parent="Room/DeliBakery/TrayRight" instance=ExtResource("butter_roll")]
-position = Vector2(0, 0)
+position = Vector2(-1, 0)
+scale = Vector2(0.83, 0.83)
 
 [node name="PanVegetables" parent="Room/DeliCold/TrayLeft" instance=ExtResource("PanVegetables")]
-position = Vector2(0, 0)
+position = Vector2(6, 0)
 
 [node name="PanPotato" parent="Room/DeliCold/TrayRight" instance=ExtResource("PanPotato")]
-position = Vector2(1, 0)
+position = Vector2(-5, 0)
 
 [node name="LabelScale" parent="Room/DeliBakery" instance=ExtResource("LabelScale")]
 position = Vector2(12, -30)
 
 [node name="Till" parent="Room" instance=ExtResource("BaseCabinet")]
-position = Vector2(350, 140)
+position = Vector2(324, 140)
 
 [node name="Register" parent="Room/Till/Top" instance=ExtResource("CashRegister")]
 position = Vector2(-6, 0)
@@ -234,10 +249,10 @@ position = Vector2(55, -14)
 position = Vector2(80, -14)
 
 [node name="HandTruck" parent="Room" instance=ExtResource("LoadedHandTruck")]
-position = Vector2(365, 104)
+position = Vector2(184, 104)
 
 [node name="Clerk" parent="Room" instance=ExtResource("rig")]
-position = Vector2(287, 112)
+position = Vector2(261, 112)
 z_index = 0
 scale = Vector2(0.5, 0.5)
 collision_layer = 268435456
@@ -292,3 +307,5 @@ polygon = PackedVector2Array(33,213,124,213,124,224,33,224)
 polygon = PackedVector2Array(267,213,358,213,358,224,267,224)
 
 [node name="OrderHUD" parent="." instance=ExtResource("order_hud")]
+
+[editable path="Room/DeliCold"]

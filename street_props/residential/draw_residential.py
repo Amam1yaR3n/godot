@@ -269,6 +269,23 @@ SPECS = {
 }
 
 
+def bin_shadow(size, anchor, heading):
+    """The cast follows the rounded lid; the darkest contact is at the wheels."""
+    shadow = Image.new("RGBA",size)
+    pen = ImageDraw.Draw(shadow)
+    def ground(x,y,z):
+        wx,wy,_ = turn((x,y,z),heading)
+        return (round(anchor[0]+wx+z*.13), round(anchor[1]+wy*.6+z*.065))
+    corners = [(-8,-10),(8,-10),(11,-7),(11,6),(8,10),(-8,10),(-11,6),(-11,-7)]
+    pen.polygon([ground(x,y,29) for x,y in corners], fill=(71,65,64,43))
+    foot = [(-7,-6),(7,-6),(8,-4),(8,4),(6,6),(-6,6),(-8,4),(-8,-4)]
+    pen.polygon([ground(x,y,0) for x,y in foot], fill=(61,59,55,58))
+    for x in (-8,8):
+        cx,cy=ground(x,-6,0)
+        pen.ellipse((cx-2,cy-1,cx+2,cy+1), fill=(56,54,50,70))
+    return shadow
+
+
 def draw_bin_hinge():
     w,h = 68,60
     sheet = Image.new("RGBA",(4*w,9*h))
@@ -294,6 +311,8 @@ if __name__=="__main__":
         for i,heading in enumerate(HEADINGS):
             if model:
                 art,shadow,_=render(model,heading,size,anchor,ink=ink,materials=INKS)
+                if name=="bin":
+                    shadow=bin_shadow(size,anchor,heading)
                 shadows.paste(shadow,(i*w,0))
                 if name=="hose":
                     art=hose_pixels(heading,size,anchor)

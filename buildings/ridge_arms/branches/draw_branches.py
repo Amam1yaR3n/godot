@@ -320,10 +320,6 @@ def room(key, cfg):
         d.rectangle((166, 51, 237, 64), "#8b6959")
         for rail in (42, 57):
             d.rectangle((175, rail, 228, rail + 2), rim, dark)
-            for j in range(3):
-                d.rectangle(
-                    (179 + j * 12, rail - 6, 186 + j * 12, rail - 1), ("#b59266", "#a37a5d", light)[j], dark
-                )
         d.rectangle((116, 63, 284, 68), rim, dark)
         d.rectangle((181, 132, 214, 211), accent, dark)
         d.rectangle((184, 135, 211, 208), outline=rim)
@@ -357,6 +353,7 @@ def build(key):
     template = (RIDGE / "interior/RidgeArmsInterior.tscn").read_text()
     head, *nodes = template.split("\n[node ")
     head = head.replace("ridge_arms/interior/room.png", f"ridge_arms/branches/{key}/room.png")
+    head = head.replace("ridge_arms/interior/fitting_shadows.png", f"ridge_arms/branches/{key}/fitting_shadows.png")
     positions = dict(cfg["positions"])
     x = cfg["exit_x"]
     bottom = max(p[1] for p in cfg["outline"])
@@ -379,7 +376,7 @@ shelf_area = Rect2({sx - 26},{sy},52,29)
 """
         elif parent[1] == "Room/Walls":
             continue
-        elif parent[1] == "Room" and name not in ("Walls", "Shell"):
+        elif parent[1] == "Room" and name not in ("Walls", "Shell", "FittingShadows"):
             if name not in positions:
                 continue
             node = re.sub(
@@ -396,6 +393,15 @@ shelf_area = Rect2({sx - 26},{sy},52,29)
         output.append(
             f'[node name="{rid}{idx}" parent="Room" instance=ExtResource("{rid}")]\nposition = Vector2({fx},{fy})'
         )
+    if key == "central":
+        for row, y in enumerate((35, 50), 1):
+            for col, x in enumerate((178, 202), 1):
+                u = 0 if col == 1 else 24
+                output.append(
+                    f'[node name="NicheBox{row}_{col}" type="Sprite2D" parent="Room/Shell"]\n'
+                    f'position = Vector2({x}, {y})\ncentered = false\ntexture = ExtResource("stock")\n'
+                    f'region_enabled = true\nregion_rect = Rect2({u}, 51, 20, 7)'
+                )
     for i, wall in enumerate(walls):
         output.append(
             f'[node name="Wall{i + 1}" type="CollisionPolygon2D" parent="Room/Walls"]\npolygon = PackedVector2Array('

@@ -24,13 +24,14 @@ GLASS = {
     "canal_villa": "618581", "carport_bungalow": "658481", "city_bank": "8398a7",
     "citrus_market": "91765a", "coast_motors": "637c7c",
     "coast_television": "748d9e", "coastal_barbershop": "617c77",
-    "community_clinic": "688c87", "conch_cottage": "587675",
+    "coral_corner": "626e65", "community_clinic": "688c87", "conch_cottage": "587675",
     "corner_books": "737f91 776f69", "corner_mart": "769594", "corner_offices": "5c7a76",
     "county_sheriff": "68847d", "courtyard_apartments": "65847f",
     "cuban_bakery": "496760 50766f 5d5148 725f50 8c7058", "deco_beach_hotel": "74918f",
     "diner": "698e87 62877d 5b7971 79998c", "dock_fish_market": "59797a",
     "ferry_terminal": "98a8a3", "fire_rescue_station": "658482",
     "fresh_supermarket": "8f9a8b", "gas_station": "709995",
+    "side_b_records": "877b69 766959 f4db9f",
     "reworn": "88998a",
     "dayshift": "7b8a7f",
     "marlin_liquors": "647c79",
@@ -49,7 +50,7 @@ GLASS = {
     "shop_row": "537776", "shopfront_flats": "909d92 8c9a9f 9da79e 819893",
     "souvenir_shop": "698c81", "sport_flagship": "8a9794 a39a8b", "surf_shop": "799990",
     "terrace_mall": "6e9490 759c95 688e88", "upstairs_gym": "91a297",
-    "urban_townhouses": "849da0", "walkup_coffee": "715f51",
+    "urban_townhouses": "849da0", "walkup_coffee": "715f51 66736a",
 }
 
 RESIDENTIAL = {
@@ -63,6 +64,9 @@ RESIDENTIAL = {
 # These pieces of trim and cloth reuse a glass ink. Bounds are in building
 # coordinates, from the awning and pennant shapes in their original art.
 UNLIT = {
+    # The variable stock sprites cover these parts of the original panes.
+    "HardwareFlatsFront": [(-78, -8, 15, 20)],
+    "ShopfrontFlatsFront": [(x, 1, x+40, 28) for x in (-141, -63, 15)],
     "BusinessHotelFront": [(-139, -108, -118, -93), (121, -108, 142, -93)],
     "BusinessHotelBack": [(-141, -142, -120, -126), (119, -142, 140, -126)],
     "ProduceMarketFront": [(-122, -18, -1, -12)],
@@ -117,6 +121,14 @@ def mask_layer(art, scene, name, origin):
             edge_pane = pane[:len(edge)]
             edge[edge_pane] = (*[min(255, c + 13) for c in tone], opacity)
     pixels[glint] = (238, 215, 177, 185)
+    if family == "side_b_records" and name == "RecordShop":
+        # The display lamps illuminate the record sleeves and listening deck together.
+        # Keep the original coloured ink across each pane, including the stock.
+        for l, t, r, b in [(-141, -42, -65, 8), (-61, -42, -7, 8)]:
+            x, y = origin
+            pane = np.s_[t-y:b-y, l-x:r-x]
+            pixels[pane][:, :, :3] = np.minimum(rgb[pane] * (1.13, 1.06, 0.91) + (10, 6, 4), 255)
+            pixels[pane][:, :, 3] = 195
     if family == "rio_cinema" and name == "Marquee":
         pixels[glass] = (255, 222, 153, 255)
     # A little reflected light on the reveal preserves the frame and models

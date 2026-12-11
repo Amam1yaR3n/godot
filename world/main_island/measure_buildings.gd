@@ -11,9 +11,15 @@ func _initialize() -> void:
 					or file.ends_with("Side.tscn") or file.ends_with("West.tscn")):
 				continue
 			var scene: Node2D = load(directory + file).instantiate()
+			var occupants := scene.find_children("*", "CharacterBody2D", true, false)
 			var floor_box := Rect2()
 			var visual_box := Rect2()
 			for node in scene.find_children("*", "", true, false):
+				if occupants.any(func(actor): return actor == node or actor.is_ancestor_of(node)):
+					continue
+				# A door sensor can extend across the sidewalk without occupying the lot.
+				if node.get_parent() is Area2D and (node is CollisionShape2D or node is CollisionPolygon2D):
+					continue
 				var bounds := Rect2()
 				var floor_piece := true
 				if node is CollisionPolygon2D and not node.polygon.is_empty():

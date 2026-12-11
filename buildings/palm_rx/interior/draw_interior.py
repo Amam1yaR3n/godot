@@ -5,7 +5,7 @@ from PIL import Image, ImageDraw
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
-from draw_pharmacy import BRASS, CREAM, DEEP, GROUT, INK, JADE, MINT, WALNUT, bottle, carton, sign
+from draw_pharmacy import BRASS, CREAM, DEEP, GROUT, INK, JADE, MINT, WALNUT, sign
 
 
 def cross(p, x, y, radius, arm, fill, edge):
@@ -21,29 +21,6 @@ def drawer(p, x, y, w, h):
     mid = x + w // 2
     p.rectangle((mid-2,y+2,mid+2,y+3), fill=BRASS)
     p.line((mid-2,y+4,mid+2,y+4), fill="#846346")
-
-
-def alcove(p):
-    outline = [(30,88),(30,44),(34,44),(34,38),(46,38),(46,29),
-               (105,29),(105,38),(118,38),(118,44),(122,44),(122,88)]
-    p.polygon(outline, fill="#d6c4a5", outline=INK)
-    p.rectangle((34,44,118,86), "#85674f", WALNUT)
-    p.rectangle((48,31,103,43), "#8f6d50", WALNUT)
-    for x in range(54,94,10):
-        p.line((x,34,x+7,40), fill="#b18a62")
-        p.line((x+7,34,x,40), fill="#b18a62")
-    for base in (59,74):
-        p.rectangle((38,base-13,115,base), "#685a4c", WALNUT)
-        p.line((37,base+1,116,base+1), fill="#d1b085")
-        p.line((37,base+2,116,base+2), fill=WALNUT)
-    for x,w,h in [(42,7,10),(52,8,12),(64,6,9),(80,7,11),(91,5,9),(101,6,10)]:
-        bottle(p,x,59,w,h)
-    for x in (42,53):
-        bottle(p,x,74,7,10)
-    for x,w in ((66,10),(79,13),(97,12)):
-        carton(p,x,74,w,8,JADE)
-    for x in (37,63,89):
-        drawer(p,x,78,25,7)
 
 
 def room():
@@ -65,7 +42,6 @@ def room():
         p.line((x,69,x,80), fill="#86a58e")
     p.line((20,68,381,68), fill=BRASS)
     p.line((21,83,380,83), fill=WALNUT)
-    alcove(p)
     cross(p,200,32,11,4,CREAM,DEEP)
     cross(p,200,32,8,2,JADE,DEEP)
     sign(p,160,46)
@@ -89,8 +65,6 @@ def counter():
     p.rectangle((3,13,135,46), "#a07c60", WALNUT)
     p.rectangle((7,16,80,41), "#718079", "#594e45")
     for y in (26,38):
-        for x,w in ((12,11),(26,13),(44,9),(57,15)):
-            carton(p,x,y,w,7,JADE)
         p.line((9,y+1,78,y+1), fill="#ceab82")
         p.line((9,y+2,78,y+2), fill=WALNUT)
     p.line((9,23,14,18), fill="#b2bdb0")

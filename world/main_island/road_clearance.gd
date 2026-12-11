@@ -181,13 +181,15 @@ func _blocker(follower: Traffic.Trip) -> Vehicle:
 		if not other.stored_garage.is_empty() or other.velocity.length() > 4 or other.has_meta(&"on_tow_duty"):
 			continue
 		var lead: Traffic.Trip = traffic.trips.get(other)
-		if lead and (lead.responding or lead.contested or lead.held_by_signal or lead.yielding_to_pedestrian or lead.pull_over):
+		if lead and (lead.taxi_stop.is_finite() or lead.waiting_for_crew or lead.responding or lead.contested or lead.held_by_signal or lead.yielding_to_pedestrian or lead.pull_over):
 			continue
 		return other
 	return null
 
 
 func _dispatch(car: Vehicle, lane: Traffic.Lane) -> bool:
+	if car == game.vehicle_registry.mateo_target and not car.has_meta(&"taken_from_curb"):
+		return false
 	target = car
 	road = lane
 	origin = car.global_position

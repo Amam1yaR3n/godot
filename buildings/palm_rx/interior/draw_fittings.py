@@ -1,7 +1,7 @@
 """Native-pixel Palm RX fixtures. Coordinates in each painter belong to that piece."""
 from pathlib import Path
 from PIL import Image, ImageDraw
-from draw_interior import BRASS, CREAM, DEEP, JADE, MINT, WALNUT, bottle, cross
+from draw_interior import BRASS, CREAM, DEEP, JADE, MINT, WALNUT, cross
 
 HERE = Path(__file__).resolve().parent
 IVORY = "#e8d8b8"
@@ -82,37 +82,23 @@ def drawer_bank():
     return image
 
 
-def boxed_medicine():
-    image = canvas((66, 13))
+def bandage_roll():
+    image = canvas((13, 11))
     p = ImageDraw.Draw(image)
-    def package(x, bottom, width, height, stripe):
-        y = bottom - height
-        p.rectangle((x,y,x+width-1,bottom), fill=IVORY, outline="#857966")
-        p.line((x+1,y+1,x+width-2,y+1), fill=CREAM)
-        p.line((x+1,bottom-2,x+width-2,bottom-2), fill=stripe, width=2)
-    for x in (0,7,14):
-        package(x,12,6,11,JADE)
-    for x in (24,36):
-        package(x,12,11,7,"#b57662")
-    for base in (12,6):
-        package(51,base,15,5,"#c99a55")
+    p.rounded_rectangle((0,3,12,10), radius=3, fill="#d8c9af", outline="#8a7c68")
+    p.ellipse((0,0,12,8), fill=CREAM, outline="#9b8b76")
+    p.ellipse((3,2,9,6), fill="#d8c6a8", outline="#b29c80")
+    p.line((5,4,7,4), fill=DARK_WOOD)
     return image
 
 
-def dressings():
-    image = canvas((63, 12))
+def dressing_packet():
+    image = canvas((19,7))
     p = ImageDraw.Draw(image)
-    for x in (0,14):
-        p.rounded_rectangle((x,3,x+12,11), radius=3, fill="#d8c9af", outline="#8a7c68")
-        p.ellipse((x,1,x+12,8), fill=CREAM, outline="#9b8b76")
-        p.ellipse((x+3,3,x+9,6), fill="#d8c6a8", outline="#b29c80")
-        p.line((x+5,4,x+7,4), fill=DARK_WOOD)
-    p.rectangle((32,1,62,11), fill=WOOD, outline=WALNUT)
-    for x,y in ((39,0),(36,2),(34,4)):
-        p.rectangle((x,y,x+18,y+6), fill="#e5dbbc", outline="#718677")
-        p.line((x+2,y+1,x+16,y+1), fill=MINT)
-    p.polygon([(32,8),(54,8),(60,5),(62,5),(62,11),(32,11)], fill="#bc926a", outline=WALNUT)
-    p.line((35,9,52,9), fill="#d9b385")
+    p.rectangle((0,0,18,6), fill="#e5dbbc", outline="#718677")
+    p.line((2,1,16,1),fill=CREAM)
+    p.line((2,4,14,4),fill=ENAMEL)
+    p.point((15,3),fill=DEEP)
     return image
 
 
@@ -175,8 +161,6 @@ def bottle_carrier():
     handle = [(1,13),(1,6),(5,2),(9,1),(26,1),(30,2),(33,6),(33,12)]
     p.line(handle, fill=DARK_WOOD, width=3)
     p.line(handle, fill="#d0a778")
-    for x,w,h in ((3,6,13),(11,6,11),(20,5,9)):
-        bottle(p,x,17,w,h)
     p.rectangle((27,12,32,16), fill="#957252", outline=WALNUT)
     p.rectangle((0,17,34,20), fill=WOOD, outline=WALNUT)
     p.line((2,18,32,18), fill="#d3af7f")
@@ -233,25 +217,14 @@ def pedal_bin():
 
 
 def bake():
-    shelf = low_shelf()
-    shelf.alpha_composite(boxed_medicine(), (9, 5))
-    shelf.alpha_composite(dressings(), (10, 21))
-
-    prep = workbench()
-    prep.alpha_composite(drawer_bank(), (4, 30))
-    prep.alpha_composite(counting_tray(), (53, 15))
-    prep.alpha_composite(bottle_carrier(), (116, 6))
-
-    displays = canvas((99, 26))
-    displays.alpha_composite(enamel_dish(), (1, 12))
-    displays.alpha_composite(pen_cradle(), (24, 14))
-    displays.alpha_composite(bag_station(), (69, 0))
-
-    atlas = canvas((256, 96))
+    atlas = canvas((256, 116))
     for sprite, origin in (
-        (shelf, (0, 0)), (prep, (87, 0)), (displays, (0, 52)),
+        (low_shelf(), (0, 0)), (workbench(), (87, 0)),
+        (enamel_dish(), (1, 64)), (pen_cradle(), (24, 66)), (bag_station(), (69, 52)),
         (first_aid_cabinet(), (102, 52)), (dial_scale(), (125, 52)),
-        (pedal_bin(), (153, 52)),
+        (pedal_bin(), (153, 52)), (bandage_roll(), (171, 52)),
+        (dressing_packet(), (186, 52)), (drawer_bank(), (0, 98)),
+        (counting_tray(), (155, 98)), (bottle_carrier(), (176, 74)),
     ):
         atlas.alpha_composite(sprite, origin)
     atlas.save(HERE / "pharmacy_fittings.png")

@@ -63,14 +63,16 @@ func _update_offers() -> void:
 	refuel.visible = _vehicle.combustion_engine
 	var fuel_cost := _fuel_price()
 	var repair_cost := _vehicle.condition.repair_price()
-	if fuel_cost != _quoted_fuel:
-		_quoted_fuel = fuel_cost
-		_set_quote(refuel, _fuel_amount, "加油" if fuel_cost > 0 else "油已满", fuel_cost)
-	if repair_cost != _quoted_repair:
-		_quoted_repair = repair_cost
-		_set_quote(repair, _repair_amount, "维修" if repair_cost > 0 else "车况完好", repair_cost)
-	refuel.disabled = fuel_cost == 0 or wallet.balance < fuel_cost
-	repair.disabled = repair_cost == 0 or wallet.balance < repair_cost
+	var fuel_quote := wallet.purchase_price(fuel_cost)
+	var repair_quote := wallet.purchase_price(repair_cost)
+	if fuel_quote != _quoted_fuel:
+		_quoted_fuel = fuel_quote
+		_set_quote(refuel, _fuel_amount, "加油" if fuel_cost > 0 else "油已满", fuel_quote)
+	if repair_quote != _quoted_repair:
+		_quoted_repair = repair_quote
+		_set_quote(repair, _repair_amount, "维修" if repair_cost > 0 else "车况完好", repair_quote)
+	refuel.disabled = fuel_cost == 0 or not wallet.can_pay(fuel_quote)
+	repair.disabled = repair_cost == 0 or not wallet.can_pay(repair_quote)
 
 
 func _set_quote(button: Button, amount: Label, caption: String, price: int) -> void:
@@ -80,12 +82,14 @@ func _set_quote(button: Button, amount: Label, caption: String, price: int) -> v
 
 
 func _refuel() -> void:
-	if _in_forecourt() and _fuel_price() == _quoted_fuel and wallet.spend(_quoted_fuel):
+	var base := _fuel_price() if _in_forecourt() else 0
+	if wallet.purchase_price(base) == _quoted_fuel and wallet.spend(base):
 		_vehicle.fuel_fraction = 1.0
 	_refresh()
 
 
 func _repair() -> void:
-	if _in_forecourt() and _vehicle.condition.repair_price() == _quoted_repair and wallet.spend(_quoted_repair):
+	var base := _vehicle.condition.repair_price() if _in_forecourt() else 0
+	if wallet.purchase_price(base) == _quoted_repair and wallet.spend(base):
 		_vehicle.condition.repair()
 	_refresh()

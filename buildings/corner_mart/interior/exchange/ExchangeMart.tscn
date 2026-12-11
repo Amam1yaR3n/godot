@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Texture2D" path="res://buildings/corner_mart/interior/exchange/room.png" id="branch_shell"]
 [ext_resource type="PackedScene" path="res://buildings/corner_mart/interior/SunmartInterior.tscn" id="parent"]
 [ext_resource type="Texture2D" path="res://buildings/corner_mart/interior/exchange/ceiling_light.png" id="ceiling_light"]
 [ext_resource type="Texture2D" path="res://buildings/corner_mart/interior/exchange/fitting_shadows.png" id="fitting_shadows"]
@@ -10,6 +11,8 @@
 [ext_resource type="PackedScene" path="res://buildings/corner_mart/products/TakeawayCoffee.tscn" id="TakeawayCoffee"]
 
 [node name="ExchangeMart" instance=ExtResource("parent")]
+exit_point = Vector2(198, 252)
+exit_outward = Vector2(0, 1)
 register_area = Rect2(249,151,94,29)
 cash_tier = 2
 greetings = PackedStringArray("上班路上来杯咖啡？", "给您装袋带走？")
@@ -53,7 +56,7 @@ position = Vector2(276, 91)
 position = Vector2(302, 47)
 
 [node name="StaffDoor" parent="Room"]
-position = Vector2(366, 68)
+position = Vector2(366, 63)
 
 [node name="ShoppingBaskets" parent="Room"]
 position = Vector2(225, 218)
@@ -62,10 +65,10 @@ position = Vector2(225, 218)
 position = Vector2(335, 39)
 
 [node name="Delivery" parent="Room"]
-position = Vector2(335, 106)
+position = Vector2(120, 91)
 
 [node name="Returns" parent="Room"]
-position = Vector2(364, 115)
+position = Vector2(153, 93)
 
 [node name="Periodicals" parent="Room"]
 position = Vector2(46, 165)
@@ -81,3 +84,72 @@ position = Vector2(324, 193)
 
 [node name="TakeawayCoffee" parent="Room/Checkout" instance=ExtResource("TakeawayCoffee")]
 position = Vector2(110, -27)
+
+[node name="Shell" parent="Room"]
+texture = ExtResource("branch_shell")
+
+[node name="Player" parent="Room"]
+position = Vector2(198, 226)
+
+[node name="North" parent="Room/Solids"]
+disabled = true
+
+[node name="West" parent="Room/Solids"]
+disabled = true
+
+[node name="East" parent="Room/Solids"]
+disabled = true
+
+[node name="Southwest" parent="Room/Solids"]
+disabled = true
+
+[node name="Southeast" parent="Room/Solids"]
+disabled = true
+
+[node name="Doorstep" parent="Room/Solids"]
+disabled = true
+
+[node name="Perimeter1" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(8, 63, 391, 63, 391, 54, 8, 54)
+
+[node name="Perimeter2" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(391, 63, 391, 199, 400, 199, 400, 63)
+
+[node name="Perimeter3" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(391, 199, 370, 199, 370, 208, 391, 208)
+
+[node name="Perimeter4" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(370, 199, 370, 234, 379, 234, 379, 199)
+
+[node name="Perimeter5" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(370, 234, 253, 234, 253, 243, 370, 243)
+
+[node name="Perimeter6" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(253, 234, 244, 247, 251, 252, 260, 239)
+
+[node name="Perimeter7" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(244, 247, 224, 247, 224, 256, 244, 256)
+
+[node name="Perimeter8" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(224, 260, 172, 260, 172, 269, 224, 269)
+
+[node name="Perimeter9" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(172, 247, 146, 247, 146, 256, 172, 256)
+
+[node name="Perimeter10" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(146, 247, 135, 234, 128, 240, 139, 253)
+
+[node name="Perimeter11" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(135, 234, 31, 234, 31, 243, 135, 243)
+
+[node name="Perimeter12" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(31, 234, 31, 209, 22, 209, 22, 234)
+
+[node name="Perimeter13" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(31, 209, 8, 209, 8, 218, 31, 218)
+
+[node name="Perimeter14" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(8, 209, 8, 63, -1, 63, -1, 209)
+
+[node name="BrandPlaque" parent="Room/Shell"]
+position = Vector2(140, 9)

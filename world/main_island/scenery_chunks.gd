@@ -9,20 +9,25 @@ const MAX_REQUESTS := 4
 const PRIORITY_TILE := 64
 const RETIRE_BUDGET_USEC := 450
 const INSTALL_BUDGET_USEC := 1600
+const MOBILE_INSTALL_USEC := 650
 const REPAIR_DELAY := 180.0
 
 class Installation:
 	var cell: Node
+	var interrupted := false
 	var mounted: Array[Node]
 	var reuse_survivors := false
 	var repair_on_return := false
 
 class Region:
+	var core_bounds := Rect2()
 	var core: PackedScene
+	var detail_bounds := Rect2()
 	var detail_path := ""
 	var repair_after := INF
 	var repair_on_return := false
 	var retiring := false
+	var prefetched := Rect2i()
 	var core_ready := false
 	var detail_ready := false
 	var core_job: Installation
@@ -35,6 +40,8 @@ var active: Dictionary[Rect2i, Region] = {}
 var requests: Dictionary[Rect2i, bool] = {}
 var cell_size: float
 var overhang: float
+var _mobile := OS.has_feature("web") and "--mobile-web-budget" in OS.get_cmdline_user_args()
+var _next_prefetch_us := 0
 var _play_seconds := 0.0
 var _paints: Dictionary
 var _game: Node2D
@@ -65,11 +72,18 @@ func prepare(game: Node2D) -> void:
 	cell_size = get_meta(&"cell_size")
 	overhang = get_meta(&"overhang")
 	var core: Dictionary = get_meta(&"core_scenes")
+	var coverage: Dictionary = get_meta(&"core_areas", {})
 	for coords: String in core:
-		_region(coords).core = core[coords]
+		var region := _region(coords)
+		region.core = core[coords]
+		region.core_bounds = coverage.get(coords, Rect2())
+	var detail_areas: Dictionary = get_meta(&"detail_areas", {})
 	for child in get_children():
 		if child is InstancePlaceholder:
-			_region(String(child.name).trim_prefix("Detail_")).detail_path = child.get_instance_path()
+			var coords := String(child.name).trim_prefix("Detail_")
+			var region := _region(coords)
+			region.detail_path = child.get_instance_path()
+			region.detail_bounds = detail_areas.get(coords, Rect2())
 			child.free()
 		else:
 			var parent := game.get_node(NodePath(child.get_meta(&"mount_parent")))
@@ -84,7 +98,8 @@ func _process(delta: float) -> void:
 	update_view()
 
 
-func update_view() -> void:
+## Returns true when the visible scenery and its prefetch area have settled.
+func update_view() -> bool:
 	var vp := get_viewport()
 	var view := vp.get_canvas_transform().affine_inverse() * vp.get_visible_rect()
 	var focus: CharacterBody2D = _game.car if _game._driving else _game.player
@@ -94,16 +109,23 @@ func update_view() -> void:
 	if camera == _game.camera:
 		var zoom_ratio: float = maxf(1.0, camera.zoom.x / _game.camera.target_zoom())
 		future = Rect2(view.get_center() - view.size * zoom_ratio * 0.5, view.size * zoom_ratio)
-	var wanted := future.merge(Rect2(future.position + ahead, future.size)).grow(overhang + PREFETCH)
-	var near_player := Rect2(focus.global_position, Vector2.ZERO).grow(overhang + 96.0)
+	var prefetch := future.merge(Rect2(future.position + ahead, future.size)).grow(PREFETCH)
+	var wanted := prefetch.grow(overhang)
+	var contact_area := Rect2(focus.global_position, Vector2.ZERO).grow(96.0)
+	var near_player := contact_area.grow(overhang)
 	# Snap outward so motion inside a 64-unit tile needs no new urgency scan.
 	var visible_tiles := _cell_rect(view.grow(1), PRIORITY_TILE)
-	var focus_tiles := _cell_rect(Rect2(focus.global_position, Vector2.ZERO).grow(96), PRIORITY_TILE)
+	var focus_tiles := _cell_rect(contact_area, PRIORITY_TILE)
 	var areas: Array[Rect2i] = [_cell_rect(view.grow(overhang)), _cell_rect(near_player),
 		_cell_rect(wanted), _cell_rect(wanted.grow(KEEP_MARGIN)), visible_tiles, focus_tiles]
+	var prefetch_tiles := Rect2i()
+	if _mobile:
+		prefetch_tiles = _cell_rect(prefetch, PRIORITY_TILE)
+		areas.append(prefetch_tiles)
 	if areas == _settled_areas:
-		return
+		return true
 	var changed := areas != _last_areas
+	var urgent := _last_areas.is_empty() or areas[4] != _last_areas[4] or areas[5] != _last_areas[5]
 	# Crossing a 64-unit urgency tile does not change the 1024-unit region sets.
 	var regions_changed := (_last_areas.is_empty() or areas[0] != _last_areas[0]
 			or areas[1] != _last_areas[1] or areas[2] != _last_areas[2])
@@ -122,13 +144,21 @@ func update_view() -> void:
 				return _needed.has(a)
 			return Rect2(a).get_center().distance_squared_to(center) < Rect2(b).get_center().distance_squared_to(center))
 
-	var deadline := Time.get_ticks_usec() + INSTALL_BUDGET_USEC
+	var deadline := Time.get_ticks_usec() + (MOBILE_INSTALL_USEC if _mobile else INSTALL_BUDGET_USEC)
 	# Never wait for a decoration read to establish the playfield.
-	if changed:
+	if urgent or regions_changed:
 		var visible := Rect2(visible_tiles.position * PRIORITY_TILE, visible_tiles.size * PRIORITY_TILE)
 		var contact := Rect2(focus_tiles.position * PRIORITY_TILE, focus_tiles.size * PRIORITY_TILE)
 		for key: Rect2i in _needed:
+			var region := regions[key]
+			if _mobile and region.prefetched.encloses(visible_tiles) and region.prefetched.encloses(focus_tiles):
+				continue
 			_mount_core(key, 0, visible, contact)
+	if _mobile:
+		var now := Time.get_ticks_usec()
+		if now < _next_prefetch_us:
+			return false
+		_next_prefetch_us = now + 24000
 	var retiring := false
 	var retire_deadline := mini(deadline, Time.get_ticks_usec() + RETIRE_BUDGET_USEC)
 	for key: Rect2i in active.keys():
@@ -139,14 +169,18 @@ func update_view() -> void:
 			_unload(key, retire_deadline)
 	# Spend the remaining budget on the predicted playfield before reading scenery.
 	var pending := false
+	var prefetch_bounds := Rect2(prefetch_tiles.position * PRIORITY_TILE, prefetch_tiles.size * PRIORITY_TILE)
 	for key: Rect2i in _ordered:
-		if regions[key].core_ready:
+		var region := regions[key]
+		if region.core_ready or (_mobile and region.prefetched == prefetch_tiles):
 			continue
 		if Time.get_ticks_usec() >= deadline:
 			pending = true
 			break
-		_mount_core(key, deadline)
-		if not regions[key].core_ready:
+		_mount_core(key, deadline, prefetch_bounds)
+		if _mobile and (not region.core_job or not region.core_job.interrupted):
+			region.prefetched = prefetch_tiles
+		elif not region.core_ready:
 			pending = true
 	for key: Rect2i in requests.keys():
 		var region := regions[key]
@@ -162,15 +196,19 @@ func update_view() -> void:
 			region.detail_job = _begin(scene, region)
 
 	for key: Rect2i in _ordered:
+		var region := regions[key]
+		if region.detail_ready or region.detail_path.is_empty():
+			continue
+		if _mobile and region.detail_bounds.has_area() and not prefetch_bounds.intersects(region.detail_bounds, true):
+			continue
 		if Time.get_ticks_usec() >= deadline:
 			pending = true
 			break
-		var region := regions[key]
 		if region.detail_job:
 			if _install(region.detail_job, deadline):
 				region.detail_job = null
 				region.detail_ready = true
-		if not region.detail_ready and not region.detail_path.is_empty():
+		if not region.detail_ready:
 			# Web exports without threads can do the read inside the request.
 			if Time.get_ticks_usec() < deadline and not region.detail_job and not requests.has(key) and requests.size() < MAX_REQUESTS:
 				if ResourceLoader.load_threaded_request(region.detail_path, "PackedScene") == OK:
@@ -178,6 +216,8 @@ func update_view() -> void:
 			pending = true
 	if not pending and not retiring and requests.is_empty():
 		_settled_areas = areas
+		return true
+	return false
 
 
 func _activate(key: Rect2i) -> Region:
@@ -193,6 +233,10 @@ func _mount_core(key: Rect2i, deadline: int, visible := Rect2(), contact := Rect
 	if region.core_ready:
 		return
 	if region.core:
+		if visible.has_area() and region.core_bounds.has_area() and not region.core_bounds.intersects(visible, true) and not region.core_bounds.intersects(contact, true):
+			if region.core_job:
+				region.core_job.interrupted = false
+			return
 		if not region.core_job:
 			region.core_job = _begin(region.core, region)
 		if not _install(region.core_job, deadline, visible, contact):
@@ -229,6 +273,7 @@ func _regions(area: Rect2i) -> Dictionary:
 
 
 func _install(job: Installation, deadline: int, visible := Rect2(), contact := Rect2()) -> bool:
+	job.interrupted = false
 	for group in job.cell.get_children():
 		if visible.has_area():
 			var coverage: Rect2 = group.get_meta(&"coverage")
@@ -240,11 +285,18 @@ func _install(job: Installation, deadline: int, visible := Rect2(), contact := R
 			block = _game.get_node("City/Terrain").get_node(target.slice(1))
 		else:
 			block = _game.get_node(target)
-		while group.get_child_count():
-			var item := group.get_child(0)
+		var remaining := 0
+		while remaining < group.get_child_count():
+			var item := group.get_child(remaining)
+			if visible.has_area() and item.has_meta(&"placement_bounds"):
+				var bounds: Rect2 = item.get_meta(&"placement_bounds")
+				if not bounds.intersects(visible, true) and not bounds.intersects(contact, true):
+					remaining += 1
+					continue
 			if job.reuse_survivors and block.has_node(NodePath(item.name)):
 				item.free()
 				if deadline and Time.get_ticks_usec() >= deadline:
+					job.interrupted = true
 					return false
 				continue
 			item = _mount_item(job, block, item)
@@ -253,8 +305,10 @@ func _install(job: Installation, deadline: int, visible := Rect2(), contact := R
 			if item and item.has_meta(&"facade_paint"):
 				Neighborhoods.apply_paint(item)
 			if deadline and Time.get_ticks_usec() >= deadline:
+				job.interrupted = true
 				return false
-		group.free()
+		if group.get_child_count() == 0:
+			group.free()
 	if job.cell.get_child_count():
 		return false
 	job.cell.free()
@@ -275,9 +329,9 @@ func _mount_item(job: Installation, block: Node, item: Node) -> Node:
 		var scene: PackedScene = item.get_meta(&"core_instance")
 		var prop := scene.instantiate() as Node2D
 		prop.name = item.name
-		prop.position = item.position
+		prop.position = item.position if item is Node2D else item.get_meta(&"placement_position")
 		for key in item.get_meta_list():
-			if key != &"core_instance":
+			if key != &"core_instance" and key != &"placement_position":
 				prop.set_meta(key, item.get_meta(key))
 		item.free()
 		item = prop
@@ -294,7 +348,8 @@ func _mount_item(job: Installation, block: Node, item: Node) -> Node:
 				BodyPaint.apply(item, finishes[item.name])
 		if health > 0:
 			item.get_node("Condition").restore(health)
-	block.move_child(item, index)
+	if item.get_index() != index:
+		block.move_child(item, index)
 	job.mounted.append(item)
 	return item
 
@@ -362,6 +417,8 @@ func _mount_repair_peer(key: Rect2i, target: NodePath, block: Node, member: Stri
 func _insertion_index(block: Node, order: int) -> int:
 	var lo := 0
 	var hi := block.get_child_count()
+	if hi and int(block.get_child(hi - 1).get_meta(&"placement_order")) < order:
+		return hi
 	while lo < hi:
 		var mid := (lo + hi) >> 1
 		if int(block.get_child(mid).get_meta(&"placement_order")) < order:
@@ -378,6 +435,7 @@ func _unload(key: Rect2i, deadline: int) -> void:
 			job.cell.free()
 	region.core_job = null
 	region.detail_job = null
+	region.prefetched = Rect2i()
 	region.core_ready = false
 	region.detail_ready = false
 	region.retiring = true

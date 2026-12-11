@@ -1,12 +1,8 @@
 """Sloop Tavern's curved hull, deck seams and brass portholes."""
 from pathlib import Path
-from types import SimpleNamespace
-import sys
 from PIL import Image, ImageDraw
 
 HERE=Path(__file__).resolve().parent
-sys.path.insert(0,str(HERE.parents[2]/"art_tools"))
-from urban_pixel import lettering
 
 OUTLINE=[(17,22),(285,22),(318,33),(347,49),(372,68),(389,91),
          (382,127),(365,161),(337,195),(303,223),(277,236),(17,236)]
@@ -39,19 +35,6 @@ def draw():
         bend=round(max(0,x-285)*.28 + max(0,x-330)*.41)
         d.polygon([(x-3,25+bend),(x+4,25+bend),(x+2,41+bend),(x+1,83+bend),
                    (x-3,83+bend),(x-3,42+bend)],fill="#a58b73",outline=ink)
-    for cx in (103,228):
-        d.ellipse((cx-12,43,cx+12,67),fill="#bca074",outline=ink)
-        d.ellipse((cx-9,46,cx+9,64),fill="#afc5bd",outline="#837965")
-        d.chord((cx-7,49,cx+7,62),0,180,fill="#91afa7")
-        d.line((cx-6,58,cx+1,58),fill="#d6dac2")
-        for dx,dy in ((0,-11),(-11,0),(11,0),(0,11)):
-            d.point((cx+dx,55+dy),fill="#e1c698")
-    d.rounded_rectangle((149,52,211,65),4,fill="#675e61",outline="#a38b72")
-    lettering(SimpleNamespace(point=lambda x,y:(x,y),pen=d),164,56,"THE SLOOP","#ddc396")
-    d.line((180,32,180,51),fill="#ddbb83")
-    d.polygon([(178,34),(178,46),(165,46)],fill="#d5b17d",outline="#aa8c6d")
-    d.polygon([(182,35),(190,45),(182,45)],fill="#ddc294",outline="#aa8c6d")
-    d.polygon([(165,48),(193,48),(188,51),(171,51)],fill="#c5a274")
     im.putalpha(mask)
     # Outside edge and low forward bulwark.
     d.line(OUTLINE+[OUTLINE[0]],fill=ink,width=2)

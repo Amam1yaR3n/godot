@@ -199,4 +199,4 @@ if __name__ == "__main__":
     road_vehicle(HERE,"MidengineSupercar",supercar(),WHEELS,half_width=20,rear=-41,front=40,
                  lamp=(14,34,12.5),door_y=3,speed=388,acceleration=590,brake=785,turn=136,
                  inks={"#784936":PAINT+FLANK+RIDGE,"#2e393e":GLASS,"#333639":CARBON,
-                       "#26292c":RUBBER,"#514f4d":ALLOY},density=2,pose_model=supercar,rubber=RUBBER)
+                       "#26292c":RUBBER,"#514f4d":ALLOY},density=2,compact_rolling=True,pose_model=supercar,rubber=RUBBER)

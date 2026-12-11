@@ -1,5 +1,8 @@
 extends Resource
 
+# Kept in the catalog so an undiscovered entrance can still supply its chat preview.
+var hidden_contacts: Dictionary[Vector3, bool] = {}
+
 ## World x, world y, and tile index in the shared place-icon atlas.
 @export var locations: PackedVector3Array
 

@@ -353,7 +353,7 @@ GREENS = [
 # depth inland from the sidewalk. The first path in each plan starts at the curb.
 # Each planted strip has its own material and repeated planting rhythm.
 PUBLIC_PARCELS = {
-    'SlipwayStore': dict(road='SlipwayRow', gate=(168,818), side=-1, half=10, depth=13, floor='gravel',
+    'SlipwayStore': dict(road='SlipwayRow', gate=(168,818), side=-1, half=10.5, depth=13, floor='gravel',
         paths=[('concrete',2.5,[(0,-1),(0,9),(6,9)]), ('wood',2,[(-8,4),(-3,4),(-1,3)])],
         beds=[],
         objects=[('TrailerWinch',-6,6),

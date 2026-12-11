@@ -1,7 +1,7 @@
 """Paint the four medical interiors at the game's native room scale."""
 from pathlib import Path
 from PIL import Image, ImageDraw
-from draw_interior import cross, bottle, carton, drawer, sign
+from draw_interior import cross, drawer, sign
 
 BUILDINGS = Path(__file__).resolve().parents[2]
 # Clockwise walkable perimeter, then doorway centre, wall, wainscot, trim, floor, grout.
@@ -27,19 +27,6 @@ def wall_window(d,x,y,w,h,trim,arched=False):
     d.line((x+2,y+h//2,x+w-2,y+h//2),fill="#f2e4c7")
     d.line((x+5,y+h//2-2,x+12,y+h//2-9),fill="#dfebd7")
     d.rectangle((x-2,y+h,x+w+2,y+h+2),fill="#c2ab89",outline=trim)
-
-
-def cabinet(d,x,y,w,trim):
-    d.rectangle((x,y,x+w,y+32),fill="#a98d72",outline=trim)
-    for row in (0,1):
-        base=y+14+14*row
-        d.rectangle((x+3,base-11,x+w-3,base),fill="#716c5d",outline="#8f7a65")
-        for i,left in enumerate(range(x+5,x+w-9,12)):
-            if (i+row)%3==0:
-                bottle(d,left,base,6,10)
-            else:
-                carton(d,left,base,9,6+(i%2)*2,"#82998b" if row else "#bd8873")
-        d.line((x+2,base+1,x+w-2,base+1),fill="#ddbf92")
 
 
 def paint_counter(key):
@@ -95,9 +82,6 @@ def paint(key):
         t.line((0,y,399,y),fill=seam)
         for x in range((y//h%2)*17,400,51 if plank else 23):
             t.line((x,y+1,x,y+h),fill=seam)
-    if key.startswith("bayview"):
-        for x in (door-12,door+12):
-            t.line((x,225,x,157,x+45,157),fill="#a59c75",width=2)
     mask=Image.new("L",im.size); ImageDraw.Draw(mask).polygon(poly,fill=255)
     im.paste(tiles,(0,0),mask)
     for (x,y),(u,v) in zip(poly[1:],poly[2:]+poly[:1]):
@@ -109,19 +93,14 @@ def paint(key):
     d.rectangle((door-21,y-1,door+21,y+7),fill="#c1ae93",outline=trim)
     d.line((door-20,y+3,door+20,y+3),fill=wall)
     if key.endswith("east"):
-        cabinet(d,42,39,93,trim); wall_window(d,260,32,66,32,trim)
+        wall_window(d,260,32,66,32,trim)
         cross(d,183,51,12,4,panel,trim)
     elif key.endswith("west"):
         wall_window(d,45,32,56,32,trim)
         d.rectangle((119,31,161,73),fill="#c8a48c",outline=trim)
         for x in range(122,160,6): d.line((x,34,x,68+(x%3)),fill="#a57d6e",width=2)
         d.line((115,31,165,31),fill=trim,width=3)
-        cabinet(d,224,39,113,trim)
     elif key.startswith("bayview"):
-        for x in (76,207):
-            d.rectangle((x,34,x+111,75),fill="#83979a",outline=trim,width=2)
-            cabinet(d,x+5,39,100,trim)
-            d.rectangle((x-2,72,x+113,76),fill="#dfd2b8",outline=trim)
         cross(d,196,53,8,3,wall,trim)
     else:
         for x in (55,276): wall_window(d,x,33,50,35,trim,True)

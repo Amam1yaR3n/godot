@@ -1,0 +1,380 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://buildings/bait_charter_shack/rewind/rewind.gd" id="room"]
+[ext_resource type="PackedScene" path="res://characters/polo_man/PoloMan.tscn" id="visitor"]
+[ext_resource type="PackedScene" path="res://characters/elias_mora/EliasMora.tscn" id="contact"]
+[ext_resource type="PackedScene" path="res://characters/OcclusionReveal.tscn" id="reveal"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/counter/WaitingBench.tscn" id="bench"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/walls/WallLamp.tscn" id="lamp"]
+[ext_resource type="Texture2D" path="res://buildings/bait_charter_shack/rewind/entry_leaf.png" id="entry_leaf"]
+[ext_resource type="Texture2D" path="res://buildings/bait_charter_shack/rewind/floor.png" id="floor"]
+[ext_resource type="Texture2D" path="res://buildings/bait_charter_shack/rewind/wall.png" id="wall"]
+[ext_resource type="Texture2D" path="res://buildings/bait_charter_shack/rewind/wall_cap.png" id="wall_cap"]
+[ext_resource type="Texture2D" path="res://buildings/bait_charter_shack/rewind/roof.png" id="roof"]
+[ext_resource type="Texture2D" path="res://buildings/bait_charter_shack/rewind/post.png" id="post"]
+[ext_resource type="Texture2D" path="res://buildings/bait_charter_shack/rewind/inner_leaf.png" id="inner_leaf"]
+[ext_resource type="Texture2D" path="res://buildings/bait_charter_shack/rewind/plaque.png" id="plaque"]
+[ext_resource type="Texture2D" path="res://buildings/bait_charter_shack/rewind/rack.png" id="rack"]
+[ext_resource type="Texture2D" path="res://buildings/bait_charter_shack/rewind/rod.png" id="rod"]
+[ext_resource type="Texture2D" path="res://buildings/bait_charter_shack/rewind/cabinet.png" id="cabinet"]
+[ext_resource type="Texture2D" path="res://buildings/bait_charter_shack/rewind/tray.png" id="tray"]
+[ext_resource type="Texture2D" path="res://buildings/bait_charter_shack/rewind/tag.png" id="tag"]
+[ext_resource type="Texture2D" path="res://buildings/bait_charter_shack/rewind/frame.png" id="frame"]
+[ext_resource type="Texture2D" path="res://buildings/bait_charter_shack/rewind/top.png" id="top"]
+[ext_resource type="Texture2D" path="res://buildings/bait_charter_shack/rewind/mat.png" id="mat"]
+[ext_resource type="Texture2D" path="res://buildings/bait_charter_shack/rewind/reel_body.png" id="reel_body"]
+[ext_resource type="Texture2D" path="res://buildings/bait_charter_shack/rewind/spool.png" id="spool"]
+[ext_resource type="Texture2D" path="res://buildings/bait_charter_shack/rewind/crank.png" id="crank"]
+[ext_resource type="Texture2D" path="res://buildings/bait_charter_shack/rewind/dish.png" id="dish"]
+[ext_resource type="Texture2D" path="res://buildings/bait_charter_shack/rewind/oil.png" id="oil"]
+[ext_resource type="Texture2D" path="res://buildings/bait_charter_shack/rewind/drawers.png" id="drawers"]
+[ext_resource type="Texture2D" path="res://buildings/side_b_records/interior/threshold.png" id="sill"]
+
+[node name="RewindInterior" type="CanvasLayer"]
+layer = 1
+process_mode = 1
+script = ExtResource("room")
+exit_point = Vector2(285, 211)
+customer_spot = Vector2(245, 175)
+booth_bounds = Rect2(58, 74, 145, 79)
+specialty = 1
+counter_reach = Rect2(79, 109, 83, 26)
+latch_poses = PackedVector2Array(26, 0, 25, -3, 23, -6, 19, -10, 15, -13, 10, -15, 5, -16)
+ceiling_lamps = PackedVector2Array(90, 103, 263, 117, 295, 185)
+
+[node name="Backdrop" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(-16000, -16000, 16000, -16000, 16000, 16000, -16000, 16000)
+color = Color(0.16, 0.18, 0.18, 1)
+z_index = -9
+
+[node name="Room" type="Node2D" parent="."]
+texture_filter = 1
+y_sort_enabled = true
+
+[node name="OuterEdge" type="Polygon2D" parent="Room"]
+polygon = PackedVector2Array(54, 33, 346, 33, 346, 213, 54, 213)
+color = Color(0.30, 0.32, 0.30, 1)
+z_index = -7
+
+[node name="Floor" type="Sprite2D" parent="Room"]
+position = Vector2(56, 74)
+centered = false
+offset = Vector2(0, 0)
+texture = ExtResource("floor")
+z_index = -5
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0, 0, 288, 137)
+
+[node name="NorthWall" type="Sprite2D" parent="Room"]
+position = Vector2(56, 35)
+centered = false
+offset = Vector2(0, 0)
+texture = ExtResource("wall")
+z_index = -4
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0, 0, 288, 42)
+
+[node name="WestWall" type="Polygon2D" parent="Room"]
+polygon = PackedVector2Array(56, 37, 60, 37, 60, 210, 56, 210)
+color = Color(0.34, 0.41, 0.39, 1)
+z_index = -3
+
+[node name="WestCap" type="Polygon2D" parent="Room"]
+polygon = PackedVector2Array(57, 37, 59, 37, 59, 209, 57, 209)
+color = Color(0.69, 0.70, 0.61, 1)
+z_index = -2
+
+[node name="EastWall" type="Polygon2D" parent="Room"]
+polygon = PackedVector2Array(340, 37, 344, 37, 344, 210, 340, 210)
+color = Color(0.34, 0.41, 0.39, 1)
+z_index = -3
+
+[node name="EastCap" type="Polygon2D" parent="Room"]
+polygon = PackedVector2Array(341, 37, 343, 37, 343, 209, 341, 209)
+color = Color(0.69, 0.70, 0.61, 1)
+z_index = -2
+
+[node name="FrontWest" type="Polygon2D" parent="Room"]
+polygon = PackedVector2Array(57, 208, 265, 208, 265, 212, 57, 212)
+color = Color(0.42, 0.43, 0.37, 1)
+z_index = -2
+
+[node name="FrontEast" type="Polygon2D" parent="Room"]
+polygon = PackedVector2Array(305, 208, 343, 208, 343, 212, 305, 212)
+color = Color(0.42, 0.43, 0.37, 1)
+z_index = -2
+
+[node name="Threshold" type="Sprite2D" parent="Room"]
+position = Vector2(263, 211)
+centered = false
+offset = Vector2(0, -9)
+texture = ExtResource("sill")
+z_index = -2
+
+[node name="StreetLeaf" type="Sprite2D" parent="Room"]
+position = Vector2(307, 210)
+centered = false
+offset = Vector2(-14, -51)
+texture = ExtResource("entry_leaf")
+hframes = 7
+frame = 6
+
+[node name="WaitingBench" parent="Room" instance=ExtResource("bench")]
+position = Vector2(115, 194)
+
+[node name="RodRack" type="Sprite2D" parent="Room"]
+position = Vector2(236, 75)
+centered = false
+offset = Vector2(-24, -36)
+texture = ExtResource("rack")
+
+[node name="ShortRod1" type="Sprite2D" parent="Room/RodRack"]
+position = Vector2(-15, -37)
+centered = false
+offset = Vector2(0, 0)
+texture = ExtResource("rod")
+
+[node name="ShortRod2" type="Sprite2D" parent="Room/RodRack"]
+position = Vector2(-3, -37)
+centered = false
+offset = Vector2(0, 0)
+texture = ExtResource("rod")
+
+[node name="ShortRod3" type="Sprite2D" parent="Room/RodRack"]
+position = Vector2(9, -37)
+centered = false
+offset = Vector2(0, 0)
+texture = ExtResource("rod")
+
+[node name="RepairCabinet" type="Sprite2D" parent="Room"]
+position = Vector2(301, 108)
+centered = false
+offset = Vector2(-34, -37)
+texture = ExtResource("cabinet")
+
+[node name="Tray" type="Sprite2D" parent="Room/RepairCabinet"]
+position = Vector2(-27, -22)
+centered = false
+offset = Vector2(0, 0)
+texture = ExtResource("tray")
+
+[node name="ClaimTag" type="Sprite2D" parent="Room/RepairCabinet/Tray"]
+position = Vector2(9, 3)
+centered = false
+offset = Vector2(0, 0)
+texture = ExtResource("tag")
+
+[node name="CounterReel" type="Sprite2D" parent="Room/RepairCabinet"]
+position = Vector2(-20, -46)
+centered = false
+offset = Vector2(0, 0)
+texture = ExtResource("reel_body")
+
+[node name="LooseSpool" type="Sprite2D" parent="Room/RepairCabinet"]
+position = Vector2(4, -41)
+centered = false
+offset = Vector2(0, 0)
+texture = ExtResource("spool")
+
+[node name="PassageLamp" parent="Room" instance=ExtResource("lamp")]
+position = Vector2(262, 64)
+
+[node name="EastReturn" type="Sprite2D" parent="Room"]
+position = Vector2(202, 154)
+centered = false
+offset = Vector2(0, -117)
+texture = ExtResource("wall_cap")
+z_index = -1
+
+[node name="WestPartition" type="Sprite2D" parent="Room"]
+position = Vector2(56, 154)
+centered = false
+offset = Vector2(0, -36)
+texture = ExtResource("wall")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0, 6, 114, 36)
+
+[node name="EastPartition" type="Sprite2D" parent="Room"]
+position = Vector2(196, 154)
+centered = false
+offset = Vector2(0, -36)
+texture = ExtResource("wall")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0, 6, 10, 36)
+
+[node name="Ceiling" type="Sprite2D" parent="Room"]
+position = Vector2(56, 120)
+centered = false
+offset = Vector2(0, -86)
+texture = ExtResource("roof")
+
+[node name="HingePost" type="Sprite2D" parent="Room"]
+position = Vector2(168, 155)
+centered = false
+offset = Vector2(-2, -38)
+texture = ExtResource("post")
+
+[node name="LatchPost" type="Sprite2D" parent="Room"]
+position = Vector2(196, 155)
+centered = false
+offset = Vector2(-2, -38)
+texture = ExtResource("post")
+
+[node name="Lintel" type="Polygon2D" parent="Room"]
+polygon = PackedVector2Array(167, 115, 200, 115, 200, 119, 167, 119)
+color = Color(0.44, 0.38, 0.29, 1)
+z_index = 1
+
+[node name="ServiceDoor" type="Sprite2D" parent="Room"]
+position = Vector2(170, 154)
+centered = false
+offset = Vector2(-2, -52)
+texture = ExtResource("inner_leaf")
+hframes = 7
+
+[node name="Plaque" type="Sprite2D" parent="Room/ServiceDoor"]
+position = Vector2(-2, -52)
+centered = false
+offset = Vector2(0, 0)
+texture = ExtResource("plaque")
+hframes = 7
+
+[node name="WorkshopWall" type="Node2D" parent="Room"]
+position = Vector2(56, 78)
+
+[node name="PartsDrawers" type="Sprite2D" parent="Room/WorkshopWall"]
+position = Vector2(8, -36)
+centered = false
+offset = Vector2(0, 0)
+texture = ExtResource("drawers")
+
+[node name="Lamp" parent="Room/WorkshopWall" instance=ExtResource("lamp")]
+position = Vector2(106, -9)
+
+[node name="Contact" parent="Room" instance=ExtResource("contact")]
+position = Vector2(118, 95)
+z_index = 0
+collision_layer = 268435456
+collision_mask = 268435456
+
+[node name="HandoffTable" type="Node2D" parent="Room"]
+position = Vector2(119, 111)
+
+[node name="Frame" type="Sprite2D" parent="Room/HandoffTable"]
+position = Vector2(-42, -29)
+centered = false
+offset = Vector2(0, 0)
+texture = ExtResource("frame")
+
+[node name="Worktop" type="Sprite2D" parent="Room/HandoffTable"]
+position = Vector2(-42, -29)
+centered = false
+offset = Vector2(0, 0)
+texture = ExtResource("top")
+
+[node name="BenchMat" type="Sprite2D" parent="Room/HandoffTable"]
+position = Vector2(-30, -27)
+centered = false
+offset = Vector2(0, 0)
+texture = ExtResource("mat")
+
+[node name="Reel" type="Sprite2D" parent="Room/HandoffTable"]
+position = Vector2(-33, -32)
+centered = false
+offset = Vector2(0, 0)
+texture = ExtResource("reel_body")
+
+[node name="Spool" type="Sprite2D" parent="Room/HandoffTable"]
+position = Vector2(-12, -27)
+centered = false
+offset = Vector2(0, 0)
+texture = ExtResource("spool")
+
+[node name="Crank" type="Sprite2D" parent="Room/HandoffTable"]
+position = Vector2(3, -26)
+centered = false
+offset = Vector2(0, 0)
+texture = ExtResource("crank")
+
+[node name="PartsDish" type="Sprite2D" parent="Room/HandoffTable"]
+position = Vector2(15, -26)
+centered = false
+offset = Vector2(0, 0)
+texture = ExtResource("dish")
+
+[node name="Oiler" type="Sprite2D" parent="Room/HandoffTable"]
+position = Vector2(28, -37)
+centered = false
+offset = Vector2(0, 0)
+texture = ExtResource("oil")
+
+[node name="Player" parent="Room" instance=ExtResource("visitor")]
+position = Vector2(285, 196)
+z_index = 0
+collision_layer = 0
+collision_mask = 268435456
+facing = 1
+
+[node name="OcclusionReveal" parent="Room/Player" instance=ExtResource("reveal")]
+
+[node name="Solids" type="StaticBody2D" parent="Room"]
+collision_layer = 268435456
+collision_mask = 0
+
+[node name="North" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(52, 32, 348, 32, 348, 77, 52, 77)
+
+[node name="West" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(52, 75, 59, 75, 59, 219, 52, 219)
+
+[node name="East" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(340, 75, 348, 75, 348, 219, 340, 219)
+
+[node name="FrontWest" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(54, 207, 266, 207, 266, 220, 54, 220)
+
+[node name="FrontEast" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(305, 207, 345, 207, 345, 220, 305, 220)
+
+[node name="ThresholdStop" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(265, 219, 306, 219, 306, 223, 265, 223)
+
+[node name="Cabinet" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(269, 96, 334, 96, 334, 109, 269, 109)
+
+[node name="Desk" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(79, 100, 160, 100, 160, 111, 79, 111)
+
+[node name="EastReturn" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(202, 75, 207, 75, 207, 154, 202, 154)
+
+[node name="PartitionWest" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(56, 151, 170, 151, 170, 156, 56, 156)
+
+[node name="PartitionEast" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(196, 151, 206, 151, 206, 156, 196, 156)
+
+[node name="DoorLeaf" type="CollisionPolygon2D" parent="Room/Solids"]
+position = Vector2(170, 154)
+polygon = PackedVector2Array(0, -1.5, 26, -1.5, 26, 1.5, 0, 1.5)
+
+[node name="Swing" type="AudioStreamPlayer" parent="."]
+volume_db = -9
+
+[node name="Hints" type="CanvasLayer" parent="."]
+layer = 3
+
+[node name="Action" type="Label" parent="Hints"]
+visible = false
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 12
+offset_top = -31
+offset_bottom = -8
+mouse_filter = 2
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 13

@@ -1,5 +1,9 @@
 [gd_scene format=3]
 
+[ext_resource type="Texture2D" path="res://buildings/gull_burger/interior/windward/longboard.png" id="longboard"]
+[ext_resource type="Texture2D" path="res://buildings/gull_burger/interior/windward/rack_front.png" id="rack_front"]
+[ext_resource type="Texture2D" path="res://buildings/gull_burger/interior/windward/swallowtail.png" id="swallowtail"]
+[ext_resource type="Texture2D" path="res://buildings/gull_burger/interior/windward/room.png" id="branch_shell"]
 [ext_resource type="PackedScene" path="res://buildings/gull_burger/interior/GullBurgerInterior.tscn" id="parent"]
 [ext_resource type="Texture2D" path="res://buildings/gull_burger/interior/windward/ceiling_light.png" id="ceiling_light"]
 [ext_resource type="Texture2D" path="res://buildings/gull_burger/interior/windward/fitting_shadows.png" id="fitting_shadows"]
@@ -7,8 +11,10 @@
 [ext_resource type="PackedScene" path="res://buildings/shop_fittings/counter/WaitingChair.tscn" id="WaitingChair"]
 
 [node name="WindwardGull" instance=ExtResource("parent")]
-register_area = Rect2(264,131,77,33)
-customer_spot = Vector2(300,150)
+exit_point = Vector2(262, 242)
+exit_outward = Vector2(0, 1)
+register_area = Rect2(228, 160,77,33)
+customer_spot = Vector2(264, 179)
 ceiling_lamps = PackedVector2Array(87,100,166,115,282,110,112,175,263,185)
 greetings = PackedStringArray("板子可以放在门边。")
 
@@ -19,10 +25,10 @@ texture = ExtResource("ceiling_light")
 texture = ExtResource("fitting_shadows")
 
 [node name="ServiceCounter" parent="Room"]
-position = Vector2(162, 130)
+position = Vector2(126, 159)
 
 [node name="Counter" parent="Room/Solids"]
-polygon = PackedVector2Array(163, 121, 190, 121, 195, 116, 374, 116, 374, 130, 163, 130)
+polygon = PackedVector2Array(127, 150, 154, 150, 159, 145, 338, 145, 338, 159, 127, 159)
 
 [node name="WindowBar" parent="Room"]
 position = Vector2(28, 107)
@@ -48,32 +54,122 @@ position = Vector2(146, 128)
 [node name="EastStool" parent="Room/Solids"]
 polygon = PackedVector2Array(139, 121, 153, 121, 153, 128, 139, 128)
 
-[node name="LeftSeat" parent="Room"]
-position = Vector2(64, 174)
-
 [node name="LeftTable" parent="Room"]
 position = Vector2(64, 201)
-
-[node name="RightSeat" parent="Room"]
-position = Vector2(128, 174)
 
 [node name="RightTable" parent="Room"]
 position = Vector2(128, 201)
 
 [node name="Return" parent="Room"]
-position = Vector2(346, 198)
+position = Vector2(227, 211)
 
 [node name="Clerk" parent="Room"]
-position = Vector2(309, 96)
+position = Vector2(273, 125)
 
 [node name="SurfboardRack" parent="Room" type="Sprite2D"]
-position = Vector2(216, 207)
+position = Vector2(329, 215)
 texture = ExtResource("boards")
 centered = false
 offset = Vector2(-23, -58)
 
 [node name="BoardStand" parent="Room/Solids" type="CollisionPolygon2D"]
-polygon = PackedVector2Array(196, 198, 236, 198, 236, 208, 196, 208)
+polygon = PackedVector2Array(309, 206, 349, 206, 349, 216, 309, 216)
 
 [node name="WaitingChair" parent="Room" instance=ExtResource("WaitingChair")]
-position = Vector2(309, 190)
+position = Vector2(196, 192)
+
+[node name="StaffDoor" parent="Room"]
+position = Vector2(350, 69)
+
+[node name="Shell" parent="Room"]
+texture = ExtResource("branch_shell")
+
+[node name="Player" parent="Room"]
+position = Vector2(262, 216)
+
+[node name="North" parent="Room/Solids"]
+disabled = true
+
+[node name="West" parent="Room/Solids"]
+disabled = true
+
+[node name="East" parent="Room/Solids"]
+disabled = true
+
+[node name="FrontLeft" parent="Room/Solids"]
+disabled = true
+
+[node name="FrontRight" parent="Room/Solids"]
+disabled = true
+
+[node name="Threshold" parent="Room/Solids"]
+disabled = true
+
+[node name="Perimeter1" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(24, 69, 378, 69, 378, 60, 24, 60)
+
+[node name="Perimeter2" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(378, 69, 378, 158, 387, 158, 387, 69)
+
+[node name="Perimeter3" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(378, 158, 364, 158, 364, 167, 378, 167)
+
+[node name="Perimeter4" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(364, 158, 364, 226, 373, 226, 373, 158)
+
+[node name="Perimeter5" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(364, 226, 299, 226, 299, 235, 364, 235)
+
+[node name="Perimeter6" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(299, 226, 289, 237, 296, 243, 306, 232)
+
+[node name="Perimeter7" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(289, 250, 235, 250, 235, 259, 289, 259)
+
+[node name="Perimeter8" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(235, 237, 225, 219, 217, 223, 227, 241)
+
+[node name="Perimeter9" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(225, 219, 42, 219, 42, 228, 225, 228)
+
+[node name="Perimeter10" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(42, 219, 22, 203, 16, 210, 36, 226)
+
+[node name="Perimeter11" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(22, 203, 22, 141, 13, 141, 13, 203)
+
+[node name="Perimeter12" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(22, 141, 9, 131, 4, 138, 17, 148)
+
+[node name="Perimeter13" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(9, 131, 9, 91, 0, 91, 0, 131)
+
+[node name="Perimeter14" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(9, 91, 24, 69, 17, 64, 2, 86)
+
+[node name="DiningLamp1" parent="Room/Shell"]
+position = Vector2(59, 16)
+
+[node name="DiningLamp2" parent="Room/Shell"]
+position = Vector2(122, 16)
+
+[node name="Longboard" type="Sprite2D" parent="Room/SurfboardRack"]
+position = Vector2(-23, -58)
+centered = false
+texture = ExtResource("longboard")
+
+[node name="Swallowtail" type="Sprite2D" parent="Room/SurfboardRack"]
+position = Vector2(-23, -58)
+centered = false
+texture = ExtResource("swallowtail")
+
+[node name="RackFront" type="Sprite2D" parent="Room/SurfboardRack"]
+position = Vector2(-23, -58)
+centered = false
+texture = ExtResource("rack_front")
+
+[node name="BrandPlaque" parent="Room/Shell"]
+position = Vector2(154, 16)
+
+[node name="KitchenPass" parent="Room/Shell"]
+position = Vector2(229, 18)

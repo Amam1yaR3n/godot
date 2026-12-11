@@ -22,7 +22,7 @@ from build_traffic_signals import replaces_stop_sign
 from build_outbuildings import build_outbuildings, register_assets
 from build_strand import furnish_strand, link_beach_walks
 from build_yard_life import furnish_houses, plan_side_drives
-from build_interiors import build_interiors, existing_courts, planted_beds, surface as plot_surface
+from build_interiors import GANG_COURTS, build_interiors, existing_courts, planted_beds, surface as plot_surface
 from island_blocks import (CROSSINGS, SIDEWALK_CROSSINGS, WALK_EDGE, FURNITURE_STRIP, PROFILES, HIGH_STREET, STREET_PROFILES, PUBLIC_PARCELS, BAY_CLEARINGS,
                            STRAND_SANDBANK, BEACH_COURTS, BEACH_POCKETS, STRAND_DUNE_GROUPS)
 from build_map import ROADS, ROOT, SCALE, coastal_bridge, colour, coords, coastal_landings, marina_dock, polygons, strand_waterline_walk, world
@@ -121,6 +121,24 @@ STREET_VIEWS = {
     'StreetBench': (-25,-23,25,5), 'ChalkMenu': (-14,-33,15,7),
 }
 
+
+# Keep plants and street furniture beside entrances and off the public walk.
+FRONTAGE_FURNITURE = {
+    ("BroadSaltScrub", 10556, -5079): (10512, -5050),
+    ("BroadSaltScrub", 10588, -4988): (10512, -4983),
+    ("BlueFescue", -11580, 10364): (-11576, 10336),
+    ("Hibiscus", -11580, 10405): (-11534, 10336),
+    ("Hibiscus", -11580, 10446): (-11492, 10336),
+    ("GooseneckLamp", -15919, 8622): (-16008, 8636),
+    ("GardenHose", -15832, 8553): (-15792, 8544),
+    ("SeaGrape", -15916, 8530): (-15912, 8380),
+    ("DoubleAgapanthus", -15984, 8434): (-16004, 8434),
+    ("BlueFescue", -15984, 8475): (-16004, 8475),
+    ("BlueFescue", -15984, 8516): (-16004, 8516),
+    ("LiveOak", 7827, -4733): (7676, -4811),
+    ("MidAgeStreetTree", 1653, 3362): (1618, 3456),
+    ("WestArmLamp", 1739, 3462): (1788, 3469),
+}
 
 FRONTAGE_SITES = {
     ('PostMailbox',6768,-2314): (6768,-2286), ('GardenHose',6768,-2172): (6768,-2200),
@@ -237,6 +255,7 @@ class Streetscape:
                 self.street_views[cell].append(bounds)
 
     def emit(self,kind,point,face,frame):
+        point = FRONTAGE_FURNITURE.get((kind, *np.rint(point)), point)
         self.reserve_view(street_view(kind, point))
         self.props.append((kind,point,face,frame))
         self.blocks.append(self.block)
@@ -632,7 +651,7 @@ class Streetscape:
         # Mounts are in world ground pixels. The two wall caps sit immediately
         # in front of the existing masonry so the car can reach the glass.
         for block,items in [
-                ('BoatyardLane',[('PowerCabinet',-13380,7350)]),
+                ('BoatyardLane',[('PowerCabinet',-13400,7292)]),
                 ('BeachStreet',[('NeonArrow',10649,-6022)]),
                 ('CivicRoad',[('VergePowerCabinet',-255,5518)]),
                 ('BayGardens',[('WallHoseReel',-5986,7368),('BrickFlowerBed',-6040,7356),
@@ -832,12 +851,19 @@ class Streetscape:
         self.yard_run_count += len(runs)
         cx = r+east/2 if east>west else l-west/2
         planted = []
+        surveyed = []
         for j,cy in enumerate(np.arange(n-north+28,s+south-14,41)):
             if allowed.covers(Point(cx,cy)):
                 kind = ('Hibiscus','DoubleAgapanthus','BlueFescue')[(i+j//2)%3]
                 if self.add(kind,(cx,cy),terrain='grass'):
-                    planted.append((cx,cy))
-        for bed in planted_beds(planted,41,12,yard):
+                    surveyed.append((cx,cy))
+                    planted.append(self.props[-1][1])
+        if any(tuple(at) != tuple(np.rint(original)) for at, original in zip(planted, surveyed)):
+            # Relocated borders follow the planted row on the new garage parcel.
+            bed = LineString(planted).buffer(12, quad_segs=2) if len(planted) > 1 else Point(planted[0]).buffer(12, quad_segs=2)
+            plot_surface(self, 'mulch', bed, 'HouseYards')
+            return
+        for bed in planted_beds(surveyed,41,12,yard):
             plot_surface(self,'mulch',bed,'HouseYards')
 
     def gardens(self):
@@ -993,6 +1019,7 @@ class Streetscape:
         for kind in sorted({p[0] for p in self.props}):
             path = self.assets[kind].relative_to(ROOT.parents[1]).as_posix()
             objects.append(f'[ext_resource type="PackedScene" path="res://{path}" id="{kind}"]')
+        objects.append('[ext_resource type="Texture2D" path="res://street_props/street_wear/snagged_fence.png" id="SnaggedFence"]')
         regions = bake_street_plates(self.street_names.values(), ROOT/'street_plates.png')
         objects.append('[ext_resource type="Texture2D" path="res://world/main_island/street_plates.png" id="StreetPlates"]')
         objects.append('[ext_resource type="Texture2D" path="res://street_props/marina/coastal/NetWharf_BareDeck.png" id="BareWharfDeck"]')
@@ -1013,6 +1040,16 @@ class Streetscape:
             counts[kind] += 1
             if kind == "StopSign" and replaces_stop_sign(point):
                 continue
+            # These two fuel courts have a rear dumpster; the apartment has a shared bin enclosure.
+            site = (block, kind, *np.rint(point))
+            if site in {("MarshRoad", "CommercialDumpster", -3718, 5723),
+                        ("LagoonRoad", "CommercialDumpster", 8272, 94),
+                        ("CapeHighStreet", "WheelieBin", 8029, -1659)}:
+                continue
+            if site == ("RidgeRoad", "ResidentialShortArm", 7593, -6670):
+                point = (7509, -6670)
+            if site == ("RetailCross", "StreetLitterBin", 1689, 4335):
+                block, point = "ShorebirdCommonCourt1", (10293, -1184)
             objects.extend(['',f'[node name="{kind}{counts[kind]}" parent="{block}" instance=ExtResource("{kind}")]',
                             f'position = Vector2({coords([point])})'])
             half = (kind,tuple(point)) in self.half_bays
@@ -1043,6 +1080,9 @@ class Streetscape:
                 objects.extend(['', f'[node name="Art" parent="{block}/{kind}{counts[kind]}"]',
                                 'texture = ExtResource("StreetPlates")', 'hframes = 1',
                                 'region_enabled = true', f'region_rect = Rect2{region}'])
+            if kind == 'ChainLinkPanel' and tuple(point) == (-13426,7312):
+                objects.extend(['',f'[node name="Art" parent="{block}/{kind}{counts[kind]}"]',
+                                'texture = ExtResource("SnaggedFence")'])
             if kind == 'NetWharf' and block == 'HarborNetLanding':
                 objects.extend(['',f'[node name="Deck" parent="{block}/{kind}{counts[kind]}"]',
                                 'texture = ExtResource("BareWharfDeck")'])
@@ -1191,4 +1231,8 @@ def build_scenery(layout, east_side, homes):
     scenery.landmark_props()
     scenery.district_fittings()
     scenery.open_crossing_curbs()
+    for block, kind in GANG_COURTS.items():
+        scenery.block = block
+        left, top, right, bottom = scenery.court_routes[block][3]
+        scenery.emit(kind, ((left+right)/2, (top+bottom)/2), None, None)
     scenery.write()

@@ -1,0 +1,52 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://vehicles/VehicleChassis.tscn" id="chassis"]
+[ext_resource type="Texture2D" path="res://vehicles/porsche_918_spyder/body.png" id="body"]
+[ext_resource type="Texture2D" path="res://vehicles/porsche_918_spyder/shadow.png" id="shadow"]
+[ext_resource type="Texture2D" path="res://vehicles/porsche_918_spyder/lenses.png" id="lenses"]
+[ext_resource type="Shader" path="res://vehicles/rolling_tiles.gdshader" id="tiles"]
+[ext_resource type="Texture2D" path="res://vehicles/porsche_918_spyder/wheel_map.png" id="wheel_map"]
+[ext_resource type="Texture2D" path="res://vehicles/porsche_918_spyder/wheel_tiles.png" id="wheel_tiles"]
+[ext_resource type="PackedScene" path="res://vehicles/porsche_918_spyder/SpyderDriver.tscn" id="custom_driver"]
+
+[sub_resource type="ShaderMaterial" id="wheels"]
+shader = ExtResource("tiles")
+shader_parameter/wheel_map = ExtResource("wheel_map")
+shader_parameter/wheel_tiles = ExtResource("wheel_tiles")
+
+[node name="Porsche918Spyder" instance=ExtResource("chassis")]
+left_lenses = Array[Vector2]([Vector2(36, -21), Vector2(35, -3), Vector2(14, 9), Vector2(-15, 9), Vector2(-36, -4), Vector2(-35, -22), Vector2(-14, -34), Vector2(15, -34)])
+right_lenses = Array[Vector2]([Vector2(36, -4), Vector2(15, 9), Vector2(-13.25, 9.25), Vector2(-35, -3), Vector2(-36, -21), Vector2(-15, -34), Vector2(14, -34), Vector2(35, -22)])
+door_offsets = Array[Vector2]([Vector2(0, -18), Vector2(22, -13), Vector2(31, 0), Vector2(22, 13), Vector2(0, 18), Vector2(-22, 13), Vector2(-31, 0), Vector2(-22, -13)])
+body_extents = Array[Vector2]([Vector2(43, 29), Vector2(41, 36), Vector2(22, 37), Vector2(42, 36), Vector2(43, 29), Vector2(42, 36), Vector2(22, 35), Vector2(41, 36)])
+ground_outline = Array[Vector2]([Vector2(-41.5, -16.8), Vector2(-37.5, -19.8), Vector2(38.3, -19.8), Vector2(42.3, -16.8), Vector2(42.3, 16.8), Vector2(38.3, 19.8), Vector2(-37.5, 19.8), Vector2(-41.5, 16.8)])
+cabin_forward = 1
+wheel_radius = 7.25
+drive_speed = 380
+acceleration = 568
+braking = 772
+turn_speed = 140
+lateral_settle_time = 0.17
+combustion_engine = true
+enclosed_doors = true
+single_headlamp = false
+wheel_contact_offsets = PackedVector2Array(-24, -17.85, -24, 17.85, 25, -17.85, 25, 17.85)
+
+[node name="Sprite" parent="." index="1"]
+material = SubResource("wheels")
+region_enabled = true
+region_rect = Rect2(0, 0, 2832, 2144)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("body")
+
+[node name="SunShadow" parent="Sprite" index="0"]
+texture = ExtResource("shadow")
+frame = 0
+hframes = 1
+vframes = 8
+directional_sheet = ExtResource("shadow")
+
+[node name="Lenses" parent="Sprite" index="1"]
+texture = ExtResource("lenses")
+
+[node name="DriverView" parent="Sprite" instance=ExtResource("custom_driver")]

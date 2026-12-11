@@ -4,6 +4,7 @@ from math import pi,cos,sin
 import sys
 HERE=Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE.parents[1]/"jewelry"))
+from wall_display import draw as draw_board
 from goldsmith import draw_furnishings
 from room_parts import shell,INK,IVORY
 from room_scene import write_room
@@ -47,19 +48,19 @@ def build():
                 p.rectangle((left,y,right,y+13),("#ba8e77","#bc927c","#c09881")[(i+2*j)%3])
                 p.line((left,y,right,y),"#cda58b")
 
-    # Chain sample board and wedding wrapping shelves on the back wall.
-    p.rectangle((273,11,351,47),GILT,INK);p.rectangle((276,14,348,44),RED,INK)
-    for i in range(6):
-        x=280+i*11;p.line([(x,15),(x+1,30),(x+4,35+i%2*3),(x+7,30),(x+8,15)],GILT)
-        p.ellipse((x+3,33+i%2*3,x+5,37+i%2*3),"#f7dca2")
+    draw_board()
+    wall = [("ChainBoard", "chain_board", 273, 11)]
+    for i, x in enumerate((9,21,33,45,57,69)):
+        key = "stone_pendant" if i in (1,4) else "gold_pendant"
+        wall.append((f"ChainBoard/Chain{i+1}", key, x-6, 7))
     sun(p,door,size[1]-23,3)
     im.save(HERE/'room.png')
     draw_furnishings(HERE)
-    cases=[("细金链",["chain","pendant","chain"],140,(59,147),"neck"),
-           ("实心金手镯",["bangle"]*3,210,(158,146),"rod"),
-           ("婚戒对戒",["ring"]*3,250,(302,143),"box"),
-           ("金耳饰",["earring"]*3,125,(57,210),"stand"),
-           ("纪念吊坠",["pendant","brooch","pendant"],160,(157,212),"stand"),
-           ("婚庆金饰套装",["bangle","pendant","ring"],520,(298,210),"box")]
-    write_room(HERE,"OrlaInterior",size,door,[c[:4] for c in cases],(69,83),(365,90),390,1050,restock=600,ceiling=3,clerk_depth=26)
+    cases=[("细金链",["chain","pendant","chain"],560,(59,147),"neck"),
+           ("实心金手镯",["bangle"]*3,840,(158,146),"rod"),
+           ("婚戒对戒",["ring"]*3,1000,(302,143),"box"),
+           ("金耳饰",["earring"]*3,500,(57,210),"stand"),
+           ("纪念吊坠",["pendant","brooch","pendant"],640,(157,212),"stand"),
+           ("婚庆金饰套装",["bangle","pendant","ring"],2080,(298,210),"box")]
+    write_room(HERE,"OrlaInterior",size,door,[c[:4] for c in cases],(69,83),390,restock=600,ceiling=3,clerk_depth=26,wall_props=wall)
 if __name__=="__main__":build()

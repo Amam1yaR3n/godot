@@ -86,3 +86,7 @@ def draw(b):
 
 if __name__=="__main__":
     draw_views(__file__,"ShopfrontFlats",draw)
+    from window_stock import install_windows
+    from window_stock_art import windows
+    scene = Path(__file__).resolve().with_name("ShopfrontFlatsFront.tscn")
+    install_windows(scene, "ShopfrontFlats", (-141, -35), windows())

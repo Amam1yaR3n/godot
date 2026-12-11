@@ -16,13 +16,27 @@ for x in (27,30,33):
 d.rounded_rectangle((0,5,59,14),4,fill="#c8b697",outline="#978971")
 d.rounded_rectangle((0,2,59,12),4,fill="#e4d5b8",outline="#a5967e")
 d.line((4,4,53,4),fill="#f1e2c5")
-d.polygon([(7,0),(14,0),(17,2),(20,1),(28,1),(26,10),(18,9),(15,10),(5,8)],fill="#f2dfb9",outline="#96795a")
-d.line((16,2,15,8),fill="#baa282")
-for x in (9,20):
-    for y in (3,5):
-        d.line((x,y,x+4,y),fill="#c8ad86")
-d.ellipse((41,7,51,10),fill="#a68657",outline="#977a53")
-d.pieslice((42,3,50,10),180,360,fill="#d4b077",outline="#a68b61")
-d.point((46,2),fill="#8c795c")
-d.point((45,4),fill="#efcd93")
-im.save(Path(__file__).with_name("host_desk.png"))
+out = Path(__file__).resolve().parent
+im.save(out / "host_desk.png")
+
+book = Image.new("RGBA", (22, 13))
+d = ImageDraw.Draw(book)
+d.polygon([(0,10),(3,1),(9,0),(12,2),(15,1),(21,1),(19,11),
+           (13,11),(10,12),(6,11)], "#ac7a5d", "#80604f")
+d.polygon([(2,9),(4,2),(9,1),(11,3),(9,10),(6,9)], "#eedab4")
+d.polygon([(10,10),(12,3),(15,2),(20,2),(18,9),(14,9)], "#f5e6c7")
+for x,y in ((5,3),(4,6),(14,4),(13,7)):
+    d.line((x,y,x+3,y), "#bcab8d")
+d.line([(12,3),(10,10),(10,11)], "#a38968")
+d.line((16,2,15,5), "#b97c64")
+book.save(out / "reservation_book.png")
+
+bell = Image.new("RGBA", (10, 10))
+d = ImageDraw.Draw(bell)
+d.ellipse((0,5,9,9), "#967445", "#796343")
+d.ellipse((1,5,8,8), "#d0ab67", "#a18050")
+d.pieslice((1,2,8,11),180,360, "#dab67a", "#997c4e")
+d.line((2,5,3,4), "#f1d7a6")
+d.line((5,1,5,3), "#92794d")
+d.line((4,1,6,1), "#d3af70")
+bell.save(out / "service_bell.png")

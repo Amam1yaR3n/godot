@@ -24,6 +24,10 @@ d.point((19,19),fill=cream)
 d.point((14,22),fill=iron)
 d.point((20,22),fill=iron)
 d.line((13,24,21,24),fill="#c68960")
+# Two faded strips from a retired timetable sleeve below the current sign.
+d.line((5,29,7,29),fill="#b9b59b")
+d.line((5,35,6,35),fill="#a5a28b")
+d.point((7,34),fill="#c8b997")
 sign.ground_shadow([(3,48),(8,46),(24,46),(30,47),(29,50),(21,50),(9,49)],
                    (3,47,10,50))
 sign.save(__file__, iron, {enamel:[cream,"#608394","#91a6a7"]})

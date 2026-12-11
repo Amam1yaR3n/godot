@@ -49,6 +49,8 @@ class Piece:
     sockets: dict = field(default_factory=dict)
     front: Image.Image = None
     pixels_per_unit: float = 1.0
+    # Named atlas pieces with top-left positions in this sprite's local canvas.
+    stock: tuple = ()
 
 
 def native_frame(path, frames=1):

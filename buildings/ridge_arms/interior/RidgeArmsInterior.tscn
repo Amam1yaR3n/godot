@@ -1,11 +1,13 @@
 [gd_scene format=3]
 
+[ext_resource type="Texture2D" path="res://buildings/shop_fittings/locked_doors/ridge_arms.png" id="locked_leaf"]
 [ext_resource type="PackedScene" path="res://buildings/shop_fittings/weapon_case/WeaponCase.tscn" id="weapon_case"]
 
 [ext_resource type="Script" path="res://buildings/ridge_arms/workbench/shop_dialogue.gd" id="dialogue"]
 [ext_resource type="Script" path="res://buildings/ridge_arms/workbench/catalogue.gd" id="catalogue"]
 [ext_resource type="Script" path="res://buildings/ridge_arms/workbench/counter.gd" id="interior"]
 [ext_resource type="Texture2D" path="res://buildings/ridge_arms/interior/room.png" id="room"]
+[ext_resource type="Texture2D" path="res://buildings/ridge_arms/interior/fitting_shadows.png" id="fitting_shadows"]
 [ext_resource type="Texture2D" path="res://buildings/ridge_arms/interior/stock.png" id="stock"]
 [ext_resource type="PackedScene" path="res://characters/CharacterRig.tscn" id="rig"]
 [ext_resource type="PackedScene" path="res://characters/polo_man/PoloMan.tscn" id="player"]
@@ -55,6 +57,11 @@ z_index = -2
 centered = false
 texture = ExtResource("room")
 
+[node name="FittingShadows" type="Sprite2D" parent="Room"]
+z_index = -1
+centered = false
+texture = ExtResource("fitting_shadows")
+
 [node name="WeaponCabinet" type="Sprite2D" parent="Room"]
 position = Vector2(96, 105)
 centered = false
@@ -71,13 +78,8 @@ collision_mask = 0
 position = Vector2(0, -6)
 shape = SubResource("cabinet_feet")
 
-[node name="FloorShadow" type="Polygon2D" parent="Room/WeaponCabinet"]
-z_index = -1
-color = Color(0.29, 0.25, 0.20, 0.17)
-polygon = PackedVector2Array(-22,-6, 22,-6, 26,0, 23,3, -20,3)
-
 [node name="RidgeLandscape" type="Sprite2D" parent="Room"]
-position = Vector2(238, 66)
+position = Vector2(215, 66)
 centered = false
 offset = Vector2(-23, -29)
 texture = ExtResource("fixtures")
@@ -99,11 +101,6 @@ collision_mask = 0
 [node name="Feet" type="CollisionShape2D" parent="Room/ArmorStand/Footprint"]
 position = Vector2(0, -4.5)
 shape = SubResource("vest_feet")
-
-[node name="FloorShadow" type="Polygon2D" parent="Room/ArmorStand"]
-z_index = -1
-color = Color(0.29, 0.25, 0.20, 0.17)
-polygon = PackedVector2Array(-22,-6, 22,-6, 26,0, 23,3, -20,3)
 
 [node name="PackDisplay" parent="Room" instance=ExtResource("carton")]
 position = Vector2(119, 166)
@@ -127,11 +124,6 @@ texture = ExtResource("stock")
 region_enabled = true
 region_rect = Rect2(0, 30, 18, 17)
 
-[node name="FloorShadow" type="Polygon2D" parent="Room/FittingBench"]
-z_index = -1
-color = Color(0.29, 0.25, 0.20, 0.17)
-polygon = PackedVector2Array(-21,-6, 21,-6, 25,0, 22,3, -19,3)
-
 [node name="LongGunBoard" parent="Room" instance=ExtResource("Pegboard")]
 position = Vector2(164, 80)
 
@@ -152,35 +144,67 @@ region_rect = Rect2(48, 0, 46, 16)
 [node name="SideShelf" parent="Room" instance=ExtResource("WallShelfSingle")]
 position = Vector2(308, 108)
 
-[node name="FloorShadow" type="Polygon2D" parent="Room/SideShelf"]
-z_index = -1
-color = Color(0.29, 0.25, 0.20, 0.17)
-polygon = PackedVector2Array(-27,-7, 29,-7, 34,0, 30,3, -25,3)
-
 [node name="WeaponCase" parent="Room/SideShelf/Upper1" instance=ExtResource("weapon_case")]
 frame = 1
 
-[node name="BoxedStock" type="Sprite2D" parent="Room/SideShelf/Middle1"]
-position = Vector2(-23, -15)
+[node name="Box1_1" type="Sprite2D" parent="Room/SideShelf/Middle1"]
+position = Vector2(-22, -6)
 centered = false
 texture = ExtResource("stock")
 region_enabled = true
-region_rect = Rect2(48, 51, 47, 16)
+region_rect = Rect2(0, 51, 20, 7)
 
-[node name="BoxedStock" type="Sprite2D" parent="Room/SideShelf/Lower1"]
-position = Vector2(-23, -15)
+[node name="Box2_1" type="Sprite2D" parent="Room/SideShelf/Middle1"]
+position = Vector2(1, -6)
 centered = false
 texture = ExtResource("stock")
 region_enabled = true
-region_rect = Rect2(0, 51, 47, 16)
+region_rect = Rect2(24, 51, 20, 7)
+
+[node name="Box2_2" type="Sprite2D" parent="Room/SideShelf/Middle1"]
+position = Vector2(1, -11)
+centered = false
+texture = ExtResource("stock")
+region_enabled = true
+region_rect = Rect2(24, 51, 20, 7)
+
+[node name="Box1_1" type="Sprite2D" parent="Room/SideShelf/Lower1"]
+position = Vector2(-22, -6)
+centered = false
+texture = ExtResource("stock")
+region_enabled = true
+region_rect = Rect2(0, 51, 20, 7)
+
+[node name="Box1_2" type="Sprite2D" parent="Room/SideShelf/Lower1"]
+position = Vector2(-22, -11)
+centered = false
+texture = ExtResource("stock")
+region_enabled = true
+region_rect = Rect2(0, 51, 20, 7)
+
+[node name="Box2_1" type="Sprite2D" parent="Room/SideShelf/Lower1"]
+position = Vector2(1, -6)
+centered = false
+texture = ExtResource("stock")
+region_enabled = true
+region_rect = Rect2(24, 51, 20, 7)
+
+[node name="Box2_2" type="Sprite2D" parent="Room/SideShelf/Lower1"]
+position = Vector2(1, -11)
+centered = false
+texture = ExtResource("stock")
+region_enabled = true
+region_rect = Rect2(24, 51, 20, 7)
+
+[node name="Box2_3" type="Sprite2D" parent="Room/SideShelf/Lower1"]
+position = Vector2(1, -16)
+centered = false
+texture = ExtResource("stock")
+region_enabled = true
+region_rect = Rect2(24, 51, 20, 7)
 
 [node name="HandgunCase" parent="Room" instance=ExtResource("GlassCase")]
 position = Vector2(157, 135)
-
-[node name="FloorShadow" type="Polygon2D" parent="Room/HandgunCase"]
-z_index = -1
-color = Color(0.29, 0.25, 0.20, 0.17)
-polygon = PackedVector2Array(-26,-6, 27,-6, 31,0, 28,3, -23,3)
 
 [node name="Pistol" type="Sprite2D" parent="Room/HandgunCase/TrayLeft"]
 position = Vector2(-8, -9)
@@ -199,11 +223,6 @@ region_rect = Rect2(20, 17, 19, 11)
 [node name="Checkout" parent="Room" instance=ExtResource("BaseCabinet")]
 position = Vector2(209, 135)
 
-[node name="FloorShadow" type="Polygon2D" parent="Room/Checkout"]
-z_index = -1
-color = Color(0.29, 0.25, 0.20, 0.17)
-polygon = PackedVector2Array(-23,-6, 22,-6, 27,0, 24,3, -21,3)
-
 [node name="Register" parent="Room/Checkout/Top" instance=ExtResource("CashRegister")]
 position = Vector2(-7, 0)
 
@@ -212,11 +231,6 @@ position = Vector2(16, 1)
 
 [node name="WindowDisplay" parent="Room" instance=ExtResource("DisplayTable")]
 position = Vector2(118, 216)
-
-[node name="FloorShadow" type="Polygon2D" parent="Room/WindowDisplay"]
-z_index = -1
-color = Color(0.29, 0.25, 0.20, 0.17)
-polygon = PackedVector2Array(-27,-6, 28,-6, 32,0, 29,3, -24,3)
 
 [node name="Earmuffs" type="Sprite2D" parent="Room/WindowDisplay/Top"]
 position = Vector2(-23, -15)
@@ -306,3 +320,10 @@ script = ExtResource("catalogue")
 [node name="Dialogue" type="PanelContainer" parent="CounterHUD"]
 visible = false
 script = ExtResource("dialogue")
+
+[node name="LockedDoor" parent="Room" type="Sprite2D"]
+position = Vector2(253, 93)
+texture = ExtResource("locked_leaf")
+centered = false
+offset = Vector2(-12, -46)
+region_enabled = false

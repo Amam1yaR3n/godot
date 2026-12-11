@@ -1,11 +1,8 @@
 """Harbor Road receiving wing, tidewater window and short front return."""
 from pathlib import Path
-import sys
 from PIL import Image, ImageDraw
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0,str(HERE.parent))
-from draw_room import shop_sign
 
 
 def draw():
@@ -42,7 +39,6 @@ def draw():
         d.rectangle((x,23,x+3,68),fill=board,outline=edge)
     d.rectangle((19,62,130,68),fill=cap,outline=edge)
     d.line((21,63,128,63),fill="#e5c59b")
-    shop_sign(d,203,33)
     d.rectangle((14,17,385,21),fill="#738f83",outline="#5e796e")
     for x,y0,y1 in ((14,20,183),(381,20,239),(150,175,239)):
         d.rectangle((x,y0,x+4,y1),fill=board,outline=edge)

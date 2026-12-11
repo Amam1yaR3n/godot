@@ -70,7 +70,7 @@ func examine(at: Vector2, sidewalk: Vector2, room: String, street_frames: bool) 
 	await walk(shop.visitor, spot)
 	for name_and_price: Array in [["治疗药", 14], ["肾上腺素急救笔", 45]]:
 		action(&"interact_vehicle")
-		if not check(shop.menu.visible and shop.menu.stock.size() == 2, "Reach counter " + room):
+		if not check(shop.menu.visible and shop.menu.stock.size() == (14 if room == "BeachPalmRx" else 12), "Reach counter " + room):
 			return
 		await frames(15)
 		var wanted: Button
@@ -80,15 +80,12 @@ func examine(at: Vector2, sidewalk: Vector2, room: String, street_frames: bool) 
 		if not check(wanted != null, "Medication available"):
 			return
 		var cash := shop.wallet.balance
-		tap_button(wanted)
-		if not check(shop.held_item != null and shop.wallet.balance == cash - int(name_and_price[1]), "Pay once"):
+		await select_choice(shop, wanted)
+		if not check(not shop.wallet.medicines[0].is_empty() and shop.wallet.balance == cash - int(name_and_price[1]), "Pay once"):
 			return
-		var dose: WeakRef = weakref(shop.held_item)
-		for tick in 65:
-			if shop.held_item:
-				action(&"interact_vehicle")
-			await physics_frame
-		check(shop.held_item == null and dose.get_ref() == null, "Consume one unit")
+		action(&"medicine_slot_1")
+		check(shop.wallet.medicines[0].is_empty(), "Consume one unit on press")
+
 	await walk(shop.visitor, Vector2(shop.exit_point.x, spot.y))
 	await cross_threshold(Vector2.DOWN, false)
 	if not check(game._shop == null and game.player.global_position.distance_to(at) < 45, "Return to same entrance"):
@@ -105,12 +102,14 @@ func visit() -> void:
 	await examine(Vector2(1392,5232), Vector2(1395,5277), "CivicEast", true)
 	await examine(Vector2(4533,-1218), Vector2(4518,-1172), "HospitalPharmacy", true)
 	await examine(Vector2(4659,-1228), Vector2(4656,-1172), "HospitalPharmacy", false)
-	await examine(Vector2(10641,-6249), Vector2(10655,-6237), "BeachPalmRx", true)
+	await examine(Vector2(10641,-6265), Vector2(10655,-6253), "BeachPalmRx", true)
 	await examine(Vector2(-648,5564), Vector2(-716,5613), "CivicWest", true)
 
 
 func run() -> void:
 	game = load("res://world/IslandGame.tscn").instantiate()
+	var save_path := OS.get_temp_dir().path_join("test_medical_branches_%d.cfg" % OS.get_process_id())
+	game.vehicle_registry.save_path = save_path
 	game.get_node("Pedestrians").population_seed = 130
 	root.add_child(game)
 	current_scene = game
@@ -122,6 +121,8 @@ func run() -> void:
 	while Time.get_ticks_msec() < mixer_deadline:
 		OS.delay_msec(10)
 		await process_frame
+	if FileAccess.file_exists(save_path):
+		DirAccess.remove_absolute(save_path)
 	if not failed:
 		print("Medical storefronts, return routes, checkout and single doses passed")
 	quit(int(failed))

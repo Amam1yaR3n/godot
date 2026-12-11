@@ -22,6 +22,7 @@ from PIL import Image, ImageDraw, ImageFont
 from build_scenery import build_scenery, CROSSINGS
 from build_pedestrian_routes import bake_walkways
 from build_interiors import existing_courts
+from customs_frontages import fit_branches
 from build_commercial import districts
 from island_blocks import FURNITURE_STRIP, CLEAR_WALK, WALK_EDGE, STREETS, OUTER_STREETS, STREET_PROFILES, TENANCIES, HIGH_STREET, PARKING, GREENS, BEACH_COURTS, PUBLIC_PARCELS, BAY_WALKS, BAY_CLEARINGS
 
@@ -523,7 +524,6 @@ class Districts:
         for bay in self.bays:
             for name,x,y in bay.stalls():
                 if name == 'StarterCar':
-                    self.car_start = (x,y)
                     continue
                 pattern = rf'(\[node name="{name}" type="Marker2D" parent="Objects"[^\n]*\]\n)position = [^\n]+\nmetadata/parking_heading = \d+'
                 scene,number = re.subn(pattern,lambda m:m[1]+f'position = Vector2({x}, {y})\nmetadata/parking_heading = {bay.heading}',scene)
@@ -624,12 +624,24 @@ class Districts:
             ('SaltmeadowRoad', 5164, 'S', 'CoveSavings'),
             ('Highway', 37308, 'W', 'CoveSavings'),
             ('StrandRoad', 460, 'S', 'CoastalBarbershop'),
-            ('Highway', 18964, 'W', 'AutoRepair'),
-            ('Highway', 35284, 'W', 'AutoRepair'),
         ]:
             self.block = street
             if not self.place(street, station, family, face, 72):
                 raise ValueError(f'{family} frontage obstructed on {street} at {station}')
+
+        # These west-facing workshops already draw their forecourts up to the curb.
+        # The shop walls must clear the sidewalk; the drive apron must meet it.
+        for origin in [(-524, 3469), (8916, -4917)]:
+            x, y = origin
+            bounds = self.models['AutoRepairWest'][1]
+            parcel = translate(box(*bounds), x, y)
+            walls = box(x-49, y+bounds[1], x+bounds[2], y+bounds[3])
+            if (not self.grass_test.covers(walls) or self.road_clearance.intersects(walls)
+                    or self.paved.intersects(parcel) or self.occupied(parcel)):
+                raise ValueError(f'Obstructed west-facing highway workshop at {origin}')
+            self.block = 'Highway'
+            self.record('AutoRepair', 'West', origin, parcel, Polygon(), 'parking')
+            self.driveways.append(box(parcel.bounds[0]-12, y-88, x-42, y-20))
 
         # The harbor junction and the Windward shops have deep lots with room
         # for a forecourt behind the neighboring street-front buildings.
@@ -641,7 +653,7 @@ class Districts:
         # The watchmaker faces the street from the gravel apron at Slipway Store.
         self.block = 'SlipwayRow'
         x, y, parcel = self.parcels['SlipwayStore']
-        origin = (round(x - 1.5*SCALE), round(y - 8*SCALE))
+        origin = (round(x - 188), round(y - 8*SCALE))
         lot = translate(box(*self.models['TavenFront'][1]), *origin)
         if not parcel.covers(lot):
             raise ValueError('Taven must fit inside the Slipway Store apron')
@@ -656,6 +668,8 @@ class Districts:
             access = LineString([door,curb]).buffer(18,cap_style='flat').difference(self.paved)
             self.record(family,'Front',origin,lot,access,'walk')
 
+        fit_branches(self)
+
     def beach_buildings(self):
         dry_sand = self.land.buffer(-24).difference(self.grass)
         for block, court in BEACH_COURTS.items():
@@ -669,7 +683,7 @@ class Districts:
 
         # The south-facing dispensary apron meets the north pavement of Beach Street.
         self.block = 'BeachStreet'
-        origin = (10695, -6270)
+        origin = (10695, -6286)
         lot = translate(box(*self.models['BeachPalmRxFront'][1]), *origin)
         self.record('BeachPalmRx', 'Front', origin, lot, Polygon(), 'walk')
 
@@ -680,8 +694,8 @@ class Districts:
         # Street tenants reuse the host building's footprint and lot numbering.
         tenants = {**{(street,'CoveSavingsFront',address): SAVINGS_SCENES[street]
                       for street,address in SAVINGS_ADDRESSES.items()},
-                   ('Highway','AutoRepairFront',(-532,3445)): 'AutoRepairWest',
-                   ('Highway','AutoRepairFront',(8908,-4933)): 'AutoRepairWest',
+                   ('HeadlandAnglers','BaitCharterShackFront',(14955,-7107)): 'RewindTackleFront',
+                   ('SouthMarketStreet','LaundromatFront',(-592,6717)): 'TidelineLaundryFront',
                    ('BoatyardLane','HardwareFlatsFront',(-13518,7530)): 'TallySalvageFront',
                    ('FamilyBeachBakery','CubanBakeryFront',(11670,-4013)): 'ConchaBakeryFront',
                    ('HarborRoad','ShopRowFront',(-11025,7739)): 'HarborArmsFront',

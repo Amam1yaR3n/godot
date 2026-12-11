@@ -1,8 +1,15 @@
 extends PointLight2D
 
+signal coverage_changed
+
 @export_range(0.0, 4.0, 0.05) var peak_energy := 1.0
 @export var emission: Sprite2D
 @export var day_shadow: Sprite2D
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSFORM_CHANGED:
+		coverage_changed.emit()
 
 
 func set_strength(strength: float) -> void:

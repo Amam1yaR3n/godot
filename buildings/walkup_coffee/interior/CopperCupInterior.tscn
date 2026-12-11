@@ -1,5 +1,15 @@
 [gd_scene format=3]
 
+[ext_resource type="Texture2D" path="res://buildings/walkup_coffee/interior/wall_plaque.png" id="wall_plaque"]
+[ext_resource type="Texture2D" path="res://buildings/walkup_coffee/interior/coffee_canister.png" id="coffee_canister"]
+[ext_resource type="Texture2D" path="res://buildings/walkup_coffee/interior/demitasse.png" id="demitasse"]
+[ext_resource type="Texture2D" path="res://buildings/walkup_coffee/interior/cup_rail.png" id="cup_rail"]
+[ext_resource type="Texture2D" path="res://buildings/walkup_coffee/interior/till_bay.png" id="till"]
+[ext_resource type="Texture2D" path="res://buildings/walkup_coffee/interior/samples_bay.png" id="samples"]
+[ext_resource type="Texture2D" path="res://buildings/walkup_coffee/interior/grind_bay.png" id="grind"]
+[ext_resource type="Texture2D" path="res://buildings/walkup_coffee/interior/press_bay.png" id="press"]
+[ext_resource type="Texture2D" path="res://buildings/walkup_coffee/interior/brew_bay.png" id="brew"]
+[ext_resource type="Texture2D" path="res://buildings/shop_fittings/locked_doors/walkup_coffee.png" id="locked_leaf"]
 [ext_resource type="PackedScene" path="res://buildings/shop_fittings/walls/SecurityCamera.tscn" id="SecurityCamera"]
 [ext_resource type="Script" path="res://buildings/food_counter/food_counter.gd" id="interior"]
 [ext_resource type="PackedScene" path="res://buildings/food_counter/OrderHUD.tscn" id="order_hud"]
@@ -22,7 +32,7 @@
 [ext_resource type="PackedScene" path="res://buildings/shop_fittings/goods/RolledPaperBag.tscn" id="RolledPaperBag"]
 [ext_resource type="PackedScene" path="res://characters/items/everyday/cuban_espresso.tscn" id="cuban_espresso"]
 [ext_resource type="PackedScene" path="res://characters/items/everyday/cafe_con_leche.tscn" id="cafe_con_leche"]
-[ext_resource type="PackedScene" path="res://buildings/shop_fittings/counter/CashRegister.tscn" id="CashRegister"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/counter/CompactCashRegister.tscn" id="CompactTill"]
 [ext_resource type="PackedScene" path="res://buildings/shop_fittings/walls/WallLamp.tscn" id="WallLamp"]
 [ext_resource type="PackedScene" path="res://buildings/shop_fittings/furniture/DisplayTable.tscn" id="DisplayTable"]
 [ext_resource type="PackedScene" path="res://characters/items/everyday/guava_cheese_pastry.tscn" id="guava_cheese_pastry"]
@@ -30,7 +40,7 @@
 [ext_resource type="PackedScene" path="res://buildings/shop_fittings/counter/FoldedBags.tscn" id="FoldedBags"]
 [ext_resource type="PackedScene" path="res://buildings/shop_fittings/walls/FloorPlant.tscn" id="FloorPlant"]
 [ext_resource type="Texture2D" path="res://buildings/walkup_coffee/interior/hatch.png" id="hatch"]
-[ext_resource type="Texture2D" path="res://buildings/walkup_coffee/interior/takeaway_cups.png" id="cups"]
+[ext_resource type="PackedScene" path="res://buildings/walkup_coffee/interior/TakeawayCupStand.tscn" id="cups"]
 
 [node name="CopperCupInterior" type="CanvasLayer"]
 layer = 1
@@ -75,19 +85,44 @@ centered = false
 texture = ExtResource("fitting_shadows")
 
 [node name="BrewEnd" instance=ExtResource("BaseCabinet") parent="Room"]
+texture = ExtResource("brew")
+region_enabled = false
+offset = Vector2(-23, -31)
+hframes = 3
+frame = 1
 position = Vector2(73, 133)
 
 [node name="PressBar" instance=ExtResource("DrawerCabinet") parent="Room"]
+texture = ExtResource("press")
+region_enabled = false
+offset = Vector2(-23, -31)
+hframes = 3
+frame = 0
 position = Vector2(120, 133)
 
 [node name="GrindBar" instance=ExtResource("BaseCabinet") parent="Room"]
+texture = ExtResource("grind")
+region_enabled = false
+offset = Vector2(-23, -31)
+hframes = 3
+frame = 0
 position = Vector2(167, 133)
 
 [node name="CoffeeSamples" instance=ExtResource("DrawerCabinet") parent="Room"]
+texture = ExtResource("samples")
+region_enabled = false
+offset = Vector2(-23, -31)
+hframes = 3
+frame = 0
 position = Vector2(214, 133)
 
 [node name="Till" instance=ExtResource("DrawerCabinet") parent="Room"]
-position = Vector2(266, 146)
+texture = ExtResource("till")
+region_enabled = false
+offset = Vector2(-23, -31)
+hframes = 3
+frame = 2
+position = Vector2(261, 133)
 
 [node name="CopperUrn" type="Sprite2D" parent="Room/BrewEnd/Top"]
 position = Vector2(0, 0)
@@ -110,11 +145,12 @@ position = Vector2(-12, -1)
 [node name="MilkCoffee" instance=ExtResource("cafe_con_leche") parent="Room/CoffeeSamples/Top"]
 position = Vector2(8, -1)
 
-[node name="Register" instance=ExtResource("CashRegister") parent="Room/Till/Top"]
+[node name="Register" instance=ExtResource("CompactTill") parent="Room/Till/Top"]
+offset = Vector2(-18, -37.5)
 position = Vector2(0, 1)
 
 [node name="WallLampWest" instance=ExtResource("WallLamp") parent="Room"]
-position = Vector2(88, 68)
+position = Vector2(55, 68)
 
 [node name="WallLampEast" instance=ExtResource("WallLamp") parent="Room"]
 position = Vector2(295, 68)
@@ -140,11 +176,8 @@ centered = false
 offset = Vector2(-70, -53)
 texture = ExtResource("hatch")
 
-[node name="CupStand" type="Sprite2D" parent="Room/StreetHatch"]
+[node name="CupStand" instance=ExtResource("cups") parent="Room/StreetHatch"]
 position = Vector2(-44, -16)
-centered = false
-offset = Vector2(-16, -22)
-texture = ExtResource("cups")
 
 [node name="Clerk" parent="Room" instance=ExtResource("rig")]
 position = Vector2(277, 114)
@@ -196,3 +229,76 @@ polygon = PackedVector2Array(339,208,365,208,365,222,339,222)
 polygon = PackedVector2Array(283,222,338,222,338,228,283,228)
 
 [node name="OrderHUD" instance=ExtResource("order_hud") parent="."]
+
+[node name="LockedDoor" parent="Room" type="Sprite2D"]
+position = Vector2(318, 106)
+texture = ExtResource("locked_leaf")
+centered = false
+offset = Vector2(-13, -49)
+region_enabled = false
+
+[node name="CupRail" type="Sprite2D" parent="Room"]
+position = Vector2(110, 78)
+centered = false
+offset = Vector2(-38, -28)
+texture = ExtResource("cup_rail")
+
+[node name="CoffeeCanister1" type="Sprite2D" parent="Room/CupRail"]
+position = Vector2(-33, -29)
+centered = false
+texture = ExtResource("coffee_canister")
+
+[node name="CoffeeCanister2" type="Sprite2D" parent="Room/CupRail"]
+position = Vector2(-19, -29)
+centered = false
+texture = ExtResource("coffee_canister")
+
+[node name="CoffeeCanister3" type="Sprite2D" parent="Room/CupRail"]
+position = Vector2(-5, -29)
+centered = false
+texture = ExtResource("coffee_canister")
+
+[node name="CoffeeCanister4" type="Sprite2D" parent="Room/CupRail"]
+position = Vector2(20, -29)
+centered = false
+texture = ExtResource("coffee_canister")
+
+[node name="Demitasse1" type="Sprite2D" parent="Room/CupRail"]
+position = Vector2(-30, -13)
+centered = false
+texture = ExtResource("demitasse")
+
+[node name="Demitasse2" type="Sprite2D" parent="Room/CupRail"]
+position = Vector2(-15, -13)
+centered = false
+texture = ExtResource("demitasse")
+
+[node name="Demitasse3" type="Sprite2D" parent="Room/CupRail"]
+position = Vector2(6, -13)
+centered = false
+texture = ExtResource("demitasse")
+
+[node name="Demitasse4" type="Sprite2D" parent="Room/CupRail"]
+position = Vector2(19, -13)
+centered = false
+texture = ExtResource("demitasse")
+
+[node name="CoffeeCanister1" type="Sprite2D" parent="Room/GrindBar"]
+position = Vector2(-16, -18)
+centered = false
+texture = ExtResource("coffee_canister")
+
+[node name="CoffeeCanister2" type="Sprite2D" parent="Room/GrindBar"]
+position = Vector2(-4, -18)
+centered = false
+texture = ExtResource("coffee_canister")
+
+[node name="CoffeeCanister3" type="Sprite2D" parent="Room/GrindBar"]
+position = Vector2(9, -18)
+centered = false
+texture = ExtResource("coffee_canister")
+
+[node name="BrandPlaque" type="Sprite2D" parent="Room/Shell"]
+position = Vector2(157, 48)
+centered = false
+texture = ExtResource("wall_plaque")

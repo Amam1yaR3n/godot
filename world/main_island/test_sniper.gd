@@ -267,7 +267,7 @@ func run() -> void:
 	inv.wallet.collect(inv.GUNS[game.SNIPER].price)
 	check(inv.buy_weapon(game.SNIPER), "Purchase the sniper rifle")
 	var key := InputEventAction.new()
-	key.action = &"equip_sniper"
+	key.action = &"equip_long_gun"
 	key.pressed = true
 	root.push_input(key, true)
 	check(game._equipped == game.SNIPER, "Select the purchased rifle")
@@ -306,8 +306,9 @@ func run() -> void:
 	game.touch.firing = false
 	game.touch.aim_direction = Vector2.ZERO
 	var damage: int = game.SHOT_DAMAGE[game.SNIPER]
+	var body_damage := roundi(damage * front.condition.GUNFIRE_DAMAGE_SCALE)
 	check(inv.loaded[game.SNIPER] == 4, "Holding fire through the cooldown still spends only one round")
-	check(front.condition.health == front.condition.max_health - damage and second.condition.health == second.condition.max_health - damage, "Each pierced chassis takes one hit")
+	check(front.condition.health == front.condition.max_health - body_damage and second.condition.health == second.condition.max_health - body_damage, "Each pierced chassis takes one hit")
 	check(npc.health == 150 - damage and behind.condition.health == behind.condition.max_health, "First character stops the long-range shot")
 
 	actor.free()
@@ -325,7 +326,7 @@ func run() -> void:
 	wall.free()
 	await frames(70)
 	game._try_fire(target)
-	check(behind.condition.health == behind.condition.max_health - damage and far.condition.health == far.condition.max_health, "Long-range hit respects maximum range")
+	check(behind.condition.health == behind.condition.max_health - body_damage and far.condition.health == far.condition.max_health, "Long-range hit respects maximum range")
 
 	inv.reserve[inv.Ammo.RIFLE] = 2
 	game._start_reload()

@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>豪车筛选 · 海岛车库</title>
+<style>
+:root {
+  color-scheme: light;
+  font-family: "Instrument Sans","PingFang SC","Microsoft YaHei",sans-serif;
+  color: #192c30; background: #f4f5f1;
+  --ink: #192c30; --teal: #1c594f; --line: #cbd2ca; --muted: #526462;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+button,select { font: inherit; color: inherit; cursor: pointer; }
+button { background: none; }
+button:focus-visible,select:focus-visible,a:focus-visible { outline: 3px solid #cb7727; outline-offset: 3px; }
+.wrap { max-width: 1480px; margin: auto; padding-inline: clamp(16px,4vw,64px); }
+header { background: #173b3c; color: #f5f6ec; border-bottom: 5px solid #b3c6a9; }
+header .wrap { padding-block: 29px 27px; display: flex; flex-wrap: wrap; gap: 18px 24px; align-items: center; justify-content: space-between; }
+h1 { margin: 0; font-size: clamp(28px,3vw,42px); letter-spacing: -.055em; line-height: 1.18; }
+.header-tools { display: flex; align-items: center; gap: 20px; }
+.progress { font-size: 14px; color: #dde6dd; font-variant-numeric: tabular-nums; }
+progress { display: block; width: 112px; height: 4px; margin-top: 7px; appearance: none; border: 0; background: #41605c; }
+progress::-webkit-progress-bar { background: #41605c; }
+progress::-webkit-progress-value { background: #e0bd80; }
+progress::-moz-progress-bar { background: #e0bd80; }
+#export { min-height: 42px; padding: 8px 14px; border: 1px solid #aec6ba; border-radius: 6px; color: #fff; font-weight: 600; }
+#export:hover { background: #28514e; }
+.filters { display: flex; gap: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; padding-block: 22px 19px; }
+#states { display: flex; flex-wrap: wrap; gap: 4px; }
+#states button { border: 0; border-radius: 5px; min-height: 39px; padding: 7px 12px; font-weight: 600; }
+#states button[aria-pressed="true"] { color: #fff; background: var(--teal); }
+#states button[aria-pressed="false"]:hover { background: #e2e7df; }
+.count { margin-inline-start: 5px; font-size: 12px; font-variant-numeric: tabular-nums; opacity: .86; }
+#stage { border: 1px solid var(--line); border-radius: 5px; background: #fff; padding: 8px 10px; min-height: 39px; }
+#grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(min(100%,260px),1fr)); gap: 20px; padding-bottom: 40px; }
+.car { min-width: 0; overflow: hidden; background: #fff; border: 1px solid var(--line); border-radius: 8px; display: flex; flex-direction: column; }
+.car[hidden],[hidden] { display:none !important; }
+.visual { position: relative; display: grid; place-items: center; background: #dee4df; height: clamp(182px,17vw,248px); }
+.visual::before,.visual::after { content: ""; position: absolute; top: 14px; bottom: 14px; width: 11px; border: 1px solid #b6c4ba; pointer-events: none; }
+.visual::before { left: 13px; border-right: 0; } .visual::after { right: 13px; border-left: 0; }
+.visual img { width: calc(100% - 38px); height: 100%; object-fit: contain; padding: 3px; min-height: 0; }
+.visual:hover { background: #d5ded7; }
+.info { padding: 14px 16px 15px; flex:1; display: flex; flex-direction: column; }
+.meta { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; font-size: 13px; color: var(--muted); }
+.stage { font-size: 12px; white-space: nowrap; }
+.stage.live { color: #286353; }
+h2 { font-size: 21px; letter-spacing: -.035em; margin: 5px 0 16px; line-height: 1.24; text-wrap: pretty; }
+.actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: auto; }
+.actions button { min-height: 39px; border: 1px solid var(--line); border-radius: 4px; font-size: 14px; font-weight: 600; }
+.keep { color: #225c4e; } .drop { color: #88463d; }
+.keep:hover { background: #ecf2ec; } .drop:hover { background: #f9efeb; }
+.keep[aria-pressed="true"] { background: #215c4e; color: white; border-color: #215c4e; }
+.drop[aria-pressed="true"] { background: #8e483e; color: white; border-color: #8e483e; }
+.status { color: var(--muted); }
+#warning { color: #7a3b27; }
+.sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path: inset(50%); }
+@media(max-width:600px) {
+  header .wrap { padding-block: 18px; } .header-tools { gap: 12px; }
+  .progress { font-size: 12px; } progress { width: 72px; }
+  .filters { gap: 8px; padding-block: 12px; } #states { gap: 0; }
+  #states button { padding-inline: 8px; } #grid { gap: 12px; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .visual { height: clamp(135px,37vw,200px); } .visual img { width: calc(100% - 12px); }
+  .visual::before { left: 6px; } .visual::after { right: 6px; }
+  .info { padding: 10px 9px; } .meta { font-size: 12px; flex-wrap: wrap; } .stage { font-size: 11px; }
+  h2 { font-size: 16px; margin: 5px 0 12px; } .actions { gap: 4px; } .actions button { min-height: 44px; font-size: 13px; padding: 0; }
+}
+@media(max-width:345px) { #grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>豪车筛选</h1>
+  <div class="header-tools"><div class="progress"><span id="progress-text"></span><progress id="progress" aria-label="已决定车型"></progress></div>
+  <button id="export" type="button">导出清单</button></div>
+</div></header>
+<main class="wrap">
+  <div class="filters">
+    <div id="states" role="group" aria-label="按筛选决定查看"></div>
+    <select id="stage" aria-label="制作状态"><option value="all">全部制作状态</option><option value="live">已入岛</option><option value="planned">待加入</option></select>
+  </div>
+  <p id="warning" role="alert" hidden>浏览器无法保存选择。请在关闭页面前导出清单。</p>
+  <p id="empty" class="status" hidden>当前筛选下没有车型。</p>
+  <section id="grid" aria-label="车型正面图"></section>
+  <p id="announcement" class="sr" role="status"></p>
+</main>
+<script>
+"use strict";
+const lineup = {
+  live: [
+    ["pagani_zonda_cinque","帕加尼","Zonda Cinque"],
+    ["ferrari_f40","法拉利","F40"],
+    ["lamborghini_countach","兰博基尼","Countach LP 5000 QV"],
+    ["mercedes_g63_6x6","梅赛德斯-奔驰","G 63 AMG 6×6"],
+    ["midengine_supercar","银梭汽车","日冕 R"],
+    ["executive_sedan","金鹭汽车","领事"],
+    ["stretch_limo","金鹭汽车","大使礼宾版"],
+    ["mclaren_speedtail","迈凯伦","Speedtail"],
+    ["cadillac_eldorado_biarritz","凯迪拉克","Eldorado Biarritz（1959）"],
+    ["lamborghini_huracan_sterrato","兰博基尼","Huracán Sterrato"],
+    ["bugatti_chiron","布加迪","Chiron"],
+    ["aston_martin_valkyrie","阿斯顿·马丁","Valkyrie"],
+    ["ford_gt_gen2","福特","GT 第二代"],
+    ["maserati_mc12","玛莎拉蒂","MC12 公路版"],
+    ["lamborghini_sian_fkp37","兰博基尼","Sián FKP 37"],
+    ["porsche_918_spyder","保时捷","918 Spyder"],
+    ["yangwang_u9","仰望","U9"],
+    ["mitsuoka_orochi","光冈","Orochi 大蛇"],
+    ["bentley_bacalar","宾利","Mulliner Bacalar"],
+    ["bmw_30_csl_1973","宝马","3.0 CSL（1973）"],
+    ["porsche_911_dakar","保时捷","911 Dakar（Rallye Design）"]
+  ],
+  planned: []
+};
+const stages = {live: "已入岛", planned: "待加入"};
+const states = {all: "全部", pending: "待决定", keep: "保留", drop: "删除"};
+const prefix = "godot.collector-front-review.v1.";
+const vehicles = Object.entries(lineup).flatMap(([stage, entries]) =>
+  entries.map(([id, brand, model]) => ({id, brand, model, stage, decision: "pending"})));
+const grid = document.querySelector("#grid");
+const stateTabs = document.querySelector("#states");
+const stageFilter = document.querySelector("#stage");
+const warning = document.querySelector("#warning");
+const announcement = document.querySelector("#announcement");
+let activeState = "all";
+
+function loadDecisions() {
+  try {
+    for (const car of vehicles) {
+      const value = localStorage.getItem(prefix + car.id);
+      car.decision = value === "keep" || value === "drop" ? value : "pending";
+    }
+  } catch { warning.hidden = false; }
+}
+function decide(car, requested) {
+  car.decision = car.decision === requested ? "pending" : requested;
+  try {
+    if (car.decision === "pending") localStorage.removeItem(prefix + car.id);
+    else localStorage.setItem(prefix + car.id, car.decision);
+  } catch { warning.hidden = false; }
+  render();
+  announcement.textContent = car.brand + " " + car.model + "：" + states[car.decision];
+  if (car.card.hidden) {
+    const next = vehicles.slice(vehicles.indexOf(car) + 1).find(v => !v.card.hidden)
+      || vehicles.find(v => !v.card.hidden);
+    (next ? next.card.querySelector("." + requested) : stateTabs.querySelector('[aria-pressed="true"]')).focus();
+  }
+}
+function createCard(car, index) {
+  const card = document.createElement("article");
+  card.className = "car";
+  const fullName = car.brand + " " + car.model;
+  const path = "../" + car.id + "/art/front.png";
+  card.innerHTML = `<a class="visual" href="${path}" target="_blank" rel="noopener" aria-label="查看${fullName}正面原图">
+    <img alt="${fullName}正面图" src="${path}" loading="${index < 4 ? 'eager' : 'lazy'}" decoding="async"></a>
+    <div class="info"><div class="meta"><span>${car.brand}</span><span class="stage ${car.stage}">${stages[car.stage]}</span></div>
+    <h2>${car.model}</h2><div class="actions" role="group" aria-label="${fullName}的筛选决定"></div></div>`;
+  const actions = card.querySelector(".actions");
+  for (const key of ["keep", "drop"]) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = key;
+    button.textContent = states[key];
+    button.addEventListener("click", () => decide(car, key));
+    actions.append(button);
+  }
+  car.card = card;
+  grid.append(card);
+}
+function render() {
+  const counts = {all: 0, pending: 0, keep: 0, drop: 0};
+  let decided = 0;
+  for (const car of vehicles) {
+    const matchesStage = stageFilter.value === "all" || car.stage === stageFilter.value;
+    if (matchesStage) { counts.all++; counts[car.decision]++; }
+    if (car.decision !== "pending") decided++;
+    car.card.hidden = !matchesStage || (activeState !== "all" && activeState !== car.decision);
+    for (const button of car.card.querySelectorAll(".actions button")) {
+      const selected = button.className === car.decision;
+      button.setAttribute("aria-pressed", String(selected));
+      button.title = selected ? "撤销决定，恢复待决定" : "标记为" + states[button.className];
+    }
+  }
+  for (const tab of stateTabs.children) {
+    tab.setAttribute("aria-pressed", String(tab.value === activeState));
+    tab.querySelector(".count").textContent = counts[tab.value];
+  }
+  document.querySelector("#empty").hidden = counts[activeState] > 0;
+  document.querySelector("#progress").value = decided;
+  document.querySelector("#progress-text").textContent = "已决定 " + decided + " / " + vehicles.length;
+}
+function exportList() {
+  const lines = ["# 豪车筛选清单"];
+  for (const key of ["keep", "drop", "pending"]) {
+    const items = vehicles.filter(car => car.decision === key);
+    lines.push("", "## " + states[key] + "（" + items.length + "）", "");
+    for (const car of items) lines.push("- " + car.brand + " " + car.model + "（" + stages[car.stage] + "） · " + car.id);
+  }
+  const url = URL.createObjectURL(new Blob([lines.join("\n") + "\n"], {type: "text/markdown;charset=utf-8"}));
+  const link = document.createElement("a");
+  link.href = url; link.download = "豪车筛选清单.md";
+  document.body.append(link); link.click(); link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+loadDecisions();
+for (const [key, label] of Object.entries(states)) {
+  const tab = document.createElement("button");
+  tab.type = "button"; tab.value = key;
+  tab.append(label, Object.assign(document.createElement("span"), {className: "count"}));
+  tab.addEventListener("click", () => { activeState = key; render(); });
+  stateTabs.append(tab);
+}
+vehicles.forEach(createCard);
+document.querySelector("#progress").max = vehicles.length;
+stageFilter.options[1].textContent += "（" + lineup.live.length + "）";
+stageFilter.options[2].textContent += "（" + lineup.planned.length + "）";
+stageFilter.addEventListener("change", render);
+document.querySelector("#export").addEventListener("click", exportList);
+window.addEventListener("storage", event => {
+  if (event.key === null || event.key.startsWith(prefix)) { loadDecisions(); render(); }
+});
+render();
+</script>
+</body>
+</html>

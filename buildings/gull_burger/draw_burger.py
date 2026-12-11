@@ -7,7 +7,8 @@ from PIL import Image, ImageDraw
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1] / 'art_tools'))
-from commercial_pixel import Building, Facade
+from commercial_pixel import Building, Facade, ORIGIN
+from surface_wear import burger_wall, worn_step
 from urban_pixel import lettering
 
 WALL = (-102, -55, 102, 48)
@@ -57,9 +58,11 @@ def enamel_sign(b, f):
     b.pen.line([(cx-19,cy-34),(cx-12,cy-30),(cx-5,cy-24)],'#f7d992',2)
 
 
+
 def draw_front():
     b=Building('Front')
     b.ground((-110,-62,116,79))
+    worn_step(b.layers[-1][1], ORIGIN, 26, 33)
     b.shadow(WALL)
     b.layer('Restaurant',WALL,solid=True)
     b.box(WALL,0,65,'#dcc6a4',CREAM,'#796757')
@@ -96,6 +99,7 @@ def draw_front():
     awning(b,-97,-61,45)
     awning(b,7,49,58)
     enamel_sign(b,f)
+    burger_wall(b.layers[-1][1], ORIGIN)
     b.layer('Menu', (87,56,105,71),solid=True)
     mx,my=b.project(96,69)
     b.pen.polygon([(mx-9,my-25),(mx+8,my-25),(mx+11,my),(mx+6,my),

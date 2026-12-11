@@ -60,7 +60,7 @@ func run() -> void:
 	game.get_node("Objects").add_child(sedan)
 	sedan.global_position = Vector2(-12006, 7726)
 	sedan.heading = 6
-	check(registry.register(bike), "First registration requires no garage")
+	check(registry.owns(bike), "Starter bicycle uses the base registration")
 	check(not registry.register(sedan), "Base limit enforced")
 	wallet.collect(104000)
 	check(registry.buy_garage("SingleGarage"), "Buy garage to increase limit")
@@ -97,7 +97,7 @@ func run() -> void:
 	await physics_frame
 	game._open_phone()
 	await frames(40)
-	tap(Vector2(90, 164))
+	tap(Vector2(60, 143))
 	await frames(24)
 	check(app.visible and app.cars.size() == 2, "Open Scooter Bros from phone")
 	await capture("scooter_list_in_game")
@@ -134,7 +134,7 @@ func run() -> void:
 	check(registry.registered_vehicles().size() == 2 and bike.global_position == landed and sedan != null, "Assignments survive restart")
 	var charge := registry.delivery_price(sedan)
 	var cash := registry.wallet.balance
-	registry.wallet.spend(cash)
+	registry.wallet.balance = 0
 	check(registry.deliver(sedan, charge) == "余额不足" and sedan.stored_garage == "SingleGarage", "Failed order preserves garage occupancy")
 	registry.wallet.collect(cash + 500)
 	check(registry.deliver(sedan, charge).is_empty(), "Deliver stored car again")

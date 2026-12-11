@@ -48,8 +48,8 @@ def build():
             p.line((xx+2,35,xx+12,23),"#c7d4be")
     im.save(HERE/'room.png')
     draw_furnishings(HERE)
-    cases=[("珍珠耳钉",["earring"],220,(63,171)),("单排珠链",["pearls"],320,(261,171)),
-           ("多层珠链",["pearls"],620,(165,212)),("母贝胸针",["brooch"],360,(153,141)),
-           ("彩石吊坠",["pendant"],480,(90,258)),("绸盒礼品套装",["ring"],570,(244,255))]
-    write_room(HERE,"NacreInterior",size,door,cases,(55,87),(288,90),560,1900,restock=1200,ceiling=4,clerk_depth=25)
+    cases=[("珍珠耳钉",["earring"],880,(63,171)),("单排珠链",["pearls"],1280,(261,171)),
+           ("多层珠链",["pearls"],2480,(165,212)),("母贝胸针",["brooch"],1440,(153,141)),
+           ("彩石吊坠",["pendant"],1920,(90,258)),("绸盒礼品套装",["ring"],2280,(244,255))]
+    write_room(HERE,"NacreInterior",size,door,cases,(55,87),560,restock=1200,ceiling=4,clerk_depth=25)
 if __name__=="__main__":build()

@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Texture2D" path="res://buildings/produce_market/interior/citrus_road/room.png" id="branch_shell"]
 [ext_resource type="PackedScene" path="res://buildings/produce_market/interior/GroveInterior.tscn" id="parent"]
 [ext_resource type="Texture2D" path="res://buildings/produce_market/interior/citrus_road/ceiling_light.png" id="ceiling_light"]
 [ext_resource type="Texture2D" path="res://buildings/produce_market/interior/citrus_road/fitting_shadows.png" id="fitting_shadows"]
@@ -8,7 +9,15 @@
 [ext_resource type="PackedScene" path="res://buildings/citrus_market/interior/fittings/OrangeNetFlat.tscn" id="OrangeNetFlat"]
 [ext_resource type="PackedScene" path="res://buildings/shop_fittings/counter/WaitingBench.tscn" id="WaitingBench"]
 
+[ext_resource type="Texture2D" path="res://buildings/produce_market/interior/citrus_road/orchard_window.png" id="orchard_window"]
+[ext_resource type="Texture2D" path="res://buildings/produce_market/interior/citrus_road/citrus_trellis.png" id="citrus_trellis"]
+[ext_resource type="Texture2D" path="res://buildings/produce_market/interior/citrus_road/hanging_branch.png" id="hanging_branch"]
+[ext_resource type="Texture2D" path="res://buildings/produce_market/interior/citrus_road/laden_branch.png" id="laden_branch"]
+[ext_resource type="Texture2D" path="res://buildings/produce_market/interior/citrus_road/short_branch.png" id="short_branch"]
+
 [node name="CitrusRoadGrove" instance=ExtResource("parent")]
+exit_point = Vector2(91, 242)
+exit_outward = Vector2(0, 1)
 register_area = Rect2(166,155,66,29)
 cash_tier = 0
 customer_spot = Vector2(202,169)
@@ -46,7 +55,7 @@ position = Vector2(365, 137)
 position = Vector2(335, 192)
 
 [node name="ShoppingBaskets" parent="Room"]
-position = Vector2(44, 201)
+position = Vector2(181, 212)
 
 [node name="CitrusStand" parent="Room"]
 position = Vector2(53, 153)
@@ -76,4 +85,104 @@ position = Vector2(-6, 0)
 position = Vector2(12, 0)
 
 [node name="JuiceBench" parent="Room" instance=ExtResource("WaitingBench")]
-position = Vector2(172, 207)
+position = Vector2(47, 202)
+
+[node name="StaffDoor" parent="Room"]
+position = Vector2(49, 71)
+
+[node name="Shell" parent="Room"]
+texture = ExtResource("branch_shell")
+
+[node name="OrchardWindow" type="Sprite2D" parent="Room/Shell"]
+position = Vector2(72, 18)
+centered = false
+texture = ExtResource("orchard_window")
+
+[node name="Trellis" type="Sprite2D" parent="Room/Shell/OrchardWindow"]
+position = Vector2(1, 0)
+centered = false
+texture = ExtResource("citrus_trellis")
+
+[node name="LeftBranch" type="Sprite2D" parent="Room/Shell/OrchardWindow/Trellis"]
+position = Vector2(4, 3)
+scale = Vector2(0.666666667, 0.666666667)
+centered = false
+texture = ExtResource("hanging_branch")
+
+[node name="MiddleBranch" type="Sprite2D" parent="Room/Shell/OrchardWindow/Trellis"]
+position = Vector2(22, 6)
+scale = Vector2(0.666666667, 0.666666667)
+centered = false
+texture = ExtResource("short_branch")
+
+[node name="RightBranch" type="Sprite2D" parent="Room/Shell/OrchardWindow/Trellis"]
+position = Vector2(35, 4)
+scale = Vector2(0.666666667, 0.666666667)
+centered = false
+texture = ExtResource("laden_branch")
+
+[node name="Player" parent="Room"]
+position = Vector2(91, 216)
+
+[node name="North" parent="Room/Solids"]
+disabled = true
+
+[node name="West" parent="Room/Solids"]
+disabled = true
+
+[node name="East" parent="Room/Solids"]
+disabled = true
+
+[node name="FrontLeft" parent="Room/Solids"]
+disabled = true
+
+[node name="FrontRight" parent="Room/Solids"]
+disabled = true
+
+[node name="Threshold" parent="Room/Solids"]
+disabled = true
+
+[node name="Perimeter1" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(29, 71, 379, 71, 379, 62, 29, 62)
+
+[node name="Perimeter2" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(379, 71, 379, 188, 388, 188, 388, 71)
+
+[node name="Perimeter3" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(379, 188, 356, 188, 356, 197, 379, 197)
+
+[node name="Perimeter4" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(356, 188, 356, 226, 365, 226, 365, 188)
+
+[node name="Perimeter5" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(356, 226, 130, 226, 130, 235, 356, 235)
+
+[node name="Perimeter6" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(130, 226, 117, 237, 123, 244, 136, 233)
+
+[node name="Perimeter7" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(117, 250, 65, 250, 65, 259, 117, 259)
+
+[node name="Perimeter8" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(65, 237, 54, 226, 48, 232, 59, 243)
+
+[node name="Perimeter9" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(54, 226, 14, 226, 14, 235, 54, 235)
+
+[node name="Perimeter10" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(14, 226, 8, 213, 0, 217, 6, 230)
+
+[node name="Perimeter11" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(8, 213, 8, 158, -1, 158, -1, 213)
+
+[node name="Perimeter12" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(8, 158, 24, 148, 19, 140, 3, 150)
+
+[node name="Perimeter13" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(24, 148, 24, 90, 15, 90, 15, 148)
+
+[node name="Perimeter14" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(24, 90, 29, 71, 20, 69, 15, 88)
+
+[node name="GrowerPrint" parent="Room"]
+position = Vector2(148, 48)

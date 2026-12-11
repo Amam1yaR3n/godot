@@ -102,7 +102,7 @@ static func knock_out(prop: StaticBody2D, index: int, travel: Vector2, animate: 
 			var tiles := prop.get_node("RunArt") as TileMapLayer
 			panel.frame_coords = tiles.get_cell_atlas_coords(cell)
 			tiles.erase_cell(cell)
-			prop.get_node("RunShade").erase_cell(cell)
+		prop.get_node("RunShade").erase_cell(cell)
 	else:
 		prop.collision_layer = 0
 		prop.collision_mask = 0

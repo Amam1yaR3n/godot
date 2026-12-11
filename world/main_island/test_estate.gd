@@ -53,8 +53,32 @@ func capture(filename: String, flag := "--capture") -> void:
 		check(frame.save_png("res://ui/phone/art/" + filename) == OK, "Save rendered frame")
 
 
+func check_personal_legend(owned: String = "") -> void:
+	var map := game.minimap
+	var legend := map.legend
+	map.toggle()
+	var chart := map.places
+	var contact := chart.icon_labels.find("接头地点")
+	var garage := chart.icon_labels.find("车库")
+	check(legend._selection == legend.PLAYER and legend._personal_tiles == PackedInt32Array([garage]), "New player rail lists garages before any contact pin is opened")
+	check(legend._counts[contact] == 0, "Undiscovered contacts excluded from legend counts")
+	var row := legend._panel().position + Vector2(14, legend.ROW * 1.5)
+	legend.pointer(0, row, true)
+	legend.pointer(0, row, false)
+	var expected := 0 if owned.is_empty() else 1
+	check(legend.filtered_places.locations.size() == expected and legend._stores.size() == expected, "Only deeded garages in personal list")
+	for id: String in map._garage_indices:
+		var index := map._garage_indices[id]
+		check(map.markers.overview_badges.has(chart.locations[index]) == (id == owned), "Overview garage ownership for " + id)
+		legend.locate_index(index)
+		check((legend._selection.x == legend.PLAYER.x) == (id == owned), "Garage shortcut goes to its current category")
+	map.toggle()
+
+
 func run() -> void:
 	start()
+	check_personal_legend()
+	game.vehicle_registry.wallet.balance = 500
 	var id := "SingleGarage"
 	var door: Vector2 = Estate.LISTINGS[id].door
 	game.player.global_position = door + Vector2(0, 6)
@@ -66,9 +90,11 @@ func run() -> void:
 	check(not gate.barrier.disabled and gate.opening == 0, "Unowned garage stays shut even at the threshold")
 	game._open_phone()
 	await frames(40)
-	tap(Vector2(120, 164))
+	tap(Vector2(90, 143))
 	await frames(30)
 	check(app.visible and app.registry != null, "Open estate from the phone launcher")
+	var photo_rows := ceili(float(Estate.LISTINGS.size()) / Estate.PHOTO_COLUMNS)
+	check(app.photos != null and app.photos.get_size() == Vector2(Estate.PHOTO_SIZE * Vector2i(Estate.PHOTO_COLUMNS, photo_rows)), "Full-resolution property photo cells")
 	await capture("estate_listing_in_game.png")
 	tap(Vector2(122, 250))
 	check(app.listing == 1, "Browse next listing by touch")
@@ -79,18 +105,19 @@ func run() -> void:
 	var wallet := app.registry.wallet
 	wallet.collect(1000000)
 	tap(Vector2(70, 202))
-	check(app.page == Estate.Page.CONFIRM, "Price requires confirmation")
+	check(app.page == Estate.Page.CONFIRM and app.quoted_price == 15_000, "Confirm the first garage price")
 	await capture("estate_purchase_in_game.png")
 	tap(Vector2(70, 245))
 	check(app.registry.deeds.is_empty(), "Cancel keeps garage for sale")
 	tap(Vector2(70, 202))
 	tap(Vector2(70, 224))
-	check(app.registry.deeds == [id] and wallet.balance == 905500, "Commit deed and exact debit")
-	check(not app.registry.buy_garage(id), "Repeat purchase rejected")
+	check(app.registry.deeds == [id] and wallet.balance == 985_500, "Commit deed and exact debit")
+	check(not app.registry.buy_garage(id) and app.registry.next_garage_price() == 40_000, "Repeat purchase cannot increase the price")
 	tap(Vector2(70, 110))
 	tap(Vector2(70, 224))
 	await frames(40)
 	check(not paused and game.minimap.legend.destination == game.minimap._garage_indices[id], "Phone destination reaches minimap")
+	check(app.photos == null, "Release listing photos when returning to the street")
 	await frames(55)
 	check(gate.barrier.disabled, "Purchased garage opens on approach")
 
@@ -118,15 +145,17 @@ func run() -> void:
 	check(not app.registry.owns(car) and not game.traffic.trips.has(car), "Storing removes traffic cleanup without granting registration")
 	car.condition.take_damage(100000)
 	check(car.condition.health == health, "Stored car is protected")
-	check(game.minimap.markers.occupied_garages.has(game.minimap.places.locations[game.minimap._garage_indices[id]]) and game.minimap._personal_positions.is_empty(), "Only the occupied garage marker is drawn")
+	check(game.minimap.markers.occupied_garages.has(game.minimap.places.locations[game.minimap._garage_indices[id]]) and game.minimap._personal_positions == PackedVector2Array([game.get_node("Objects/StarterCar").global_position]), "Occupied garage and personal bicycle are both marked")
 	var second := game.get_node("Objects/StarterCar") as VehicleChassis
-	check(app.registry.register(second), "Register second car")
+	check(app.registry.owns(second), "Starter bicycle is already registered")
 	second.global_position = door - Vector2(0, 15)
 	check(not app.registry.store(second, id), "Occupied bay cannot be overwritten")
 	second.global_position = door + Vector2(1700, 0)
 	game.free()
 	start()
-	check(app.registry.deeds == [id] and app.registry.wallet.balance == 905500, "Ownership and purchase balance survive restart")
+	check(app.registry.deeds == [id] and app.registry.wallet.balance == 985_500, "Ownership and purchase balance survive restart")
+	check_personal_legend(id)
+	check(app.registry.next_garage_price() == 40_000, "Restart preserves the next price tier")
 	car = app.registry.parked.get(id)
 	check(car and car.condition.health == health and is_equal_approx(car.fuel_fraction, 0.62) and car.upgrade_levels.x == 1, "Restore parked vehicle and its condition")
 	var pin := game.minimap.places.locations[game.minimap._garage_indices[id]]
@@ -135,7 +164,7 @@ func run() -> void:
 	game.player.global_position = door + Vector2(0, 25)
 	game._open_phone()
 	await frames(40)
-	tap(Vector2(120, 164))
+	tap(Vector2(90, 143))
 	await frames(25)
 	tap(Vector2(70, 110))
 	tap(Vector2(70, 246))
@@ -152,6 +181,9 @@ func run() -> void:
 	check(game.minimap.markers.occupied_garages.is_empty() and game.minimap._unregistered_positions.has(car.global_position), "Retrieved unregistered car has a grey map marker")
 	check(app.registry.register(car) and not app.registry.register(car), "Register the same vehicle once")
 	check(app.registry._vehicles.size() == 2 and game.minimap._unregistered_positions.is_empty() and game.minimap._personal_positions.has(car.global_position), "Registration changes the marker without duplicating the car")
+	wallet = app.registry.wallet
+	wallet.collect(2000000)
+	var prices := [15_000, 40_000, 90_000, 165_000, 265_000, 390_000]
 	for key: String in Estate.LISTINGS:
 		if key != id:
 			var entrance: Vector2 = Estate.LISTINGS[key].door
@@ -162,13 +194,12 @@ func run() -> void:
 			game.camera.force_update_scroll()
 			game.get_node("SceneryChunks").update_view()
 			await frames(90)
-			var barrier: CollisionShape2D
-			if key == "WaveGarageBack":
-				barrier = game.get_node("Objects/CommercialDistricts/HeadlandExchange/WaveGarageBack/EntryGate/Arm")
-			else:
-				barrier = game.get_node("Objects/" + key + "/RollerDoor/Barrier")
+			var barrier: CollisionShape2D = game.get_node("Objects/" + key + "/RollerDoor/Barrier")
 			check(not barrier.disabled, "Locked entrance at " + key)
-			check(app.registry.buy_garage(key), "Buy " + key)
+			var expected := wallet.purchase_price(prices[app.registry.deeds.size()])
+			var before := wallet.balance
+			check(app.registry.next_garage_price() == expected, "Quote for " + key)
+			check(app.registry.buy_garage(key) and before - wallet.balance == expected, "Exact debit for " + key)
 			await frames(70)
 			check(barrier.disabled, "Open the correct entrance at " + key)
 			car.global_position = entrance - Vector2(0, 44)
@@ -178,9 +209,28 @@ func run() -> void:
 			check(game.minimap.markers.occupied_garages.get(location) == true, "Registered vehicle uses the turquoise garage marker")
 			game._board_vehicle(car, true)
 			check(game._driving and car.stored_garage.is_empty(), "Take car from " + key)
-	check(app.registry.deeds.size() == 4, "All map garages purchasable")
+	check(app.registry.deeds.size() == Estate.LISTINGS.size(), "All map garages purchasable")
+	var moved := "CivicGarage"
+	car.global_position = Vector2(Estate.LISTINGS[moved].door) - Vector2(0, 52)
+	game._toggle_vehicle()
+	check(car.stored_garage == moved, "Save a car in the relocated garage")
+	car.global_position = Vector2(472, 5198) # Bay centre in the earlier map.
+	check(app.registry.save(), "Write the previous map's parked position")
+	var legacy := ConfigFile.new()
+	check(legacy.load(save_path) == OK, "Open the saved garage records")
+	var records: Array = legacy.get_value("garage", "vehicles")
+	for record: Dictionary in records:
+		record.erase("garage_door")
+	legacy.set_value("garage", "vehicles", records)
+	check(legacy.save(save_path) == OK, "Use the garage record format from before relocation")
+	game.free()
+	start()
+	car = app.registry.parked.get(moved)
+	check(car != null and app.registry.Garages.bay_at(car.global_position) == moved, "Move the saved car into the new bay")
+	check(car and app.registry.owns(car) and car.condition.health == health and car.upgrade_levels.x == 1, "Relocation preserves registration and condition")
+	check(app.registry.deeds.size() == Estate.LISTINGS.size(), "Relocation retains all garage deeds")
 	game.free()
 	DirAccess.remove_absolute(save_path)
 	if not failed:
-		print("All four estate listings, purchases, secure parking, map actions and restart passed")
+		print("All estate listings, purchases, secure parking, map actions and restart passed")
 	quit(int(failed))

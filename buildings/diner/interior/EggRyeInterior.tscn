@@ -1,5 +1,9 @@
 [gd_scene format=3]
 
+[ext_resource type="Texture2D" path="res://buildings/diner/interior/wall_plaque.png" id="wall_plaque"]
+[ext_resource type="Texture2D" path="res://buildings/diner/interior/booth_east.png" id="booth_east"]
+[ext_resource type="Texture2D" path="res://buildings/diner/interior/booth_west.png" id="booth_west"]
+[ext_resource type="Texture2D" path="res://buildings/shop_fittings/locked_doors/diner.png" id="locked_leaf"]
 [ext_resource type="PackedScene" path="res://buildings/shop_fittings/walls/SecurityCamera.tscn" id="SecurityCamera"]
 [ext_resource type="Script" path="res://buildings/food_counter/food_counter.gd" id="interior"]
 [ext_resource type="PackedScene" path="res://buildings/food_counter/OrderHUD.tscn" id="order_hud"]
@@ -31,6 +35,8 @@
 [ext_resource type="Texture2D" path="res://buildings/diner/interior/window_booth.png" id="booth"]
 [ext_resource type="PackedScene" path="res://characters/items/everyday/ham_cheese_sandwich.tscn" id="ham_cheese_sandwich"]
 [ext_resource type="PackedScene" path="res://characters/items/everyday/fresh_orange_juice.tscn" id="fresh_orange_juice"]
+
+[ext_resource type="Texture2D" path="res://buildings/gull_burger/interior/griddle_spatula.png" id="spatula"]
 
 [node name="EggRyeInterior" type="CanvasLayer"]
 layer = 1
@@ -74,7 +80,11 @@ centered = false
 texture = ExtResource("fitting_shadows")
 
 [node name="KitchenDoor" instance=ExtResource("StaffDoor") parent="Room"]
-position = Vector2(40, 83)
+position = Vector2(40, 72)
+texture = ExtResource("locked_leaf")
+centered = false
+offset = Vector2(-14, -43)
+region_enabled = false
 
 [node name="FlatTopStand" instance=ExtResource("BaseCabinet") parent="Room"]
 position = Vector2(143, 86)
@@ -84,6 +94,11 @@ position = Vector2(0, 0)
 centered = false
 offset = Vector2(-19, -17)
 texture = ExtResource("empty_griddle")
+
+[node name="Spatula" type="Sprite2D" parent="Room/FlatTopStand/Top/FlatTop"]
+position = Vector2(8, -17)
+centered = false
+texture = ExtResource("spatula")
 
 [node name="CoffeeStand" instance=ExtResource("DrawerCabinet") parent="Room"]
 position = Vector2(80, 86)
@@ -228,3 +243,32 @@ polygon = PackedVector2Array(118,223,316,223,316,237,118,237)
 polygon = PackedVector2Array(71,237,118,237,118,244,71,244)
 
 [node name="OrderHUD" instance=ExtResource("order_hud") parent="."]
+
+[node name="LeftBench" type="Sprite2D" parent="Room/NorthBooth"]
+position = Vector2(-42, -41)
+show_behind_parent = true
+centered = false
+texture = ExtResource("booth_east")
+
+[node name="RightBench" type="Sprite2D" parent="Room/NorthBooth"]
+position = Vector2(14, -41)
+show_behind_parent = true
+centered = false
+texture = ExtResource("booth_west")
+
+[node name="LeftBench" type="Sprite2D" parent="Room/SouthBooth"]
+position = Vector2(-42, -41)
+show_behind_parent = true
+centered = false
+texture = ExtResource("booth_east")
+
+[node name="RightBench" type="Sprite2D" parent="Room/SouthBooth"]
+position = Vector2(14, -41)
+show_behind_parent = true
+centered = false
+texture = ExtResource("booth_west")
+
+[node name="BrandPlaque" type="Sprite2D" parent="Room/Shell"]
+position = Vector2(96, 22)
+centered = false
+texture = ExtResource("wall_plaque")

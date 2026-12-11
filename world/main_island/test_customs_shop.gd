@@ -4,7 +4,8 @@ const Game := preload("res://world/main_island/island_game.gd")
 const Sedan := preload("res://vehicles/compact_sedan/CompactSedan.tscn")
 const Convoy := preload("res://vehicles/optimus_prime/OptimusConvoy.tscn")
 const Upgrade := VehicleChassis.Upgrade
-const DOOR := Vector2(-8432, 10815)
+var door_position := Vector2(-8432, 10815)
+var approach_distance := 118.0
 var game: Game
 var failed := false
 var save_path := "user://test_customs_%d.cfg" % OS.get_process_id()
@@ -49,7 +50,7 @@ func vehicle_depth(car: VehicleChassis) -> Vector2:
 
 func arrive(model: PackedScene) -> VehicleChassis:
 	var car: VehicleChassis = model.instantiate()
-	car.position = DOOR + Vector2.DOWN * 118
+	car.position = door_position + Vector2.DOWN * approach_distance
 	car.heading = 6
 	game.get_node("Objects").add_child(car)
 	game._board_vehicle(car, true)
@@ -62,24 +63,27 @@ func arrive(model: PackedScene) -> VehicleChassis:
 		game.touch.move_finger = 0
 		game.touch.movement = Vector2.UP
 		await physics_frame
-		if vehicle_depth(car).x < DOOR.y - 2:
+		if vehicle_depth(car).x < door_position.y - 2:
 			break
 	game.touch.movement = Vector2.ZERO
 	car.park()
 	await frames(12)
 	var extent := vehicle_depth(car)
-	check(extent.x < DOOR.y and extent.y > DOOR.y, "Stop across threshold: " + model.resource_path)
+	if extent.x >= door_position.y:
+		var hit := car.move_and_collide(Vector2.UP * 10, true)
+		print("Entry blocked at ", car.global_position, " by ", hit.get_collider().get_path() if hit else "no forward contact", " driving=",game._driving)
+	check(extent.x < door_position.y and extent.y > door_position.y, "Stop across threshold: " + model.resource_path)
 	check(not game.customs_shop.visible, "No offer until tail is inside")
 	for i in 620:
 		game.touch.move_finger = 0
 		game.touch.movement = Vector2.UP
 		await physics_frame
-		if vehicle_depth(car).y < DOOR.y - 8:
+		if vehicle_depth(car).y < door_position.y - 8:
 			break
 	game.touch.move_finger = -1
 	game.touch.movement = Vector2.ZERO
 	await frames(90)
-	check(vehicle_depth(car).y < DOOR.y, "Entire vehicle must cross shutter: " + model.resource_path)
+	check(vehicle_depth(car).y < door_position.y, "Entire vehicle must cross shutter: " + model.resource_path)
 	check(game.customs_shop.visible == not car.condition.invulnerable, "Offer upgrades only to eligible vehicles: " + model.resource_path)
 	return car
 
@@ -89,15 +93,15 @@ func depart(car: VehicleChassis) -> void:
 		game.touch.move_finger = 0
 		game.touch.movement = Vector2.DOWN
 		await physics_frame
-		if vehicle_depth(car).x > DOOR.y + 92:
+		if vehicle_depth(car).x > door_position.y + 92:
 			break
 	game.touch.move_finger = -1
 	game.touch.movement = Vector2.ZERO
 	await frames(80)
-	check(vehicle_depth(car).x > DOOR.y + 92, "Entire vehicle clears driveway: %s, closest corner %.1f from shutter" % [car.scene_file_path, vehicle_depth(car).x - DOOR.y])
+	check(vehicle_depth(car).x > door_position.y + 92, "Entire vehicle clears driveway: %s, closest corner %.1f from shutter" % [car.scene_file_path, vehicle_depth(car).x - door_position.y])
 	check(not game.customs_shop.visible, "No offer after leaving")
-	var bay := get_first_node_in_group(&"customs_bays") as StorefrontDoor
-	check(not bay.opened, "Shutter closes once the driveway is clear")
+	var bays := get_nodes_in_group(&"customs_bays").filter(func(b): return b.global_position == door_position)
+	check(bays.size() == 1 and not bays[0].opened, "Shutter closes once the driveway is clear")
 
 
 func capture(filename: String) -> void:
@@ -120,6 +124,7 @@ func tap(button: Button) -> void:
 
 func run() -> void:
 	start_game()
+	game.arsenal.wallet.balance = 500
 	var car := await arrive(Sedan)
 	var shop = game.customs_shop
 	var wallet := game.arsenal.wallet
@@ -127,6 +132,7 @@ func run() -> void:
 	var accel := car.acceleration
 	var brake := car.reversal_deceleration
 	var turn := car.turn_speed
+	game.vehicle_registry.release(game.get_node("Objects/StarterCar"))
 	check(game.vehicle_registry.register(car), "Register a test sedan")
 	var starting_balance := wallet.balance
 	tap(shop.buttons[0])
@@ -142,6 +148,7 @@ func run() -> void:
 		var previous_value := car.modified_value()
 		check(shop.buttons[index].accessibility_name.ends_with("$%d" % price), "Show the next level's price")
 		tap(shop.buttons[index])
+		check(shop.buttons[index].text.contains("已装%d级" % level), "Receipt identifies the committed level")
 		expected -= price
 		check(car.modified_value() == previous_value + price, "Each purchased level raises resale valuation")
 		check(wallet.balance == expected and car.upgrade_levels[index] == level, "Charge once per level")
@@ -169,7 +176,7 @@ func run() -> void:
 	await depart(car)
 	car.condition.take_damage(8)
 	var armored_health := car.condition.health
-	game._leave_vehicle(DOOR + Vector2(60, 24))
+	game._leave_vehicle(door_position + Vector2(60, 24))
 	check(not shop.visible, "Hide offer on foot")
 	car.global_position += Vector2.LEFT * 450
 	check(game.vehicle_registry.save(), "Save sedan parked clear of the driveway")
@@ -179,7 +186,7 @@ func run() -> void:
 	check(saved != null and saved.upgrade_levels == Vector4i(3, 3, 3, 3) and is_equal_approx(saved.drive_speed, speed * 1.15), "Restore installed parts and tuned performance")
 	check(saved.condition.max_health == roundi(stock_health * 1.75) and saved.condition.health == armored_health, "Restore armor before saved HP")
 	var special := await arrive(Convoy)
-	check(not game.vehicle_registry.register(special) and not game.customs_shop.visible, "No workshop offer for an unregistrable convoy")
+	check(not game.customs_shop.visible, "No performance upgrades offered for a special convoy")
 	game.arsenal.wallet.collect(2000)
 	var special_balance := game.arsenal.wallet.balance
 	for button in game.customs_shop.buttons:

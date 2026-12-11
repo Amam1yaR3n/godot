@@ -223,6 +223,10 @@ def bake(directory, name, model, *, size, wheels, lamp, footprint, door, handlin
                      'shader_parameter/wheel_tiles = ExtResource("wheel_tiles")'])
     vehicle_groups = {
         "BeachCruiser": "pedal_cycles", "CargoBicycle": "pedal_cycles", "MarketCargoBicycle": "pedal_cycles",
+        "DucatiSuperleggeraV4": "motorcycles",
+        "KawasakiNinjaH2Carbon": "motorcycles",
+        "MVAgustaSuperveloce1000": "motorcycles",
+        "BMWR18Transcontinental": "motorcycles",
         "Pedicab": "pedal_cycles", "DirtBike": "motorcycles", "SportMotorcycle": "motorcycles",
         "CruiserMotorcycle": "motorcycles", "SidecarMotorcycle": "motorcycles",
         "DeliveryScooter": "motor_scooters", "BeachATV": "saddle_vehicles",

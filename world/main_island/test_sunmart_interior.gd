@@ -46,7 +46,7 @@ func walk(direction: Vector2, ticks: int) -> void:
 	var origin := game.touch._move_center()
 	finger(origin, true)
 	var drag := InputEventScreenDrag.new()
-	drag.position = origin + direction * (game.touch.RADIUS + 1)
+	drag.position = origin + direction * (game.touch.SPRINT_RADIUS + 1)
 	root.push_input(drag, true)
 	await frames(ticks)
 	finger(drag.position, false)

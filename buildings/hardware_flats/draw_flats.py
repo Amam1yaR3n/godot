@@ -308,7 +308,12 @@ def build(name,salvage=False):
         points=[v.p(*pt) for pt in corners(box)]
         coords=', '.join(f'{x-ORIGIN[0]}, {y-ORIGIN[1]}' for x,y in points)
         nodes.extend([f'[node name="{label}" type="CollisionPolygon2D" parent="Walls"]',f'polygon = PackedVector2Array({coords})',''])
-    (OUT/f'{model}{name}.tscn').write_text('\n'.join(nodes))
+    scene = OUT / f'{model}{name}.tscn'
+    scene.write_text('\n'.join(nodes))
+    if name == 'Front' and not salvage:
+        from window_stock import install_windows
+        from window_stock_art import windows
+        install_windows(scene, "Building", (BODY[0] + 11, -40), windows())
 
 
 if __name__=='__main__':

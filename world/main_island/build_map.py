@@ -15,7 +15,7 @@ from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import split, substring, unary_union
 from build_commercial import chart_surfaces, districts
 from island_blocks import STREETS, HARBOR_BANK, BEACH_BAY, STRAND_SANDBANK, STRAND_SOUTH_APRON, LAGOON_STRAND, JUNCTIONS
-from island_blocks import HIGHWAY_WIDTH, HIGHWAY_MEDIAN_OFFSET, HIGHWAY_EDGE_INSET, MARKED_STREETS, ACCESS_LANE_MAX_WIDTH, BAKERY_PARKING
+from island_blocks import HIGHWAY_WIDTH, HIGHWAY_MEDIAN_OFFSET, HIGHWAY_EDGE_INSET, MARKED_STREETS, ACCESS_LANE_MAX_WIDTH
 from harbor_layout import GANGWAY, PONTOON, deck_on_map
 
 ROOT = Path(__file__).resolve().parent
@@ -447,7 +447,7 @@ def coastal_landings(land):
         yield name, kind, (x,y), facing, deck
 
 
-def build(scene_path, layout_scale, units_per_hud_pixel, buildings, parcel_chart=(), car_start=None):
+def build(scene_path, layout_scale, units_per_hud_pixel, buildings, parcel_chart=()):
     ratio = layout_scale / SCALE
     scene = ['[gd_scene format=3]', '',
         '[ext_resource type="Shader" path="res://world/main_island/ground.gdshader" id="ground"]',
@@ -678,11 +678,9 @@ def build(scene_path, layout_scale, units_per_hud_pixel, buildings, parcel_chart
         car_start = np.array([-1597,1110])
         player_offset = np.array([-17,-20])
     else:
-        # Park at the bakery on the north curb, facing west with the storefront at the player's back.
-        if car_start is None:
-            car_start = world(BAKERY_PARKING,layout_scale) - [0,highway_half+26]
-        car_start = np.asarray(car_start)
-        player_offset = np.array([0,-26])
+        # Bayview Hospital lobby opens south onto this pavement.
+        car_start = np.array([4563, -1180])
+        player_offset = np.array([-30, -1])
     for name,point in [('CarStart',car_start), ('PlayerStart',car_start+player_offset)]:
         scene.extend([f'[node name="{name}" type="Marker2D" parent="."]',f'position = Vector2({coords([point])})',''])
     for i,line in enumerate(paths[:street_count]):
@@ -707,7 +705,9 @@ if __name__ == '__main__':
     from build_traffic_lanes import bake as bake_traffic
     bake_traffic()
     layout = build_frontages(args.godot, bake_joins=False)
-    build(ROOT/'MainIsland.tscn', SCALE, 80, read_buildings(args.godot, 'res://world/main_island/FullIsland.tscn'), layout.parcel_chart, layout.car_start)
+    from build_garage_drives import bake as bake_garage_drives
+    bake_garage_drives(layout)
+    build(ROOT/'MainIsland.tscn', SCALE, 80, read_buildings(args.godot, 'res://world/main_island/FullIsland.tscn'), layout.parcel_chart)
     build_joins()
     write_overview(layout.lots, layout.models)
     if args.test_island:

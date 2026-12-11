@@ -209,29 +209,30 @@ def old_market():
 def atlantic():
     d = District("AtlanticStrand")
     d.prop("PalmArcadeFront", 4635, 708)
-    d.prop("ShellGalleryFront", 4880, 691)
+    d.prop("ShellGalleryFront", 4166, 730)
     d.prop("TideTerraceFront", 4750, 1148)
     # Join the south footway of Atlantic to the commercial court via a walk
     # between the hotel and the surf-shop approach. Keep StrandAccess clear.
     d.slabs("HotelCrossingLink", 4272, 441, 3, 1)
     d.slabs("AtlanticEntry", 4352, 437, 2, 11)
     d.slabs("ArcadePromenade", 4352, 725, 22, 3)
+    d.slabs("GalleryPromenade", 4128, 757, 7, 2)
     d.slabs("StrandSidewalk", 5056, 797, 2, 5)
     d.tiles("StrandLanding", 5056, 765, 52, [[0, 12]])
     d.prop("IslandWayfinder", 4985, 786)
     d.prop("FootRinse", 5074, 913)
     d.tiles("ArcadeSills", 4479, 740, 48, [[0, -1, 3, -1, -1, -1, -1, 4]])
-    d.tiles("GallerySill", 4878, 716, 48, [[0]])
-    d.tiles("GalleryDrain", 4831, 736, 55, [[12, 4, 14]])
-    d.tiles("GalleryCover", 4912, 753, 56, [[2]])
+    d.tiles("GallerySill", 4164, 755, 48, [[0]])
+    d.tiles("GalleryDrain", 4185, 781, 55, [[12, 4, 14]])
+    d.tiles("GalleryCover", 4232, 795, 56, [[2]])
     d.prop("BeachDisplayRack", 4572, 765)
-    d.prop("DuplexLightbox", 4904, 765, face=1)
+    d.prop("DuplexLightbox", 4319, 794, face=1)
     d.prop("SunBannerLamp", 4500, 796)
     d.prop("LongFestoon", 4660, 786)
     d.prop("Frangipani", 4848, 792)
     d.tiles("StreetTreeGrate", 4832, 776, 53, [[5]])
     d.prop("StreetBench", 4935, 794)
-    d.prop("DualStreamBin", 5040, 790)
+    d.prop("DualStreamBin", 4149, 783)
     # This narrow boardwalk descends to the dining deck, bends parallel to
     # the shore and terminates on dry sand short of the spring tide waterline.
     d.patch("ShoreSpine", 4736, 821, 12, 2, 6, lambda a, b: 33 + (a + b) % 2)
@@ -282,7 +283,6 @@ def atlantic():
 def headland():
     d = District("HeadlandExchange")
     d.prop("BayExchangeFront", 7578, -7143)
-    d.prop("WaveGarageBack", 7340, -6656)
     d.prop("CoastMotorsFront", 7708, -6674)
     d.prop("TerraceMallFront", 8152, -6734)
     d.slabs("ExchangeWalk", 7416, -7129, 16, 4)
@@ -735,5 +735,7 @@ def write():
 
 if __name__ == "__main__":
     write()
+    from build_street_wear import build as build_wear
+    build_wear()
     from build_chunks import bake
     bake()

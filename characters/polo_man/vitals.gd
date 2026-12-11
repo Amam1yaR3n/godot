@@ -5,7 +5,8 @@ signal countdown_changed
 
 const Buff := preload("res://characters/polo_man/consumable_buff.gd")
 
-const TREATMENT_PER_SECOND := 7.0
+const Medicine := preload("res://characters/polo_man/medicine_catalog.gd")
+const HEALTH_DELAY := 8.0
 const BASE_CAP := 100.0
 const SPRINT_DRAIN := 10.0
 const STAMINA_RECOVERY := 16.0
@@ -21,6 +22,8 @@ var focus := BASE_CAP
 var extra_health := 0.0
 var extra_stamina := 0.0
 var extra_focus := 0.0
+var health_cap: float:
+	get: return BASE_CAP + extra_health
 var focus_cap: float:
 	get: return BASE_CAP + extra_focus
 var stamina_cap: float:
@@ -34,7 +37,10 @@ var exhausted := false:
 			return
 		exhausted = value
 		breath_phase = 0.0
-var _treatment_remaining := 0.0
+var _health_wait := 0.0
+var _medicine_time: Dictionary[String, float] = {}
+var _strongest: Dictionary[String, float] = {}
+var _medicine_expiry := INF
 var _rest_delay := 0.0
 var _capacity_bonus := Vector2.ZERO
 var _effects: Array[Buff] = [null, null, null]
@@ -92,37 +98,82 @@ func restore(health_amount: float, stamina_amount: float) -> void:
 	changed.emit()
 
 
-func start_treatment(amount: float) -> void:
-	if health > 0:
-		_treatment_remaining = clampf(_treatment_remaining + amount, 0.0, BASE_CAP + extra_health - health)
+func use_medicine(id: String) -> void:
+	if health <= 0.0 or not Medicine.stock.has(id):
+		return
+	var dose: Medicine.Dose = Medicine.stock[id]
+	health = minf(health_cap, health + health_cap * dose.recovery.x / 100.0)
+	stamina = minf(stamina_cap, stamina + stamina_cap * dose.recovery.y / 100.0)
+	focus = minf(focus_cap, focus + focus_cap * dose.recovery.z / 100.0)
+	if dose.clears_exhaustion or stamina >= stamina_cap:
+		exhausted = false
+	if dose.seconds > 0.0:
+		_medicine_time[id] = dose.seconds
+		_refresh_medicine()
+	changed.emit()
+
+
+func _refresh_medicine() -> void:
+	_medicine_expiry = INF
+	_strongest.clear()
+	for id: String in _medicine_time:
+		_medicine_expiry = minf(_medicine_expiry, _medicine_time[id])
+		var dose: Medicine.Dose = Medicine.stock[id]
+		for key: String in dose.effects:
+			_strongest[key] = maxf(_strongest.get(key, 0.0), dose.effects[key])
 
 
 func take_damage(amount: float, gun: Texture2D = null) -> void:
+	if health <= 0.0:
+		return
 	amount = armor.damage_after_hit(amount, gun)
-	var next := maxf(health - maxf(0.0, amount), 0.0)
-	if next != health:
-		health = next
-		if health == 0:
-			_treatment_remaining = 0.0
-		changed.emit()
+	if amount <= 0.0:
+		return
+	var guard: float = _strongest.get("guard", 0.0)
+	var shield: float = _strongest.get("shield", 0.0)
+	if shield > guard:
+		_medicine_time.erase("shield")
+		_refresh_medicine()
+	var next := maxf(0.0, health - amount * (1.0 - maxf(guard, shield)))
+	_health_wait = HEALTH_DELAY
+	if next <= 0.0 and _strongest.has("fatal"):
+		next = health_cap * _strongest["fatal"]
+		_medicine_time.erase("critical")
+		_refresh_medicine()
+	health = next
+	if health <= 0.0:
+		_medicine_time.clear()
+		_refresh_medicine()
+	changed.emit()
 
 
 func advance(delta: float, ran: bool, focus_seconds := 0.0, real_seconds := -1.0) -> void:
 	var elapsed := delta if real_seconds < 0.0 else real_seconds
+	if elapsed <= 0.0:
+		_advance_meters(delta, ran, focus_seconds, 0.0)
+		return
 	# Split at expiration so recovery uses the rate effective on each side.
-	while _next_expiry <= elapsed:
-		var step := _next_expiry
-		var fraction := step / elapsed if elapsed > 0.0 else 0.0
-		_advance_meters(delta * fraction, ran, focus_seconds * fraction)
-		_tick_effects(step)
-		_recalculate()
+	while elapsed > 0.0:
+		var step := minf(elapsed, minf(_next_expiry, _medicine_expiry))
+		var fraction := step / elapsed
+		_advance_meters(delta * fraction, ran, focus_seconds * fraction, step)
+		if _next_expiry < INF:
+			_tick_effects(step)
+			_next_expiry -= step
+			if _next_expiry <= 0.0:
+				_recalculate()
+		if _medicine_expiry < INF:
+			for id: String in _medicine_time:
+				_medicine_time[id] -= step
+			_medicine_expiry -= step
+			if _medicine_expiry <= 0.0:
+				for id: String in _medicine_time.keys():
+					if _medicine_time[id] <= 0.0:
+						_medicine_time.erase(id)
+				_refresh_medicine()
 		delta *= 1.0 - fraction
 		focus_seconds *= 1.0 - fraction
 		elapsed -= step
-	if _next_expiry < INF:
-		_tick_effects(elapsed)
-		_next_expiry -= elapsed
-	_advance_meters(delta, ran, focus_seconds)
 
 
 func _tick_effects(seconds: float) -> void:
@@ -138,30 +189,30 @@ func _tick_effects(seconds: float) -> void:
 		countdown_changed.emit()
 
 
-func _advance_meters(delta: float, ran: bool, focus_seconds: float) -> void:
-	if _treatment_remaining > 0.0:
-		var portion := minf(TREATMENT_PER_SECOND * delta, _treatment_remaining)
-		_treatment_remaining -= portion
-		restore(portion, 0.0)
-		if health >= BASE_CAP + extra_health:
-			_treatment_remaining = 0.0
+func _advance_meters(delta: float, ran: bool, focus_seconds: float, real_seconds: float) -> void:
+	var eligible := maxf(0.0, real_seconds - _health_wait)
+	_health_wait = maxf(0.0, _health_wait - real_seconds)
+	if eligible > 0.0 and health > 0.0 and health < health_cap * 0.5:
+		health = minf(health_cap * 0.5, health + eligible * health_cap * 0.01 * (1.0 + _strongest.get("health_rate", 0.0)))
+		changed.emit()
 	if focus_seconds > 0.0:
-		focus = maxf(0.0, focus - FOCUS_DRAIN * focus_seconds)
+		focus = maxf(0.0, focus - FOCUS_DRAIN * focus_seconds * (1.0 - _strongest.get("focus_drain", 0.0)))
 		changed.emit()
 	elif focus < focus_cap:
-		focus = minf(focus_cap, focus + FOCUS_RECOVERY * _recovery.y * delta)
+		focus = minf(focus_cap, focus + FOCUS_RECOVERY * _recovery.y * (1.0 + _strongest.get("focus_rate", 0.0)) * delta)
 		changed.emit()
 	if ran and not exhausted:
-		stamina = maxf(0.0, stamina - armor.sprint_drain(SPRINT_DRAIN) * delta)
+		stamina = maxf(0.0, stamina - armor.sprint_drain(SPRINT_DRAIN) * (1.0 - _strongest.get("sprint", 0.0)) * delta)
 		exhausted = stamina <= 0.0
 		_rest_delay = RECOVERY_DELAY
 		changed.emit()
 	else:
+		_rest_delay = minf(_rest_delay, RECOVERY_DELAY - _strongest.get("rest", 0.0))
 		var rest := minf(delta, _rest_delay)
 		_rest_delay -= rest
 		if stamina < stamina_cap and delta > rest:
 			var rate := EXHAUSTED_RECOVERY if exhausted else STAMINA_RECOVERY
-			restore(0.0, rate * _recovery.x * (delta - rest))
+			restore(0.0, rate * _recovery.x * (1.0 + _strongest.get("stamina_rate", 0.0)) * (delta - rest))
 		if exhausted:
 			breath_phase += delta * lerpf(1.0, 1.65, fatigue)
 			if breath_phase >= 1.0:

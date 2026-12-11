@@ -72,7 +72,9 @@ func packed_hedge_matches(hedge: Node2D) -> bool:
 	for name in ["Art", "Shade"]:
 		var sprite := hedge.get_node(name) as Sprite2D
 		var layer := hedge.get_node("Run" + name) as TileMapLayer
-		if sprite.frame != first or layer.get_used_cells().size() != length - 1:
+		# Both the original packed rows and editor-resaved batched shadows are valid.
+		var head_in_layer: bool = name == "Shade" and not vertical and length > 1 and layer.get_cell_source_id(Vector2i.ZERO) == 0
+		if (head_in_layer and sprite.visible) or sprite.frame != first or layer.get_used_cells().size() != length - 1 + int(head_in_layer):
 			return false
 		if "half_span" in hedge and hedge.half_span:
 			var height := sprite.texture.get_height() / 2
@@ -88,8 +90,10 @@ func packed_hedge_matches(hedge: Node2D) -> bool:
 		var center := sprite.offset + Vector2(atlas.texture_region_size) * 0.5
 		if layer.position + layer.map_to_local(Vector2i.ZERO) != center:
 			return false
-		for i in range(1, length):
+		for i in range(0 if head_in_layer else 1, length):
 			var frame := piece + 8 if i == length - 1 and not (ends & 2) else piece
+			if i == 0:
+				frame = first
 			var uv := Vector2i(frame, 0)
 			if not atlas.has_tile(uv) or layer.get_cell_source_id(step*i) != 0 or layer.get_cell_atlas_coords(step*i) != uv:
 				return false

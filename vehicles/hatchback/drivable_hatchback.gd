@@ -13,6 +13,13 @@ const VehicleCondition := preload("res://vehicles/damage/vehicle_condition.gd")
 @onready var condition: VehicleCondition = $Condition
 enum Upgrade { POWER, BRAKES, STEERING, ARMOR }
 const UPGRADE_PRICE_PERCENT := [10, 6, 6, 8]
+const SALE_FRACTION := 0.40
+const COLLECTOR_BIKE_STOCK_PRICES: Dictionary[String, int] = {
+	"ducati_superleggera_v4": 118_000,
+	"kawasaki_ninja_h2_carbon": 96_000,
+	"mv_agusta_superveloce_1000": 108_000,
+	"bmw_r18_transcontinental": 82_000,
+}
 const MAX_UPGRADE_LEVEL := 3
 const SPEED_PERCENT := 5
 const ACCEL_PERCENT := 15
@@ -114,9 +121,11 @@ var _grip_time := 0.0
 var _grip_duration := 0.0
 var _spin := 0.0
 var _wheel_offsets := PackedVector2Array()
+var _boarding_radius_squared := 0.0
 var _mass := 1.0
 var _pre_impact_zoom_speed := -1.0
 var _yaw_inertia := 1.0
+var _sweep_hit := KinematicCollision2D.new()
 # Relative centers at first impact. A rebound into the same surface settles quietly.
 var _solid_contacts: Dictionary[int, Vector2] = {}
 var _crash_expiry: Dictionary[int, int] = {}
@@ -155,6 +164,14 @@ func modified_value() -> int:
 	return value
 
 
+func sale_price() -> int:
+	var value := modified_value()
+	if COLLECTOR_BIKE_STOCK_PRICES.has(condition.model):
+		var upgrades := value - condition.insured_value
+		return COLLECTOR_BIKE_STOCK_PRICES[condition.model] + roundi(upgrades * SALE_FRACTION)
+	return roundi(value * SALE_FRACTION)
+
+
 func brake_multiplier() -> float:
 	return 1.0 + upgrade_levels[Upgrade.BRAKES] * BRAKE_PERCENT * 0.01
 
@@ -186,8 +203,11 @@ func _ready() -> void:
 	process_physics_priority = 100
 	set_physics_process(false)
 	var box := Rect2(ground_outline[0], Vector2.ZERO)
+	var radius_squared := 0.0
 	for corner in ground_outline:
 		box = box.expand(corner)
+		radius_squared = maxf(radius_squared, corner.length_squared())
+	_boarding_radius_squared = pow(sqrt(radius_squared) + BOARDING_DISTANCE, 2)
 	if not wheel_contact_offsets.is_empty():
 		_wheel_offsets = wheel_contact_offsets
 	else:
@@ -435,12 +455,15 @@ func _physics_process(delta: float) -> void:
 
 func _begin_contact_step(delta: float) -> void:
 	_last_drive_tick = Engine.get_physics_frames()
+	if _spin != 0.0:
+		_spin *= exp(-3.2 * delta)
+	_grip_time = maxf(0.0, _grip_time - delta)
+	_contact_clock += delta
+	if _crash_expiry.is_empty() and _solid_contacts.is_empty() and _contacts.is_empty():
+		return
 	for id: int in _crash_expiry.keys():
 		if _crash_expiry[id] < _last_drive_tick:
 			_crash_expiry.erase(id)
-	_spin *= exp(-3.2 * delta)
-	_grip_time = maxf(0.0, _grip_time - delta)
-	_contact_clock += delta
 	for id: int in _solid_contacts.keys():
 		var body := instance_from_id(id) as Node2D if is_instance_id_valid(id) else null
 		if not body or (global_position - body.global_position).distance_to(_solid_contacts[id]) > REARM_DISTANCE:
@@ -688,29 +711,31 @@ func _move_with_impacts(delta: float, bounds: Rect2, extent: Vector2) -> void:
 			return
 		var contacts: Array[KinematicCollision2D] = []
 		var obstacle := _probe(self, global_transform, motion, contacts, safe_margin)
-		var direction := motion.normalized()
-		var distance := motion.length()
-		if emergency_response and not contacts.is_empty():
-			# A pedestrian can step into the swept hull after the driver's lookout.
-			var gap := contacts[0].get_travel().dot(direction)
-			move_and_collide(direction * clampf(gap - 1.0, 0, distance))
-			velocity = Vector2.ZERO
-			return
 		var ignored: Array[PhysicsBody2D] = []
-		for contact in contacts:
-			var to_contact := clampf(motion.length() - contact.get_remainder().dot(direction), 0.0, motion.length())
-			if to_contact > distance:
-				break
-			var npc: NpcCombat = contact.get_collider().get_node("Combat")
-			var remaining := distance - to_contact
-			var retained := _hit_npc(self, npc, contact, velocity, direction * remaining)
-			distance = to_contact + remaining * retained
-			velocity *= retained
-			add_collision_exception_with(npc.rig)
-			ignored.append(npc.rig)
+		if not contacts.is_empty():
+			var direction := motion.normalized()
+			var length := motion.length()
+			var distance := length
+			if emergency_response:
+				# A pedestrian can step into the swept hull after the driver's lookout.
+				var gap := contacts[0].get_travel().dot(direction)
+				move_and_collide(direction * clampf(gap - 1.0, 0, distance))
+				velocity = Vector2.ZERO
+				return
+			for contact in contacts:
+				var to_contact := clampf(length - contact.get_remainder().dot(direction), 0.0, length)
+				if to_contact > distance:
+					break
+				var npc: NpcCombat = contact.get_collider().get_node("Combat")
+				var remaining := distance - to_contact
+				var retained := _hit_npc(self, npc, contact, velocity, direction * remaining)
+				distance = to_contact + remaining * retained
+				velocity *= retained
+				add_collision_exception_with(npc.rig)
+				ignored.append(npc.rig)
+			motion = direction * distance
 		var incoming := velocity
 		var wall: KinematicCollision2D
-		motion = direction * distance
 		# A breakable contact needs its unconsumed motion before any automatic slide.
 		var can_break := obstacle and PropBreakage.reacts_to(obstacle.get_collider())
 		if iteration == 0 and not can_break:
@@ -736,20 +761,21 @@ func _move_with_impacts(delta: float, bounds: Rect2, extent: Vector2) -> void:
 # Collect soft contacts in travel order, stopping at the first solid obstacle.
 func _probe(body: PhysicsBody2D, from: Transform2D, motion: Vector2,
 		contacts: Array[KinematicCollision2D], margin := 0.015) -> KinematicCollision2D:
-	var ignored: Array[PhysicsBody2D] = []
-	var hit := KinematicCollision2D.new()
+	var hit := _sweep_hit
 	var wall: KinematicCollision2D
 	while body.test_move(from, motion, hit, margin, true):
+		if hit == _sweep_hit:
+			# The caller owns each reported contact through impact callbacks.
+			_sweep_hit = KinematicCollision2D.new()
 		var actor := hit.get_collider() as CharacterRig
 		if not actor or not actor.get_node_or_null("Combat") is NpcCombat:
 			wall = hit
 			break
 		contacts.append(hit)
 		body.add_collision_exception_with(actor)
-		ignored.append(actor)
 		hit = KinematicCollision2D.new()
-	for actor in ignored:
-		body.remove_collision_exception_with(actor)
+	for contact in contacts:
+		body.remove_collision_exception_with(contact.get_collider())
 	return wall
 
 
@@ -809,8 +835,24 @@ func door_distance(feet: Vector2) -> float:
 	return minf(local_feet.distance_to(door), local_feet.distance_to(opposite))
 
 
+func boarding_distance_squared(feet: Vector2) -> float:
+	var local_feet := to_local(feet)
+	if local_feet.length_squared() > _boarding_radius_squared or condition.wrecked or has_meta(&"on_tow_duty"):
+		return INF
+	var outline: PackedVector2Array = $Footprint.polygon
+	if Geometry2D.is_point_in_polygon(local_feet, outline):
+		return 0.0
+	var nearest := INF
+	var previous := outline[-1]
+	for corner in outline:
+		var point := Geometry2D.get_closest_point_to_segment(local_feet, previous, corner)
+		nearest = minf(nearest, local_feet.distance_squared_to(point))
+		previous = corner
+	return nearest if nearest <= BOARDING_DISTANCE * BOARDING_DISTANCE else INF
+
+
 func can_board(feet: Vector2) -> bool:
-	return not condition.wrecked and door_distance(feet) <= BOARDING_DISTANCE
+	return is_finite(boarding_distance_squared(feet))
 
 
 func exit_position(player: CharacterBody2D, walk_bounds: Rect2, preferred_side := Vector2.ZERO) -> Vector2:

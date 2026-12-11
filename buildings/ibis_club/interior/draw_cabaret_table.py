@@ -25,19 +25,24 @@ def chair(d,x,y,back_front):
 def draw():
     im=Image.new("RGBA",(56,43))
     d=ImageDraw.Draw(im)
-    chair(d,9,22,False)
+    for front, filename in ((False,"cabaret_far_chair.png"),(True,"cabaret_near_chair.png")):
+        seat=Image.new("RGBA",(17,26))
+        chair(ImageDraw.Draw(seat),8,16,front)
+        seat.save(HERE/filename)
     d.ellipse((20,31,35,36),fill="#bd9a68",outline="#8a765d")
     d.rectangle((26,18,29,32),fill="#c9a571",outline="#8a765d")
     d.ellipse((13,12,42,25),fill="#ac8269",outline="#775e52")
     d.ellipse((13,10,42,22),fill="#ae8870",outline="#836956")
     d.arc((15,12,40,21),20,155,fill="#d4ac81")
+    im.save(HERE/"cabaret_table.png")
+    lamp=Image.new("RGBA",(56,43))
+    d=ImageDraw.Draw(lamp)
     d.ellipse((25,12,31,15),fill="#cfaa70",outline="#8e745c")
     d.line((28,8,28,12),fill="#af8b62",width=2)
     d.pieslice((22,0,34,15),180,360,fill="#d19b84",outline="#9c7166")
     d.line((23,8,33,8),fill="#c4a079")
     d.point((26,3),fill="#e7b79a")
-    chair(d,46,32,True)
-    im.save(HERE/"cabaret_table.png")
+    lamp.crop((22,0,35,16)).save(HERE/"cabaret_lamp.png")
 
 
 if __name__=="__main__":

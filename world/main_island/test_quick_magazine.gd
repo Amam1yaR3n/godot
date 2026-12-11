@@ -22,9 +22,10 @@ func visit() -> void:
 	press(shop.dialogue.choices[1])
 	var menu := shop.menu
 	var inv := game.arsenal
+	inv.wallet.balance = 500
 	press(menu.rows[Arsenal.Slot.MAGAZINE])
 	press(menu.confirm)
-	check(inv.wallet.balance == 435 and game._pistol.capacity == 18 and is_equal_approx(game._pistol.reload, 0.86), "Level I at starting budget")
+	check(inv.wallet.balance == 435 and game._pistol.capacity == 18 and is_equal_approx(game._pistol.reload, 0.86), "Level I costs 65")
 	check(not inv.upgrade_quick_magazine(3), "Cannot skip level II")
 
 	inv.wallet.collect(999)

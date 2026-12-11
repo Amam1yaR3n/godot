@@ -1,0 +1,176 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/desktop_tools/desktop_tools.gd" id="tools"]
+
+[sub_resource type="StyleBoxFlat" id="field"]
+bg_color = Color(0.20, 0.20, 0.20, 1)
+content_margin_left = 6.0
+content_margin_right = 6.0
+content_margin_top = 3.0
+content_margin_bottom = 3.0
+
+[sub_resource type="StyleBoxFlat" id="hover"]
+bg_color = Color(0.31, 0.31, 0.31, 1)
+content_margin_left = 6.0
+content_margin_right = 6.0
+content_margin_top = 3.0
+content_margin_bottom = 3.0
+
+[sub_resource type="Theme" id="theme"]
+default_font_size = 13
+Button/styles/normal = SubResource("field")
+Button/styles/hover = SubResource("hover")
+OptionButton/styles/normal = SubResource("field")
+OptionButton/styles/hover = SubResource("hover")
+LineEdit/styles/normal = SubResource("field")
+CheckBox/styles/normal = SubResource("field")
+CheckBox/styles/hover = SubResource("hover")
+CheckBox/styles/pressed = SubResource("hover")
+CheckBox/styles/hover_pressed = SubResource("hover")
+PopupMenu/font_sizes/font_size = 13
+
+[sub_resource type="StyleBoxFlat" id="panel"]
+content_margin_left = 14.0
+content_margin_top = 10.0
+content_margin_right = 14.0
+content_margin_bottom = 10.0
+bg_color = Color(0.105, 0.105, 0.105, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.54, 0.54, 0.54, 1)
+
+[node name="DesktopTools" type="CanvasLayer"]
+process_mode = 3
+layer = 80
+visible = false
+script = ExtResource("tools")
+
+[node name="Shade" type="ColorRect" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0, 0, 0, 0.55)
+theme = SubResource("theme")
+
+[node name="Center" type="CenterContainer" parent="Shade"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Card" type="PanelContainer" parent="Shade/Center"]
+theme_override_styles/panel = SubResource("panel")
+
+[node name="Rows" type="VBoxContainer" parent="Shade/Center/Card"]
+custom_minimum_size = Vector2(330, 0)
+theme_override_constants/separation = 5
+
+[node name="Header" type="HBoxContainer" parent="Shade/Center/Card/Rows"]
+
+[node name="Title" type="Label" parent="Shade/Center/Card/Rows/Header"]
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 17
+text = "测试面板"
+
+[node name="Close" type="Button" parent="Shade/Center/Card/Rows/Header"]
+text = "关闭"
+
+[node name="Rule" type="HSeparator" parent="Shade/Center/Card/Rows"]
+
+[node name="Vehicle" type="HBoxContainer" parent="Shade/Center/Card/Rows"]
+
+[node name="Label" type="Label" parent="Shade/Center/Card/Rows/Vehicle"]
+custom_minimum_size = Vector2(64, 0)
+text = "车型"
+
+[node name="Model" type="OptionButton" parent="Shade/Center/Card/Rows/Vehicle"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+fit_to_longest_item = false
+clip_text = true
+
+[node name="PaintRow" type="HBoxContainer" parent="Shade/Center/Card/Rows"]
+
+[node name="Label" type="Label" parent="Shade/Center/Card/Rows/PaintRow"]
+custom_minimum_size = Vector2(64, 0)
+text = "车漆"
+
+[node name="Paint" type="OptionButton" parent="Shade/Center/Card/Rows/PaintRow"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+
+[node name="Spawn" type="Button" parent="Shade/Center/Card/Rows/PaintRow"]
+unique_name_in_owner = true
+text = "生成车辆"
+
+[node name="Rule2" type="HSeparator" parent="Shade/Center/Card/Rows"]
+
+[node name="Money" type="HBoxContainer" parent="Shade/Center/Card/Rows"]
+
+[node name="Label" type="Label" parent="Shade/Center/Card/Rows/Money"]
+custom_minimum_size = Vector2(64, 0)
+text = "随身现金"
+
+[node name="Cash" type="LineEdit" parent="Shade/Center/Card/Rows/Money"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+virtual_keyboard_type = 2
+select_all_on_focus = true
+
+[node name="SetCash" type="Button" parent="Shade/Center/Card/Rows/Money"]
+text = "设置金额"
+
+[node name="Values" type="HBoxContainer" parent="Shade/Center/Card/Rows"]
+
+[node name="StarsLabel" type="Label" parent="Shade/Center/Card/Rows/Values"]
+custom_minimum_size = Vector2(64, 0)
+text = "警星"
+
+[node name="Stars" type="OptionButton" parent="Shade/Center/Card/Rows/Values"]
+allow_reselect = true
+unique_name_in_owner = true
+size_flags_horizontal = 3
+
+[node name="SpeedLabel" type="Label" parent="Shade/Center/Card/Rows/Values"]
+text = "步行倍率"
+
+[node name="Speed" type="OptionButton" parent="Shade/Center/Card/Rows/Values"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+
+[node name="TimeRow" type="HBoxContainer" parent="Shade/Center/Card/Rows"]
+
+[node name="Label" type="Label" parent="Shade/Center/Card/Rows/TimeRow"]
+custom_minimum_size = Vector2(64, 0)
+text = "时间倍率"
+
+[node name="TimeSpeed" type="OptionButton" parent="Shade/Center/Card/Rows/TimeRow"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+
+[node name="Switches" type="HBoxContainer" parent="Shade/Center/Card/Rows"]
+
+[node name="Ammo" type="CheckBox" parent="Shade/Center/Card/Rows/Switches"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+text = "无限子弹"
+
+[node name="Protection" type="CheckBox" parent="Shade/Center/Card/Rows/Switches"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+text = "车辆无敌"
+
+[node name="Status" type="Label" parent="Shade/Center/Card/Rows"]
+unique_name_in_owner = true
+visible = false
+horizontal_alignment = 1
+
+[connection signal="pressed" from="Shade/Center/Card/Rows/Header/Close" to="." method="_close"]
+[connection signal="item_selected" from="Shade/Center/Card/Rows/Vehicle/Model" to="." method="_select_model"]
+[connection signal="pressed" from="Shade/Center/Card/Rows/PaintRow/Spawn" to="." method="_spawn"]
+[connection signal="pressed" from="Shade/Center/Card/Rows/Money/SetCash" to="." method="_set_cash"]
+[connection signal="text_submitted" from="Shade/Center/Card/Rows/Money/Cash" to="." method="_submit_cash"]
+[connection signal="item_selected" from="Shade/Center/Card/Rows/Values/Stars" to="." method="_set_stars"]
+[connection signal="item_selected" from="Shade/Center/Card/Rows/Values/Speed" to="." method="_set_speed"]
+[connection signal="item_selected" from="Shade/Center/Card/Rows/TimeRow/TimeSpeed" to="." method="_set_time_speed"]
+[connection signal="toggled" from="Shade/Center/Card/Rows/Switches/Ammo" to="." method="_set_ammo"]
+[connection signal="toggled" from="Shade/Center/Card/Rows/Switches/Protection" to="." method="_set_protection"]

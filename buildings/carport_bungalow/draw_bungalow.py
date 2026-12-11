@@ -6,6 +6,7 @@ from PIL import Image, ImageDraw
 OUT = Path(__file__).resolve().parent
 sys.path.insert(0, str(OUT.parents[1] / 'art_tools'))
 from pixel_outline import ink_silhouette
+from surface_wear import rain, mark
 
 SIZE, ORIGIN = (340,290), (170,166)
 HOUSE = (-124,-66,32,44)
@@ -106,10 +107,18 @@ class View:
         d.line((l+1,b-6,r-1,b-6),fill='#b8a996')
         if self.name=='Front' and rect==LIVING:
             pivot_window(d,l+10,b-43,r-11,b-17,3,True)
+            # The middle pane has been reglazed. Glazing putty follows the rebate.
+            d.rectangle((l+40,b-40,l+58,b-20),fill="#758d87")
+            d.line((l+41,b-23,l+47,b-29),fill="#a5b6a6")
+            d.line((l+40,b-20,l+58,b-20),fill="#b5b7a2")
+            rain(im,(l,b),13,-13)
         elif self.name=='Front' and rect==HOUSE:
             x,y=self.p(-5,44)
             d.rectangle((x-18,y-57,r-1,y-5),fill=SHADE)
             recessed_door(d,x,y-3)
+            d.line((x-7,y-18,x-4,y-17),fill="#c8a473")
+            d.rectangle((x-8,y-8,x+7,y-5),fill="#a7aba0")
+            d.line((x-7,y-8,x+6,y-8),fill="#c6c7b4")
         elif self.name=='Back' and rect==HOUSE:
             x,y=self.p(6,-66)
             panel(d,(x-12,y-44,x+12,y-2),CREAM)
@@ -121,6 +130,9 @@ class View:
                         d.point((xx,yy),fill='#89958a')
             d.rectangle((x+7,y-24,x+8,y-19),fill=WHITE)
             pivot_window(d,l+60,b-43,r-14,b-24,2)
+            rain(im,(l,b),64,-19)
+            d.rectangle((x-8,y-10,x+8,y-5),fill="#939d93")
+            d.point((x-7,y-9),fill="#68776f")
         elif self.name=='Side' and rect==HOUSE:
             # Seen through the eastern opening, the reel lies clear of the parking bay.
             pivot_window(d,l+44,b-44,l+78,b-27,1)
@@ -131,6 +143,7 @@ class View:
             d.ellipse((x-3,y-4,x+3,y+3),outline=DEEP)
             d.line([(x+5,y+3),(x+5,y+11),(x+3,y+13)],fill=DEEP,width=2)
             d.point((x+3,y+13),fill='#cbb074')
+            rain(im,(x,y),0,8)
         return im
 
     def breeze_blocks(self):
@@ -161,6 +174,7 @@ class View:
         b=ORIGIN[1]+self.depth(rect)
         d.line((l+1,b-60,l+1,b-2),fill=STEEL)
         self.box(d,(rect[0]-1,rect[1]-1,rect[2]+1,rect[3]+1),0,2,TEAL,DEEP)
+        mark(im,(l,b),1,-8,".bb bbb sbb ssb",{"b":"#818675","s":"#987961"})
         return im
 
     def roof(self):

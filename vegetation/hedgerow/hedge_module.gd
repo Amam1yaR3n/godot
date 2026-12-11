@@ -67,6 +67,7 @@ func _apply() -> void:
 		sprite.frame = 0 if half else piece + (10 if knee_high else 0)
 		sprite.offset.x = -8 if half else -16
 	$Art.offset.y = -10 - _art_height()
+	$Shade.visible = not (run_modules > 1 and piece == 0)
 	_apply_footprint(ports, foot_half_size.x, foot_half_size.y)
 	for foot: CollisionPolygon2D in [$Across, $Along]:
 		var caster := foot.get_node_or_null("LightBarrier") as LightOccluder2D
@@ -110,22 +111,29 @@ func _apply_footprint(ports: String, half_width: int, half_depth: int) -> void:
 		$Across.polygon = rectangle
 	var row := 10 if knee_high else 0
 	_paint_run($Art, $RunArt, vertical, row, last)
-	_paint_run($Shade, $RunShade, vertical, row, last)
+	_paint_run($Shade, $RunShade, vertical, row, last, not vertical)
 
 
 # A long run belongs to the packed scene even when the editor reloads an instance.
 # TileMapLayer sorts vertical cells by their feet and uses one shared native atlas.
-func _paint_run(sprite: Sprite2D, layer: TileMapLayer, vertical: bool, row: int, last: int) -> void:
+func _paint_run(sprite: Sprite2D, layer: TileMapLayer, vertical: bool, row: int, last: int, include_head := false) -> void:
 	var texture := sprite.texture
 	var cell_size := Vector2i(texture.get_size()) / Vector2i(sprite.hframes, sprite.vframes)
 	if not run_tilesets.has(texture) and layer.tile_set and layer.tile_set.has_source(0):
 		var packed := layer.tile_set.get_source(0) as TileSetAtlasSource
-		if packed and packed.texture == texture and packed.texture_region_size == cell_size:
+		if not texture is AtlasTexture and packed and packed.texture == texture and packed.texture_region_size == cell_size:
 			run_tilesets[texture] = layer.tile_set
 	if not run_tilesets.has(texture):
 		var atlas := TileSetAtlasSource.new()
-		atlas.texture = texture
 		atlas.texture_region_size = cell_size
+		if texture is AtlasTexture:
+			# TileMap submits source UVs directly. Resolve the imported sheet
+			# inside the shared texture, keeping all authored tile coordinates.
+			atlas.texture = texture.atlas
+			atlas.margins = Vector2i(texture.region.position)
+			atlas.use_texture_padding = false
+		else:
+			atlas.texture = texture
 		var tiles := TileSet.new()
 		tiles.tile_size = Vector2i(32, 20)
 		tiles.add_source(atlas, 0)
@@ -142,12 +150,15 @@ func _paint_run(sprite: Sprite2D, layer: TileMapLayer, vertical: bool, row: int,
 	var direction := Vector2i.DOWN if vertical else Vector2i.RIGHT
 	# Keep the serialized cells when opening a shipped block. When resizing or
 	# rotating a hedge in the inspector, remove cells outside its new extent.
-	var bounds := Rect2i(direction, direction * (last - 1) + Vector2i.ONE)
-	if layer.get_used_rect() != bounds:
+	var start := 0 if include_head else 1
+	var bounds := Rect2i(direction * start, direction * (last - start) + Vector2i.ONE)
+	if not bounds.encloses(layer.get_used_rect()):
 		layer.clear()
-	for i in range(1, last + 1):
+	for i in range(start, last + 1):
 		var frame := piece
-		if i == last and not (connected_ends & 2):
+		if i == 0 and not (connected_ends & 1):
+			frame = 6
+		elif i == last and not (connected_ends & 2):
 			frame = 9 if vertical else 8
 		layer.set_cell(direction * i, 0, Vector2i(frame, row / 10))
 	sprite.frame = row + (piece if connected_ends & 1 else (7 if vertical else 6))

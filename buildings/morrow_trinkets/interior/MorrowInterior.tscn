@@ -1,4 +1,9 @@
 [gd_scene format=3]
+[ext_resource type="Texture2D" path="res://buildings/jewelry/window_stock.png" id="window_stock"]
+[ext_resource type="Texture2D" path="res://buildings/morrow_trinkets/interior/window_case_137.png" id="window_case_137"]
+[ext_resource type="Texture2D" path="res://buildings/morrow_trinkets/interior/window_case_148.png" id="window_case_148"]
+[ext_resource type="Texture2D" path="res://buildings/morrow_trinkets/interior/movement_diagram.png" id="movement_diagram"]
+[ext_resource type="Texture2D" path="res://buildings/shop_fittings/locked_doors/morrow_trinkets.png" id="locked_leaf"]
 [ext_resource type="Texture2D" path="res://buildings/morrow_trinkets/interior/case2_glass.png" id="case2_glass"]
 [ext_resource type="Texture2D" path="res://buildings/morrow_trinkets/interior/case1_glass.png" id="case1_glass"]
 [ext_resource type="Texture2D" path="res://buildings/morrow_trinkets/interior/case0_glass.png" id="case0_glass"]
@@ -16,12 +21,15 @@
 [ext_resource type="PackedScene" path="res://buildings/shop_fittings/goods/GiftBox.tscn" id="GiftBox"]
 [ext_resource type="PackedScene" path="res://buildings/shop_fittings/service/StackedCartons.tscn" id="Cartons"]
 [ext_resource type="Texture2D" path="res://buildings/morrow_trinkets/interior/room.png" id="room"]
-[ext_resource type="Texture2D" path="res://buildings/morrow_trinkets/interior/safe.png" id="safe"]
+[ext_resource type="Texture2D" path="res://buildings/morrow_trinkets/interior/fitting_shadows.png" id="fitting_shadows"]
+[ext_resource type="Texture2D" path="res://buildings/morrow_trinkets/interior/cashier_desk.png" id="cashier_desk"]
 [ext_resource type="Texture2D" path="res://buildings/morrow_trinkets/interior/cashier.png" id="cashier"]
 [ext_resource type="Texture2D" path="res://buildings/morrow_trinkets/interior/case0.png" id="case0"]
 [ext_resource type="Texture2D" path="res://buildings/morrow_trinkets/interior/case1.png" id="case1"]
 [ext_resource type="Texture2D" path="res://buildings/morrow_trinkets/interior/case2.png" id="case2"]
 [ext_resource type="Texture2D" path="res://buildings/morrow_trinkets/interior/case3.png" id="case3"]
+
+[ext_resource type="PackedScene" path="res://buildings/jewelry/worktops/MorrowTools.tscn" id="bench_tools"]
 
 [node name="MorrowInterior" type="CanvasLayer"]
 layer = 1
@@ -48,6 +56,73 @@ centered = false
 z_index = -2
 texture = ExtResource("room")
 
+[node name="StreetWindow1" type="Sprite2D" parent="Room/Shell"]
+position = Vector2(12, 201)
+centered = false
+texture = ExtResource("window_case_148")
+
+[node name="Piece1" type="Sprite2D" parent="Room/Shell/StreetWindow1"]
+position = Vector2(16, -2)
+centered = false
+texture = ExtResource("window_stock")
+region_enabled = true
+region_rect = Rect2(112, 0, 16, 16)
+
+[node name="Piece2" type="Sprite2D" parent="Room/Shell/StreetWindow1"]
+position = Vector2(66, -2)
+centered = false
+texture = ExtResource("window_stock")
+region_enabled = true
+region_rect = Rect2(144, 0, 16, 16)
+
+[node name="Piece3" type="Sprite2D" parent="Room/Shell/StreetWindow1"]
+position = Vector2(114, -2)
+centered = false
+texture = ExtResource("window_stock")
+region_enabled = true
+region_rect = Rect2(112, 0, 16, 16)
+
+[node name="StreetWindow2" type="Sprite2D" parent="Room/Shell"]
+position = Vector2(210, 201)
+centered = false
+texture = ExtResource("window_case_137")
+
+[node name="Piece1" type="Sprite2D" parent="Room/Shell/StreetWindow2"]
+position = Vector2(15, -2)
+centered = false
+texture = ExtResource("window_stock")
+region_enabled = true
+region_rect = Rect2(160, 0, 16, 16)
+
+[node name="Piece2" type="Sprite2D" parent="Room/Shell/StreetWindow2"]
+position = Vector2(60, -2)
+centered = false
+texture = ExtResource("window_stock")
+region_enabled = true
+region_rect = Rect2(160, 0, 16, 16)
+
+[node name="Piece3" type="Sprite2D" parent="Room/Shell/StreetWindow2"]
+position = Vector2(105, -2)
+centered = false
+texture = ExtResource("window_stock")
+region_enabled = true
+region_rect = Rect2(160, 0, 16, 16)
+
+[node name="EscapementPrint" type="Sprite2D" parent="Room/Shell"]
+position = Vector2(208, 12)
+centered = false
+texture = ExtResource("movement_diagram")
+
+[node name="TrainPrint" type="Sprite2D" parent="Room/Shell"]
+position = Vector2(288, 12)
+centered = false
+texture = ExtResource("movement_diagram")
+
+[node name="FittingShadows" type="Sprite2D" parent="Room"]
+z_index = -1
+centered = false
+texture = ExtResource("fitting_shadows")
+
 [node name="GiftBox" parent="Room" instance=ExtResource("GiftBox")]
 position = Vector2(321,60)
 
@@ -59,6 +134,8 @@ position = Vector2(54,79)
 centered = false
 offset = Vector2(-44,-57)
 texture = ExtResource("special_fitting")
+
+[node name="Tools" parent="Room/SpecialtyBench" instance=ExtResource("bench_tools")]
 
 [node name="customer_chair" type="Sprite2D" parent="Room"]
 position = Vector2(34,180)
@@ -73,14 +150,14 @@ offset = Vector2(-39,-54)
 texture = ExtResource("case0")
 hframes = 3
 metadata/label = "二手腕表"
-metadata/price = 65
+metadata/price = 520
 metadata/kind = 0
 metadata/icon = "watch"
-metadata/safe_contents = ""
 metadata/items = ["二手手动腕表", "旧计时表", "修复腕表"]
 metadata/icons = ["watch", "chrono", "watch"]
 metadata/glass = true
 metadata/pane = ExtResource("case0_glass")
+metadata/pane_outline = PackedVector2Array(7,14,69,14,72,36,4,36)
 metadata/solo = false
 metadata/width = 69
 
@@ -91,14 +168,14 @@ offset = Vector2(-41,-49)
 texture = ExtResource("case1")
 hframes = 3
 metadata/label = "替换表带"
-metadata/price = 22
+metadata/price = 176
 metadata/kind = 0
 metadata/icon = "strap"
-metadata/safe_contents = ""
 metadata/items = ["棕皮表带", "翻毛表带", "压纹表带"]
 metadata/icons = ["strap", "strap", "strap"]
 metadata/glass = true
 metadata/pane = ExtResource("case1_glass")
+metadata/pane_outline = PackedVector2Array(11,8,44,8,44,30,11,30)
 metadata/solo = false
 metadata/width = 73
 
@@ -109,14 +186,14 @@ offset = Vector2(-38,-54)
 texture = ExtResource("case2")
 hframes = 3
 metadata/label = "耳夹与手镯"
-metadata/price = 38
+metadata/price = 304
 metadata/kind = 0
 metadata/icon = "ring"
-metadata/safe_contents = ""
 metadata/items = ["夹式耳环", "细手镯", "二手戒指"]
 metadata/icons = ["earring", "bangle", "ring"]
 metadata/glass = true
 metadata/pane = ExtResource("case2_glass")
+metadata/pane_outline = PackedVector2Array(7,6,65,6,70,23,65,27,8,27,4,23)
 metadata/solo = false
 metadata/width = 67
 
@@ -127,49 +204,38 @@ offset = Vector2(-42,-60)
 texture = ExtResource("case3")
 hframes = 3
 metadata/label = "待取首饰"
-metadata/price = 95
+metadata/price = 760
 metadata/kind = 0
 metadata/icon = "parcel"
-metadata/safe_contents = ""
 metadata/items = ["待取耳饰纸包", "修好的腕表", "封好的维修件"]
 metadata/icons = ["parcel", "watch", "parcel"]
 metadata/glass = false
 metadata/solo = false
 metadata/width = 75
 
-[node name="cashier" type="Sprite2D" parent="Room" groups=["jewelry_fixtures"]]
+[node name="CashierDesk" type="Sprite2D" parent="Room"]
 position = Vector2(156,79)
 centered = false
 offset = Vector2(-43,-55)
+texture = ExtResource("cashier_desk")
+
+[node name="cashier" type="Sprite2D" parent="Room" groups=["jewelry_fixtures"]]
+position = Vector2(156,79)
+centered = false
+offset = Vector2(15,-79.5)
+scale = Vector2(0.666666667,0.666666667)
 texture = ExtResource("cashier")
 hframes = 3
+metadata/cash_slot = Vector2(28,5)
 metadata/label = "收银机"
 metadata/price = 170
 metadata/kind = 1
 metadata/icon = "cash"
-metadata/safe_contents = ""
 metadata/items = []
 metadata/icons = []
 metadata/glass = false
 metadata/solo = false
 metadata/width = 78
-
-[node name="safe" type="Sprite2D" parent="Room" groups=["jewelry_fixtures"]]
-position = Vector2(328,179)
-centered = false
-offset = Vector2(-30,-48)
-texture = ExtResource("safe")
-hframes = 3
-metadata/label = "保险箱"
-metadata/price = 360
-metadata/kind = 2
-metadata/icon = "box"
-metadata/safe_contents = "修复老表匣"
-metadata/items = []
-metadata/icons = []
-metadata/glass = false
-metadata/solo = false
-metadata/width = 52
 
 [node name="Player" parent="Room" instance=ExtResource("player")]
 position = Vector2(186,200)
@@ -236,7 +302,11 @@ polygon = PackedVector2Array(232,101,298,101,298,116,232,116)
 polygon = PackedVector2Array(209,164,283,164,283,179,209,179)
 
 [node name="cashier" type="CollisionPolygon2D" parent="Room/Solids"]
-polygon = PackedVector2Array(117,64,195,64,195,79,117,79)
+polygon = PackedVector2Array(117,71,195,71,195,79,117,79)
 
-[node name="safe" type="CollisionPolygon2D" parent="Room/Solids"]
-polygon = PackedVector2Array(313,164,354,164,354,179,313,179)
+[node name="LockedDoor" parent="Room" type="Sprite2D"]
+position = Vector2(271, 59)
+texture = ExtResource("locked_leaf")
+centered = false
+offset = Vector2(-14, -44)
+region_enabled = false

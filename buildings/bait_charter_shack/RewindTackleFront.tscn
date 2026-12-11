@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://buildings/bait_charter_shack/BaitCharterShackFront.tscn" id="shell"]
+[ext_resource type="PackedScene" path="res://buildings/bait_charter_shack/entrance/RewindDoor.tscn" id="door"]
+[ext_resource type="Texture2D" path="res://buildings/bait_charter_shack/rewind/sign.png" id="sign"]
+[ext_resource type="Texture2D" path="res://buildings/bait_charter_shack/rewind/bracket.png" id="bracket"]
+
+[sub_resource type="CanvasItemMaterial" id="lit_letters"]
+light_mode = 1
+
+[node name="RewindTackleFront" instance=ExtResource("shell")]
+metadata/host_facade = "res://buildings/bait_charter_shack/BaitCharterShackFront.tscn"
+
+[node name="Entrance" parent="." instance=ExtResource("door")]
+position = Vector2(40, 22)
+
+[node name="SignBracket" type="Sprite2D" parent="Shack"]
+position = Vector2(-13, -66)
+texture = ExtResource("bracket")
+
+[node name="TenantSign" type="Sprite2D" parent="Shack/SignBracket"]
+position = Vector2(0, 11)
+texture = ExtResource("sign")
+material = SubResource("lit_letters")

@@ -89,6 +89,15 @@ for inset in (0, 4, 8):
             (38 - inset, y + 10), (39 - inset, y + 14), (39 - inset, 37)],
            fill="#eb78a4", width=2)
 
+# Meituan takeaway bag. Reference: art/meituan_concept.png.
+d = badge("#ffc839", "#ffe983")
+brown = "#59361e"
+d.rounded_rectangle((20, 9, 33, 24), radius=5, outline=brown, width=3)
+d.polygon([(16, 18), (36, 18), (39, 35), (36, 38), (14, 38), (12, 35)], fill=brown)
+d.line([(21, 27), (23, 30), (28, 31), (33, 27)], fill="#ffda68", width=2)
+d.rectangle((6, 21, 13, 23), fill=brown)
+d.rectangle((4, 28, 10, 30), fill=brown)
+
 atlas = Image.new("RGBA", (SIZE * len(icons), SIZE))
 for index, icon in enumerate(icons):
     atlas.paste(icon, (index * SIZE, 0))

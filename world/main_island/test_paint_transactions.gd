@@ -58,14 +58,52 @@ func capture(path: String) -> void:
 		check(frame.save_png(path) == OK, "Write preview")
 
 
-func run() -> void:
+func check_special_registration() -> void:
 	start_game()
+	game.vehicle_registry.release(game.get_node("Objects/StarterCar"))
+	game.vehicle_registry.wallet.balance = 500
 	var special := Special.instantiate() as VehicleChassis
 	game.get_node("Objects").add_child(special)
 	await park_in_bay(special)
-	check(not game.paint_shop.visible, "Special vehicle gets no services")
-	game._leave_vehicle(BAY)
-	special.free()
+	var shop: Shop = game.paint_shop
+	var registry := game.vehicle_registry
+	var price := 1_000_000
+	check(shop.visible and shop._service == Shop.Service.REGISTER and shop.amount.text == "$1000000", "Special registration quote in repair bay")
+	for tab: Button in shop.get_node("Services").get_children():
+		check(tab.disabled == (tab.get_index() != Shop.Service.REGISTER), "Only special registration offered")
+	shop.confirm.pressed.emit()
+	check(shop.confirm.disabled and not registry.owns(special) and shop.wallet.balance == 500, "Reject unaffordable special registration")
+	shop.wallet.collect(price)
+	shop.track(special, 0.11)
+	check(shop.confirm.disabled and not registry.register(special), "First-time clients may register only ordinary vehicles")
+	registry.mateo_stage = registry.Mateo.Stage.CLEARED
+	shop.track(special, 0.11)
+	shop.confirm.pressed.emit()
+	shop.confirm.pressed.emit()
+	check(registry.owns(special) and shop.wallet.balance == 500 and shop.confirm.text == "已登记", "Charge special registration once")
+	var id := "SingleGarage"
+	shop.wallet.collect(registry.next_garage_price())
+	check(registry.buy_garage(id), "Purchase garage for special vehicle")
+	special.global_position = registry.Garages.LISTINGS[id].door - Vector2(0, 52)
+	game._toggle_vehicle()
+	check(not game._driving and registry.parked.get(id) == special, "Park registered special vehicle on dismount")
+	game.free()
+	start_game()
+	registry = game.vehicle_registry
+	special = registry.parked.get(id)
+	check(special != null and special.scene_file_path == Special.resource_path and registry.owns(special), "Restore registered special vehicle in garage")
+	if special:
+		game._board_vehicle(special, true)
+		check(game._driving and game.car == special and registry.parked.is_empty() and registry.wallet.balance == 500, "Retrieve special vehicle after restart")
+	game.free()
+	DirAccess.remove_absolute(save_path)
+
+
+func run() -> void:
+	await check_special_registration()
+	start_game()
+	game.vehicle_registry.release(game.get_node("Objects/StarterCar"))
+	game.vehicle_registry.wallet.balance = 500
 	var lane := Game.Traffic.Lane.new()
 	var at := Vector2(-700, 13000)
 	lane.path.add_point(at - Vector2(120, 0))
@@ -124,7 +162,7 @@ func run() -> void:
 	var bike := game.get_node("Objects/StarterCar") as VehicleChassis
 	var bike_position := bike.global_position
 	check(not game.vehicle_registry.register(bike), "One registration without garages")
-	wallet.collect(game.vehicle_registry.Garages.LISTINGS.SingleGarage.price)
+	wallet.collect(game.vehicle_registry.next_garage_price())
 	check(game.vehicle_registry.buy_garage("SingleGarage"), "Purchase a second registration slot")
 	check(game.vehicle_registry.register(bike), "Retain a second vehicle from a fixed parking bay")
 	game.free()
@@ -144,14 +182,40 @@ func run() -> void:
 		shop = game.paint_shop
 		shop.get_node("Services").get_child(Shop.Service.SELL).pressed.emit()
 		before = shop.wallet.balance
+		var bay := shop._current_bay()
+		var clock := game._clock
+		clock.set_process(false)
 		shop.confirm.pressed.emit()
 		shop.confirm.pressed.emit()
 		check(not game._driving and game.player.visible and sedan.is_queued_for_deletion(), "Complete sale on foot")
 		check(shop.wallet.balance == before + 5_040 and game.minimap._personal_positions.is_empty() and bike.stored_garage == "SingleGarage", "Credit sale once and remove marker")
+		var marker := Vector3.INF
+		for location in game.minimap.places.locations:
+			if Vector2(location.x, location.y).distance_to(bay.global_position) < 1.0:
+				marker = location
+				break
+		check(marker.is_finite() and game.minimap.markers.closed_shops.has(marker), "Sale dims the exact paint shop")
+		check(game.player.global_position == bay.street_exit(), "Seller leaves on the driveway")
+		for frame in 80:
+			await physics_frame
+		check(bay.opening == 0 and not bay.barrier.disabled, "Shutter closes with the seller on the approach")
+		var next_car := Sedan.instantiate() as VehicleChassis
+		game.get_node("Objects").add_child(next_car)
+		await park_in_bay(next_car)
+		check(not shop.visible and bay.closed, "A second vehicle cannot use the closed shop")
+		clock._process(clock.day_seconds - 1.0)
+		check(bay.closed and game.minimap.markers.closed_shops.has(marker), "Still closed just before a full game day")
+		clock._process(1.01)
+		for frame in 80:
+			await physics_frame
+		check(not bay.closed and shop.visible and not game.minimap.markers.closed_shops.has(marker), "One day restores the shutter, service and map icon")
 		var file := ConfigFile.new()
 		check(file.load(save_path) == OK and file.get_value("garage", "vehicles").size() == 1, "Sale removes saved ownership")
 	game.free()
 	DirAccess.remove_absolute(save_path)
+	var audio_deadline := Time.get_ticks_msec() + 400
+	while Time.get_ticks_msec() < audio_deadline:
+		await process_frame
 	if not failed:
 		print("Paint shop transactions and ownership passed")
 	quit(int(failed))

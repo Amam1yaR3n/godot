@@ -1,4 +1,4 @@
-"""Native layers for a 28-pixel reusable produce crate. Frames are empty, cabbage, greens and carrots."""
+"""Reusable crate and individual vegetables, drawn at their display resolution."""
 from pathlib import Path
 from PIL import Image, ImageDraw
 
@@ -24,38 +24,64 @@ def shell():
     front.save(HERE/"veg_crate_lip.png")
 
 
-def cabbage(d):
-    for x,y in ((2,3),(10,1),(17,4)):
-        d.ellipse((x,y,x+9,y+9),fill="#a6b97c",outline="#61784e")
-        d.polygon([(x+1,y+4),(x+4,y+6),(x+6,y+9),(x+2,y+8)],fill="#859d64")
-        d.line([(x+4,y+7),(x+7,y+4),(x+8,y+4)], fill="#71885a")
-        d.line([(x+2,y+3),(x+4,y+2),(x+6,y+2)],fill="#c5cc95")
+def cabbage():
+    image = Image.new("RGBA", (22, 22))
+    d = ImageDraw.Draw(image)
+    edge, fold, leaf, light = "#536a47", "#788d58", "#a5b976", "#c6cf94"
+    d.polygon([(1,8),(3,5),(6,5),(8,2),(12,1),(16,3),(17,5),(20,6),
+               (21,10),(20,16),(16,20),(10,21),(4,19),(1,15),(0,12)], fill=leaf, outline=edge)
+    d.polygon([(5,9),(5,7),(9,3),(13,3),(16,5),(16,8),(12,9),(9,12)],
+              fill=light, outline=fold)
+    d.polygon([(1,9),(4,8),(8,10),(12,14),(15,17),(13,20),(8,19),
+               (4,17),(2,14)], fill="#94aa6e", outline=fold)
+    d.line([(3,10),(5,13),(9,15),(12,17)],fill=light)
+    d.polygon([(20,7),(20,12),(17,16),(12,19),(11,17),(13,12),(16,9)],
+              fill="#80985e", outline=edge)
+    d.line([(13,16),(15,13),(18,11)],fill="#b2c382")
+    d.line([(7,7),(9,5),(11,5)],fill="#d8dca7")
+    return image
 
 
-def greens(d):
-    for x,y in ((2,3),(9,2),(16,3)):
-        for dx,dy in ((0,2),(3,-1),(6,1)):
-            a,b=x+dx,y+dy
-            d.polygon([(a,b+2),(a+1,b),(a+3,b),(a+4,b+3),(a+2,b+6),
-                       (x+4,y+9)], fill="#67885d", outline="#47684d")
-            d.line((a+1,b+2,a+2,b+3),fill="#93a777")
-        d.line((x+4,y+7,x+5,y+10),fill="#bac49b",width=2)
+def bok_choy():
+    image = Image.new("RGBA",(22,25))
+    d = ImageDraw.Draw(image)
+    edge, vein, stalk = "#425f46", "#91a86b", "#c2cb95"
+    d.polygon([(4,1),(8,0),(12,2),(13,5),(11,10),(12,15),(8,13),
+               (4,10),(2,6),(2,3)],fill="#6e9158",outline=edge)
+    d.line([(5,3),(8,6),(9,10),(13,16)], fill=vein)
+    d.polygon([(13,5),(17,2),(19,2),(21,5),(20,9),(17,12),(16,16),
+               (13,17),(12,13)],fill="#628550",outline=edge)
+    d.line([(18,5),(16,9),(15,14)],fill=vein)
+    d.polygon([(1,9),(4,7),(8,8),(11,11),(12,14),(17,17),(19,20),
+               (18,23),(16,24),(12,22),(9,18),(4,16),(1,14),(0,11)],
+              fill="#718f54", outline=edge)
+    d.polygon([(4,10),(8,12),(11,15),(14,17),(14,12),(16,10),(16,16),
+               (19,20),(17,23),(14,22),(11,18),(8,15)],fill=stalk)
+    d.line([(10,15),(14,19),(16,20)],fill="#e0ddad")
+    d.line((16,23,19,20),fill="#9c996a")
+    return image
 
 
-def carrots(d):
-    for x,y in ((5,3),(13,2),(2,8),(11,7)):
-        d.polygon([(x,y+5),(x+7,y),(x+9,y+1),(x+9,y+3),(x+3,y+5)],
-                  fill="#d99b5e",outline="#a26c47")
-        d.line((x+3,y+4,x+7,y+2),fill="#edb87a")
-        d.line((x+9,y+1,x+12,y),fill="#617c51")
-        d.line((x+10,y+1,x+13,y+2),fill="#7d945e")
+def carrot():
+    image = Image.new("RGBA",(30,17))
+    d = ImageDraw.Draw(image)
+    d.polygon([(17,7),(18,4),(18,1),(20,0),(22,1),(22,4),(25,1),
+               (27,2),(26,5),(29,4),(29,7),(24,9),(20,8),(18,10)],
+              fill="#809351",outline="#526741")
+    d.line([(20,7),(23,5),(25,3)],fill="#adba70")
+    d.polygon([(0,16),(3,13),(5,11),(8,10),(11,7),(14,5),(17,4),
+               (20,5),(21,8),(20,10),(17,12),(12,13),(7,14),(3,16)],
+              fill="#d58c4a",outline="#945e3e")
+    d.line([(4,14),(9,12),(13,9),(16,8),(18,6)],fill="#edaa65")
+    d.line((14,7,15,8),fill="#f4bf79")
+    d.line((17,10,19,9),fill="#b57246")
+    d.point((8,11),fill="#a76e43")
+    return image
 
 
 if __name__ == "__main__":
     shell()
-    strip = Image.new("RGBA", (SIZE[0]*4, SIZE[1]))
-    for frame, draw in enumerate((cabbage,greens,carrots), start=1):
-        crop = Image.new("RGBA", SIZE)
-        draw(ImageDraw.Draw(crop))
-        strip.paste(crop,(frame*SIZE[0],0))
-    strip.save(HERE/"veg_crate_goods.png")
+    goods = Image.new("RGBA",(74,25))
+    for x, item in ((0,cabbage()),(22,bok_choy()),(44,carrot())):
+        goods.paste(item,(x,0))
+    goods.save(HERE/"veg_crate_goods.png")

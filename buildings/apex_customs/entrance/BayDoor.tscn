@@ -1,55 +1,11 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://buildings/apex_customs/entrance/ServiceShutter.tscn" id="shutter"]
 [ext_resource type="PackedScene" path="res://buildings/shop_fittings/weapon_case/WeaponCase.tscn" id="weapon_case"]
 
-[ext_resource type="Script" path="res://buildings/apex_customs/entrance/service_bay.gd" id="door"]
-[ext_resource type="Texture2D" path="res://buildings/apex_customs/entrance/apex_bay.png" id="glass"]
-
-[sub_resource type="RectangleShape2D" id="gate"]
-size = Vector2(80, 3)
-
-[sub_resource type="RectangleShape2D" id="apron"]
-size = Vector2(80, 90)
-
-[sub_resource type="RectangleShape2D" id="floor"]
-size = Vector2(80, 159)
-
-[node name="Entrance" type="Marker2D" groups=["customs_bays", "storefront_doors"]]
-script = ExtResource("door")
-aperture = Rect2i(0, 1, 80, 43)
-texture_filter = 1
-travel_seconds = 0.54
+[node name="Entrance" instance=ExtResource("shutter")]
 
 [node name="WeaponCase" parent="." instance=ExtResource("weapon_case")]
 position = Vector2(0, -156)
 z_index = -1
 frame = 2
-
-[node name="Leaf" type="Sprite2D" parent="."]
-centered = false
-offset = Vector2(-40,-47)
-texture = ExtResource("glass")
-hframes = 7
-
-[node name="Shutter" type="StaticBody2D" parent="."]
-
-[node name="Barrier" type="CollisionShape2D" parent="Shutter"]
-shape = SubResource("gate")
-
-[node name="Approach" type="Area2D" parent="."]
-collision_layer = 0
-collision_mask = 3
-monitorable = false
-
-[node name="Driveway" type="CollisionShape2D" parent="Approach"]
-position = Vector2(0, 44)
-shape = SubResource("apron")
-
-[node name="Interior" type="Area2D" parent="."]
-collision_layer = 0
-collision_mask = 3
-monitorable = false
-
-[node name="Floor" type="CollisionShape2D" parent="Interior"]
-position = Vector2(0, -80.5)
-shape = SubResource("floor")

@@ -6,6 +6,8 @@
 
 [ext_resource type="Shader" path="res://world/pedestrian_light.gdshader" id="receiver"]
 
+[ext_resource type="Script" path="res://world/shadow_caster.gd" id="hull_tracker"]
+
 [sub_resource type="ShaderMaterial" id="street_receiver"]
 resource_local_to_scene = true
 shader = ExtResource("receiver")
@@ -64,6 +66,7 @@ wait_time = 0.08
 one_shot = true
 
 [node name="BodyOccluder" type="LightOccluder2D" parent="."]
+script = ExtResource("hull_tracker")
 occluder = SubResource("body_cast")
 occluder_light_mask = 8
 sdf_collision = false

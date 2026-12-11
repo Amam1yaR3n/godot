@@ -2,6 +2,8 @@ extends CanvasLayer
 
 signal exited
 
+const REGISTER_REACH := 28.0
+
 const PlayerRig := preload("res://characters/polo_man/player.gd")
 const INDOOR_SHADOW := preload("res://shadows/indoor_person.png")
 const WalkCamera := preload("res://world/follow_camera.gd")
@@ -20,6 +22,7 @@ const ActionPoses := preload("res://characters/polo_man/action_poses.gd")
 @export var customer_spot := Vector2(175, 171)
 @export var exit_outward := Vector2.DOWN
 
+var _register_footprint: Rect2
 var held_item: WorldItem
 var _dropped_items: Array[WorldItem] = []
 var customer: CharacterRig
@@ -27,6 +30,9 @@ var _customer_seconds := 0.0
 var _street_layer: int
 var _street_mask: int
 var _street_z: int
+
+const DoorWarning := preload("res://buildings/jewelry/door_warning.gd")
+var warning: DoorWarning
 
 var vitals := PlayerVitals.new()
 var touch: TouchControls
@@ -42,14 +48,15 @@ func _ready() -> void:
 	if vitals.armor.equipped >= 0:
 		outfit.wear_armor(vitals.armor.MODELS[vitals.armor.equipped].id)
 	bubbles.listener = visitor
-	bubbles.clerk = $Room/Clerk
+	bubbles.clerk = get_node_or_null("Room/Clerk")
 	$Room.add_child(bubbles)
 	get_viewport().size_changed.connect(_frame_room)
 	_frame_room()
 	if touch:
 		touch.action_pressed.connect(_touch_action)
-	for actor: CharacterRig in [visitor, $Room/Clerk]:
-		_add_indoor_shadow(actor)
+	_add_indoor_shadow(visitor)
+	if bubbles.clerk:
+		_add_indoor_shadow(bubbles.clerk)
 
 
 func _add_indoor_shadow(actor: CharacterRig) -> void:
@@ -80,6 +87,25 @@ func shadow_slope(feet: Vector2) -> Vector2:
 
 func _place_shadow(actor: CharacterRig, shadow: Sprite2D) -> void:
 	shadow.position = (shadow_slope(actor.position) * 24.0 / actor.scale).round()
+
+
+# Project the machine's width onto the floor between its visible base and the
+# cabinet's sorting foot. Opening the drawer leaves that footprint in place.
+func _set_register_footprint(machine: Sprite2D) -> void:
+	var room: Node2D = $Room
+	var cabinet: Node2D = machine
+	while cabinet.get_parent() != room:
+		cabinet = cabinet.get_parent()
+	var bounds := machine.get_rect()
+	var left := room.to_local(machine.to_global(Vector2(bounds.position.x, bounds.end.y)))
+	var right := room.to_local(machine.to_global(bounds.end))
+	_register_footprint = Rect2(left, Vector2.ZERO).expand(right)
+	_register_footprint = _register_footprint.expand(Vector2(right.x, cabinet.position.y))
+
+
+func _register_distance_squared() -> float:
+	var closest := visitor.position.clamp(_register_footprint.position, _register_footprint.end)
+	return visitor.position.distance_squared_to(closest)
 
 
 func _nearest_dropped_item() -> WorldItem:

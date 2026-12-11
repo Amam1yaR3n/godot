@@ -7,6 +7,7 @@ from PIL import Image, ImageDraw
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "art_tools"))
 from pixel_outline import ink_silhouette
 from mounted_sign import paint_sign
+from surface_wear import bakery_wall, worn_step
 
 
 OUT = Path(__file__).resolve().parent
@@ -320,6 +321,9 @@ def scene(name, view=None, model="CubanBakery", prefix=""):
         sd.polygon([(x+n,y+round(n*.65)) for x,y in footprint],fill=(65,55,50,45))
     body=view.body()
     ink_silhouette(body, LINE, {DEEP: (JADE, GREEN), "#87574d": (BRICK, BLUSH, PINK)})
+    if model == "CubanBakery" and name == "Front":
+        bakery_wall(body, ORIGIN)
+        worn_step(ground, ORIGIN, 73, 40)
     l,t,r,b=body.getbbox()
     tiles=[]
     nodes=['[gd_scene format=3]','',f'[ext_resource type="Texture2D" path="res://buildings/cuban_bakery/{prefix}{name.lower()}.png" id="atlas"]','',

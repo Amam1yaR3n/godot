@@ -15,6 +15,8 @@ const CLOSE_SOUND := preload("res://buildings/doors/wood_door_close.wav")
 @export_file("*.tscn") var interior_scene: String
 @export var travel_seconds := 0.32
 var leaf: Sprite2D
+var bank_address := Vector2.INF
+var closed_for_recovery := false
 var opened := false
 var progress := 0.0
 var _audio: AudioStreamPlayer2D
@@ -25,6 +27,14 @@ func _ready() -> void:
 	interior_scene = get_parent().get_meta(&"interior_scene", interior_scene)
 	if not interior_scene.is_empty():
 		add_to_group(&"enterable_doors")
+	if is_in_group(&"bank_entrances"):
+		bank_address = global_position
+		if name == &"EastEntrance":
+			bank_address = get_node("../WestEntrance").global_position
+		var hours := get_tree().get_first_node_in_group(&"shop_hours")
+		if hours:
+			hours.shop_closure_changed.connect(_bank_hours_changed)
+			closed_for_recovery = hours.bank_delivery.funds.reopening.has(bank_address)
 	var lining := ShaderMaterial.new()
 	lining.shader = RECESSED_LEAF
 	lining.set_shader_parameter("bounds", Vector4i(aperture.position.x, aperture.position.y, aperture.end.x, aperture.end.y))
@@ -34,7 +44,17 @@ func _ready() -> void:
 	set_physics_process(false)
 
 
+func _bank_hours_changed(address: Vector2, closed: bool) -> void:
+	if bank_address != address:
+		return
+	if closed and opened:
+		toggle()
+	closed_for_recovery = closed
+
+
 func toggle() -> void:
+	if closed_for_recovery:
+		return
 	opened = not opened
 	set_physics_process(true)
 
@@ -45,6 +65,8 @@ func threshold_position() -> Vector2:
 
 
 func action_label() -> String:
+	if closed_for_recovery:
+		return "暂停营业"
 	return "关门" if opened else "开门"
 
 

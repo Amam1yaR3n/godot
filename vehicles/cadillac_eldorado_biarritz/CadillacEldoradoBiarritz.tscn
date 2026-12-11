@@ -1,0 +1,52 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://vehicles/VehicleChassis.tscn" id="chassis"]
+[ext_resource type="Texture2D" path="res://vehicles/cadillac_eldorado_biarritz/body.png" id="body"]
+[ext_resource type="Texture2D" path="res://vehicles/cadillac_eldorado_biarritz/shadow.png" id="shadow"]
+[ext_resource type="Texture2D" path="res://vehicles/cadillac_eldorado_biarritz/lenses.png" id="lenses"]
+[ext_resource type="Shader" path="res://vehicles/rolling_tiles.gdshader" id="tiles"]
+[ext_resource type="Texture2D" path="res://vehicles/cadillac_eldorado_biarritz/wheel_map.png" id="wheel_map"]
+[ext_resource type="Texture2D" path="res://vehicles/cadillac_eldorado_biarritz/wheel_tiles.png" id="wheel_tiles"]
+[ext_resource type="PackedScene" path="res://vehicles/cadillac_eldorado_biarritz/EldoradoDriver.tscn" id="custom_driver"]
+
+[sub_resource type="ShaderMaterial" id="wheels"]
+shader = ExtResource("tiles")
+shader_parameter/wheel_map = ExtResource("wheel_map")
+shader_parameter/wheel_tiles = ExtResource("wheel_tiles")
+
+[node name="CadillacEldoradoBiarritz" instance=ExtResource("chassis")]
+left_lenses = Array[Vector2]([Vector2(48, -21), Vector2(44, 2), Vector2(15, 17), Vector2(-23, 15), Vector2(-48, -3), Vector2(-44, -26), Vector2(-15, -41), Vector2(23, -39)])
+right_lenses = Array[Vector2]([Vector2(48, -3), Vector2(23, 15), Vector2(-15, 17), Vector2(-44, 2), Vector2(-48, -21), Vector2(-23, -39), Vector2(15, -41), Vector2(44, -26)])
+door_offsets = Array[Vector2]([Vector2(0, -18), Vector2(22, -13), Vector2(31, 0), Vector2(22, 13), Vector2(0, 18), Vector2(-22, 13), Vector2(-31, 0), Vector2(-22, -13)])
+body_extents = Array[Vector2]([Vector2(52, 33), Vector2(49, 49), Vector2(23, 50), Vector2(50, 49), Vector2(52, 33), Vector2(50, 42), Vector2(23, 43), Vector2(49, 42)])
+ground_outline = Array[Vector2]([Vector2(-51, -16.6), Vector2(-47, -19.6), Vector2(45, -19.6), Vector2(49, -16.6), Vector2(49, 16.6), Vector2(45, 19.6), Vector2(-47, 19.6), Vector2(-51, 16.6)])
+cabin_forward = 1
+wheel_radius = 7.5
+drive_speed = 268
+acceleration = 361
+braking = 580
+turn_speed = 110
+lateral_settle_time = 0.33
+combustion_engine = true
+enclosed_doors = true
+single_headlamp = false
+wheel_contact_offsets = PackedVector2Array(-28, -17.35, -28, 17.35, 29, -17.35, 29, 17.35)
+
+[node name="Sprite" parent="." index="1"]
+material = SubResource("wheels")
+region_enabled = true
+region_rect = Rect2(0, 0, 2832, 2144)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("body")
+
+[node name="SunShadow" parent="Sprite" index="0"]
+texture = ExtResource("shadow")
+frame = 0
+hframes = 1
+vframes = 8
+directional_sheet = ExtResource("shadow")
+
+[node name="Lenses" parent="Sprite" index="1"]
+texture = ExtResource("lenses")
+
+[node name="DriverView" parent="Sprite" instance=ExtResource("custom_driver")]

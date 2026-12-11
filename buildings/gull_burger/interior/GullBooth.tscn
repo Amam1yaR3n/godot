@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://buildings/gull_burger/interior/booth.png" id="art"]
+
+[ext_resource type="Texture2D" path="res://buildings/gull_burger/interior/seat_east.png" id="seat_east"]
+[ext_resource type="Texture2D" path="res://buildings/gull_burger/interior/seat_west.png" id="seat_west"]
+
+[sub_resource type="RectangleShape2D" id="feet"]
+size = Vector2(58, 18)
+
+[node name="GullBooth" type="Sprite2D"]
+texture_filter = 1
+centered = false
+offset = Vector2(-22, -33)
+texture = ExtResource("art")
+
+[node name="SeatFacingEast" type="Sprite2D" parent="."]
+position = Vector2(-31, -39)
+show_behind_parent = true
+centered = false
+texture = ExtResource("seat_east")
+
+[node name="SeatFacingWest" type="Sprite2D" parent="."]
+position = Vector2(9, -39)
+show_behind_parent = true
+centered = false
+texture = ExtResource("seat_west")
+
+[node name="Footprint" type="StaticBody2D" parent="."]
+collision_layer = 268435456
+collision_mask = 0
+
+[node name="Feet" type="CollisionShape2D" parent="Footprint"]
+position = Vector2(0, -9)
+shape = SubResource("feet")
+
+[node name="Top" type="Marker2D" parent="."]
+position = Vector2(0, -23)

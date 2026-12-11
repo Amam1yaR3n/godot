@@ -29,24 +29,6 @@ def draw():
             d.line((r,y+1,r,y+10),fill="#d1b898")
     d.rectangle((27,20,371,88),fill="#e2cdb1")
     d.rectangle((28,84,370,89),fill="#bfa891",outline=ink)
-    # The vault and flue belong to the rear wall; bricks follow the mouth of the oven.
-    d.rectangle((85,18,107,48),fill=clay,outline=ink)
-    d.rectangle((82,39,110,44),fill="#ddba9c",outline="#ab8c78")
-    d.pieslice((52,39,140,117),180,360,fill=clay,outline="#a47e70",width=2)
-    d.rectangle((52,78,140,93),fill=clay,outline="#a47e70")
-    d.pieslice((65,51,127,103),180,360,fill="#d9b398",outline="#a88673")
-    center=(96,77)
-    for a in range(190,352,20):
-        rad=a*pi/180
-        d.line((96+round(24*cos(rad)),77+round(19*sin(rad)),96+round(31*cos(rad)),77+round(25*sin(rad))),fill="#ba957e")
-    d.pieslice((72,57,120,97),180,360,fill="#806152",outline="#a7846f")
-    d.rectangle((72,77,120,82),fill="#806152")
-    for x,y in ((81,78),(91,79),(101,77),(111,79)):
-        d.polygon([(x-4,y),(x-3,y-4),(x-1,y-3),(x+1,y-8),(x+2,y-4),(x+4,y-3),(x+4,y)],
-                  fill="#c48d64")
-        d.line((x-1,y-1,x+1,y-4),fill="#e1b477")
-    d.rectangle((66,82,126,87),fill="#b1937f",outline=ink)
-    d.rectangle((53,88,139,94),fill="#c4a18a",outline="#a38674")
     # High shuttered window gives a level horizon across the workbench.
     d.rectangle((260,40,347,80),fill="#d8c4a6",outline=ink)
     d.rectangle((272,43,335,75),fill="#b4cfc2",outline="#8a9b8c")

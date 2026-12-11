@@ -1,7 +1,20 @@
 [gd_scene format=3]
+[ext_resource type="Texture2D" path="res://buildings/corner_mart/interior/sunmart_plaque.png" id="sunmart_plaque"]
+[ext_resource type="Texture2D" path="res://buildings/corner_mart/interior/cooler_glass.png" id="cooler_glass"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/goods/Milk.tscn" id="Milk"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/goods/WaterBottle.tscn" id="WaterBottle"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/goods/SodaCan.tscn" id="SodaCan"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/goods/GlassBottle.tscn" id="GlassBottle"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/goods/FlatCarton.tscn" id="FlatCarton"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/goods/TallCarton.tscn" id="TallCarton"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/goods/SnackBag.tscn" id="SnackBag"]
+[ext_resource type="Texture2D" path="res://buildings/shop_fittings/retail/vape_carton.png" id="vape_carton"]
+[ext_resource type="Texture2D" path="res://buildings/shop_fittings/retail/clay_pack.png" id="clay_pack"]
+[ext_resource type="Texture2D" path="res://buildings/shop_fittings/retail/sea_pack.png" id="sea_pack"]
+[ext_resource type="Texture2D" path="res://buildings/shop_fittings/locked_doors/corner_mart.png" id="locked_leaf"]
 [ext_resource type="Texture2D" path="res://buildings/corner_mart/interior/fitting_shadows.png" id="fitting_shadows"]
 [ext_resource type="PackedScene" path="res://buildings/shop_fittings/retail/CannedLager.tscn" id="CannedLager"]
-[ext_resource type="Texture2D" path="res://buildings/shop_fittings/retail/lager_row.png" id="lager_row"]
+[ext_resource type="Texture2D" path="res://buildings/shop_fittings/retail/lager.png" id="lager_art"]
 [ext_resource type="PackedScene" path="res://buildings/shop_fittings/retail/DisposableVape.tscn" id="DisposableVape"]
 [ext_resource type="Texture2D" path="res://buildings/shop_fittings/retail/vape_rack.png" id="vape_rack"]
 [ext_resource type="PackedScene" path="res://buildings/shop_fittings/retail/Cigarette.tscn" id="Cigarette"]
@@ -45,7 +58,7 @@
 [ext_resource type="PackedScene" path="res://buildings/shop_fittings/counter/CashRegister.tscn" id="CashRegister"]
 [ext_resource type="PackedScene" path="res://buildings/shop_fittings/walls/SecurityCamera.tscn" id="SecurityCamera"]
 
-[ext_resource type="Texture2D" path="res://buildings/corner_mart/interior/roller_grill.png" id="roller_grill"]
+[ext_resource type="PackedScene" path="res://buildings/corner_mart/interior/RollerGrill.tscn" id="roller_grill"]
 
 [ext_resource type="PackedScene" path="res://buildings/food_counter/OrderHUD.tscn" id="order_hud"]
 
@@ -55,6 +68,7 @@
 
 [ext_resource type="PackedScene" path="res://buildings/corner_mart/products/Sandwich.tscn" id="Sandwich"]
 
+[ext_resource type="PackedScene" path="res://characters/items/everyday/salt_lime_sport.tscn" id="salt_lime"]
 [ext_resource type="PackedScene" path="res://buildings/shop_fittings/retail/SportsDrink.tscn" id="SportsDrink"]
 
 [node name="SunmartInterior" type="CanvasLayer"]
@@ -170,7 +184,11 @@ position = Vector2(-10, 0)
 position = Vector2(8, 0)
 
 [node name="StaffDoor" parent="Room" instance=ExtResource("StaffDoor")]
-position = Vector2(359, 61)
+position = Vector2(359, 59)
+texture = ExtResource("locked_leaf")
+centered = false
+offset = Vector2(-14, -47)
+region_enabled = false
 
 [node name="ShoppingBaskets" parent="Room" instance=ExtResource("BasketStack")]
 position = Vector2(153, 218)
@@ -181,11 +199,8 @@ position = Vector2(65, -28)
 [node name="SecurityCamera" parent="Room" instance=ExtResource("SecurityCamera")]
 position = Vector2(207, 52)
 
-[node name="RollerGrill" type="Sprite2D" parent="Room/Checkout"]
+[node name="RollerGrill" parent="Room/Checkout" instance=ExtResource("roller_grill")]
 position = Vector2(25, -29)
-centered = false
-offset = Vector2(-19, -24)
-texture = ExtResource("roller_grill")
 
 [node name="RegisterCandy" parent="Room/LeftWindow" instance=ExtResource("CandyTray")]
 position = Vector2(72, -15)
@@ -225,7 +240,7 @@ collision_mask = 268435456
 facing = 1
 
 [node name="SportsDrink" parent="Room/Cooler" instance=ExtResource("SportsDrink")]
-position = Vector2(73, -49)
+position = Vector2(73, -42)
 
 [node name="Clerk" parent="Room" instance=ExtResource("rig")]
 position = Vector2(94,87)
@@ -283,10 +298,10 @@ polygon = PackedVector2Array(271, 218, 359, 218, 359, 232, 271, 232)
 [node name="OrderHUD" parent="." instance=ExtResource("order_hud")]
 
 [node name="BottledMilk" parent="Room/Cooler" instance=ExtResource("BottledMilk")]
-position = Vector2(17, -49)
+position = Vector2(16, -42)
 
 [node name="OrangeSoda" parent="Room/Cooler" instance=ExtResource("OrangeSoda")]
-position = Vector2(47, -48)
+position = Vector2(54, -42)
 
 [node name="Sandwich" parent="Room/LeftWindow" instance=ExtResource("Sandwich")]
 position = Vector2(50, -15)
@@ -306,8 +321,168 @@ texture = ExtResource("vape_rack")
 position = Vector2(93, -31)
 
 [node name="LagerRow" type="Sprite2D" parent="Room/Cooler"]
-position = Vector2(57, -23)
-texture = ExtResource("lager_row")
+position = Vector2(58, -23)
+texture = ExtResource("lager_art")
+centered = false
+offset = Vector2(-11, -8)
 
 [node name="Lager" parent="Room/Cooler" instance=ExtResource("CannedLager")]
-position = Vector2(71, -17)
+position = Vector2(71, -16)
+
+[node name="SecondCan" type="Sprite2D" parent="Room/Cooler/LagerRow"]
+position = Vector2(1, -8)
+centered = false
+texture = ExtResource("lager_art")
+
+[node name="Pack1_1" type="Sprite2D" parent="Room/PackCase"]
+position = Vector2(-18, -9)
+centered = false
+texture = ExtResource("sea_pack")
+
+[node name="Pack1_2" type="Sprite2D" parent="Room/PackCase"]
+position = Vector2(-12, -9)
+centered = false
+texture = ExtResource("sea_pack")
+
+[node name="Pack1_3" type="Sprite2D" parent="Room/PackCase"]
+position = Vector2(-6, -9)
+centered = false
+texture = ExtResource("clay_pack")
+
+[node name="Pack1_4" type="Sprite2D" parent="Room/PackCase"]
+position = Vector2(0, -9)
+centered = false
+texture = ExtResource("clay_pack")
+
+[node name="Pack1_5" type="Sprite2D" parent="Room/PackCase"]
+position = Vector2(6, -9)
+centered = false
+texture = ExtResource("sea_pack")
+
+[node name="Pack1_6" type="Sprite2D" parent="Room/PackCase"]
+position = Vector2(12, -9)
+centered = false
+texture = ExtResource("sea_pack")
+
+[node name="Pack2_1" type="Sprite2D" parent="Room/PackCase"]
+position = Vector2(-18, 0)
+centered = false
+texture = ExtResource("clay_pack")
+
+[node name="Pack2_2" type="Sprite2D" parent="Room/PackCase"]
+position = Vector2(-12, 0)
+centered = false
+texture = ExtResource("clay_pack")
+
+[node name="Pack2_3" type="Sprite2D" parent="Room/PackCase"]
+position = Vector2(-6, 0)
+centered = false
+texture = ExtResource("sea_pack")
+
+[node name="Pack2_4" type="Sprite2D" parent="Room/PackCase"]
+position = Vector2(0, 0)
+centered = false
+texture = ExtResource("sea_pack")
+
+[node name="Pack2_5" type="Sprite2D" parent="Room/PackCase"]
+position = Vector2(6, 0)
+centered = false
+texture = ExtResource("clay_pack")
+
+[node name="Pack2_6" type="Sprite2D" parent="Room/PackCase"]
+position = Vector2(12, 0)
+centered = false
+texture = ExtResource("clay_pack")
+
+[node name="Carton2" type="Sprite2D" parent="Room/Checkout/VapeStand"]
+position = Vector2(-9, -7)
+centered = false
+texture = ExtResource("vape_carton")
+
+[node name="Carton8" type="Sprite2D" parent="Room/Checkout/VapeStand"]
+position = Vector2(-3, -7)
+centered = false
+texture = ExtResource("vape_carton")
+
+[node name="SnackBag1" instance=ExtResource("SnackBag") parent="Room/Gondola"]
+position = Vector2(9, -23)
+
+[node name="SnackBag2" instance=ExtResource("SnackBag") parent="Room/Gondola"]
+position = Vector2(20, -23)
+
+[node name="SnackBag3" instance=ExtResource("SnackBag") parent="Room/Gondola"]
+position = Vector2(31, -23)
+
+[node name="TallCarton4" instance=ExtResource("TallCarton") parent="Room/Gondola"]
+position = Vector2(46, -23)
+
+[node name="TallCarton5" instance=ExtResource("TallCarton") parent="Room/Gondola"]
+position = Vector2(59, -23)
+
+[node name="GlassBottle6" instance=ExtResource("GlassBottle") parent="Room/Gondola"]
+position = Vector2(74, -23)
+
+[node name="GlassBottle7" instance=ExtResource("GlassBottle") parent="Room/Gondola"]
+position = Vector2(84, -23)
+
+[node name="SodaCan8" instance=ExtResource("SodaCan") parent="Room/Gondola"]
+position = Vector2(96, -23)
+
+[node name="FlatCarton9" instance=ExtResource("FlatCarton") parent="Room/Gondola"]
+position = Vector2(14, -6)
+
+[node name="FlatCarton10" instance=ExtResource("FlatCarton") parent="Room/Gondola"]
+position = Vector2(29, -6)
+
+[node name="FlatCarton11" instance=ExtResource("FlatCarton") parent="Room/Gondola"]
+position = Vector2(44, -6)
+
+[node name="SodaCan12" instance=ExtResource("SodaCan") parent="Room/Gondola"]
+position = Vector2(64, -6)
+
+[node name="SodaCan13" instance=ExtResource("SodaCan") parent="Room/Gondola"]
+position = Vector2(77, -6)
+
+[node name="SodaCan14" instance=ExtResource("SodaCan") parent="Room/Gondola"]
+position = Vector2(90, -6)
+
+[node name="Milk1" instance=ExtResource("Milk") parent="Room/Cooler"]
+position = Vector2(30, -41)
+
+[node name="SaltLimeSport" instance=ExtResource("salt_lime") parent="Room/Cooler"]
+position = Vector2(63, -42)
+scale = Vector2(0.8, 0.8)
+
+[node name="GlassBottle3" instance=ExtResource("GlassBottle") parent="Room/Cooler"]
+position = Vector2(13, -27)
+
+[node name="GlassBottle4" instance=ExtResource("GlassBottle") parent="Room/Cooler"]
+position = Vector2(25, -27)
+
+[node name="SodaCan5" instance=ExtResource("SodaCan") parent="Room/Cooler"]
+position = Vector2(55, -30)
+
+[node name="SodaCan6" instance=ExtResource("SodaCan") parent="Room/Cooler"]
+position = Vector2(67, -30)
+
+[node name="SodaCan7" instance=ExtResource("SodaCan") parent="Room/Cooler"]
+position = Vector2(77, -30)
+
+[node name="SodaCan8" instance=ExtResource("SodaCan") parent="Room/Cooler"]
+position = Vector2(13, -16)
+
+[node name="SodaCan9" instance=ExtResource("SodaCan") parent="Room/Cooler"]
+position = Vector2(23, -16)
+
+[node name="WaterBottle10" instance=ExtResource("WaterBottle") parent="Room/Cooler"]
+position = Vector2(32, -16)
+
+[node name="DoorGlass" type="Sprite2D" parent="Room/Cooler"]
+position = Vector2(0, -78)
+centered = false
+texture = ExtResource("cooler_glass")
+
+[node name="BrandPlaque" type="Sprite2D" parent="Room/Shell"]
+position = Vector2(131, 10)
+centered = false
+texture = ExtResource("sunmart_plaque")

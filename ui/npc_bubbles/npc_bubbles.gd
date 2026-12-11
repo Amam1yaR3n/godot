@@ -145,7 +145,7 @@ func _sample() -> void:
 
 func _reaction(combat: Combat, previous: String) -> String:
 	match combat.behavior:
-		Combat.Behavior.COUNTER: return "angry"
+		Combat.Behavior.COUNTER, Combat.Behavior.ARMED_COUNTER: return "angry"
 		Combat.Behavior.STARTLED, Combat.Behavior.FLEE: return "surprise"
 		Combat.Behavior.WARY: return "wary"
 		Combat.Behavior.WATCHING:

@@ -1,11 +1,12 @@
 [gd_scene format=3]
 
+[ext_resource type="Texture2D" path="res://buildings/shop_fittings/locked_doors/fresh_supermarket.png" id="locked_leaf"]
 [ext_resource type="PackedScene" path="res://buildings/shop_fittings/walls/SecurityCamera.tscn" id="SecurityCamera"]
 [ext_resource type="Script" path="res://buildings/food_counter/food_counter.gd" id="interior"]
 [ext_resource type="PackedScene" path="res://buildings/marlin_liquors/interior/CoastRed.tscn" id="CoastRed"]
 [ext_resource type="Texture2D" path="res://buildings/marlin_liquors/interior/coast_red.png" id="coast_red"]
 [ext_resource type="PackedScene" path="res://buildings/shop_fittings/retail/CannedLager.tscn" id="CannedLager"]
-[ext_resource type="Texture2D" path="res://buildings/shop_fittings/retail/lager_row.png" id="lager_row"]
+[ext_resource type="Texture2D" path="res://buildings/shop_fittings/retail/lager.png" id="lager_art"]
 [ext_resource type="PackedScene" path="res://buildings/food_counter/OrderHUD.tscn" id="order_hud"]
 [ext_resource type="PackedScene" path="res://characters/polo_man/PoloMan.tscn" id="player"]
 [ext_resource type="PackedScene" path="res://characters/CharacterRig.tscn" id="rig"]
@@ -21,6 +22,9 @@
 [ext_resource type="Texture2D" path="res://buildings/corner_mart/interior/window_fixture.png" id="window"]
 [ext_resource type="PackedScene" path="res://buildings/produce_market/interior/ProduceChiller.tscn" id="ProduceChiller"]
 [ext_resource type="PackedScene" path="res://buildings/produce_market/interior/ProduceCrate.tscn" id="ProduceCrate"]
+[ext_resource type="PackedScene" path="res://buildings/produce_market/interior/CabbageCrate.tscn" id="CabbageCrate"]
+[ext_resource type="PackedScene" path="res://buildings/produce_market/interior/GreensCrate.tscn" id="GreensCrate"]
+[ext_resource type="PackedScene" path="res://buildings/produce_market/interior/CarrotCrate.tscn" id="CarrotCrate"]
 [ext_resource type="PackedScene" path="res://buildings/citrus_market/interior/fittings/Limes.tscn" id="Limes"]
 [ext_resource type="PackedScene" path="res://buildings/citrus_market/interior/fittings/Grapefruit.tscn" id="Grapefruit"]
 [ext_resource type="PackedScene" path="res://characters/items/everyday/green_grapes.tscn" id="green_grapes"]
@@ -91,21 +95,17 @@ texture = ExtResource("fitting_shadows")
 [node name="Greengrocery" instance=ExtResource("ProduceChiller") parent="Room"]
 position = Vector2(77, 101)
 
-[node name="Crate0" instance=ExtResource("ProduceCrate") parent="Room/Greengrocery/UpperLeft"]
+[node name="Crate0" instance=ExtResource("GreensCrate") parent="Room/Greengrocery/UpperLeft"]
 position = Vector2(0, 0)
-frame = 2
 
-[node name="Crate1" instance=ExtResource("ProduceCrate") parent="Room/Greengrocery/UpperRight"]
+[node name="Crate1" instance=ExtResource("CabbageCrate") parent="Room/Greengrocery/UpperRight"]
 position = Vector2(0, 0)
-frame = 1
 
-[node name="Crate2" instance=ExtResource("ProduceCrate") parent="Room/Greengrocery/LowerLeft"]
+[node name="Crate2" instance=ExtResource("CarrotCrate") parent="Room/Greengrocery/LowerLeft"]
 position = Vector2(0, 0)
-frame = 3
 
 [node name="Crate3" instance=ExtResource("ProduceCrate") parent="Room/Greengrocery/LowerRight"]
 position = Vector2(0, 0)
-frame = 0
 
 [node name="ChilledFood" instance=ExtResource("ProduceChiller") parent="Room"]
 position = Vector2(144, 101)
@@ -138,10 +138,14 @@ position = Vector2(0, 0)
 position = Vector2(0, 0)
 
 [node name="StockDoor" instance=ExtResource("StaffDoor") parent="Room"]
-position = Vector2(365, 78)
+position = Vector2(365, 69)
+texture = ExtResource("locked_leaf")
+centered = false
+offset = Vector2(-15, -40)
+region_enabled = false
 
 [node name="Delivery" instance=ExtResource("StackedCartons") parent="Room"]
-position = Vector2(370, 111)
+position = Vector2(203, 104)
 
 [node name="ProduceIsland" type="Sprite2D" parent="Room"]
 position = Vector2(105, 164)
@@ -149,21 +153,17 @@ centered = false
 offset = Vector2(-64, -43)
 texture = ExtResource("produce_island")
 
-[node name="RearBin0" instance=ExtResource("ProduceCrate") parent="Room/ProduceIsland"]
+[node name="RearBin0" instance=ExtResource("CabbageCrate") parent="Room/ProduceIsland"]
 position = Vector2(-45, -33)
-frame = 1
 
-[node name="RearBin30" instance=ExtResource("ProduceCrate") parent="Room/ProduceIsland"]
+[node name="RearBin30" instance=ExtResource("CarrotCrate") parent="Room/ProduceIsland"]
 position = Vector2(-15, -33)
-frame = 3
 
-[node name="RearBin60" instance=ExtResource("ProduceCrate") parent="Room/ProduceIsland"]
+[node name="RearBin60" instance=ExtResource("GreensCrate") parent="Room/ProduceIsland"]
 position = Vector2(15, -33)
-frame = 2
 
-[node name="RearBin90" instance=ExtResource("ProduceCrate") parent="Room/ProduceIsland"]
+[node name="RearBin90" instance=ExtResource("CabbageCrate") parent="Room/ProduceIsland"]
 position = Vector2(45, -33)
-frame = 1
 
 [node name="Grapefruit" instance=ExtResource("Grapefruit") parent="Room/ProduceIsland"]
 position = Vector2(-40, -20)
@@ -201,13 +201,11 @@ centered = false
 offset = Vector2(0, -30)
 texture = ExtResource("window")
 
-[node name="WindowFruit" instance=ExtResource("ProduceCrate") parent="Room/ProduceWindow"]
+[node name="WindowFruit" instance=ExtResource("CarrotCrate") parent="Room/ProduceWindow"]
 position = Vector2(20, -14)
-frame = 3
 
-[node name="WindowVeg" instance=ExtResource("ProduceCrate") parent="Room/ProduceWindow"]
+[node name="WindowVeg" instance=ExtResource("CabbageCrate") parent="Room/ProduceWindow"]
 position = Vector2(53, -14)
-frame = 1
 
 [node name="StaplesWindow" type="Sprite2D" parent="Room"]
 position = Vector2(272, 222)
@@ -295,7 +293,9 @@ polygon = PackedVector2Array(272,213,363,213,363,224,272,224)
 
 [node name="LagerRow" type="Sprite2D" parent="Room/GroceryShelf/Lower1"]
 position = Vector2(-7, -7)
-texture = ExtResource("lager_row")
+texture = ExtResource("lager_art")
+centered = false
+offset = Vector2(-11, -8)
 
 [node name="Lager" parent="Room/GroceryShelf/Lower1" instance=ExtResource("CannedLager")]
 position = Vector2(11, 0)
@@ -310,3 +310,8 @@ texture = ExtResource("coast_red")
 
 [node name="CoastRed" parent="Room/GroceryShelf/Upper2" instance=ExtResource("CoastRed")]
 position = Vector2(15, 0)
+
+[node name="SecondCan" type="Sprite2D" parent="Room/GroceryShelf/Lower1/LagerRow"]
+position = Vector2(1, -8)
+centered = false
+texture = ExtResource("lager_art")

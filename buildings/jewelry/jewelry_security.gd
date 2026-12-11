@@ -1,7 +1,5 @@
 extends "res://buildings/shop_fittings/shop_weapons.gd"
 
-const Firearm := preload("res://characters/police/officer_firearm.gd")
-
 var firearms: Dictionary[Combat, Firearm] = {}
 var live_cameras: Array[Sprite2D] = []
 var guards: Array[Combat] = []
@@ -13,6 +11,7 @@ func setup(room, visit: Dictionary) -> void:
 	game = shop.get_parent() if shop.get_parent().has_method("start_shop_robbery") else null
 	visitor = shop.visitor
 	record = visit
+	shop.outfit.strike.connect(_strike)
 	var broken: Dictionary = record.get_or_add("broken_cameras", {})
 	var absent: Dictionary = record.get_or_add("absent_guards", {})
 	for node in shop.get_node("Room").get_children():
@@ -28,20 +27,25 @@ func setup(room, visit: Dictionary) -> void:
 			var guard: Combat = node.get_node("Combat")
 			guards.append(guard)
 			var firearm := Firearm.new()
-			firearm.issue(node, shop.security_stars())
+			firearm.issue(node, shop.GUARD_RANK)
 			firearms[guard] = firearm
 			shop._add_indoor_shadow(node)
 			if shop.robbed:
 				guard.start_police_duty(visitor)
-	shop.outfit.strike.connect(_strike)
 
 
 func begin_incident() -> void:
 	if shop.robbed:
 		return
-	shop.robbed = true
 	shop.bubbles.end_shop_service()
 	record.away = 0.0
+	if not shop.high_value:
+		if game:
+			game._report_jewelry_robbery(shop, false)
+		else:
+			shop.robbed = true
+		return
+	shop.robbed = true
 	for guard in guards:
 		if not guard.fallen():
 			guard.start_police_duty(visitor)
@@ -62,91 +66,66 @@ func _break_camera(camera: Sprite2D) -> void:
 
 func advance(delta: float) -> void:
 	shop.outfit.advance(delta)
-	advance_weapons(delta)
-	var stars: int = shop.security_stars() if shop.robbed else 0
+	advance_weapons(delta, true, _threat)
 	for guard in guards:
 		if shop.robbed and not guard.fallen():
 			if guard.behavior != Combat.Behavior.POLICE_DUTY:
 				record.absent_guards.erase(guard.rig.name)
 				guard.start_police_duty(visitor)
-			_advance_armed_guard(guard, delta, stars)
+			var firearm := firearms[guard]
+			advance_armed_guard(guard, firearm, delta)
 		shop._place_shadow(guard.rig, guard.rig.get_node("IndoorShadow"))
 
 
-func _advance_armed_guard(guard: Combat, delta: float, stars: int) -> void:
-	var actor := guard.rig as Firearm.Officer
-	var firearm := firearms[guard]
-	if firearm.ammo_stars != stars:
-		firearm.issue(actor, stars)
-	if not guard.ready_to_engage() or shop.vitals.health <= 0:
-		firearm.lower_weapon(actor)
+func _threat(target: Vector2) -> void:
+	if shop._cashier.frame == 2 or shop.handover_active:
 		return
-	var chest := actor.to_global(actor.aim_center)
-	var target := visitor.body.to_global(visitor.aim_center)
-	var gun := firearm.loadout.gun
-	var reach: float = game.firearm_range(gun, target, target.direction_to(chest), visitor) if game else shop.room_size.length()
-	reach *= Firearm.Weapons.RANGE_FACTOR
-	var distance := chest.distance_to(target)
-	var hold_range := reach + (Firearm.Weapons.HOLSTER_MARGIN if actor.weapon and actor.weapon.visible else 0.0)
-	var can_aim := distance <= hold_range and Combat.sight_clear(actor, visitor, visitor.collision_mask)
-	if not can_aim or distance > 96.0:
-		guard.patrol_step(visitor.position, 78.0, delta, false, visitor, true, false)
-	else:
-		actor.advance_walk(0)
-	if can_aim:
-		firearm.aim_and_fire(actor, delta, target, reach, _guard_shot)
-	else:
-		firearm.lower_weapon(actor)
+	var origin := visitor.to_global(visitor.aim_center)
+	var ray := origin.direction_to(target)
+	var limit := minf(Combat.AIM_RADIUS, origin.distance_to(target) + 1)
+	var distance := Contact.rig_contact(shop.bubbles.clerk, origin, ray, limit)
+	if is_finite(distance) and distance < _first_contact(origin, ray, shot_surfaces(), shot_opponents()).distance:
+		begin_incident()
+		shop.start_handover()
 
 
-func _guard_shot(firearm: Firearm, actor: Firearm.Officer, chest: Vector2, muzzle: Vector2,
-		direction: Vector2, reach: float) -> void:
-	var gun := firearm.loadout.gun
-	var angles: Array = Arsenal.PELLET_ANGLES if gun == Arsenal.SHOTGUN else [0.0]
-	var damage := 0
-	var trails := PackedVector2Array()
-	for angle: float in angles:
-		var ray := direction.rotated(angle)
-		var lead := maxf(0.0, (muzzle - chest).dot(ray))
-		var start := muzzle - ray * lead
-		var limit := sqrt(maxf(0.0, reach * reach - chest.distance_squared_to(start)))
-		# Counters and walls collide at their floor footprints. Character hits use the drawn sprites.
-		var floor_start := start + actor.global_position - chest
-		var query := PhysicsRayQueryParameters2D.create(floor_start, floor_start + ray * limit, visitor.collision_mask, [actor.get_rid(), visitor.get_rid()])
-		query.hit_from_inside = true
-		var wall := actor.get_world_2d().direct_space_state.intersect_ray(query)
-		if not wall.is_empty():
-			limit = floor_start.distance_to(wall.position)
-		var contact := Contact.rig_contact(visitor, start, ray, limit)
-		var end := minf(contact, limit)
-		if _bystander_in_line(actor, start, ray, end):
-			return
-		trails.append(ray * maxf(0, end - lead))
-		if is_finite(contact):
-			damage += firearm.loadout.damage
-	actor.fire_weapon()
-	for trail in trails:
-		if not trail.is_zero_approx():
-			var tracer := Streak.new()
-			tracer.position = muzzle
-			tracer.rotation = trail.angle()
-			tracer.length_px = trail.length()
-			shop.get_node("Room").add_child(tracer)
-	if damage > 0:
-		shop._officer_hit(damage, gun)
+func shot_surfaces() -> Array:
+	return live_cameras + shop.intact_panes
 
 
-func _bystander_in_line(shooter: CharacterRig, start: Vector2, ray: Vector2, limit: float) -> bool:
-	for body in shop.get_node("Room").get_children():
-		if body is CharacterRig and body != shooter and body != visitor and body.is_visible_in_tree():
-			if is_finite(Contact.rig_contact(body, start, ray, limit)):
-				return true
-	return false
+func shot_opponents() -> Array:
+	return guards + officers
 
 
 func _resolve_shot(muzzle: Vector2, direction: Vector2, damage: int, spread: float) -> void:
 	begin_incident()
-	trace_shot(muzzle, direction, damage, spread, live_cameras, guards + [officer], _break_camera, _hit)
+	trace_shot(muzzle, direction, damage, spread, _hit_surface, _hit)
+
+
+func surface_contact(sprite: Sprite2D, origin: Vector2, ray: Vector2, limit: float) -> float:
+	if sprite.name != &"Glass":
+		return super(sprite, origin, ray, limit)
+	# Clear parts of a pane stop shots too. Its polygon is the one used to paint the glass.
+	var outline: PackedVector2Array = sprite.get_parent().get_meta("pane_outline")
+	var start := sprite.to_local(origin) - sprite.offset
+	if Geometry2D.is_point_in_polygon(start, outline):
+		return 0.0
+	var end := sprite.to_local(origin + ray * limit) - sprite.offset
+	var closest := INF
+	var prev := outline[-1]
+	for point in outline:
+		var hit = Geometry2D.segment_intersects_segment(start, end, prev, point)
+		if hit != null:
+			closest = minf(closest, origin.distance_to(sprite.to_global(sprite.offset + hit)))
+		prev = point
+	return closest
+
+
+func _hit_surface(sprite: Sprite2D) -> void:
+	if sprite.name == &"Glass":
+		shop.break_pane(sprite)
+	else:
+		_break_camera(sprite)
 
 
 func _hit(npc: Combat, damage: int, gun: Texture2D = null) -> void:
@@ -154,7 +133,7 @@ func _hit(npc: Combat, damage: int, gun: Texture2D = null) -> void:
 	npc.take_hit(visitor, damage, gun != null, gun)
 	if firearms.has(npc):
 		(firearms[npc] as Firearm).lower_weapon(npc.rig)
-	if npc == officer:
+	if officers.has(npc):
 		if not npc.fallen():
 			npc.start_police_duty(visitor)
 	elif npc.fallen():
@@ -164,12 +143,24 @@ func _hit(npc: Combat, damage: int, gun: Texture2D = null) -> void:
 func _strike(kind: int) -> void:
 	var nearest: Combat
 	var best := INF
-	for npc: Combat in guards + [officer]:
+	for npc: Combat in guards + officers:
 		if not npc or npc.fallen():
 			continue
 		var distance := Direction.distance_to_target(visitor, npc.rig)
 		if distance < best:
 			best = distance
 			nearest = npc
-	if nearest:
+	var hit_pane: Sprite2D
+	for pane: Sprite2D in shop.intact_panes:
+		var fixture := pane.get_parent() as Sprite2D
+		var half_width := float(fixture.get_meta("width")) * 0.5
+		var local := fixture.to_local(visitor.global_position)
+		var point := local.clamp(Vector2(-half_width,-15), Vector2(half_width,0))
+		var distance := Direction.distance_to_point(visitor, fixture.to_global(point))
+		if distance < best:
+			best = distance
+			hit_pane = pane
+	if hit_pane:
+		shop.break_pane(hit_pane)
+	elif nearest:
 		_hit(nearest, Direction.DAMAGE[kind])

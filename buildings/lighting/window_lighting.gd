@@ -9,6 +9,7 @@ const FACADE_MASK := 4
 const GROUND_MASK := 1
 const SPILL = preload("res://street_props/nightlife/VenueLight.tscn")
 
+var _mobile_batches := OS.has_feature("web") and "--mobile-web-budget" in OS.get_cmdline_user_args()
 var _strength := 0.0
 var _emission_material := CanvasItemMaterial.new()
 var _source_textures: Dictionary[String, ImageTexture] = {}
@@ -32,6 +33,7 @@ func install(building: Node2D) -> void:
 	var layout: Dictionary = LAYOUTS.data.get(key, {})
 	if layout.is_empty():
 		return
+	var panes: Dictionary[Sprite2D, Sprite2D] = {}
 	for path: String in layout.layers:
 		var facade := building.get_node(path) as Sprite2D
 		var bounds: Array = layout.layers[path]
@@ -42,7 +44,8 @@ func install(building: Node2D) -> void:
 		pane.offset = facade.offset + Vector2(bounds[0], bounds[1])
 		pane.region_enabled = true
 		pane.region_rect = Rect2(bounds[2], bounds[3], bounds[4], bounds[5])
-		_attach_emission(facade, pane)
+		panes[facade] = pane
+	_install_panes(panes)
 
 	for path: String in layout.get("animated_signs", []):
 		var source := building.get_node(path) as AnimatedSprite2D
@@ -89,6 +92,49 @@ func install(building: Node2D) -> void:
 		var height_loss := 1.0 / (1.0 + height / 135.0)
 		_sign_light(building, threshold, Vector2(face.x + 84, 78), color,
 				power * height_loss * 0.53, GROUND_MASK)
+
+
+# Adjacent opaque facade draws normally split the atlas batch. Move only
+# lights whose ordering relative to the intervening facade is immaterial.
+func _install_panes(panes: Dictionary[Sprite2D, Sprite2D]) -> void:
+	var previous: Sprite2D
+	for source in panes:
+		var glow := panes[source]
+		if _mobile_batches and previous and _can_batch(previous, panes[previous], source):
+			var anchor := Node2D.new()
+			var parent := source.get_parent()
+			anchor.position = source.position
+			anchor.z_index = source.z_index
+			parent.add_child(anchor)
+			parent.move_child(anchor, source.get_index() + 1)
+			for part: Sprite2D in [previous, source]:
+				var pane := panes[part]
+				pane.position = part.position - anchor.position
+				_attach_emission(anchor, pane)
+				pane.visible = part.visible
+				part.visibility_changed.connect(func(): pane.visible = part.visible)
+			previous = null
+		else:
+			if previous:
+				_attach_emission(previous, panes[previous])
+			previous = source
+	if previous:
+		_attach_emission(previous, panes[previous])
+
+
+func _can_batch(first: Sprite2D, glow: Sprite2D, second: Sprite2D) -> bool:
+	if first.get_parent() != second.get_parent() or first.get_index() + 1 != second.get_index():
+		return false
+	if first.position.y != second.position.y or first.z_index != second.z_index:
+		return false
+	for source: Sprite2D in [first, second]:
+		if source.get_script() or source.get_child_count() or source.y_sort_enabled or not source.z_as_relative:
+			return false
+		if source.rotation != 0.0 or source.scale != Vector2.ONE or source.skew != 0.0 or source.modulate != Color.WHITE:
+			return false
+	var earlier := first.transform * glow.get_rect()
+	var later := second.transform * second.get_rect()
+	return not earlier.intersects(later, true)
 
 
 func _sign_light(building: Node2D, at: Vector2, extent: Vector2, color: Color,

@@ -22,26 +22,34 @@ from pixel_parts import (
 )
 
 
-def shopping_basket(state):
-    img, d = canvas(30, 29 if state == "BasketStack" else 20)
-    if state in ("BasketStack", "BasketStand"):
-        base = img.height - 1
-        for x in (2, 25):
-            d.rectangle((x, base - 9, x + 2, base), JADE, outline=FRAME)
-        d.rounded_rectangle((0, base - 10, 29, base - 5), 2, fill=None, outline=COAL, width=2)
-        d.line((3, base - 3, 26, base - 3), TEAL)
-    if state != "BasketStand":
-        for y in [11, 8, 5, 2] if state == "BasketStack" else [4]:
-            d.polygon([(1, y + 2), (28, y + 2), (26, y + 11), (4, y + 11)], CORAL, RED)
-            for x in range(6, 25, 4):
-                d.line((x, y + 6, x, y + 8), RED)
-            d.rounded_rectangle((0, y, 29, y + 5), 2, fill=RED, outline=RED)
-            d.rectangle((3, y + 1, 26, y + 3), "#795d52")
-            d.line((2, y + 4, 27, y + 4), "#dfa68a")
-            d.line([(4, y), (6, y + 2), (23, y + 2), (25, y)], FRAME)
-    # Crop unused margins so the shared bottom anchor equals the actual feet.
-    img = img.crop(img.getbbox())
-    return Piece(state, img, (img.width - 3, 7))
+def shopping_baskets():
+    basket, d = canvas(30, 12)
+    outline, coral, rim = "#966153", "#c1836c", "#dfab8d"
+    d.polygon([(0,3),(2,0),(27,0),(29,3),(27,10),(25,11),(4,11),(2,10)],
+              coral, outline)
+    d.polygon([(2,3),(4,1),(25,1),(27,3),(25,5),(4,5)], "#9e6e5c", outline)
+    d.line((4,1,24,1),rim)
+    d.line((3,5,26,5),"#e5b699")
+    for x in (5,9,13,17,21,25):
+        d.line((x,7,x,9), outline)
+        d.point((x+1,7), rim)
+    # Folded handle sits against the back rim.
+    d.line([(4,2),(6,3),(23,3),(25,2)], "#556d61")
+    d.line((7,3,22,3), "#789485")
+    stand, d = canvas(30,11)
+    for x in (2,24):
+        d.rounded_rectangle((x,6,x+4,10),1,fill=COAL,outline=FRAME)
+        d.point((x+2,8),GLINT)
+    d.polygon([(0,3),(3,0),(26,0),(29,3),(28,6),(1,6)],TEAL,FRAME)
+    d.line((2,3,27,3),GLINT)
+    d.line((4,5,25,5),JADE)
+    dock, _ = canvas(30,27)
+    dock.alpha_composite(stand,(0,16))
+    return [
+        Piece("HandBasket",basket,(27,7)),
+        Piece("BasketStand",stand,(27,7)),
+        Piece("BasketStack",dock,(27,7),stock=tuple(("HandBasket",0,y) for y in (12,8,4,0))),
+    ]
 
 
 def cash_register():
@@ -89,7 +97,7 @@ def cash_register():
     return Piece("CashRegister", img, pixels_per_unit=1.5)
 
 
-def open_cash_register(register):
+def open_cash_register(register, empty=False):
     # Both states sit on the same feet. Extra canvas extends towards the cashier.
     extension = 11
     width, height = register.image.size
@@ -100,21 +108,22 @@ def open_cash_register(register):
     for x in (13, 22, 31):
         d.line((x, 3, x, 26), "#85958a")
 
-    # Squashed coin faces share a shadowed lower rim at this camera angle.
-    for x, y, face, rim in (
-        (7, 4, "#c9cbc0", "#84928b"), (6, 9, "#cad0c7", "#84928b"),
-        (15, 6, "#d09978", "#9b705b"),
-        (25, 4, "#dfbd7f", "#a78256"), (24, 9, "#e5c384", "#a78256"),
-    ):
-        d.rounded_rectangle((x, y, x + 4, y + 3), 1, fill=rim)
-        d.rounded_rectangle((x, y, x + 4, y + 2), 1, fill=face)
+    if not empty:
+        # Squashed coin faces share a shadowed lower rim at this camera angle.
+        for x, y, face, rim in (
+            (7, 4, "#c9cbc0", "#84928b"), (6, 9, "#cad0c7", "#84928b"),
+            (15, 6, "#d09978", "#9b705b"),
+            (25, 4, "#dfbd7f", "#a78256"), (24, 9, "#e5c384", "#a78256"),
+        ):
+            d.rounded_rectangle((x, y, x + 4, y + 3), 1, fill=rim)
+            d.rounded_rectangle((x, y, x + 4, y + 2), 1, fill=face)
 
-    d.rectangle((33, 4, 40, 14), "#708468")
-    d.rectangle((33, 4, 40, 11), "#b7c398")
-    d.rectangle((35, 6, 38, 8), "#879b76")
-    d.line((33, 13, 40, 13), "#a6b58c")
-    d.line((34, 11, 39, 11), "#687a6c")
-    d.line((34, 10, 39, 10), "#c5c6ae")
+        d.rectangle((33, 4, 40, 14), "#708468")
+        d.rectangle((33, 4, 40, 11), "#b7c398")
+        d.rectangle((35, 6, 38, 8), "#879b76")
+        d.line((33, 13, 40, 13), "#a6b58c")
+        d.line((34, 11, 39, 11), "#687a6c")
+        d.line((34, 10, 39, 10), "#c5c6ae")
     img.alpha_composite(register.image, (0, extension))
     return Piece("CashRegisterOpen", img, pixels_per_unit=register.pixels_per_unit)
 
@@ -151,20 +160,37 @@ def paper_bags(name):
     return Piece(name, img.crop(img.getbbox()))
 
 
+def wrapped_sweet(color, edge, paper_bag=False):
+    image,d = canvas(6,8)
+    if paper_bag:
+        d.polygon([(0,0),(5,0),(4,2),(5,4),(5,6),(4,7),(1,7),(0,6),(0,4),(1,2)],
+                  color,edge)
+        d.line((1,2,4,2), edge)
+        d.line((2,4,3,4), PAPER)
+        d.point((3,5), PAPER)
+    else:
+        d.polygon([(0,1),(1,0),(4,0),(5,1),(5,6),(4,7),(0,7)],color,edge)
+        d.line((1,1,3,1), LIGHT)
+        d.line((1,5,4,3), PAPER)
+        d.line((1,6,4,4), color)
+    return image
+
+
+def impulse_goods():
+    return [Piece("WrappedMint",wrapped_sweet(MOSS,FRAME)),
+            Piece("HoneyPouch",wrapped_sweet(GOLD,BROWN,True)),
+            Piece("BerryPouch",wrapped_sweet(CORAL,RED,True)),
+            Piece("BluePouch",wrapped_sweet(BLUE,COAL,True))]
+
+
 def candy_tray(bags):
-    img, d = canvas(24, 11)
-    d.rounded_rectangle((0, 3, 23, 10), 2, fill=CREAM, outline=BROWN)
-    d.rectangle((2, 4, 21, 8), WOOD)
-    for i in range(4):
-        x = 2 + i * 5
-        color = (MOSS, CORAL, GOLD, BLUE)[i]
-        if bags:
-            d.polygon([(x, 0), (x + 4, 0), (x + 3, 2), (x + 4, 7), (x, 7), (x + 1, 3)], color, TRIM)
-        else:
-            d.rectangle((x, 1, x + 3, 7), color, outline=FRAME)
-        d.line((x + 1, 4, x + 2, 3), PAPER)
-    d.line((1, 8, 22, 8), LIGHT)
-    return Piece("PacketTray" if bags else "CandyTray", img)
+    image,d = canvas(24,11)
+    d.polygon([(0,5),(2,2),(21,2),(23,5),(22,10),(1,10)],CREAM,BROWN)
+    d.rectangle((2,4,21,8),fill=WOOD,outline=TRIM)
+    d.line((2,9,21,9),LIGHT)
+    contents = ("HoneyPouch","BluePouch","BerryPouch") if bags else ("WrappedMint",)*3
+    stock = tuple((item, x, 0) for item,x in zip(contents,(2,9,16)))
+    return Piece("PacketTray" if bags else "CandyTray", image, stock=stock)
 
 
 def cubby():
@@ -219,7 +245,7 @@ def waste_bin(square):
 
 def counter():
     register = cash_register()
-    return [shopping_basket(state) for state in ("HandBasket", "BasketStand", "BasketStack")] + [
+    return shopping_baskets() + [
         reader(),
         paper_bags("FoldedBags"),
         paper_bags("OpenBag"),

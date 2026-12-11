@@ -6,6 +6,7 @@ const REACH := 48.0
 
 # Repeated buildings share both their column profiles and their paint variants.
 var profiles := {}
+var flat_profiles: Dictionary[Vector2, ShaderMaterial] = {}
 var paints := {}
 
 
@@ -16,7 +17,7 @@ func install(building: Node2D, surface: Sprite2D, feet: Array[LightOccluder2D]) 
 	var material: ShaderMaterial = profiles[id]
 	var paint: ShaderMaterial = building.get_meta(&"facade_paint") if building.has_meta(&"facade_paint") else null
 	if paint:
-		var key := id + ":" + str(paint.get_instance_id())
+		var key := "%d:%d" % [material.get_instance_id(), paint.get_instance_id()]
 		if not paints.has(key):
 			var tinted := material.duplicate() as ShaderMaterial
 			for ink in ["base", "accent", "new_base", "new_accent"]:
@@ -30,8 +31,6 @@ func install(building: Node2D, surface: Sprite2D, feet: Array[LightOccluder2D]) 
 
 func _profile(sprite: Sprite2D, feet: Array[LightOccluder2D]) -> ShaderMaterial:
 	var rect := sprite.get_rect()
-	var material := ShaderMaterial.new()
-	material.shader = FRONTAGE
 	# The sprite origin is the authored sorting depth, including narrow facade slices.
 	# Prefer its named solid. Older buildings split the art and collision differently.
 	var outline := PackedVector2Array()
@@ -54,7 +53,7 @@ func _profile(sprite: Sprite2D, feet: Array[LightOccluder2D]) -> ShaderMaterial:
 			nearest = error
 			outline = points
 	if outline.is_empty():
-		return material
+		return _flat_profile(Vector2(0.0, REACH))
 	var columns := maxi(1, ceili(rect.size.x))
 	var profile := Image.create_empty(columns, 1, false, Image.FORMAT_RGF)
 	var first := Vector2.ZERO
@@ -78,11 +77,23 @@ func _profile(sprite: Sprite2D, feet: Array[LightOccluder2D]) -> ShaderMaterial:
 		elif not first.is_equal_approx(edge):
 			varies = true
 		profile.set_pixel(x, 0, Color(edge.x, edge.y, 0., 1.))
-	if varies:
-		material.set_shader_parameter("shaped", true)
-		material.set_shader_parameter("left_x", rect.position.x)
-		material.set_shader_parameter("footprint", ImageTexture.create_from_image(profile))
-	else:
-		material.set_shader_parameter("front_y", first.x)
-		material.set_shader_parameter("lit_height", first.y)
+	if not varies:
+		return _flat_profile(first)
+	var material := ShaderMaterial.new()
+	material.shader = FRONTAGE
+	material.set_shader_parameter("shaped", true)
+	material.set_shader_parameter("left_x", rect.position.x)
+	material.set_shader_parameter("footprint", ImageTexture.create_from_image(profile))
 	return material
+
+
+# Identical flat fronts share a material even when they belong to different
+# buildings. Their local vertices still supply the original lighting height.
+func _flat_profile(edge: Vector2) -> ShaderMaterial:
+	if not flat_profiles.has(edge):
+		var material := ShaderMaterial.new()
+		material.shader = FRONTAGE
+		material.set_shader_parameter("front_y", edge.x)
+		material.set_shader_parameter("lit_height", edge.y)
+		flat_profiles[edge] = material
+	return flat_profiles[edge]

@@ -6,7 +6,8 @@ from PIL import Image,ImageDraw
 
 HERE=Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE.parents[1]/"art_tools"))
-from commercial_pixel import Building, Facade, ORIGIN
+from commercial_pixel import Building, Facade, INK, ORIGIN
+from pixel_outline import ink_silhouette
 from swing_door import swing_sheet
 from urban_pixel import lettering
 
@@ -112,7 +113,7 @@ def service_bay(b):
     b.box((-87,rear-6,1,rear), 0, 26, STEEL, NAVY, DARK)
     b.line([(-85,rear,7),(-1,rear,7)], DARK)
     for x in (-88,-3):
-        b.layer("WallWest" if x < -3 else "WallEast", (x,rear,x+4,front))
+        b.layer("WallWest" if x < -3 else "WallEast", (x,rear,x+4,front), -1)
         b.box((x,rear,x+4,front), 0, 4, STEEL, NAVY, DARK)
     b.layer("RearRoof", (-91,rear-5,5,-56))
     b.box((-91,rear-5,5,-56), 69, 74, STEEL, NAVY, DARK)
@@ -126,16 +127,26 @@ def service_bay(b):
     ])
 
 
-def build():
+def build(name="ApexCustoms", prefix="", wall=NAVY, seam="#617988", roof_art=roof,
+          sign_art=plate, display=wheel_window, driveway=None):
     b=Building("Front")
+    if driveway is not None:
+        # Keep the flush apron in the same native atlas as the storefront.
+        canvas = Image.new("RGBA", (640, ORIGIN[1]+driveway.height+44))
+        canvas.paste(driveway, (ORIGIN[0]-97, ORIGIN[1]+41))
+        b.layers.append(("Driveway", canvas, 0, -2))
     b.ground((-102,-66,102,70))
     b.shadow(BODY)
     service_bay(b)
     b.layer("Workshop",BODY)
-    b.box(BODY,0,76,NAVY,NAVY)
+    b.box(BODY,0,76,wall,wall)
     f=Facade(b,BODY)
-    for x in range(4,192,7):
-        f.line(x,3,x,75,"#617988")
+    if seam:
+        for x in range(4,192,7):
+            f.line(x,3,x,75,seam)
+    else:
+        for h in range(16,74,12):
+            f.line(1,h,191,h,"#af9887")
     f.rect(1,1,191,12,BRICK,"#8d7769")
     for x in range(7,191,15):
         f.line(x,2,x,9,"#c69f84")
@@ -147,25 +158,30 @@ def build():
     f.rect(23,3,26,12,"#8b8170")
     f.rect(76,3,79,12,"#8b8170")
     f.line(10,1,95,1,STEEL)
-    wheel_window(f)
+    display(f)
     f.rect(158,0,185,50,MINT,DARK)
     f.rect(161,2,182,47,"#565e55",DARK)
     f.line(163,11,180,11,"#a19077",2)
     f.line(158,1,185,1,LIGHT)
-    roof(b)
-    plate(f)
+    roof_art(b)
+    sign_art(f)
     # The existing fascia and showroom stay visible beside the open cutaway.
     exterior = b.layers[-1][1]
+    # Ink the open shutter aperture and the full silhouette before slicing the lift-away roof.
+    x,y = ORIGIN
+    exterior.paste((0,0,0,0), (x-83,y-17,x-3,y+27))
+    ink_silhouette(exterior, INK)
     split = ORIGIN[0] + 3
     b.layer("BayCover", BODY)
     cover = b.layers[-1][1]
     cover.paste(exterior.crop((0, 0, split, exterior.height)), (0, 0))
     exterior.paste((0, 0, 0, 0), (0, 0, split, exterior.height))
-    x, y = ORIGIN
-    cover.paste((0, 0, 0, 0), (x-83,y-17,x-3,y+27))
     b.instance("ApexEntrance","res://buildings/apex_customs/entrance/ApexDoor.tscn",76,48)
-    b.instance("BayEntrance","res://buildings/apex_customs/entrance/BayDoor.tscn",-43,48)
-    b.save(HERE,"ApexCustoms","")
+    bay = "ServiceShutter" if prefix else "BayDoor"
+    b.instance("BayEntrance",f"res://buildings/apex_customs/entrance/{bay}.tscn",-43,48)
+    b.save(HERE,name,prefix,inked_layers={"Workshop","BayCover","Driveway"})
+    if prefix:
+        return
     swing_sheet((28,51),(2,10),glazed).save(HERE/"entrance/apex_leaf.png")
     bay_sheet()
 

@@ -4,6 +4,8 @@ extends Node2D
 
 # Street lamps and headlights illuminate ground-level receivers (mask 1).
 # Venue lights can also illuminate elevated building artwork (mask 4).
+const ShadowCaster := preload("res://world/shadow_caster.gd")
+const FixedWall := preload("res://world/fixed_wall_caster.gd")
 const BUILDING_LIGHT_MASK := 4
 const LOW_BARRIER_MASK := 8
 var frontages := preload("res://world/frontage_surfaces.gd").new()
@@ -47,20 +49,13 @@ func _prepare_building(building: Node2D) -> void:
 		if item.owner != building or not item.get_parent() is StaticBody2D:
 			continue
 		if item is CollisionPolygon2D or item is CollisionShape2D:
-			var caster := _add_wall_shadow(item, BUILDING_LIGHT_MASK)
+			var caster := _add_wall_shadow(item, BUILDING_LIGHT_MASK, building)
 			if caster and item.disabled:
 				item.hide()
 			if caster and not item.get_parent().get_script():
 				feet.append(caster)
-				var art := building.get_node_or_null(NodePath(String(item.name))) as Sprite2D
-				if art:
-					var bounds := Rect2(caster.occluder.polygon[0], Vector2.ZERO)
-					for point in caster.occluder.polygon:
-						bounds = bounds.expand(point)
-					if art.get_rect().size.y - bounds.size.y < 28.0:
-						caster.occluder_light_mask = LOW_BARRIER_MASK
 	for item in parts:
-		if item.owner != building or not (item is Sprite2D or item is AnimatedSprite2D):
+		if item.owner != building or item.has_meta(&"day_parts") or not (item is Sprite2D or item is AnimatedSprite2D):
 			continue
 		var z := 0
 		var layer := item as CanvasItem
@@ -77,7 +72,7 @@ func _prepare_building(building: Node2D) -> void:
 	window_lighting.install(building)
 
 
-func _add_wall_shadow(footprint: Node2D, mask: int) -> LightOccluder2D:
+func _add_wall_shadow(footprint: Node2D, mask: int, building: Node2D = null) -> LightOccluder2D:
 	var points := PackedVector2Array()
 	if footprint is CollisionPolygon2D:
 		points = footprint.polygon
@@ -93,7 +88,16 @@ func _add_wall_shadow(footprint: Node2D, mask: int) -> LightOccluder2D:
 		return null
 	var outline := OccluderPolygon2D.new()
 	outline.polygon = points
-	var wall := LightOccluder2D.new()
+	var fixed_wall: bool = building != null and not footprint.get_parent().get_script()
+	if fixed_wall:
+		var art := building.get_node_or_null(NodePath(String(footprint.name))) as Sprite2D
+		if art:
+			var bounds := Rect2(points[0], Vector2.ZERO)
+			for point in points:
+				bounds = bounds.expand(point)
+			if art.get_rect().size.y - bounds.size.y < 28.0:
+				mask = LOW_BARRIER_MASK
+	var wall: LightOccluder2D = FixedWall.new() if fixed_wall and not footprint.get_script() and mask == BUILDING_LIGHT_MASK else ShadowCaster.new()
 	wall.occluder = outline
 	wall.occluder_light_mask = mask
 	wall.sdf_collision = false

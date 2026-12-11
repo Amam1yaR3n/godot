@@ -14,7 +14,7 @@ static func residents(observer: Node2D) -> Array[Combat]:
 
 
 static func obstacle(shooter: PhysicsBody2D, origin: Vector2, direction: Vector2, length: float,
-		occupied: Array[VehicleChassis] = [], penetrating_hit: Contact = null) -> Dictionary:
+		occupied: Array[VehicleChassis] = [], penetrating_hit: Contact = null, solid_vehicle: VehicleChassis = null) -> Dictionary:
 	var excluded: Array[RID] = [shooter.get_rid()]
 	if shooter is VehicleChassis:
 		excluded.append(shooter.condition.get_rid())
@@ -30,10 +30,14 @@ static func obstacle(shooter: PhysicsBody2D, origin: Vector2, direction: Vector2
 		elif body is PhysicsBody2D and body.get_parent().has_node("Condition"):
 			# Articulated trailers belong to the towing chassis.
 			body = body.get_parent()
+		if body == solid_vehicle:
+			hit.collider = body
+			return hit
 		if not body is Area2D and not body.is_in_group(&"vehicle_wrecks") and not VehicleCondition.is_cycle(body):
 			# A shot lined up with a driver can pass their own cabin. A trailer or other cover still stops it.
 			var vehicle := body.get_node_or_null("Condition") as VehicleCondition if penetrating_hit else null
 			if vehicle:
+				penetrating_hit.first_distance = minf(penetrating_hit.first_distance, origin.distance_to(hit.position))
 				if vehicle not in penetrating_hit.vehicles:
 					penetrating_hit.vehicles.append(vehicle)
 			elif not (body is VehicleChassis and body in occupied
@@ -80,6 +84,7 @@ class Contact:
 	var npc: Combat
 	var rider: VehicleChassis
 	var distance: float
+	var first_distance := INF
 
 
 static func rig_contact(rig: CharacterRig, origin: Vector2, direction: Vector2, limit: float) -> float:
@@ -121,6 +126,11 @@ static func trace(active: Array[Combat], origin: Vector2, direction: Vector2, li
 	return result
 
 
+# Include point-blank contacts between the chest and the raised muzzle.
+static func shot_start(chest: Vector2, muzzle: Vector2, ray: Vector2) -> Vector2:
+	return muzzle - ray * maxf(0, (muzzle - chest).dot(ray))
+
+
 static func shot_contact(player: CharacterRig, active: Array[Combat], origin: Vector2, direction: Vector2,
 		length: float, riders: Array[VehicleChassis], pierces_vehicles: bool) -> Contact:
 	if pierces_vehicles:
@@ -131,6 +141,8 @@ static func shot_contact(player: CharacterRig, active: Array[Combat], origin: Ve
 			hit.distance = origin.distance_to(wall.position)
 			hit.npc = null
 			hit.rider = null
+		if hit.npc or hit.rider or not wall.is_empty():
+			hit.first_distance = minf(hit.first_distance, hit.distance)
 		return hit
 
 	var wall := obstacle(player, origin, direction, length, riders)
@@ -140,6 +152,8 @@ static func shot_contact(player: CharacterRig, active: Array[Combat], origin: Ve
 		var vehicle := wall.collider.get_node_or_null("Condition") as VehicleCondition
 		if vehicle:
 			hit.vehicles.append(vehicle)
+	if hit.npc or hit.rider or not wall.is_empty():
+		hit.first_distance = hit.distance
 	return hit
 
 

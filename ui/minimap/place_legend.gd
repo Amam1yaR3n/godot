@@ -10,6 +10,7 @@ const Markers := preload("res://ui/minimap/place_markers.gd")
 const SYMBOLS := preload("res://ui/minimap/legend_symbols.png")
 const PLAYER := Vector2i(-1, -1)
 const OUTSIDE := Vector2i(-2, -2)
+const HEADER := Vector2i(-6, -1)
 # Distinct hit targets for the store list and its footer.
 const STORE_ROW := -3
 const PAGE_BUTTON := -4
@@ -25,13 +26,21 @@ const DARK := Color("#222730")
 const LIGHT := Color("#f1eee5")
 const ACCENT := Color("#dd96ae")
 
+static var _player_arrow := PackedVector2Array([
+	Vector2(0, -2.65), Vector2(2.25, 1.9), Vector2(0, 1.0), Vector2(-2.25, 1.9)
+])
+
 var destination := -1
 var selected_place := -1
+var player_world_position := Vector2.ZERO
 var filtered_places: Places
 var _places: Places
 var _groups: Array[String] = []
 var _tiles: Array[PackedInt32Array] = []
 var _counts := PackedInt32Array()
+var _personal_tiles := PackedInt32Array()
+var _garage_tile := -1
+var _owned_garages := PackedInt32Array()
 var _selection := PLAYER
 var _stores: Array[int] = []
 var _page := 0
@@ -50,7 +59,7 @@ var _transition: Tween
 func open(places: Places, inset: Vector2) -> void:
 	position = inset.max(Vector2(8, 8))
 	set_places(places)
-	visible = not _groups.is_empty()
+	visible = not (_groups.is_empty() and _personal_tiles.is_empty())
 	_rail_y = 0.0
 	_select(PLAYER)
 
@@ -63,12 +72,22 @@ func set_places(places: Places) -> void:
 		_groups.clear()
 		_tiles.clear()
 		_counts.clear()
+		_personal_tiles.clear()
+		_owned_garages.clear()
+		_garage_tile = -1
 		if places:
+			var contact_tile := places.icon_labels.find("接头地点")
+			_garage_tile = places.icon_labels.find("车库")
 			_counts.resize(places.icon_labels.size())
 			for place in places.locations:
+				if places.hidden_contacts.has(place):
+					continue
 				_counts[int(place.z)] += 1
 			for tile in _counts.size():
 				if _counts[tile] == 0:
+					continue
+				if tile == contact_tile:
+					_personal_tiles.append(tile)
 					continue
 				var group := places.icon_groups[tile]
 				if not _groups.has(group):
@@ -76,10 +95,53 @@ func set_places(places: Places) -> void:
 					_tiles.append(PackedInt32Array())
 				_tiles[_groups.find(group)].append(tile)
 
+			if _garage_tile >= 0:
+				_personal_tiles.append(_garage_tile)
+
+
+func reveal_contact(tile: int) -> void:
+	if _counts[tile] == 0:
+		_personal_tiles.insert(0, tile)
+	_counts[tile] += 1
+	if visible and _selection.y == tile:
+		_select(_selection)
+	queue_redraw()
+
+
+func set_owned_garages(indices: PackedInt32Array) -> void:
+	if _owned_garages == indices:
+		return
+	_owned_garages = indices
+	if visible and selected_place >= 0:
+		if int(_places.locations[selected_place].z) == _garage_tile:
+			locate_index(selected_place)
+	elif visible:
+		_select(_selection)
+	else:
+		queue_redraw()
+
+
+func _entries(group: int) -> PackedInt32Array:
+	return _personal_tiles if group == PLAYER.x else _tiles[group]
+
+
+func _entry_label(group: int, tile: int) -> String:
+	return "我的车库" if group == PLAYER.x and tile == _garage_tile else _places.icon_labels[tile]
+
+
+func _entry_count(group: int, tile: int) -> int:
+	if tile == _garage_tile:
+		return _owned_garages.size() if group == PLAYER.x else _counts[tile] - _owned_garages.size()
+	return _counts[tile]
+
 
 func locate_index(index: int) -> void:
+	if _places.hidden_contacts.has(_places.locations[index]):
+		return
 	var tile := int(_places.locations[index].z)
-	var group := _groups.find(_places.icon_groups[tile])
+	var group := PLAYER.x
+	if not _personal_tiles.has(tile) or (tile == _garage_tile and not _owned_garages.has(index)):
+		group = _groups.find(_places.icon_groups[tile])
 	_select(Vector2i(group, tile))
 	_locate(_stores.find(index))
 
@@ -98,6 +160,9 @@ func _animate(shift: Vector2) -> void:
 		_transition.kill()
 	_hover_rect = Rect2()
 	if not visible:
+		return
+	if DisplayServer.accessibility_should_reduce_animation():
+		_paint_step(1.0, _rail_y, shift)
 		return
 	_transition = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	_paint_step(0.0, _rail_y, shift)
@@ -127,14 +192,18 @@ func _select(target: Vector2i, open_stores := true) -> void:
 	_stores.clear()
 	_page = 0
 	filtered_places = null
-	if target.x >= 0:
+	if target != PLAYER:
 		filtered_places = Places.new()
 		var locations := PackedVector3Array()
 		var named := _places.place_names.size() == _places.locations.size() and _places.place_areas.size() == _places.locations.size()
 		for index in _places.locations.size():
 			var place := _places.locations[index]
+			if _places.hidden_contacts.has(place):
+				continue
 			var tile := int(place.z)
-			if tile == target.y or (target.y < 0 and _tiles[target.x].has(tile)):
+			if tile == _garage_tile and _owned_garages.has(index) != (target.x == PLAYER.x):
+				continue
+			if tile == target.y or (target.y < 0 and _entries(target.x).has(tile)):
 				locations.append(place)
 				if open_stores and named and tile == target.y:
 					_stores.append(index)
@@ -145,6 +214,12 @@ func _select(target: Vector2i, open_stores := true) -> void:
 
 
 func _store_before(a: int, b: int) -> bool:
+	var location_a := _places.locations[a]
+	var location_b := _places.locations[b]
+	var distance_a := player_world_position.distance_squared_to(Vector2(location_a.x, location_a.y))
+	var distance_b := player_world_position.distance_squared_to(Vector2(location_b.x, location_b.y))
+	if distance_a != distance_b:
+		return distance_a < distance_b
 	if _places.place_names[a] == _places.place_names[b]:
 		return _places.place_areas[a].naturalnocasecmp_to(_places.place_areas[b]) < 0
 	return _places.place_names[a].naturalnocasecmp_to(_places.place_names[b]) < 0
@@ -170,7 +245,7 @@ func _turn_page(direction: int) -> void:
 
 
 func scroll_stores(point: Vector2, direction: int) -> bool:
-	if _stores.is_empty() or not _panel().has_point(point):
+	if _stores.is_empty() or not _panel().has_point(point) or _hit(point) == HEADER:
 		return false
 	_turn_page(direction)
 	return true
@@ -178,12 +253,12 @@ func scroll_stores(point: Vector2, direction: int) -> bool:
 
 func _panel() -> Rect2:
 	var rows := 1
-	var width := PANEL_WIDTH if _selection.x >= 0 else 76
+	var width := PANEL_WIDTH
 	if not _stores.is_empty():
 		width = STORE_WIDTH
 		rows += mini(PAGE_SIZE, _stores.size()) + int(_stores.size() > PAGE_SIZE)
-	elif _selection.x >= 0:
-		rows += _tiles[_selection.x].size()
+	else:
+		rows += _entries(_selection.x).size()
 	var top := mini((_selection.x + 1) * ROW, (_groups.size() + 1 - rows) * ROW)
 	return Rect2(ROW + 2, maxi(0, top), width, rows * ROW)
 
@@ -209,20 +284,20 @@ func _hit(point: Vector2) -> Vector2i:
 	var panel := _panel()
 	if panel.has_point(point):
 		var row := floori((point.y - panel.position.y) / ROW)
+		if row == 0:
+			return PLAYER if _selection.x == PLAYER.x and _stores.is_empty() else HEADER
 		if not _stores.is_empty():
-			if row == 0:
-				return Vector2i(_selection.x, -1)
 			if row == PAGE_SIZE + 1:
 				return Vector2i(PAGE_BUTTON, -1 if point.x < panel.get_center().x else 1)
 			var index := _page * PAGE_SIZE + row - 1
 			return Vector2i(STORE_ROW, index if index < _stores.size() else -1)
-		return Vector2i(_selection.x, -1 if row == 0 else _tiles[_selection.x][row - 1])
+		return Vector2i(_selection.x, _entries(_selection.x)[row - 1])
 	return OUTSIDE
 
 
 func _cell_at(point: Vector2) -> Rect2:
 	var hit := _hit(point)
-	if hit == OUTSIDE or (hit.x == STORE_ROW and hit.y < 0):
+	if hit == OUTSIDE or hit == HEADER or (hit.x == STORE_ROW and hit.y < 0):
 		return Rect2()
 	if hit.x == DESTINATION_BUTTON:
 		return _destination_button()
@@ -272,7 +347,7 @@ func pointer(id: int, point: Vector2, down: bool, canceled: bool = false) -> boo
 		return false
 	if not canceled and _swiping_stores and absf(point.y - _start.y) >= ROW:
 		_turn_page(1 if point.y < _start.y else -1)
-	elif not canceled and hit != OUTSIDE and hit == _pressed and point.distance_to(_start) <= 5.0:
+	elif not canceled and hit != OUTSIDE and hit != HEADER and hit == _pressed and point.distance_to(_start) <= 5.0:
 		match hit.x:
 			STORE_ROW:
 				if hit.y >= 0:
@@ -331,13 +406,12 @@ func step_key(code: Key, echo := false) -> bool:
 	if code == KEY_LEFT:
 		_select(Vector2i(group, -1) if _selection.y >= 0 else PLAYER)
 	elif code in [KEY_RIGHT, KEY_ENTER, KEY_KP_ENTER]:
-		if group < 0:
-			if code == KEY_RIGHT:
-				_select(Vector2i(0, -1))
-			else:
-				_locate_player()
+		if _selection == PLAYER and code != KEY_RIGHT:
+			_locate_player()
 		elif _selection.y < 0:
-			_select(Vector2i(group, _tiles[group][0]), false)
+			var entries := _entries(group)
+			if not entries.is_empty():
+				_select(Vector2i(group, entries[0]), false)
 		else:
 			_select(_selection)
 	elif code == KEY_UP or code == KEY_DOWN:
@@ -345,17 +419,19 @@ func step_key(code: Key, echo := false) -> bool:
 		if _selection.y < 0:
 			_select(Vector2i(clampi(group + step, -1, _groups.size() - 1), -1))
 		else:
-			var entries := _tiles[group]
+			var entries := _entries(group)
 			_select(Vector2i(group, entries[clampi(entries.find(_selection.y) + step, 0, entries.size() - 1)]), false)
 	else:
 		return false
 	return true
 
 
-static func draw_player_dot(canvas: CanvasItem, center: Vector2, radius: float) -> void:
-	canvas.draw_circle(center, radius, Color("#183e76"))
-	canvas.draw_circle(center, radius * 0.76, Color("#edf7ff"))
-	canvas.draw_circle(center, radius * 0.65, Color("#147fff"))
+static func draw_player_arrow(canvas: CanvasItem, center: Vector2, angle: float, icon_scale: float) -> void:
+	canvas.draw_circle(center, 3.6 * icon_scale, Color("#141318"))
+	canvas.draw_circle(center, 3.35 * icon_scale, Color("#25232a"))
+	canvas.draw_set_transform(center, angle, Vector2.ONE * icon_scale)
+	canvas.draw_colored_polygon(_player_arrow, Color("#fbf8f7"))
+	canvas.draw_set_transform(Vector2.ZERO)
 
 
 func _icon(origin: Vector2, tile: int, rail := false, tint := Color.WHITE) -> void:
@@ -364,7 +440,7 @@ func _icon(origin: Vector2, tile: int, rail := false, tint := Color.WHITE) -> vo
 
 
 func _draw() -> void:
-	if not visible or _groups.is_empty():
+	if not visible:
 		return
 	draw_rect(Rect2(0, 0, ROW, ROW * (_groups.size() + 1)), BG)
 	var active_y := roundi(_rail_y)
@@ -372,11 +448,7 @@ func _draw() -> void:
 	draw_rect(Rect2(2, active_y + 2, ROW - 4, ROW - 4), ACTIVE)
 	draw_rect(Rect2(0, active_y + 3, 2, ROW - 6), ACCENT)
 	var center := Vector2(ROW, ROW) * 0.5
-	var crosshair := DARK if highlighted == -1 else LIGHT
-	draw_arc(center, 6, 0, TAU, 24, crosshair, 1)
-	for direction: Vector2 in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
-		draw_line(center + direction * 5, center + direction * 9, crosshair, 2)
-	draw_player_dot(self, center, 3.5)
+	draw_player_arrow(self, center, 0.0, 2.0)
 	for group in _groups.size():
 		_icon(Vector2(5, (group + 1) * ROW + 5), _tiles[group][0], true, DARK if group == highlighted else LIGHT)
 
@@ -403,16 +475,16 @@ func _draw_panel(panel: Rect2) -> void:
 		return
 	var group := _selection.x
 	var heading := panel.position + _content_offset + Vector2(7, 17)
-	if group < 0:
-		draw_string(get_theme_default_font(), heading, "我的位置", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, LIGHT)
-		return
-	var count := 0
-	for tile in _tiles[group]:
-		count += _counts[tile]
-	draw_string(get_theme_default_font(), heading, _groups[group], HORIZONTAL_ALIGNMENT_LEFT, -1, 11, LIGHT)
-	draw_string(get_theme_default_font(), panel.position + _content_offset + Vector2(0, 17), str(count), HORIZONTAL_ALIGNMENT_RIGHT, panel.size.x - 7, 10, LIGHT)
-	for row in _tiles[group].size():
-		var tile := _tiles[group][row]
+	var entries := _entries(group)
+	var title := "我的位置" if group == PLAYER.x else _groups[group]
+	draw_string(get_theme_default_font(), heading, title, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, LIGHT)
+	if group != PLAYER.x:
+		var count := 0
+		for tile in entries:
+			count += _entry_count(group, tile)
+		draw_string(get_theme_default_font(), panel.position + _content_offset + Vector2(0, 17), str(count), HORIZONTAL_ALIGNMENT_RIGHT, panel.size.x - 7, 10, LIGHT)
+	for row in entries.size():
+		var tile := entries[row]
 		var top := panel.position + Vector2(0, (row + 1) * ROW)
 		var ink := LIGHT
 		if tile == _selection.y:
@@ -420,14 +492,14 @@ func _draw_panel(panel: Rect2) -> void:
 			ink = DARK
 		top += _content_offset
 		_icon(top + Vector2(5, 5), tile)
-		draw_string(get_theme_default_font(), top + Vector2(25, 17), _places.icon_labels[tile], HORIZONTAL_ALIGNMENT_LEFT, -1, 10, ink)
-		draw_string(get_theme_default_font(), top + Vector2(0, 17), str(_counts[tile]), HORIZONTAL_ALIGNMENT_RIGHT, PANEL_WIDTH - 7, 10, ink)
+		draw_string(get_theme_default_font(), top + Vector2(25, 17), _entry_label(group, tile), HORIZONTAL_ALIGNMENT_LEFT, -1, 10, ink)
+		draw_string(get_theme_default_font(), top + Vector2(0, 17), str(_entry_count(group, tile)), HORIZONTAL_ALIGNMENT_RIGHT, PANEL_WIDTH - 7, 10, ink)
 
 
 func _draw_stores(panel: Rect2) -> void:
 	var font := get_theme_default_font()
 	var top := panel.position + _content_offset
-	draw_string(font, top + Vector2(7, 17), "‹  " + _places.icon_labels[_selection.y], HORIZONTAL_ALIGNMENT_LEFT, -1, 11, LIGHT)
+	draw_string(font, top + Vector2(7, 17), _entry_label(_selection.x, _selection.y), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, LIGHT)
 	draw_string(font, top + Vector2(0, 17), str(_stores.size()), HORIZONTAL_ALIGNMENT_RIGHT, STORE_WIDTH - 7, 10, LIGHT)
 	var first := _page * PAGE_SIZE
 	for row in mini(PAGE_SIZE, _stores.size() - first):

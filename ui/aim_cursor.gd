@@ -27,6 +27,25 @@ static var ring_arms := [
 @onready var timer: Timer = $MarkerTimer
 
 
+func place(actor: CharacterRig, target: Vector2, touch_aim: bool) -> void:
+	var canvas := actor.get_canvas_transform()
+	var point := canvas * target
+	var view := get_viewport_rect()
+	if touch_aim and not view.has_point(point):
+		# Keep a distant contact visible in its direction at the edge of the screen.
+		var bounds := view.grow(-14.0)
+		var center := (canvas * actor.to_global(actor.aim_center)).clamp(bounds.position, bounds.end)
+		var offset := point - center
+		var edge := point.clamp(bounds.position, bounds.end)
+		var fraction := 1.0
+		if not is_zero_approx(offset.x):
+			fraction = minf(fraction, (edge.x - center.x) / offset.x)
+		if not is_zero_approx(offset.y):
+			fraction = minf(fraction, (edge.y - center.y) / offset.y)
+		point = center + offset * fraction
+	global_position = get_canvas_transform().affine_inverse() * point
+
+
 func _ready() -> void:
 	set_process(false)
 

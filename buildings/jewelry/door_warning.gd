@@ -1,6 +1,7 @@
 extends Node2D
 ## Entrance reflections in room space, and a soft rim on the screen edge toward the door.
-const LEAD := 4.5
+const AUDIBLE_DISTANCE := 640.0
+const LIGHT_DISTANCE := 260.0
 const RED := Color(0.92,0.25,0.30,0.47)
 const BLUE := Color(0.25,0.47,0.93,0.47)
 var elapsed := 0.0
@@ -17,27 +18,29 @@ func _ready() -> void:
 	add_child(siren)
 
 
-func advance(delta: float, stars: int, entrance: Vector2, visitor: Vector2) -> bool:
+func advance(delta: float, siren_distance: float, cruiser_distance: float, entrance: Vector2, visitor: Vector2) -> void:
 	elapsed += delta
 	door = entrance
 	relative_direction = visitor.direction_to(door)
 	if relative_direction.is_zero_approx():
 		relative_direction = Vector2.DOWN
-	var audible_at := maxf(0.6, 6.5 - stars)
-	var light_at := 8.5
-	if elapsed >= audible_at and not siren.playing:
-		siren.play()
-	siren.volume_db = lerpf(-23, -12, clampf((elapsed-audible_at)/6.0, 0, 1))
-	lights = elapsed >= light_at
-	if lights:
+	var audible := siren_distance <= AUDIBLE_DISTANCE
+	if audible:
+		siren.volume_db = lerpf(-12, -28, clampf(siren_distance / AUDIBLE_DISTANCE, 0, 1))
+		if not siren.playing:
+			siren.play()
+	elif siren.playing:
+		siren.stop()
+	var had_lights := lights
+	lights = cruiser_distance <= LIGHT_DISTANCE
+	if lights or had_lights:
 		queue_redraw()
-	return elapsed >= light_at + LEAD
 
 
 func _draw() -> void:
 	if not lights:
 		return
-	var mix := 0.5 + 0.5 * sin((elapsed - 8.5) * 5.0)
+	var mix := 0.5 + 0.5 * sin(elapsed * 5.0)
 	var color := RED.lerp(BLUE, mix)
 	var dim := Color(color, 0)
 	var corners := PackedVector2Array([door+Vector2(-23,0),door+Vector2(23,0),door+Vector2(37,-34),door+Vector2(-35,-34)])

@@ -79,6 +79,7 @@ def draw(b):
     gallery(b)
     wing(b,WEST)
     wing(b,EAST)
+    b.merge_disjoint_parts(("WestRooms", "EastRooms"))
     tower(b)
     for x in (-82,31):
         rect=(x,80,x+51,89)

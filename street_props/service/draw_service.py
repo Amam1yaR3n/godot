@@ -1,4 +1,5 @@
 """Native-pixel service-yard props. The service face of each model points south."""
+from math import cos, radians, sin
 from pathlib import Path
 import sys
 
@@ -140,44 +141,137 @@ def hand_truck():
     return m
 
 
-def dumpster():
-    m=Model()
-    for x in (-19,19):
-        for y in (-8,8):
-            m.cylinder((x-1.5,y,3.1),3,3,3,"x",RUBBER,12)
-            m.box(x-1.2,y-1.2,4,2.4,2.4,3,STEEL)
-    def corners(w,d,z):
-        return [(x*w,y*d,z) for x,y in [(-1,-1),(1,-1),(1,1),(-1,1)]]
-    m.solid(corners(21.5,10,6),corners(27,15,32),GREEN)
-    for side in (-1,1):
-        for x in (-18,0,18):
-            # Flush folded ribs sit proud of the tapered steel panel.
-            x0=x*.83
-            y0,y1=side*11.4,side*16
-            m.face([(x0-1,y0,8),(x0+.9,y0,8),(x+1.1,y1,30.5),(x-1.1,y1,30.5)],"#849777")
-            m.face([(x0+.9,y0,8),(x0+1.7,y0-.6*side,8),(x+1.9,y1-.6*side,30.5),(x+1.1,y1,30.5)],"#4c6351")
-        # The fork pocket is hollow along the side of the container.
-        x=side*26
-        for z in (18.5,24):
-            m.box(min(x,x+side*4),-9,z,4,18,1.1,GREEN)
-        m.box(x+side*3.3-.6,-9,19,1.2,18,5.2,GREEN)
-    m.part("#536b57")
-    m.box(-27.7,-15.5,31,55.4,31,2.5,GREEN)
-    for l,r in [(-28,-.65),(.65,28)]:
-        m.part("#60685d")
-        section=[(l,-16,37),(r,-16,37),(r,16,33.6),(l,16,33.6)]
-        m.solid(section,[(x,y,z+1.6) for x,y,z in section],PLASTIC)
-        for off in (3,8.3,13.6,19,24):
-            x=l+off
-            m.face([(x-1,-12,38.9),(x,-12,39.25),(x,12,36.7),(x-1,12,36.35)],"#868a7d")
-            m.face([(x,-12,39.25),(x+1,-11.5,38.6),(x+1,12.5,36.1),(x,12,36.7)],"#677064")
-        tube(m,(l+2,-15.8,37),(r-2,-15.8,37),1.6,PLASTIC)
-        tube(m,(l+9,15.5,34),(r-9,15.5,34),1.25,PLASTIC)
+def dumpster(open_lid=False, worn=False):
+    """Steel hopper with two moulded lids on one rear hinge line."""
+    m = Model()
+    charcoal = ("#3d4945", "#56615a", "#727b6c")
+    enamel = ("#3f594c", "#55735c", "#789074")
+    for x in (-19, 19):
+        for y in (-8, 8):
+            # Front casters show their hub; the rear pair have swivelled across the axle.
+            if y > 0:
+                m.cylinder((x, y - 1.6, 3.3), 3.3, 3.3, 3.2, "y", RUBBER, 14)
+                m.cylinder((x, y + 1.7, 3.3), 1.45, 1.45, 0.6, "y", "#a0a18c", 10)
+            else:
+                m.cylinder((x - 1.6, y, 3.3), 3.3, 3.3, 3.2, "x", RUBBER, 14)
+            m.box(x - 1.7, y - 0.9, 4.2, 3.4, 1.9, 4, STEEL)
+
+    def corners(w, depth, z):
+        return [(-w, -depth, z), (w, -depth, z), (w, depth, z), (-w, depth, z)]
+
+    base, shoulder = corners(23.5, 11.5, 7), corners(26.5, 13.4, 34.5)
+    m.face(base[::-1], enamel)
+    for i in range(4):
+        j = (i + 1) % 4
+        m.face([base[i], base[j], shoulder[j], shoulder[i]], enamel)
+    # The floor, inner walls and centre rail are visible under the lifted left lid.
+    inner = corners(25, 12.1, 35)
+    well = corners(21, 9.5, 16)
+    m.face(well, "#33483d")
+    for i in range(4):
+        j = (i + 1) % 4
+        m.face([well[i], well[j], inner[j], inner[i]], "#405648")
+    if open_lid:
+        # A tied liner sits below the loading lip. The near wall occludes its lower folds.
+        outline = [(-23, -3), (-17, -6), (-9, -5), (-4, -1), (-5, 6), (-11, 9), (-21, 7)]
+        sack_base = [(x, y, 20) for x, y in outline]
+        folds = [(x, y, 26 + (i % 3)) for i, (x, y) in enumerate(outline)]
+        m.solid(sack_base, folds, ("#35493e", "#495e4b", "#5b6d55"))
+        knot = (-13, 1, 31)
+        for i in range(len(folds)):
+            m.face(
+                [folds[i], folds[(i + 1) % len(folds)], knot], ("#586b55", "#50644f", "#65755c")[i % 3]
+            )
+        m.box(-14.3, 0.4, 30.7, 3, 1.7, 1.5, "#a29273")
+    # Shallow stiffeners belong to the loading face; the rear has hinge straps.
+    for x in (-17, 0, 17):
+        m.face(
+            [(x - 1.35, 11.8, 8), (x + 1, 11.8, 8), (x + 1, 13.8, 33), (x - 1.35, 13.8, 33)], "#758d70"
+        )
+        m.face(
+            [(x + 1, 11.8, 8), (x + 1.9, 11.7, 8), (x + 1.9, 13.6, 33), (x + 1, 13.8, 33)], "#435e4d"
+        )
+    for x in (-18, 18):
+        m.box(x - 2, -14.2, 26, 4, 0.9, 9, "#667d66")
+        m.box(x - 3.6, -11.8, 7, 7.2, 1, 2, "#445b4e")
+    # Side fork pockets remain open and follow the side wall at a constant height.
+    for side in (-1, 1):
+        x = side * 25
+        for z in (18.5, 24):
+            m.box(min(x, x + side * 4), -8.5, z, 4, 17, 1.2, enamel)
+        m.box(x + side * 3.3 - 0.6, -8.5, 19, 1.2, 17, 5.2, enamel)
+    if worn:
+        marks = [
+            ([(-12, 12.9, 22), (-9, 12.9, 20), (-5, 12.9, 21), (-9, 12.9, 18.8)], "#41594a"),
+            ([(-9, 13.1, 18.8), (-5, 13.1, 21), (-7, 13.1, 19)], "#829077"),
+            ([(20, -13.3, 28), (21.8, -13.3, 28), (20.8, -13.3, 23)], "#92765c"),
+            ([(25.9, 2, 27), (26, 6, 29), (26, 4, 26)], "#748372"),
+        ]
+        for points, color in marks:
+            m.face(points, color)
+    m.part("#4a6150")
+    for y in (-13.7, 12):
+        m.box(-27, y, 33.3, 54, 1.7, 2.3, enamel)
+    for x in (-27, 25.4):
+        m.box(x, -13.7, 33.3, 1.6, 27.4, 2.3, enamel)
+    m.box(-0.8, -13.5, 34, 1.6, 27, 1.4, enamel)
+    for x in (-24, -7, 4, 21):
+        m.box(x, -14.75, 33.0, 3, 2.1, 5.8, STEEL)
+
+    hinge_y, hinge_z = -13.5, 38.3
+    for left, right in [(-27.4, -0.6), (0.6, 27.4)]:
+        m.part("#47564d")
+        start = len(m.faces)
+
+        def lid_z(y):
+            return hinge_z - (y - hinge_y) * 0.084
+
+        ring = [
+            (left + 1, -14),
+            (right - 1, -14),
+            (right, -12.8),
+            (right, 12.8),
+            (right - 1, 14),
+            (left + 1, 14),
+            (left, 12.8),
+            (left, -12.8),
+        ]
+        bottom = [(x, y, lid_z(y)) for x, y in ring]
+        m.solid(bottom, [(x, y, z + 1.45) for x, y, z in bottom], charcoal)
+        # Rib caps follow the inclined lid, including the level of both ends.
+        for offset in (4, 10, 16, 22):
+            x = left + offset
+            ramp = [(x - 0.8, -10), (x + 0.8, -10), (x + 0.8, 10.2), (x - 0.8, 10.2)]
+            m.solid(
+                [(u, v, lid_z(v) + 1.4) for u, v in ramp],
+                [(u, v, lid_z(v) + 2.05) for u, v in ramp],
+                ("#536055", "#697568", "#7d8879"),
+            )
+        # Front pull and rear hinge knuckles give the player an orientation cue.
+        m.box(left + 9.3, 12.2, lid_z(13) + 1.35, 8.2, 1.6, 1.3, "#909585")
+        for x in (left + 3, right - 7):
+            tube(m, (x, hinge_y, hinge_z + 0.8), (x + 4, hinge_y, hinge_z + 0.8), 1.75, charcoal)
+        if open_lid and left < 0:
+            angle = radians(50)
+            c, s = cos(angle), sin(angle)
+            for i in range(start, len(m.faces)):
+                pts, color = m.faces[i]
+                m.faces[i] = (
+                    [
+                        (
+                            x,
+                            hinge_y + (y - hinge_y) * c - (z - hinge_z) * s,
+                            hinge_z + (y - hinge_y) * s + (z - hinge_z) * c,
+                        )
+                        for x, y, z in pts
+                    ],
+                    color,
+                )
     return m
 
 
-def native_details(key,im,anchor):
-    d=ImageDraw.Draw(im)
+def native_details(key, im, anchor):
+    d = ImageDraw.Draw(im)
     x,y=anchor
     if key=="ice":
         # At this scale both doors share one gasket. The catches stand out
@@ -212,11 +306,12 @@ SPECS={
     "bollard":("SafetyBollard",bollard,(24,37),(12,26),(-4,-4,4,4)),
     "crate":("DrinkCrates",crate_stack,(48,52),(24,37),(-13,-8,13,8)),
     "dolly":("HandTruck",hand_truck,(42,58),(21,43),(-9,-7,9,13)),
-    "dumpster":("CommercialDumpster",dumpster,(76,80),(38,54),(-24,-13,24,13))}
+    "dumpster":("CommercialDumpster",dumpster,(76,96),(38,70),(-24,-13,24,13))}
 
 
-def draw_props():
-    for key,(_,build,size,anchor,_) in SPECS.items():
+def draw_props(keys=None):
+    for key in SPECS if keys is None else keys:
+        _,build,size,anchor,_ = SPECS[key]
         model=build()
         w,h=size
         art=Image.new("RGBA",(w*4,h))

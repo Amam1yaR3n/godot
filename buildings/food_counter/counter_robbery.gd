@@ -1,10 +1,17 @@
 extends "res://buildings/shop_fittings/shop_weapons.gd"
 
+signal cash_collected
+
 const Till := preload("res://buildings/food_counter/till_state.gd")
 const TillScene := preload("res://buildings/shop_fittings/counter/CashRegister.tscn")
+const CompactTill := preload("res://buildings/shop_fittings/counter/CompactCashRegister.tscn")
 const OpenTill := preload("res://buildings/shop_fittings/counter/CashRegisterOpen.tscn")
+const EmptyTill := preload("res://buildings/shop_fittings/counter/cash_register_empty.png")
 const Notes := preload("res://characters/items/cash/banknotes.png")
 
+const Handover := preload("res://buildings/shop_fittings/counter_handover.gd")
+
+var handover := Handover.new()
 var state: Till
 var clerk: CharacterRig
 var combat: Combat
@@ -13,7 +20,7 @@ var register: Sprite2D
 var _reaction := -1.0
 var _raised := false
 var _pickup: Tween
-var _queued_pickups := 0
+var _queued_pickups: Array[Vector2] = []
 var _notes: Sprite2D
 var _absent := false
 var _manual_unlock := false
@@ -29,7 +36,7 @@ func setup(counter, till: Till) -> void:
 	for sprite: Sprite2D in room.find_children("*", "Sprite2D", true, false):
 		match sprite.scene_file_path:
 			CameraScene.resource_path: camera = sprite
-			TillScene.resource_path: register = sprite
+			TillScene.resource_path, CompactTill.resource_path: register = sprite
 	if not camera:
 		camera = CameraScene.instantiate()
 		camera.position = Vector2(clampf(clerk.position.x + 45, 30, 370), 35)
@@ -38,6 +45,8 @@ func setup(counter, till: Till) -> void:
 		register = TillScene.instantiate()
 		register.position = Vector2(clerk.position.x - 12, shop.register_area.position.y - 9)
 		room.add_child(register)
+	_setup_handover(room)
+	handover.drawer_emptied.connect(_refresh_drawer)
 	if state.camera_broken:
 		show_camera_damage(camera, false)
 	_absent = state.robbed
@@ -58,11 +67,27 @@ func setup(counter, till: Till) -> void:
 	visitor.melee_hit.connect(_police_hit)
 
 
+func _setup_handover(room: Node2D) -> void:
+	var spot := shop.get_node_or_null("%CashDrop") as Marker2D
+	if spot:
+		handover.setup(clerk, spot.get_parent(), spot.position, state)
+		return
+	var cabinet := register as Node2D
+	while cabinet.get_parent() != room:
+		cabinet = cabinet.get_parent()
+	var till_at := room.to_local(register.global_position)
+	var at := Vector2(clerk.position.x, till_at.y - 3)
+	var surface := cabinet as Sprite2D
+	if surface and surface != register:
+		var bounds := surface.get_rect()
+		at.x = clampf(at.x, cabinet.position.x + bounds.position.x + 9, cabinet.position.x + bounds.end.x - 9)
+	handover.setup(clerk, cabinet, cabinet.to_local(room.to_global(at)), state)
+
+
 func _police_hit() -> void:
 	_stop_pickup()
-	shop.vitals.take_damage(12)
+	shop.vitals.take_damage(Combat.melee_damage())
 	visitor.flash_on_hit()
-	shop.outfit.play(Poses.Action.HIT)
 
 
 func start() -> void:
@@ -83,6 +108,18 @@ func break_camera() -> void:
 
 func open_drawer() -> void:
 	state.drawer_open = true
+	_refresh_drawer()
+
+
+func _refresh_drawer() -> void:
+	if register.has_meta(&"drawer_frame"):
+		register.frame = 2 if state.reserve == 0 else int(register.get_meta(&"drawer_frame"))
+		return
+	if state.reserve == 0:
+		register.texture = EmptyTill
+		register.region_enabled = false
+		register.offset = Vector2(-EmptyTill.get_width() * 0.5, -EmptyTill.get_height())
+		return
 	var opened: Sprite2D = OpenTill.instantiate()
 	register.region_rect = opened.region_rect
 	register.offset = opened.offset
@@ -93,10 +130,16 @@ func interaction_label() -> String:
 	if not state.robbed:
 		return shop.browse_label
 	if state.drawer_open:
-		return "搜刮" if state.cash > 0 else ""
+		if shop._at_counter_cash():
+			return "拿取钞捆"
+		return "搜刮" if _can_take_drawer_cash() else ""
 	if _absent or _manual_unlock:
 		return "打开收银机"
 	return ""
+
+
+func _can_take_drawer_cash() -> bool:
+	return (_absent or _manual_unlock) and state.reserve > 0 and shop._at_drawer()
 
 
 func interact() -> bool:
@@ -106,36 +149,45 @@ func interact() -> bool:
 		if _absent or _manual_unlock:
 			open_drawer()
 	elif state.cash > 0 and shop.wallet:
-		shop.wallet.collect(state.take_cash())
-		_queued_pickups += 1
+		var room: Node2D = shop.get_node("Room")
+		var balance: int = shop.wallet.balance
+		if shop._at_counter_cash():
+			_queued_pickups.append(room.to_local(handover.top_position()))
+			shop.wallet.collect(handover.collect())
+		elif _can_take_drawer_cash():
+			var slot: Vector2 = register.get_meta(&"cash_slot", Vector2(36, 7))
+			_queued_pickups.append(room.to_local(register.to_global(register.offset + slot)))
+			shop.wallet.collect(state.take_cash())
+			if state.reserve == 0:
+				_refresh_drawer()
+		if shop.wallet.balance > balance:
+			cash_collected.emit()
 		_start_next_pickup()
 	return true
 
 
 func _start_next_pickup() -> void:
-	if _pickup or _queued_pickups == 0 or shop.outfit.current != Poses.Action.IDLE:
+	if _pickup or _queued_pickups.is_empty() or shop.outfit.current != Poses.Action.IDLE:
 		return
-	_queued_pickups -= 1
-	# The banknote compartment sits in the back right of the open drawer artwork.
-	var drawer := register.to_global(register.offset + Vector2(36, 7))
-	var local_drawer := visitor.body.to_local(drawer)
-	visitor.facing = Direction.facing(local_drawer - visitor.aim_center)
+	var pickup_at: Vector2 = shop.get_node("Room").to_global(_queued_pickups.pop_front())
+	var local_cash := visitor.body.to_local(pickup_at)
+	visitor.facing = Direction.facing(local_cash - visitor.aim_center)
 	var hand := CharacterRig.Hand.LEFT
 	visitor.rest_hand(hand)
 	var palm := visitor.hands[hand]
 	var rest := palm.position
 	var shoulder := Vector2(rest.x, visitor.aim_center.y)
-	var extended := shoulder + (local_drawer - shoulder).limit_length(visitor.reach + 8)
+	var extended := shoulder + (local_cash - shoulder).limit_length(visitor.reach + 8)
 	if visitor.facing == CharacterRig.Facing.BACK:
 		extended.x = minf(extended.x, rest.x)
 	visitor.pose_hand(hand, rest, 0, false)
 	_notes.show()
-	_notes.global_position = drawer
+	_notes.global_position = pickup_at
 	_pickup = visitor.create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	_pickup.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	_pickup.tween_property(palm, "position", extended.round(), 0.12)
 	# Slide the cash across the counter to meet the reaching hand.
-	_pickup.parallel().tween_method(_draw_notes.bind(drawer), 0.0, 1.0, 0.12)
+	_pickup.parallel().tween_method(_draw_notes.bind(pickup_at), 0.0, 1.0, 0.12)
 	_pickup.tween_interval(0.04)
 	_pickup.tween_property(palm, "position", rest * Vector2(0.65, 1.0) + Vector2(0, 5), 0.14)
 	_pickup.tween_callback(_notes.hide)
@@ -143,9 +195,9 @@ func _start_next_pickup() -> void:
 	_pickup.tween_callback(_finish_pickup)
 
 
-func _draw_notes(progress: float, drawer: Vector2) -> void:
+func _draw_notes(progress: float, pickup_at: Vector2) -> void:
 	var grip := visitor.grip(CharacterRig.Hand.LEFT)
-	_notes.position = grip.to_local(drawer).lerp(Vector2(-5, -3), progress)
+	_notes.position = grip.to_local(pickup_at).lerp(Vector2(-5, -3), progress)
 
 
 func _finish_pickup() -> void:
@@ -155,7 +207,7 @@ func _finish_pickup() -> void:
 
 
 func _stop_pickup() -> void:
-	_queued_pickups = 0
+	_queued_pickups.clear()
 	if _pickup:
 		_pickup.kill()
 		_pickup = null
@@ -165,6 +217,7 @@ func _stop_pickup() -> void:
 
 func _hit(npc: Combat, amount: int, gun: Texture2D = null) -> void:
 	if npc == combat:
+		handover.stop()
 		start()
 	var was_dead := npc.behavior == Combat.Behavior.DEAD
 	npc.take_hit(visitor, amount, gun != null, gun)
@@ -174,7 +227,8 @@ func _hit(npc: Combat, amount: int, gun: Texture2D = null) -> void:
 		else:
 			game.crime_committed.emit(3, [npc], "杀害警员")
 	if npc == combat:
-		if combat.fallen():
+		if combat.fallen() or Combat.force_melee_counter or Combat.force_gun_counter:
+			start_debug_gun_counter(combat)
 			shop.bubbles.end_shop_service()
 			_manual_unlock = true
 			_reaction = -1
@@ -183,19 +237,19 @@ func _hit(npc: Combat, amount: int, gun: Texture2D = null) -> void:
 			combat.set_physics_process(false)
 			_raised = false
 			_reaction = 0.0
-	elif npc == officer and not officer.fallen():
-		officer.start_police_duty(visitor)
+	elif officers.has(npc) and not npc.fallen():
+		npc.start_police_duty(visitor)
 
 
 func _strike(kind: int) -> void:
 	var nearest: Combat
 	var best := INF
-	for target: Combat in [combat, officer]:
+	for target: Combat in [combat] + officers:
 		if not target or target.fallen():
 			continue
 		var distance := Direction.distance_to_target(visitor, target.rig)
 		# A cashier can stand behind a waist-high counter outside ordinary punch reach.
-		if target == combat and shop._at_register() and visitor.global_position.distance_to(clerk.global_position) < 65:
+		if target == combat and shop.register_area.has_point(visitor.position) and visitor.global_position.distance_to(clerk.global_position) < 65:
 			var forward: Vector2 = Direction.DIRECTIONS[visitor.facing]
 			if forward.dot(visitor.global_position.direction_to(clerk.global_position)) > 0.65:
 				distance = minf(distance, visitor.global_position.distance_to(clerk.global_position))
@@ -214,21 +268,23 @@ func _surrender(delta: float) -> void:
 		_raised = true
 		combat._stop_action()
 		clerk.facing = Direction.facing(visitor.global_position - clerk.global_position)
-		clerk.pose_hand(CharacterRig.Hand.LEFT, Vector2(-28, -57), 0, false)
-		clerk.pose_hand(CharacterRig.Hand.RIGHT, Vector2(28, -57), 0, false)
+		clerk.pose_hand(CharacterRig.Hand.LEFT, Vector2(28, -57), 0, false)
+		clerk.pose_hand(CharacterRig.Hand.RIGHT, Vector2(-28, -57), 0, false)
 	if _reaction >= 1.25:
 		clerk.aim_hand_at(CharacterRig.Hand.RIGHT, register.global_position)
 	if _reaction >= 1.5:
 		open_drawer()
-		clerk.pose_hand(CharacterRig.Hand.RIGHT, Vector2(28, -57), 0, false)
+		handover.start()
 		_reaction = -1
 
 
 func advance(delta: float) -> void:
+	if not _counter_pistols.is_empty():
+		advance_debug_gun_counters(delta)
 	_surrender(delta)
 	shop.outfit.advance(delta)
-	if _pickup or _queued_pickups:
-		if shop._in_register_interaction_range():
+	if _pickup or not _queued_pickups.is_empty():
+		if shop._at_register():
 			_start_next_pickup()
 		else:
 			_stop_pickup()
@@ -247,9 +303,16 @@ func before_attack() -> void:
 
 
 func controls_blocked() -> bool:
-	return shop.menu.visible
+	return shop.trading()
+
+
+func shot_surfaces() -> Array:
+	return [] if state.camera_broken else [camera]
+
+
+func shot_opponents() -> Array:
+	return [combat] + officers
 
 
 func _resolve_shot(muzzle: Vector2, direction: Vector2, damage: int, spread: float) -> void:
-	var cameras := [] if state.camera_broken else [camera]
-	trace_shot(muzzle, direction, damage, spread, cameras, [combat, officer], func(_camera): break_camera(), _hit)
+	trace_shot(muzzle, direction, damage, spread, func(_camera): break_camera(), _hit)

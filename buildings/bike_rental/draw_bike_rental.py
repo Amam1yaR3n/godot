@@ -9,6 +9,8 @@ OUT = Path(__file__).resolve().parent
 sys.path.insert(0, str(OUT.parents[1] / "art_tools"))
 from pixel_outline import ink_silhouette
 from mounted_sign import draw_mounted_sign
+sys.path.insert(0, str(OUT.parents[1]))
+from street_props.hoop_racks.draw_racks import bicycle
 
 SIZE = (225, 210)
 ORIGIN = (112, 127)
@@ -114,6 +116,12 @@ class BikeRental:
         elif self.view=="Back":
             self.window(11,29,42,45)
             self.door(-41,-15,False)
+            # The north-facing branch presents a second sample on wall hooks.
+            x, y = self.project(*self.elevation(47, 36))
+            self.pen.line((x+9,y+12,x+31,y+12), fill=INK, width=3)
+            self.pen.line((x+15,y+12,x+15,y+9), fill=GOLD, width=2)
+            self.pen.line((x+26,y+12,x+26,y+9), fill=GOLD, width=2)
+            bicycle(self.pen, x, y, "#60918a", "#adbc9d")
         else:
             self.window(-20,33,6,48)
             self.panel(10,5,15,27,CORAL,INK)
@@ -183,6 +191,9 @@ class BikeRental:
         self.layer("BikeStand",RACK)
         self.box((-54,46,-4,52),1,2,"#ada99a","#827f75")
         for x in (-51,-40,-29):
+            if self.view == "Front" and x == -29:
+                bx, by = self.project(-52, 49, 0)
+                bicycle(self.pen, bx, by-28, "#ae7060", "#d89a7a")
             hoop=[(x,48,2),(x,48,13),(x+2,48,16),(x+5,48,16),(x+7,48,13),(x+7,48,2)]
             self.line(hoop,INK,3)
             self.line(hoop,"#c6c8b7")

@@ -8,6 +8,8 @@ sys.path.insert(0, str(HERE.parents[1] / "art_tools"))
 from commercial_pixel import Building, Facade, draw_views, LIGHT, CREAM, SAND, INK, TRIM, FRAME, GOLD
 
 from urban_pixel import lettering
+from commercial_pixel import ORIGIN
+from surface_wear import coffee_wall, worn_step
 
 BODY = (-63, -44, 63, 40)
 WOOD = "#a77a58"
@@ -37,6 +39,27 @@ def counter(b):
     f.rect(33,23,40,29,DARK)
     f.rect(34,23,38,26,LIGHT)
     b.box((-43,40,12,53),19,23,"#c79b70",WOOD)
+
+
+def service_hatch(f):
+    # Compact street version of the copper urn and cup dispenser in the bar.
+    f.rect(63,16,119,53,WOOD,DARK)
+    f.rect(66,19,116,50,"#66736a",DARK)
+    f.rect(67,20,115,25,"#b39472")
+    f.rect(70,24,84,28,"#537062",DARK)
+    f.rect(72,28,82,43,"#b98660",DARK)
+    f.line(74,31,74,41,"#e5b786",2)
+    f.rect(72,35,82,37,"#d9b57c")
+    f.poly([(71,43),(74,47),(80,47),(84,43)],"#c6956a",DARK)
+    f.line(76,48,78,48,DARK,2)
+    f.line(78,31,84,31,GOLD,2)
+    f.line(83,31,83,29,DARK)
+    for x,z in ((92,35),(102,31)):
+        f.poly([(x-1,z),(x+7,z),(x+5,24),(x+1,24)],"#e6c99b",DARK)
+        for h in range(27,z+1,4):
+            f.line(x+1,h,x+5,h,LIGHT)
+    f.rect(64,17,118,21,"#c69c75",DARK)
+    f.line(65,21,117,21,LIGHT)
 
 
 def stool(b, x):
@@ -112,9 +135,7 @@ def draw(b):
         f.window(35,60,24,48,2)
         if b.view == "Back":
             threshold(f,9)
-            f.rect(87,34,102,48,SAND,TRIM)
-            for z in (37,40,43):
-                f.line(90,z,99,z,INK)
+            service_hatch(f)
         else:
             f.line(13,28,13,44,FRAME,2)
             f.poly([(7,33),(13,27),(19,33),(17,29),(13,24),(9,28)],FRAME)
@@ -149,8 +170,19 @@ def draw(b):
         mount=(40,42) if b.view=="Front" else (42,-46)
         door = "CafeDoor" if b.view == "Front" else "CafeServiceDoor"
         b.instance("Entrance",f"res://buildings/walkup_coffee/entrance/{door}.tscn",*mount)
+    if b.view == "Front":
+        coffee_wall(b.layers[-1][1], ORIGIN)
+        worn_step(b.layers[0][1], ORIGIN, 32, 28)
+    if b.view == "Back":
+        # The rear window keeps its left pane. A plywood offcut fills the right sash.
+        f.rect(48,25,58,47,"#b79774","#907e64")
+        f.line(49,42,55,42,"#c5aa85")
+        f.line(53,31,57,31,"#aa8e6f")
+        for xx,zz in ((49,26),(57,26),(49,45),(57,45)):
+            f.line(xx,zz,xx+1,zz,"#796f5e")
     for x in (-36,-15,6):
         stool(b,x)
+    b.merge_disjoint_parts(("Stool24", "Stool45", "Stool66"))
 
 
 if __name__ == "__main__":

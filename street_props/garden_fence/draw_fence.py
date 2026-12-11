@@ -35,6 +35,7 @@ def gate():
             d.rectangle((5, 4, 8, 38), fill="#596454")
             d.rectangle((6, 5, 7, 32), fill="#9aa78c")
             d.line((8, 11, 8, 36), fill="#7c9279")
+            d.line((6,12,7,15),fill="#c1a07a")
             d.line((6, 18, 6, 21), fill="#a38c6f")
         else:
             d.line((8, 44, 46, 35), fill="#596657", width=4)
@@ -44,6 +45,8 @@ def gate():
                 d.rectangle((6, y + 1, 49, y + 3), fill="#879c80")
                 d.line((6, y + 1, 48, y + 1), fill="#aab59b")
                 d.line((6, y + 2, 11, y + 2), fill="#51564b")
+            d.rectangle((38,35,49,37), fill="#c1a07a", outline="#927b60")
+            d.point((40,36), fill="#756b57")
             d.line((44, 38, 50, 38), fill="#826c4c", width=2)
         wood_post(d, 0, 30)
         wood_post(d, 48, 30)

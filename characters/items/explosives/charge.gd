@@ -157,6 +157,19 @@ func _launch(path: Motion, target: Vector2, dropped: bool) -> void:
 	path.launch(start, lift, target, dropped)
 
 
+func put_away(inventory: Guns) -> bool:
+	if item != Guns.GRENADE or state != State.HELD or is_queued_for_deletion():
+		return false
+	set_physics_process(false)
+	hide()
+	pin.free()
+	pin = null
+	carrier.rest_hand(CharacterRig.Hand.LEFT)
+	queue_free()
+	inventory.return_grenade()
+	return true
+
+
 func toss(target: Vector2, dropped := false) -> void:
 	if state != State.HELD:
 		return
@@ -169,6 +182,20 @@ func toss(target: Vector2, dropped := false) -> void:
 	preview.clear()
 	state = State.FLIGHT
 	queue_redraw()
+
+
+## Restore an already thrown grenade when its interior is instantiated again.
+func resume_throw(path: Motion, remaining: float, angle: float) -> void:
+	pin.free()
+	pin = null
+	motion = path
+	fuse = remaining
+	global_position = path.ground
+	picture.position.y = -path.height
+	picture.rotation = angle
+	picture.show()
+	z_index = carrier.z_index
+	state = State.GROUND if path.settled() else State.FLIGHT
 
 
 func _forecast() -> void:
@@ -222,7 +249,7 @@ func _physics_process(delta: float) -> void:
 
 
 func detonate() -> void:
-	if state == State.BURST:
+	if state == State.BURST or is_queued_for_deletion():
 		return
 	if state == State.HELD:
 		global_position = carrier.global_position

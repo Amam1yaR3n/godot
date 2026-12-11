@@ -29,16 +29,23 @@ static func target_position(target: PhysicsBody2D) -> Vector2:
 
 static func distance_to_target(source: CharacterRig, target: PhysicsBody2D) -> float:
 	var contact := target_position(target)
-	var offset := contact - source.global_position
-	offset.y /= 0.78
-	var forward: Vector2 = DIRECTIONS[source.facing]
-	var depth := offset.dot(forward)
-	if depth < 0 or depth > 30 or absf(offset.cross(forward)) > 15 or offset.length() > MAX_REACH:
+	var distance := distance_to_point(source, contact)
+	if not is_finite(distance):
 		return INF
 	var excluded: Array[RID] = [source.get_rid(), target.get_rid()]
 	if target is CharacterRig and target.exposed_mount:
 		excluded.append(target.exposed_mount.get_rid())
 	var ray := PhysicsRayQueryParameters2D.create(source.global_position, contact, 1, excluded)
 	if not source.get_world_2d().direct_space_state.intersect_ray(ray).is_empty():
+		return INF
+	return distance
+
+
+static func distance_to_point(source: CharacterRig, contact: Vector2) -> float:
+	var offset := contact - source.global_position
+	offset.y /= 0.78
+	var forward: Vector2 = DIRECTIONS[source.facing]
+	var depth := offset.dot(forward)
+	if depth < 0 or depth > 30 or absf(offset.cross(forward)) > 15 or offset.length() > MAX_REACH:
 		return INF
 	return offset.length()

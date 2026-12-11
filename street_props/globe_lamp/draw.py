@@ -23,6 +23,11 @@ def draw():
     d.ellipse((4,1,19,17),fill="#d7cbb4",outline="#736d60")
     d.ellipse((5,2,17,15),fill="#ede1c8")
     d.ellipse((7,4,11,7),fill="#fff2d8")
+    # Part of a concert handbill remains folded around the shaft.
+    d.rectangle((10,39,13,44),fill="#adad94")
+    d.line((10,39,12,39),fill="#d3c7a7")
+    d.line((11,41,13,41),fill="#ad8170")
+    d.point((13,44),fill=ink)
     im.save(HERE/"sprite.png")
     emission=Image.new("RGBA",SIZE)
     ImageDraw.Draw(emission).ellipse((5,2,18,16),fill="#ffe2ad")

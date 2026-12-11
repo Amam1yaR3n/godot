@@ -18,7 +18,6 @@ func settle_in() -> void:
 		return
 	if _motion:
 		_motion.kill()
-	offset_transform_enabled = true
-	offset_transform_position = Vector2(0, 3)
+	modulate.a = 0.7
 	_motion = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	_motion.tween_property(self, "offset_transform_position", Vector2.ZERO, 0.16)
+	_motion.tween_property(self, "modulate:a", 1.0, 0.16)

@@ -289,10 +289,6 @@ def hunter_dome(state):
     d.ellipse((4,32,44,45),BRASS,JOIN)
     d.ellipse((7,33,41,42),SHADE,JOIN)
     d.rounded_rectangle((11,32,37,39),4,WINE,JOIN)
-    d.arc((6,5,42,39),180,359,SILVER,2)
-    for x in (6,41):d.line((x,22,x,36),SILVER)
-    d.arc((6,31,42,40),0,180,SILVER)
-    d.line((10,16,16,10),CREAM,2)
     if state==0:
         d.ellipse((13,18,23,32),BRASS,JOIN)
         d.ellipse((15,20,21,30),BLUE,JOIN)
@@ -302,8 +298,34 @@ def hunter_dome(state):
         d.ellipse((22,21,34,33),CREAM,JOIN)
         d.line([(23,25),(28,27),(31,23)],EDGE)
         d.arc((26,32,37,37),10,176,BRASS)
+    return im
+
+
+DOME = [(6,22),(8,15),(13,9),(20,5),(28,5),(35,9),(40,15),
+        (42,22),(42,35),(37,38),(31,40),(18,40),(11,38),(6,35)]
+
+
+def dome_cover():
+    im,d = canvas((49,67))
+    d.polygon(DOME, fill=(168,199,191,25))
+    d.line([(12,21),(13,18),(17,14)], fill=(240,233,200,78))
+    d.line([(10,25),(10,31)], fill=(215,228,210,48))
+    d.line([(37,25),(38,28),(38,32)], fill=(182,205,197,48))
+    d.arc((6,5,42,39),180,359,SILVER,2)
+    for x in (6,41):d.line((x,22,x,36),SILVER)
+    d.arc((6,31,42,40),0,180,SILVER)
+    d.line((10,16,16,10),CREAM,2)
     d.ellipse((21,1,27,7),BRASS,JOIN)
     d.point((23,2),CREAM)
+    return im
+
+
+def dome_shards():
+    im,d = canvas((49,67))
+    for points in [[(7,37),(11,38),(9,40)],[(31,38),(36,36),(34,40)],
+                   [(14,64),(19,62),(17,65)]]:
+        d.polygon(points, "#a9bdb4", "#738a82")
+        d.line(points[:2], "#d5ded1")
     return im
 
 
@@ -374,10 +396,13 @@ def draw_cases(folder):
         (chrono_desk,[(11,13),(62,13),(67,31),(7,31)]),
         (enamel_vitrine,[(7,18),(16,21),(45,21),(54,18),(54,40),(45,45),(17,45),(7,40)]),
         (ring_drawers,[(11,13),(60,13),(63,21),(9,21)]),
-        (hunter_dome,None),(tiara_casket,None),(travel_coffer,None),
+        (hunter_dome,DOME),(tiara_casket,None),(travel_coffer,None),
     ]
     for i,(paint,pane) in enumerate(designs):
         frames=[paint(state) for state in range(3)]
         strip(folder,f"case{i}",frames)
         if pane:
-            glass(folder,f"case{i}",frames[0].size,pane)
+            if paint == hunter_dome:
+                glass(folder, f"case{i}", frames[0].size, pane, dome_cover(), dome_shards())
+            else:
+                glass(folder, f"case{i}", frames[0].size, pane)

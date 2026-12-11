@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://buildings/palm_rx/interior/dispensary/HospitalDispensary.tscn" id="dispensary"]
+[ext_resource type="Texture2D" path="res://buildings/shop_fittings/locked_doors/bayview_hospital.png" id="locked_leaf"]
 [ext_resource type="PackedScene" path="res://buildings/palm_rx/interior/MedicalCounter.tscn" id="base"]
 [ext_resource type="Texture2D" path="res://buildings/bayview_hospital/interior/counter.png" id="counter"]
 [ext_resource type="Texture2D" path="res://buildings/bayview_hospital/interior/room.png" id="room"]
@@ -8,6 +10,7 @@
 [ext_resource type="PackedScene" path="res://buildings/shop_fittings/counter/WaitingBench.tscn" id="seat"]
 
 [node name="HospitalPharmacy" instance=ExtResource("base")]
+outlet = 4
 register_area = Rect2(180, 133, 124, 31)
 customer_spot = Vector2(195, 150)
 exit_point = Vector2(201, 234)
@@ -15,6 +18,12 @@ ceiling_lamps = PackedVector2Array(242, 101, 90, 160, 305, 173, 201, 207)
 
 [node name="Shell" parent="Room"]
 texture = ExtResource("room")
+
+[node name="Dispensary2" parent="Room/Shell" instance=ExtResource("dispensary")]
+position = Vector2(211, 28)
+
+[node name="Dispensary1" parent="Room/Shell" instance=ExtResource("dispensary")]
+position = Vector2(80, 28)
 
 [node name="CeilingLight" parent="."]
 texture = ExtResource("ceiling_light")
@@ -47,3 +56,10 @@ polygon = PackedVector2Array(39, 80, 359, 80, 389, 108, 389, 186, 347, 231, 222,
 
 [node name="SecurityCamera" parent="Room"]
 position = Vector2(339, 49)
+
+[node name="LockedDoor" parent="Room" type="Sprite2D"]
+position = Vector2(58, 80)
+texture = ExtResource("locked_leaf")
+centered = false
+offset = Vector2(-13, -51)
+region_enabled = false

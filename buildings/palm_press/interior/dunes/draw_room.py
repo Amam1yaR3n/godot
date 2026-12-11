@@ -26,16 +26,6 @@ def window(d,x):
     d.line((x,56,x+55,56),fill="#e0cba4")
 
 
-def oats(d,x,y,lean):
-    for dx,ht in ((-5,9),(-2,13),(3,11),(6,7)):
-        d.line([(x,y),(x+dx//2,y-ht//2),(x+dx+lean,y-ht)],fill="#798771")
-    for dx,ht in ((-2,19),(3,17),(6,14)):
-        end=x+dx+lean
-        d.line([(x,y),(x+dx//2,y-ht//2),(end,y-ht)],fill="#968e6c")
-        d.line((end,y-ht,end+2,y-ht-2),fill="#ae9568",width=2)
-        d.point((end+1,y-ht-2),fill="#d7bc82")
-
-
 def draw():
     im=Image.new("RGBA",(400,259))
     d=ImageDraw.Draw(im)
@@ -64,17 +54,6 @@ def draw():
     mask=Image.new("1",im.size)
     ImageDraw.Draw(mask).polygon(FLOOR,fill=1)
     im.paste(ground,(0,0),mask)
-    # A low, elliptical limestone curb with an uninterrupted dark inner edge.
-    d.ellipse((173,123,262,170),fill="#b0a389",outline="#938773")
-    d.ellipse((172,119,261,166),fill="#d5c5a6",outline="#978c77")
-    d.ellipse((177,124,256,159),fill="#ad9b7c",outline="#a39175")
-    d.ellipse((179,127,254,158),fill="#ddc49a")
-    for x,y in ((185,144),(198,151),(220,149),(235,138),(207,137)):
-        d.line((x,y,x+4,y-1),fill="#cdb58d")
-    for x,y,k in ((193,147,-1),(219,139,2),(241,150,1)):
-        oats(d,x,y,k)
-    for x,y,dx in ((176,133,3),(181,153,2),(201,162,1),(229,163,-1),(250,156,-3),(253,129,-2)):
-        d.line((x,y,x+dx,y-3),fill="#b4a68c")
     for x in (11,383):
         d.rectangle((x,64,x+5,240),fill=MINT,outline=INK)
     for a,b in ((11,258),(318,388)):

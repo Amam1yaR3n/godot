@@ -1,0 +1,72 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://street_props/community_life/ArcadePhotoBooth.tscn" id="ArcadePhotoBooth"]
+
+[ext_resource type="PackedScene" path="res://street_props/press/PeriodicalRack.tscn" id="PeriodicalRack"]
+
+[ext_resource type="PackedScene" path="res://street_props/press/NewspaperBox.tscn" id="NewspaperBox"]
+
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/furniture/RecordRack.tscn" id="RecordRack"]
+
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/service/OpenCarton.tscn" id="OpenCarton"]
+
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/goods/RecordSleeve.tscn" id="RecordSleeve"]
+
+[ext_resource type="PackedScene" path="res://street_props/commercial/DockWithBike.tscn" id="DockWithBike"]
+
+[ext_resource type="PackedScene" path="res://street_props/neighborhood_lights/ShieldedWalkLight.tscn" id="ShieldedWalkLight"]
+
+[ext_resource type="PackedScene" path="res://street_props/commercial/DuplexLightbox.tscn" id="DuplexLightbox"]
+
+[ext_resource type="Texture2D" path="res://street_props/gang_yards/yard_props.png" id="yard_props"]
+
+[node name="CollegeExchangeYard" type="Node2D"]
+y_sort_enabled = true
+texture_filter = 1
+
+[node name="ArcadePhotoBooth" parent="." instance=ExtResource("ArcadePhotoBooth")]
+position = Vector2(55, -79)
+
+[node name="PeriodicalRack" parent="." instance=ExtResource("PeriodicalRack")]
+position = Vector2(90, -71)
+
+[node name="NewspaperBox" parent="." instance=ExtResource("NewspaperBox")]
+position = Vector2(32, -58)
+
+[node name="RecordRack" parent="." instance=ExtResource("RecordRack")]
+position = Vector2(44, -10)
+z_index = 2
+
+[node name="Footprint" parent="RecordRack" index="0"]
+collision_layer = 1
+collision_mask = 1
+
+[node name="SleeveCarton" parent="." instance=ExtResource("OpenCarton")]
+position = Vector2(155, -32)
+z_index = 2
+
+[node name="Footprint" parent="SleeveCarton" index="0"]
+collision_layer = 1
+collision_mask = 1
+
+[node name="RecordSleeve" parent="SleeveCarton" instance=ExtResource("RecordSleeve")]
+position = Vector2(1, -13)
+
+[node name="DockWithBike" parent="." instance=ExtResource("DockWithBike")]
+position = Vector2(214, 15)
+
+[node name="ShieldedWalkLight" parent="." instance=ExtResource("ShieldedWalkLight")]
+position = Vector2(72, -34)
+
+[node name="GigBoard" parent="." instance=ExtResource("DuplexLightbox")]
+position = Vector2(-28, 27)
+face = 1
+
+[node name="Lamp" parent="GigBoard" index="3"]
+shadow_enabled = false
+
+[node name="GigBills" type="Sprite2D" parent="GigBoard"]
+position = Vector2(-1, -28)
+texture = ExtResource("yard_props")
+region_enabled = true
+region_rect = Rect2(108, 181, 17, 24)

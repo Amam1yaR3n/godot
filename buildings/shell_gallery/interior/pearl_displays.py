@@ -1,6 +1,7 @@
 """Nacre Gallery: sculpted limestone, shell ridges, and articulated strands at game scale."""
 from math import pi, cos, sin
-from pixel_furniture import canvas, glass_cases, opening_atlases
+from registers import write_register
+from pixel_furniture import canvas, glass_cases
 
 INK="#655358"
 SEAM="#a58c7d"
@@ -191,7 +192,7 @@ def silk_parcel(state):
     return im
 
 
-def pearl_register(opening,empty=False):
+def cashier_desk():
     im,d=canvas((88,45))
     d.rounded_rectangle((2,17,85,43),10,BRASS,INK)
     d.rounded_rectangle((3,17,84,39),8,SEA,SEAM)
@@ -207,20 +208,6 @@ def pearl_register(opening,empty=False):
     for x,y in ((35,32),(39,30),(44,29),(48,30),(52,32)):
         d.line((44,37,x,y),CREST,2)
     pearl(d,44,37,2)
-    d.rounded_rectangle((62,4,77,16),2,STONE,INK)
-    d.rectangle((64,6,70,10),DEEP,SEAM)
-    d.rectangle((72,2,76,7),CREST,SEAM)
-    d.polygon([(61,11),(75,11),(78,15),(76,18),(58,18)],CREST,SEAM)
-    for x in (62,65,68):d.line((x,13,x+1,14),DEEP)
-    ext=round(opening*6)
-    d.rectangle((58,16,77,19+ext),STONE,SEAM)
-    if ext>1:
-        d.rectangle((59,17,75,16+ext),PLUM,INK)
-        if not empty:
-            d.rectangle((60,18,66,20),"#a6b79b",SEAM)
-            d.point((70,19),SHINE)
-    d.rectangle((58,18+ext,77,21+ext),CREST,SEAM)
-    d.line((66,19+ext,70,19+ext),BRASS)
     return im
 
 
@@ -234,57 +221,6 @@ def silk_wrapping():
     for x in (33,45):d.ellipse((x-1,39,x+2,42),BRASS,SEAM)
     d.rounded_rectangle((1,23,80,33),4,CREST,INK)
     d.line((4,30,77,30),DUSK)
-    for x,y,w in ((6,18,17),(10,10,12)):
-        d.rounded_rectangle((x,y,x+w,y+10),2,CREST,SEAM)
-        d.line((x+w//2,y,x+w//2,y+10),HEM,2)
-    for x in (10,16):d.ellipse((x,10,x+5,14),HEM,PLUM)
-    d.ellipse((33,22,53,27),BRASS,SEAM)
-    d.line((43,18,43,23),BRASS,3)
-    d.ellipse((29,1,58,23),BRASS,INK)
-    d.ellipse((32,3,55,20),"#9dbab5",SEAM)
-    for x,y in ((35,15),(41,16)):d.line((x,y,x+9,y-9),CREST,2)
-    for x in (29,56):d.ellipse((x-1,10,x+2,14),BRASS,SEAM)
-    d.rounded_rectangle((63,19,75,26),2,PLUM,SEAM)
-    d.ellipse((62,17,76,21),HEM,SEAM)
-    d.ellipse((67,18,71,20),PLUM)
-    d.polygon([(66,24),(62,30),(62,39),(57,37),(54,40),(56,29),(61,24)],HEM,PLUM)
-    d.line([(30,26),(39,25),(46,27)],SEAM)
-    for x in (29,33):d.ellipse((x,25,x+4,28),outline=INK)
-    return im
-
-
-def nacre_vault(opening,empty=False):
-    im,d=canvas((47,72))
-    for x in (10,36):d.rectangle((x,63,x+5,71),STONE,SEAM)
-    d.rounded_rectangle((8,4,43,67),3,STONE,INK)
-    d.rounded_rectangle((7,1,44,13),3,CREST,SEAM)
-    for x in (8,38):
-        d.rectangle((x,11,x+5,15),BRASS,SEAM)
-    d.rectangle((12,17,40,62),DEEP,INK)
-    for y in (34,52):
-        d.line((13,y,39,y),DUSK,2)
-        if not empty:
-            d.rounded_rectangle((17,y-8,34,y-1),3,PLUM,INK)
-            d.arc((20,y-7,30,y-2),180,360,HEM)
-            d.line((24,y-4,27,y-4),BRASS)
-    span=round(27*cos(opening*.62*pi))
-    lift=round(4*sin(opening*.62*pi))
-    def xy(u,y):return (13+round(span*u),y-round(lift*u))
-    d.polygon([xy(0,17),xy(1,17),xy(1,62),xy(0,62)],SEA,INK)
-    if abs(span)>8:
-        cx,cy=xy(.48,34)
-        for x,y in ((-7,-4),(-5,-8),(-2,-9),(1,-10),(5,-8),(7,-4)):
-            d.line((cx,cy,cx+x,cy+y),DEEP,2)
-            d.line((cx,cy-1,cx+x,cy+y-1),"#b5c6b6")
-        pearl(d,cx,cy,2)
-        x,y=xy(.24,40)
-        d.ellipse((x-2,y-2,x+3,y+2),BRASS,SEAM)
-        d.line((x,y,x+6,y),SHINE,2)
-        d.point((x,y+5),INK)
-        for i in range(3):
-            points=[xy(t,51+i*3+dy) for t,dy in ((.10,0),(.28,1),(.46,-1),(.64,1),(.88,-1))]
-            d.line(points,DEEP if i==1 else "#b4c5b4")
-    for y in (24,51):d.rectangle((11,y,13,y+4),BRASS,SEAM)
     return im
 
 
@@ -292,5 +228,4 @@ def draw_furnishings(folder):
     glass_cases(folder,[(paint,None) for paint in
         (stud_steps,strand_arch,triple_bust,shell_brooch,sea_glass_pendant,silk_parcel)])
     silk_wrapping().save(folder/"sundries.png")
-    opening_atlases(folder,"cashier",pearl_register)
-    opening_atlases(folder,"safe",nacre_vault)
+    write_register(folder, cashier_desk())

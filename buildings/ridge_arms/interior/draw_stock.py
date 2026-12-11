@@ -80,19 +80,17 @@ def window_goods():
     return phones, target, case
 
 
-def box_row(small):
-    image = Image.new("RGBA", (47, 16))
+def boxed_stock(red):
+    image = Image.new("RGBA", (20, 7))
     d = ImageDraw.Draw(image)
-    for left, count, red in ((1, 1 if small else 2, True), (24, 2 if small else 3, False)):
-        lid, light, front = (("#b87860", "#cf9378", "#955e50") if red else
-                             ("#80907a", "#a1ad92", "#64765f"))
-        for level in range(count):
-            y = 10 - level * 5
-            d.rectangle((left, y, left + 19, y + 5), fill="#c7a47a", outline="#6c6452")
-            d.rectangle((left + 3, y + 1, left + 16, y + 4), fill=front)
-            d.line((left + 1, y + 1, left + 18, y + 1), fill=lid)
-            d.line((left + 2, y, left + 16, y), fill=light)
-            d.line((left + 8, y + 3, left + 11, y + 3), fill=CREAM)
+    lid, light, front = (("#b87860", "#d69a7b", "#995e4f") if red else
+                         ("#82927b", "#acb99a", "#65745f"))
+    d.polygon([(1, 0), (17, 0), (19, 2), (19, 5), (18, 6),
+               (0, 6), (0, 2)], fill="#c7a47a", outline="#71644e")
+    d.rectangle((3, 2, 16, 5), fill=front)
+    d.line((2, 1, 16, 1), fill=light)
+    d.line((2, 2, 17, 2), fill=lid)
+    d.line((7, 4, 12, 4), fill=CREAM)
     return image
 
 
@@ -102,7 +100,7 @@ def build():
         (long_display(False), (0, 0)), (long_display(True), (48, 0)),
         (short_display(False), (0, 17)), (short_display(True), (20, 17)),
         *zip(window_goods(), [(0, 30), (20, 30), (40, 30)]),
-        (box_row(False), (0, 51)), (box_row(True), (48, 51)),
+        (boxed_stock(True), (0, 51)), (boxed_stock(False), (24, 51)),
     ):
         atlas.alpha_composite(tile, pos)
     atlas.save(HERE / "stock.png")

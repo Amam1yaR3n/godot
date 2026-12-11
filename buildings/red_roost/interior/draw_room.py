@@ -26,23 +26,6 @@ def shell():
         for x in range(25+(y%4)*3,377,18):
             d.line((x,y+1,x,min(y+5,63)), "#a6695a")
     d.line((23,48,377,48), LIGHT)
-    d.rectangle((153,24,240,55), "#a29c8f", outline=EDGE)
-    d.rectangle((156,27,237,51), "#746b61", outline="#786e61")
-    d.rectangle((157,28,236,30), "#635c53")
-    for x in range(159,235,15):
-        d.line((x,32,x,49), "#797165")
-    d.line((157,42,236,42), "#82796d")
-    d.rectangle((175,28,215,33), "#9b9e92", outline="#696d63")
-    d.line((178,32,212,32), "#7e8278")
-    d.rectangle((151,51,242,55), "#b2b0a1", outline="#817c6f")
-    d.line((153,52,239,52), "#d8d2be")
-    # The shopfront's painted rooster, seen above the dining booths.
-    d.rounded_rectangle((307,22,340,48),2,fill=RED,outline=BRICK)
-    d.rectangle((309,24,338,46), LIGHT)
-    points=[(-9,1),(-9,-4),(-6,-3),(-3,1),(1,0),(3,-5),(2,-7),(4,-6),
-            (5,-8),(6,-6),(8,-7),(8,-4),(11,-2),(8,-1),(6,4),(2,7),(-1,6),(-5,3)]
-    d.polygon([(323+x,36+y) for x,y in points], BRICK)
-    d.point((329,34), LIGHT)
     # Low-contrast staggered tile joins; a double band frames the dining area.
     for row,y in enumerate(range(65,232,13)):
         for col,x in enumerate(range(22-(row%2)*12,379,24)):

@@ -1,5 +1,11 @@
 [gd_scene format=3]
 
+[ext_resource type="Texture2D" path="res://buildings/sloop_tavern/interior/sail_emblem.png" id="sail_emblem"]
+[ext_resource type="Texture2D" path="res://buildings/sloop_tavern/interior/brass_porthole.png" id="brass_porthole"]
+[ext_resource type="Texture2D" path="res://buildings/sloop_tavern/interior/wall_plaque.png" id="wall_plaque"]
+[ext_resource type="Texture2D" path="res://buildings/sloop_tavern/interior/barrel_stool.png" id="barrel_stool"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/counter/CashRegister.tscn" id="CashRegister"]
+[ext_resource type="Texture2D" path="res://buildings/shop_fittings/locked_doors/sloop_tavern.png" id="locked_leaf"]
 [ext_resource type="PackedScene" path="res://buildings/shop_fittings/walls/SecurityCamera.tscn" id="SecurityCamera"]
 [ext_resource type="Script" path="res://buildings/food_counter/food_counter.gd" id="interior"]
 [ext_resource type="PackedScene" path="res://buildings/shop_fittings/retail/RumTumbler.tscn" id="RumTumbler"]
@@ -28,18 +34,22 @@
 [ext_resource type="PackedScene" path="res://characters/items/everyday/battered_onion_rings.tscn" id="battered_onion_rings"]
 [ext_resource type="PackedScene" path="res://characters/items/everyday/skin_on_fries.tscn" id="skin_on_fries"]
 
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/counter/WaitingBench.tscn" id="WaitingBench"]
+[ext_resource type="Texture2D" path="res://street_props/marina/LifeRing.png" id="ring"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/goods/CoastPostcard.tscn" id="postcard"]
+
 [node name="SloopInterior" type="CanvasLayer"]
 layer = 1
 process_mode = 1
 script = ExtResource("interior")
-register_area = Rect2(217, 150, 93, 37)
+register_area = Rect2(217, 167, 93, 37)
 cash_tier = 2
 browse_label = "点单"
 greetings = PackedStringArray("欢迎上船，今天喝点什么？")
 ceiling_lamps = PackedVector2Array(62,94,161,106,279,101,92,172,278,173)
 lamp_spread = Vector2(86, 62)
 lamp_color = Color(1, 0.95, 0.84, 1)
-customer_spot = Vector2(263, 167)
+customer_spot = Vector2(263, 184)
 exit_point = Vector2(101, 232)
 
 [node name="Backdrop" parent="." type="Polygon2D"]
@@ -95,10 +105,13 @@ position = Vector2(0, 0)
 position = Vector2(0, 0)
 
 [node name="HullBar" type="Sprite2D" parent="Room"]
-position = Vector2(264, 149)
+position = Vector2(264, 166)
 centered = false
 offset = Vector2(-60, -35)
 texture = ExtResource("bar")
+
+[node name="Register" parent="Room/HullBar" instance=ExtResource("CashRegister")]
+position = Vector2(-4, -23)
 
 [node name="BeerEngine" type="Sprite2D" parent="Room/HullBar"]
 position = Vector2(-32, -23)
@@ -107,7 +120,7 @@ offset = Vector2(-14, -28)
 texture = ExtResource("pumps")
 
 [node name="Pint" instance=ExtResource("ale") parent="Room/HullBar"]
-position = Vector2(29, -23)
+position = Vector2(43, -24)
 
 [node name="WindowTable" type="Sprite2D" parent="Room"]
 position = Vector2(121, 135)
@@ -116,7 +129,7 @@ offset = Vector2(-30, -31)
 texture = ExtResource("barrel")
 
 [node name="AftTable" type="Sprite2D" parent="Room"]
-position = Vector2(67, 183)
+position = Vector2(223, 211)
 centered = false
 offset = Vector2(-30, -31)
 texture = ExtResource("barrel")
@@ -128,7 +141,7 @@ position = Vector2(1, -23)
 position = Vector2(0, -23)
 
 [node name="Clerk" parent="Room" instance=ExtResource("rig")]
-position = Vector2(275, 117)
+position = Vector2(285, 134)
 z_index = 0
 scale = Vector2(0.5, 0.5)
 collision_layer = 268435456
@@ -156,13 +169,13 @@ collision_layer = 268435456
 collision_mask = 0
 
 [node name="HullCounter" type="CollisionPolygon2D" parent="Room/Solids"]
-polygon = PackedVector2Array(204,120,323,120,320,139,308,148,220,148,207,140)
+polygon = PackedVector2Array(204, 137, 323, 137, 320, 156, 308, 165, 220, 165, 207, 157)
 
 [node name="WindowTable" type="CollisionPolygon2D" parent="Room/Solids"]
 polygon = PackedVector2Array(93,120,149,120,149,134,93,134)
 
 [node name="AftTable" type="CollisionPolygon2D" parent="Room/Solids"]
-polygon = PackedVector2Array(39,168,95,168,95,182,39,182)
+polygon = PackedVector2Array(195,196,251,196,251,210,195,210)
 
 [node name="NorthWall" type="CollisionPolygon2D" parent="Room/Solids"]
 polygon = PackedVector2Array(17,22,285,22,285,84,17,84)
@@ -188,4 +201,65 @@ polygon = PackedVector2Array(73,240,128,240,128,248,73,248)
 [node name="OrderHUD" instance=ExtResource("order_hud") parent="."]
 
 [node name="RumGlass" parent="Room/HullBar" instance=ExtResource("RumTumbler")]
-position = Vector2(4, -22)
+position = Vector2(23, -21)
+
+[node name="LockedDoor" parent="Room" type="Sprite2D"]
+position = Vector2(266, 86)
+texture = ExtResource("locked_leaf")
+centered = false
+offset = Vector2(-13, -49)
+region_enabled = false
+
+[node name="ListenersBench" parent="Room" instance=ExtResource("WaitingBench")]
+position = Vector2(170, 184)
+
+[node name="DeckRing" parent="Room/ListenersBench" type="Sprite2D"]
+texture = ExtResource("ring")
+centered = false
+position = Vector2(-34, -41)
+region_enabled = true
+region_rect = Rect2(2, 7, 25, 22)
+show_behind_parent = true
+
+[node name="CoastGuide" parent="Room/ListenersBench" instance=ExtResource("postcard")]
+position = Vector2(11, -13)
+
+[node name="PortStool" type="Sprite2D" parent="Room/WindowTable"]
+position = Vector2(-30, -18)
+centered = false
+texture = ExtResource("barrel_stool")
+
+[node name="StarboardStool" type="Sprite2D" parent="Room/WindowTable"]
+position = Vector2(16, -15)
+centered = false
+texture = ExtResource("barrel_stool")
+
+[node name="PortStool" type="Sprite2D" parent="Room/AftTable"]
+position = Vector2(-30, -18)
+centered = false
+texture = ExtResource("barrel_stool")
+
+[node name="StarboardStool" type="Sprite2D" parent="Room/AftTable"]
+position = Vector2(16, -15)
+centered = false
+texture = ExtResource("barrel_stool")
+
+[node name="BrandPlaque" type="Sprite2D" parent="Room/Shell"]
+position = Vector2(149, 52)
+centered = false
+texture = ExtResource("wall_plaque")
+
+[node name="PortWindow" type="Sprite2D" parent="Room/Shell"]
+position = Vector2(90, 43)
+centered = false
+texture = ExtResource("brass_porthole")
+
+[node name="BowWindow" type="Sprite2D" parent="Room/Shell"]
+position = Vector2(215, 43)
+centered = false
+texture = ExtResource("brass_porthole")
+
+[node name="SailEmblem" type="Sprite2D" parent="Room/Shell"]
+position = Vector2(165, 30)
+centered = false
+texture = ExtResource("sail_emblem")

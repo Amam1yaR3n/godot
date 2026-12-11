@@ -1,6 +1,7 @@
 """Secondhand silver, worn jade paint, and repurposed furniture at Magpie."""
 from math import cos, sin, pi
-from pixel_furniture import canvas, glass_cases, opening_atlases
+from registers import write_register
+from pixel_furniture import canvas, glass_cases
 
 EDGE="#473d39"
 IRON="#50544d"
@@ -131,7 +132,7 @@ def pledge_roll(state):
     return im
 
 
-def weigh_counter(opening,empty=False):
+def cashier_desk():
     im,d=canvas((87,60))
     for x in (2,78):
         d.rectangle((x,50,x+6,59),SEAM,EDGE)
@@ -159,27 +160,6 @@ def weigh_counter(opening,empty=False):
     d.pieslice((9,1,37,11),0,180,BRASS,EDGE)
     d.ellipse((9,1,37,6),WOOD,SEAM)
     d.arc((11,2,35,5),180,355,LIP)
-    d.rectangle((49,14,72,28),SEAM,EDGE)
-    d.rounded_rectangle((50,8,71,18),2,WOOD,EDGE)
-    d.rectangle((52,10,68,14),SEAM,EDGE)
-    d.rectangle((60,3,67,11),LIGHT,SEAM)
-    for y in (5,7):d.line((62,y,65,y),"#c1ac8d")
-    d.polygon([(51,16),(70,16),(74,24),(47,24)],SEAM,EDGE)
-    for y in (18,21):
-        for x in (52,57,62,67):
-            d.ellipse((x,y,x+2,y+2),BRASS,EDGE)
-    d.line([(73,15),(76,15),(76,20),(80,20)],EDGE,2)
-    d.point((79,19),BRASS)
-    slide=round(8*opening)
-    d.rectangle((47,24,74,29+slide),SEAM,EDGE)
-    if slide>1:
-        d.rectangle((49,25,72,25+slide),IRON,EDGE)
-        if not empty:
-            d.rectangle((50,26,57,29),"#a2ad8b",SEAM)
-            d.line((60,27,64,27),SILVER,2)
-            d.point((70,28),BRASS)
-    d.rectangle((47,26+slide,74,30+slide),WOOD,EDGE)
-    d.line((58,28+slide,64,28+slide),BRASS)
     return im
 
 
@@ -196,57 +176,6 @@ def valuer_chest():
             d.line((x+10,y+3,x+14,y+3),LIGHT)
             d.line((x+10,y+6,x+15,y+6),EDGE)
     d.polygon([(1,22),(6,17),(59,17),(64,21),(64,25),(1,25)],LIP,EDGE)
-    for x,y,color in ((6,8,GREEN),(10,6,PLUM),(14,9,SEAM)):
-        d.rectangle((x,y,x+4,21),color,EDGE)
-        d.line((x+1,y+3,x+3,y+3),LIP)
-    d.rounded_rectangle((21,15,39,22),2,STEEL,EDGE)
-    d.ellipse((21,12,39,18),SILVER,SEAM)
-    d.arc((24,13,36,18),0,290,EDGE)
-    d.point((30,15),LIGHT)
-    d.ellipse((44,18,59,22),BRASS,SEAM)
-    d.line((52,15,51,20),SEAM,3)
-    d.ellipse((44,1,60,17),BRASS,EDGE)
-    d.ellipse((46,3,58,15),"#b0b6a8",SEAM)
-    d.line((47,12,54,5),LIGHT)
-    d.point((56,8),LIGHT)
-    return im
-
-
-def pledge_locker(opening,empty=False):
-    im,d=canvas((57,70))
-    for x in (8,45):
-        d.rectangle((x,62,x+4,69),STEEL,EDGE)
-    d.polygon([(6,12),(9,9),(47,9),(50,12),(50,66),(6,66)],STEEL,EDGE)
-    d.rectangle((8,16,48,63),IRON,EDGE)
-    for y in (35,52):
-        d.line((9,y,46,y),WOOD,2)
-        if not empty:
-            d.rounded_rectangle((15,y-8,31,y-2),2,PLUM,EDGE)
-            d.line((16,y-7,29,y-7),FADE)
-            d.rectangle((33,y-6,41,y-2),LIP,SEAM)
-    for hinge,sign in ((9,1),(47,-1)):
-        span=round(18*cos(opening*.57*pi))*sign
-        tilt=round(4*sin(opening*pi*.57))
-        end=hinge+span
-        d.polygon([(hinge,15),(end,15+tilt),(end,63+tilt),(hinge,63)],GREEN,EDGE)
-        if abs(span)<6:continue
-        lo=min(hinge,end);hi=max(hinge,end)
-        for y in (20,23,26):
-            d.line((lo+3,y,hi-3,y),IRON)
-            d.line((lo+3,y+1,hi-3,y+1),"#9da593")
-        d.rectangle((lo+3,30,hi-3,33),LIP,SEAM)
-        x=hinge+round(.76*span)
-        d.line((x,43,x,51),EDGE,3)
-        d.line((x,43,x,49),SILVER)
-        if sign==1:
-            d.arc((x-3,36,x+2,43),180,360,BRASS)
-            d.rectangle((x-3,40,x+2,45),WOOD,EDGE)
-        for x,y in ((lo+2,58),(hi-4,54),(lo+3,29)):
-            d.line((x,y,x+2,y-1),"#9b7962")
-    for x,y,w,c in ((12,2,18,WOOD),(33,5,12,LIP)):
-        d.rounded_rectangle((x,y,x+w,12),2,c,EDGE)
-        d.line((x+1,y+4,x+w-1,y+4),SEAM)
-        d.point((x+w//2,y+5),BRASS)
     return im
 
 
@@ -254,8 +183,7 @@ def draw_furnishings(folder):
     glass_cases(folder,[
         (ring_haberdashery,[(9,6),(69,6),(72,23),(6,23)]),
         (chain_curio,[(8,4),(77,4),(81,21),(5,21)]),
-        (pledge_roll,[(8,28),(56,28),(59,38),(7,38)]),
+        (pledge_roll,[(9,5),(56,5),(59,10),(59,38),(7,38),(7,10)]),
     ])
     valuer_chest().save(folder/"sundries.png")
-    opening_atlases(folder,"cashier",weigh_counter)
-    opening_atlases(folder,"safe",pledge_locker)
+    write_register(folder, cashier_desk())

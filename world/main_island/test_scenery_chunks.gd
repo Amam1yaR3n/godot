@@ -136,7 +136,7 @@ func run() -> void:
 	game.get_node("Pedestrians").set_physics_process(false)
 	var chunks = game.get_node("SceneryChunks")
 	var home: Vector2 = game.player.position
-	var shop_path := NodePath("Objects/CommercialDistricts/CapeRetailWalk/CornerBooksFront")
+	var shop_path := NodePath("Objects/CommercialDistricts/CapeRetailWalk/WalkupCoffeeFront")
 	check(not game.has_node(shop_path), "A distant shop was instantiated at startup")
 
 	var yard_car := game.find_children("YardCoralSedan*", "CharacterBody2D", true, false)[0] as CharacterBody2D
@@ -165,8 +165,9 @@ func run() -> void:
 			if region.core_job:
 				for group in region.core_job.cell.get_children():
 					var coverage: Rect2 = group.get_meta(&"coverage")
-					check(group.get_child_count() == 0 or not coverage.intersects(view),
-							"Visible ground or collision pending at %s" % car.position)
+					for item in group.get_children():
+						var bounds: Rect2 = item.get_meta(&"placement_bounds", coverage)
+						check(not bounds.intersects(view), "Visible placement %s pending at %s" % [item.name, car.position])
 		max_regions = maxi(max_regions, chunks.active.size())
 		car.drive(Vector2.RIGHT, game._map_bounds, 1.0 / 60, true)
 		game.player.position = car.position
@@ -188,7 +189,7 @@ func run() -> void:
 	check(shop != null, "Shop missing after jumping to a distant district")
 	if shop:
 		await physics_frame
-		var foot := shop.get_node("Footprint/Rear") as CollisionPolygon2D
+		var foot := shop.get_node("Footprint/CoffeeBar") as CollisionPolygon2D
 		var center := Vector2.ZERO
 		for vertex in foot.polygon:
 			center += vertex
@@ -220,6 +221,11 @@ func run() -> void:
 	print("Top speed %.0f, camera %.2fx, peak %d/%d regions" % [
 			top_speed, game.camera.zoom.x, max_regions, chunks.regions.size()])
 	await check_damage_recovery(game, car, yard_car, destination)
+	# A teleport can land between two mobile prefetch slices.
+	chunks._mobile = true
+	chunks._next_prefetch_us = Time.get_ticks_usec() + 50000
+	jump(game, car, destination)
+	check(game.has_node(shop_path) and game.has_node(floor_path), "Mobile prefetch delayed visible geometry on arrival")
 	game.queue_free()
 	for i in 4:
 		await process_frame

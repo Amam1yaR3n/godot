@@ -1,6 +1,7 @@
 """Orla's original gold displays. Geometry and mounts follow their individual concepts."""
 from math import pi, sin, cos, tau
-from pixel_furniture import canvas, glass_cases, opening_atlases
+from registers import write_register
+from pixel_furniture import canvas, glass_cases
 
 INK="#513d37"
 SEAM="#816047"
@@ -212,7 +213,7 @@ def bridal_trousseau(state):
     return im
 
 
-def gold_counter(opening,empty=False):
+def cashier_desk():
     im,d=canvas((93,52))
     for x in (3,82):d.rectangle((x,42,x+6,51),OAK,INK)
     d.rectangle((3,25,89,48),OAK,INK)
@@ -235,22 +236,6 @@ def gold_counter(opening,empty=False):
         d.line([(x-5,y+10),(x,y),(x+5,y+10)],SEAM)
         d.pieslice((x-6,y+7,x+6,y+15),0,180,GOLD,SEAM)
         d.line((x-5,y+11,x+5,y+11),GLOW)
-    d.rounded_rectangle((70,9,84,18),2,RED,INK)
-    d.arc((72,5,82,13),180,360,BRASS,2)
-    d.rectangle((72,10,82,13),BRASS,SEAM)
-    for x in (73,76,79):d.point((x,11),MILK)
-    d.polygon([(69,15),(83,15),(86,20),(84,23),(66,23)],RED,INK)
-    for x in (70,74,78,82):d.ellipse((x,17,x+2,19),GOLD,SEAM)
-    d.line([(85,15),(88,14),(89,12)],SEAM,2)
-    step=round(opening*7)
-    d.rectangle((66,21,85,25+step),SEAM,INK)
-    if step>1:
-        d.rectangle((68,22,83,21+step),WINE,INK)
-        if not empty:
-            d.rectangle((69,23,76,26),"#acb28a",SEAM)
-            d.point((80,24),GOLD)
-    d.rectangle((65,23+step,86,26+step),RED,INK)
-    d.line((72,24+step,79,24+step),GOLD)
     return im
 
 
@@ -261,71 +246,14 @@ def ribbon_table():
         d.line((x+2,32,x+2,49),EDGE)
         d.rectangle((x,50,x+6,53),BRASS,SEAM)
     d.rectangle((8,44,78,49),OAK,INK)
-    for x,c in ((12,MILK),(34,RED),(54,MILK)):
-        d.rounded_rectangle((x,39,x+19,45),3,c,SEAM)
-        for dx in (3,9,15):d.line((x+dx,44,x+dx+3,40),FOLD)
     d.polygon([(1,26),(5,20),(80,20),(85,27),(84,31),(2,31)],OAK,INK)
     d.line((3,28,83,28),EDGE)
-    d.rectangle((33,26,61,36),MILK,SEAM)
-    for x in range(34,61,3):d.point((x,35),BRASS)
-    sun(d,48,30,3)
-    d.rectangle((6,17,23,26),MILK,SEAM)
-    d.line((14,16,14,25),RED,2)
-    for x in (9,15):d.ellipse((x,13,x+6,18),RED,SEAM)
-    d.rounded_rectangle((26,17,39,24),3,RED,SEAM)
-    for x in (26,37):d.ellipse((x-1,16,x+2,25),OAK,SEAM)
-    d.line([(30,23),(26,27),(25,35),(23,38)],RED,2)
-    d.ellipse((41,21,50,26),BRASS,SEAM)
-    d.line((46,23,46,14),OAK,3)
-    d.ellipse((43,12,48,17),OAK,SEAM)
-    d.ellipse((57,23,71,27),BRASS,SEAM)
-    d.line((64,16,64,23),BRASS,2)
-    d.ellipse((56,1,72,20),GOLD,INK)
-    d.ellipse((58,3,70,18),"#9db5b0",SEAM)
-    d.line((60,14,67,6),"#e0ddbf",2)
-    d.ellipse((72,18,82,28),MILK,SEAM)
-    for x,y in ((74,14),(78,11),(81,14)):
-        d.line((77,21,x,y),"#698065")
-        d.ellipse((x-2,y-2,x+2,y+2),MILK,SEAM)
-        d.point((x,y),GOLD)
-    return im
-
-
-def bridal_safe(opening,empty=False):
-    im,d=canvas((68,41))
-    for x in (4,57):d.rectangle((x,34,x+7,40),BRASS,SEAM)
-    d.polygon([(2,8),(6,3),(62,3),(66,8),(66,37),(2,37)],RED,INK)
-    d.line((7,5,61,5),FOLD)
-    d.rectangle((5,11,63,34),WINE,BRASS)
-    for y in (21,32):
-        d.line((6,y,61,y),OAK,2)
-        if not empty:
-            for x in (12,36):
-                d.rounded_rectangle((x,y-7,x+16,y-1),2,RED,SEAM)
-                d.line((x+2,y-5,x+14,y-5),GOLD)
-    for x,k in ((5,1),(62,-1)):
-        span=round(28*cos(opening*.55*pi))*k
-        tilt=round(4*sin(opening*.55*pi))
-        end=x+span
-        d.polygon([(x,10),(end,10+tilt),(end,34+tilt),(x,34)],RED,INK)
-        if abs(span)<8:continue
-        l,r=sorted((x,end))
-        d.rectangle((l+2,12,r-2,31),outline=BRASS)
-        d.arc((l+4,12,r-4,18),0,180,GOLD)
-        d.line((l+7,27,r-6,27),BRASS)
-        if k==1:sun(d,end-2,22,5)
-        else:
-            d.ellipse((end-2,20,end+4,26),GOLD,SEAM)
-            d.line((end+1,24,end+1,28),BRASS)
-    for x in (3,60):
-        d.rectangle((x,8,x+4,11),BRASS,SEAM)
-        d.rectangle((x,33,x+4,36),BRASS,SEAM)
     return im
 
 
 def draw_furnishings(folder):
     glass_cases(folder,[
-        (chain_triptych,[(6,39),(69,39),(71,45),(4,45)]),
+        (chain_triptych,[(7,13),(20,7),(55,7),(69,13),(71,45),(4,45)]),
         (bangle_axle,[(8,5),(82,5),(86,10),(86,28),(4,28),(4,10)]),
         (paired_rings,[(7,4),(69,4),(73,9),(73,32),(4,32),(4,9)]),
         (earring_tree,[(9,4),(53,4),(57,9),(57,41),(5,41),(5,9)]),
@@ -333,5 +261,4 @@ def draw_furnishings(folder):
         (bridal_trousseau,[(9,25),(69,25),(72,33),(68,36),(9,36),(6,33)]),
     ])
     ribbon_table().save(folder/"sundries.png")
-    opening_atlases(folder,"cashier",gold_counter)
-    opening_atlases(folder,"safe",bridal_safe)
+    write_register(folder, cashier_desk())

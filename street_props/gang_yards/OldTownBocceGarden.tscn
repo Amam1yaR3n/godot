@@ -1,0 +1,71 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://street_props/gang_yards/purple_line.png" id="purple_line"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/furniture/DisplayTable.tscn" id="table"]
+
+[ext_resource type="Texture2D" path="res://street_props/gang_yards/garden_bocce.png" id="garden_bocce"]
+
+[ext_resource type="PackedScene" path="res://street_props/nightlife/ChalkMenu.tscn" id="ChalkMenu"]
+
+[ext_resource type="Texture2D" path="res://street_props/gang_yards/garden_score.png" id="score"]
+
+[ext_resource type="PackedScene" path="res://street_props/neighborhood_lights/ShieldedWalkLight.tscn" id="ShieldedWalkLight"]
+
+[node name="OldTownBocceGarden" type="Node2D"]
+y_sort_enabled = true
+texture_filter = 1
+
+[node name="BocceLane" type="Sprite2D" parent="."]
+position = Vector2(49, -5)
+texture = ExtResource("garden_bocce")
+z_index = 1
+
+[node name="ScoreStand" parent="." instance=ExtResource("ChalkMenu")]
+position = Vector2(174, -42)
+
+[node name="Art" parent="ScoreStand" index="2"]
+texture = ExtResource("score")
+hframes = 1
+
+[node name="SpectatorLight" parent="." instance=ExtResource("ShieldedWalkLight")]
+position = Vector2(99, -33)
+
+[node name="ThrowingEndLight" parent="." instance=ExtResource("ShieldedWalkLight")]
+position = Vector2(23, 69)
+
+[node name="TornClosureOrder" type="Sprite2D" parent="ScoreStand"]
+position = Vector2(-14, -27)
+texture = ExtResource("purple_line")
+centered = false
+region_enabled = true
+region_rect = Rect2(148, 30, 24, 17)
+
+[node name="SalesTable" parent="." instance=ExtResource("table")]
+position = Vector2(131, -22)
+z_index = 2
+
+[node name="Footprint" parent="SalesTable" index="0"]
+collision_layer = 1
+collision_mask = 1
+
+[node name="HalfSoldCase" type="Sprite2D" parent="SalesTable"]
+position = Vector2(-29, -44)
+texture = ExtResource("purple_line")
+centered = false
+region_enabled = true
+region_rect = Rect2(151, 0, 36, 27)
+
+[node name="Till" type="Sprite2D" parent="SalesTable"]
+position = Vector2(7, -33)
+texture = ExtResource("purple_line")
+centered = false
+region_enabled = true
+region_rect = Rect2(173, 30, 23, 14)
+
+[node name="DroppedPair" type="Sprite2D" parent="."]
+position = Vector2(101, -22)
+texture = ExtResource("purple_line")
+centered = false
+region_enabled = true
+region_rect = Rect2(114, 30, 16, 12)
+z_index = 1

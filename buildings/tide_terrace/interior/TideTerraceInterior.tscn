@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="Texture2D" path="res://buildings/tide_terrace/interior/terrace_chair.png" id="terrace_chair"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/counter/CompactCashRegister.tscn" id="CompactTill"]
 [ext_resource type="Script" path="res://buildings/food_counter/food_counter.gd" id="interior"]
 [ext_resource type="PackedScene" path="res://buildings/food_counter/OrderHUD.tscn" id="order_hud"]
 [ext_resource type="PackedScene" path="res://characters/polo_man/PoloMan.tscn" id="player"]
@@ -24,6 +26,9 @@
 [ext_resource type="PackedScene" path="res://buildings/tide_terrace/interior/SteakSet.tscn" id="SteakSet"]
 
 [ext_resource type="PackedScene" path="res://buildings/tide_terrace/interior/ChefsFeast.tscn" id="ChefsFeast"]
+
+[ext_resource type="Texture2D" path="res://buildings/tide_terrace/interior/reservation_book.png" id="book"]
+[ext_resource type="Texture2D" path="res://buildings/tide_terrace/interior/service_bell.png" id="bell"]
 
 [node name="TideTerraceInterior" type="CanvasLayer"]
 layer = 1
@@ -69,24 +74,40 @@ position = Vector2(85, 148)
 centered = false
 offset = Vector2(-37, -50)
 texture = ExtResource("linen")
+metadata/shadow_footline = PackedVector2Array(-28,-20,27,0)
 
 [node name="BayTable" type="Sprite2D" parent="Room"]
 position = Vector2(201, 122)
 centered = false
 offset = Vector2(-37, -50)
 texture = ExtResource("linen")
+metadata/shadow_footline = PackedVector2Array(-28,-20,27,0)
 
 [node name="EastTable" type="Sprite2D" parent="Room"]
 position = Vector2(311, 143)
 centered = false
 offset = Vector2(-37, -50)
 texture = ExtResource("linen")
+metadata/shadow_footline = PackedVector2Array(-28,-20,27,0)
 
 [node name="HostStand" type="Sprite2D" parent="Room"]
 position = Vector2(315, 190)
 centered = false
 offset = Vector2(-30, -36)
 texture = ExtResource("host")
+
+[node name="ReservationBook" type="Sprite2D" parent="Room/HostStand"]
+position = Vector2(-29, -37)
+centered = false
+texture = ExtResource("book")
+
+[node name="ServiceBell" type="Sprite2D" parent="Room/HostStand"]
+position = Vector2(-7, -35)
+centered = false
+texture = ExtResource("bell")
+
+[node name="Register" parent="Room/HostStand" instance=ExtResource("CompactTill")]
+position = Vector2(15, -27)
 
 [node name="WelcomePlant" instance=ExtResource("FloorPlant") parent="Room"]
 position = Vector2(40, 200)
@@ -113,7 +134,7 @@ position = Vector2(-20, -33)
 position = Vector2(-16, -33)
 
 [node name="Clerk" parent="Room" instance=ExtResource("rig")]
-position = Vector2(323, 155)
+position = Vector2(301, 155)
 z_index = 0
 scale = Vector2(0.5, 0.5)
 collision_layer = 268435456
@@ -171,3 +192,36 @@ polygon = PackedVector2Array(230,225,388,225,388,241,230,241)
 polygon = PackedVector2Array(170,241,231,241,231,246,170,246)
 
 [node name="OrderHUD" instance=ExtResource("order_hud") parent="."]
+
+[node name="FarChair" type="Sprite2D" parent="Room/WestTable"]
+position = Vector2(-37, -50)
+show_behind_parent = true
+centered = false
+texture = ExtResource("terrace_chair")
+
+[node name="NearChair" type="Sprite2D" parent="Room/WestTable"]
+position = Vector2(16, -30)
+centered = false
+texture = ExtResource("terrace_chair")
+
+[node name="FarChair" type="Sprite2D" parent="Room/BayTable"]
+position = Vector2(-37, -50)
+show_behind_parent = true
+centered = false
+texture = ExtResource("terrace_chair")
+
+[node name="NearChair" type="Sprite2D" parent="Room/BayTable"]
+position = Vector2(16, -30)
+centered = false
+texture = ExtResource("terrace_chair")
+
+[node name="FarChair" type="Sprite2D" parent="Room/EastTable"]
+position = Vector2(-37, -50)
+show_behind_parent = true
+centered = false
+texture = ExtResource("terrace_chair")
+
+[node name="NearChair" type="Sprite2D" parent="Room/EastTable"]
+position = Vector2(16, -30)
+centered = false
+texture = ExtResource("terrace_chair")

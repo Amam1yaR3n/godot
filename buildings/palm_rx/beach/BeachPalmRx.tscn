@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Texture2D" path="res://buildings/shop_fittings/locked_doors/palm_rx.png" id="locked_leaf"]
 [ext_resource type="PackedScene" path="res://buildings/palm_rx/interior/MedicalCounter.tscn" id="base"]
 [ext_resource type="Texture2D" path="res://buildings/palm_rx/beach/counter.png" id="counter"]
 [ext_resource type="Texture2D" path="res://buildings/palm_rx/beach/room.png" id="room"]
@@ -8,6 +9,12 @@
 [ext_resource type="PackedScene" path="res://buildings/shop_fittings/furniture/WallShelfSingle.tscn" id="rack"]
 [ext_resource type="PackedScene" path="res://buildings/shop_fittings/goods/CartonsFull.tscn" id="boxes"]
 [ext_resource type="PackedScene" path="res://buildings/shop_fittings/goods/PacketsPicked.tscn" id="packs"]
+
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/furniture/DisplayTable.tscn" id="sun_table"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/goods/PumpBottle.tscn" id="lotion"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/goods/CreamJar.tscn" id="balm"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/goods/FlatCarton.tscn" id="wrap"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/goods/CartonsPicked.tscn" id="packs_lower"]
 
 [node name="BeachPalmRx" instance=ExtResource("base")]
 register_area = Rect2(63, 145, 124, 31)
@@ -35,10 +42,10 @@ position = Vector2(128, 107)
 position = Vector2(250, 201)
 
 [node name="Bench" parent="Room"]
-position = Vector2(307, 137)
+position = Vector2(293, 154)
 
 [node name="Palm" parent="Room"]
-position = Vector2(350, 159)
+position = Vector2(350, 185)
 
 [node name="StockShelf" parent="Room" instance=ExtResource("rack")]
 position = Vector2(243, 110)
@@ -53,3 +60,29 @@ polygon = PackedVector2Array(32, 83, 354, 83, 379, 110, 379, 182, 326, 233, 271,
 
 [node name="SecurityCamera" parent="Room"]
 position = Vector2(129, 53)
+
+[node name="LockedDoor" parent="Room" type="Sprite2D"]
+position = Vector2(340, 83)
+texture = ExtResource("locked_leaf")
+centered = false
+offset = Vector2(-12, -50)
+region_enabled = false
+
+[node name="BeachCare" parent="Room" instance=ExtResource("sun_table")]
+position = Vector2(108, 205)
+
+[node name="SunLotion" parent="Room/BeachCare/Top" instance=ExtResource("lotion")]
+position = Vector2(-19, 0)
+
+[node name="SunLotionRefill" parent="Room/BeachCare/Top" instance=ExtResource("lotion")]
+position = Vector2(-9, -1)
+
+[node name="SkinBalm" parent="Room/BeachCare/Top" instance=ExtResource("balm")]
+position = Vector2(3, 1)
+
+[node name="FirstAidBox" parent="Room/BeachCare/Top" instance=ExtResource("wrap")]
+position = Vector2(17, 0)
+
+[node name="BoxedStock" parent="Room/BeachCare/Lower" instance=ExtResource("packs_lower")]
+
+[node name="TravelKits" parent="Room/StockShelf/Lower1" instance=ExtResource("packs")]

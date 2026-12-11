@@ -15,15 +15,32 @@ d.rectangle((3,27,26,30), "#a6ab9b", outline=RIM)
 for x in (5,9,13,17,21):
     d.line((x,28,x+1,29), "#768071")
 d.line((2,32,33,32),"#d3d0bc")
-# Stack of nested paper cups in a fixed side sleeve.
-d.rounded_rectangle((28,12,37,30),2,fill=RIM,outline=DARK)
-for y in (22,20,18,16,14):
-    d.rectangle((30,y,35,y+2), CREAM)
-    d.line((30,y,35,y),PAPER)
-d.polygon([(29,8),(36,8),(35,15),(30,15)],PAPER,outline="#a99278")
-d.line((30,10,35,10),RED,width=2)
-d.line((30,29,35,29),STEEL)
+# The fixed side well sits behind the drinks. Its lip goes on last.
+d.rounded_rectangle((27, 11, 37, 31), 2, fill="#8b9181", outline=DARK)
+d.rounded_rectangle((28, 12, 36, 28), 2, fill="#686e62", outline=RIM)
 img.save(HERE / "soda_fountain.png")
+
+cup, p = canvas(15, 16)
+p.polygon([(0,3),(14,3),(12,13),(11,15),(4,15),(3,13)],
+          "#edceac", outline="#a4866e")
+p.polygon([(2,5),(13,5),(12,9),(3,10)], RED)
+p.line((4,7,8,7), "#df927b")
+p.ellipse((0,0,14,5), PAPER, outline="#967e68")
+p.ellipse((2,1,12,3), "#c8ad8e")
+p.line((4,1,10,1), "#b4977c")
+cup.save(HERE / "fountain_cup.png")
+# The receiving cup hides the inserted cup below the front half of its rim.
+p.rectangle((0, 0, 14, 2), fill=(0, 0, 0, 0))
+p.pieslice((0, 0, 14, 5), 0, 180, fill=(0, 0, 0, 0))
+p.arc((0,0,14,5), 0, 180, fill="#a4866e", width=2)
+p.arc((1,0,13,4), 0, 180, fill=PAPER)
+cup.save(HERE / "fountain_cup_nested.png")
+
+lip, p = canvas(11, 9)
+p.rounded_rectangle((0, 0, 10, 8), 2, fill=STEEL, outline=DARK)
+p.line((1,1,9,1), "#d6d3be")
+p.line((2,6,8,6), RIM)
+lip.save(HERE / "cup_sleeve.png")
 
 panel,p = canvas(23, 6)
 p.rectangle((0,0,22,5),PAPER)

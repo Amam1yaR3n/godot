@@ -6,9 +6,17 @@ var motion: Tween
 
 
 func present(vehicle: VehicleChassis, id: String) -> void:
+	present_text("%s 已存入%s" % [Models.model_name(vehicle), Garages.properties[id].title])
+
+
+func present_text(caption: String, top := 25.0) -> void:
+	if visible and text == caption and motion and motion.is_running():
+		return
 	if motion:
 		motion.kill()
-	text = "%s 已存入%s" % [Models.model_name(vehicle), Garages.LISTINGS[id].title]
+	text = caption
+	offset_top = top
+	offset_bottom = top + 20.0
 	var slide := not DisplayServer.accessibility_should_reduce_animation()
 	if not visible:
 		modulate.a = 0

@@ -1,12 +1,20 @@
 [gd_scene format=3]
 
+[ext_resource type="Texture2D" path="res://buildings/sloop_tavern/interior/inlet/stage_panel.png" id="stage_panel"]
+[ext_resource type="Texture2D" path="res://buildings/ibis_club/interior/inlet_swag.png" id="inlet_swag"]
+[ext_resource type="Texture2D" path="res://buildings/ibis_club/interior/inlet_west_curtain.png" id="inlet_west_curtain"]
+[ext_resource type="Texture2D" path="res://buildings/ibis_club/interior/inlet_east_curtain.png" id="inlet_east_curtain"]
+[ext_resource type="Texture2D" path="res://buildings/sloop_tavern/interior/inlet/room.png" id="branch_shell"]
 [ext_resource type="PackedScene" path="res://buildings/sloop_tavern/interior/SloopInterior.tscn" id="parent"]
 [ext_resource type="Texture2D" path="res://buildings/sloop_tavern/interior/inlet/ceiling_light.png" id="ceiling_light"]
 [ext_resource type="Texture2D" path="res://buildings/sloop_tavern/interior/inlet/fitting_shadows.png" id="fitting_shadows"]
-[ext_resource type="Texture2D" path="res://buildings/ibis_club/back.png" id="instruments"]
-[ext_resource type="PackedScene" path="res://buildings/shop_fittings/counter/WaitingBench.tscn" id="WaitingBench"]
+[ext_resource type="Texture2D" path="res://buildings/ibis_club/interior/upright_bass.png" id="upright_bass"]
+[ext_resource type="Texture2D" path="res://buildings/ibis_club/interior/vocal_mic.png" id="vocal_mic"]
+[ext_resource type="Texture2D" path="res://buildings/ibis_club/interior/combo_amp.png" id="combo_amp"]
 
 [node name="InletSloop" instance=ExtResource("parent")]
+exit_point = Vector2(79, 239)
+exit_outward = Vector2(0, 1)
 register_area = Rect2(81,152,96,33)
 customer_spot = Vector2(141,167)
 ceiling_lamps = PackedVector2Array(71,103,146,124,273,106,238,158,172,195)
@@ -47,36 +55,154 @@ position = Vector2(37, 158)
 
 [node name="HouseBass" parent="Room" type="Sprite2D"]
 position = Vector2(277, 112)
-texture = ExtResource("instruments")
+texture = ExtResource("upright_bass")
 centered = false
-offset = Vector2(-9, -38)
-region_enabled = true
-region_rect = Rect2(0, 461, 18, 39)
+offset = Vector2(-10, -44)
 
 [node name="HouseBass" parent="Room/Solids" type="CollisionPolygon2D"]
 polygon = PackedVector2Array(271, 107, 283, 107, 283, 113, 271, 113)
 
 [node name="SingerMic" parent="Room" type="Sprite2D"]
 position = Vector2(300, 122)
-texture = ExtResource("instruments")
+texture = ExtResource("vocal_mic")
 centered = false
-offset = Vector2(-6, -31)
-region_enabled = true
-region_rect = Rect2(0, 502, 13, 32)
+offset = Vector2(-7, -35)
 
 [node name="SingerMic" parent="Room/Solids" type="CollisionPolygon2D"]
 polygon = PackedVector2Array(295, 117, 305, 117, 305, 123, 295, 123)
 
 [node name="HouseAmp" parent="Room" type="Sprite2D"]
 position = Vector2(326, 122)
-texture = ExtResource("instruments")
+texture = ExtResource("combo_amp")
 centered = false
-offset = Vector2(-11, -22)
-region_enabled = true
-region_rect = Rect2(0, 536, 23, 23)
+offset = Vector2(-13, -24)
 
 [node name="HouseAmp" parent="Room/Solids" type="CollisionPolygon2D"]
 polygon = PackedVector2Array(316, 117, 336, 117, 336, 123, 316, 123)
 
-[node name="ListenersBench" parent="Room" instance=ExtResource("WaitingBench")]
+[node name="ListenersBench" parent="Room"]
 position = Vector2(237, 120)
+
+[node name="LockedDoor" parent="Room"]
+visible = false
+
+[node name="DeckRing" parent="Room/ListenersBench"]
+visible = false
+
+[node name="CoastGuide" parent="Room/ListenersBench"]
+visible = false
+
+[node name="BowLamp" parent="Room"]
+position = Vector2(354, 57)
+
+[node name="Shell" parent="Room"]
+texture = ExtResource("branch_shell")
+
+[node name="Player" parent="Room"]
+position = Vector2(79, 213)
+
+[node name="NorthWall" parent="Room/Solids"]
+disabled = true
+
+[node name="StarboardCabin" parent="Room/Solids"]
+disabled = true
+
+[node name="Bow" parent="Room/Solids"]
+disabled = true
+
+[node name="WestBulwark" parent="Room/Solids"]
+disabled = true
+
+[node name="FrontWest" parent="Room/Solids"]
+disabled = true
+
+[node name="FrontEast" parent="Room/Solids"]
+disabled = true
+
+[node name="Sill" parent="Room/Solids"]
+disabled = true
+
+[node name="Perimeter1" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(20, 84, 368, 84, 368, 75, 20, 75)
+
+[node name="Perimeter2" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(368, 84, 380, 98, 387, 92, 375, 78)
+
+[node name="Perimeter3" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(380, 98, 380, 141, 389, 141, 389, 98)
+
+[node name="Perimeter4" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(380, 141, 343, 141, 343, 150, 380, 150)
+
+[node name="Perimeter5" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(343, 141, 343, 173, 352, 173, 352, 141)
+
+[node name="Perimeter6" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(343, 173, 303, 201, 308, 208, 348, 180)
+
+[node name="Perimeter7" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(303, 201, 242, 217, 244, 226, 305, 210)
+
+[node name="Perimeter8" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(242, 217, 152, 217, 152, 226, 242, 226)
+
+[node name="Perimeter9" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(152, 217, 138, 234, 145, 240, 159, 223)
+
+[node name="Perimeter10" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(138, 234, 107, 234, 107, 243, 138, 243)
+
+[node name="Perimeter11" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(107, 247, 52, 247, 52, 256, 107, 256)
+
+[node name="Perimeter12" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(52, 234, 28, 216, 23, 223, 47, 241)
+
+[node name="Perimeter13" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(28, 216, 28, 174, 19, 174, 19, 216)
+
+[node name="Perimeter14" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(28, 174, 13, 166, 9, 174, 24, 182)
+
+[node name="Perimeter15" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(13, 166, 13, 104, 4, 104, 4, 166)
+
+[node name="Perimeter16" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(13, 104, 20, 84, 12, 81, 5, 101)
+
+[node name="BrandPlaque" parent="Room/Shell"]
+position = Vector2(161, 42)
+
+[node name="PortWindow" parent="Room/Shell"]
+position = Vector2(94, 38)
+
+[node name="BowWindow" parent="Room/Shell"]
+position = Vector2(225, 33)
+
+[node name="SailEmblem" parent="Room/Shell"]
+position = Vector2(177, 20)
+
+[node name="StagePanel" type="Sprite2D" parent="Room/Shell"]
+position = Vector2(255, 37)
+centered = false
+texture = ExtResource("stage_panel")
+
+[node name="WestSwag" type="Sprite2D" parent="Room/Shell/StagePanel"]
+position = Vector2(0, 0)
+centered = false
+texture = ExtResource("inlet_swag")
+
+[node name="EastSwag" type="Sprite2D" parent="Room/Shell/StagePanel"]
+position = Vector2(43, 0)
+centered = false
+texture = ExtResource("inlet_swag")
+
+[node name="WestWing" type="Sprite2D" parent="Room/Shell/StagePanel"]
+position = Vector2(0, 0)
+centered = false
+texture = ExtResource("inlet_west_curtain")
+
+[node name="EastWing" type="Sprite2D" parent="Room/Shell/StagePanel"]
+position = Vector2(71, 0)
+centered = false
+texture = ExtResource("inlet_east_curtain")

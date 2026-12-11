@@ -1,5 +1,21 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://characters/items/everyday/double_band_cigar.tscn" id="double_band_cigar"]
+[ext_resource type="Texture2D" path="res://buildings/ibis_club/interior/stage_backdrop.png" id="stage_backdrop"]
+[ext_resource type="Texture2D" path="res://buildings/ibis_club/interior/club_swag.png" id="club_swag"]
+[ext_resource type="Texture2D" path="res://buildings/ibis_club/interior/club_west_curtain.png" id="club_west_curtain"]
+[ext_resource type="Texture2D" path="res://buildings/ibis_club/interior/club_east_curtain.png" id="club_east_curtain"]
+[ext_resource type="Texture2D" path="res://buildings/ibis_club/interior/brass_ibis.png" id="brass_ibis"]
+[ext_resource type="Texture2D" path="res://buildings/ibis_club/interior/ibis_letters.png" id="ibis_letters"]
+[ext_resource type="Texture2D" path="res://buildings/ibis_club/interior/stage_platform.png" id="stage_platform"]
+[ext_resource type="Texture2D" path="res://buildings/ibis_club/interior/footlight.png" id="footlight"]
+[ext_resource type="Texture2D" path="res://buildings/ibis_club/interior/hanging_glass.png" id="hanging_glass"]
+[ext_resource type="Texture2D" path="res://buildings/marlin_liquors/interior/shelf_red.png" id="shelf_red"]
+[ext_resource type="Texture2D" path="res://buildings/marlin_liquors/interior/shelf_rum.png" id="shelf_rum"]
+[ext_resource type="Texture2D" path="res://buildings/ibis_club/interior/cabaret_far_chair.png" id="cabaret_far_chair"]
+[ext_resource type="Texture2D" path="res://buildings/ibis_club/interior/cabaret_lamp.png" id="cabaret_lamp"]
+[ext_resource type="Texture2D" path="res://buildings/ibis_club/interior/cabaret_near_chair.png" id="cabaret_near_chair"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/counter/CompactCashRegister.tscn" id="CompactTill"]
 [ext_resource type="Script" path="res://buildings/food_counter/food_counter.gd" id="interior"]
 [ext_resource type="PackedScene" path="res://buildings/shop_fittings/retail/RingCigar.tscn" id="RingCigar"]
 [ext_resource type="Texture2D" path="res://buildings/shop_fittings/retail/brass_tray.png" id="brass_tray"]
@@ -15,7 +31,9 @@
 [ext_resource type="Texture2D" path="res://buildings/ibis_club/interior/room.png" id="room"]
 [ext_resource type="Texture2D" path="res://buildings/ibis_club/interior/ceiling_light.png" id="ceiling_light"]
 [ext_resource type="Texture2D" path="res://buildings/ibis_club/interior/fitting_shadows.png" id="fitting_shadows"]
-[ext_resource type="Texture2D" path="res://buildings/ibis_club/back.png" id="stage_art"]
+[ext_resource type="Texture2D" path="res://buildings/ibis_club/interior/upright_bass.png" id="upright_bass"]
+[ext_resource type="Texture2D" path="res://buildings/ibis_club/interior/vocal_mic.png" id="vocal_mic"]
+[ext_resource type="Texture2D" path="res://buildings/ibis_club/interior/combo_amp.png" id="combo_amp"]
 [ext_resource type="PackedScene" path="res://buildings/shop_fittings/walls/FloorPlant.tscn" id="FloorPlant"]
 [ext_resource type="PackedScene" path="res://buildings/shop_fittings/walls/WallLamp.tscn" id="WallLamp"]
 [ext_resource type="Texture2D" path="res://buildings/ibis_club/interior/fan_bar_back.png" id="fan_back"]
@@ -68,26 +86,20 @@ texture = ExtResource("fitting_shadows")
 [node name="UprightBass" type="Sprite2D" parent="Room"]
 position = Vector2(81, 101)
 centered = false
-offset = Vector2(-9, -38)
-texture = ExtResource("stage_art")
-region_enabled = true
-region_rect = Rect2(0, 461, 18, 39)
+offset = Vector2(-10, -44)
+texture = ExtResource("upright_bass")
 
 [node name="VocalMic" type="Sprite2D" parent="Room"]
 position = Vector2(136, 105)
 centered = false
-offset = Vector2(-6, -31)
-texture = ExtResource("stage_art")
-region_enabled = true
-region_rect = Rect2(0, 502, 13, 32)
+offset = Vector2(-7, -35)
+texture = ExtResource("vocal_mic")
 
 [node name="Amplifier" type="Sprite2D" parent="Room"]
 position = Vector2(189, 96)
 centered = false
-offset = Vector2(-11, -22)
-texture = ExtResource("stage_art")
-region_enabled = true
-region_rect = Rect2(0, 536, 23, 23)
+offset = Vector2(-13, -24)
+texture = ExtResource("combo_amp")
 
 [node name="FoyerPalm" instance=ExtResource("FloorPlant") parent="Room"]
 position = Vector2(38, 216)
@@ -118,21 +130,26 @@ position = Vector2(68, 168)
 centered = false
 offset = Vector2(-27, -40)
 texture = ExtResource("cabaret")
+metadata/shadow_footline = PackedVector2Array(-18,-9,19,0)
 
 [node name="SouthLounge" type="Sprite2D" parent="Room"]
 position = Vector2(317, 216)
 centered = false
 offset = Vector2(-27, -40)
 texture = ExtResource("cabaret")
+metadata/shadow_footline = PackedVector2Array(-18,-9,19,0)
+
+[node name="Register" parent="Room/CocktailBar" instance=ExtResource("CompactTill")]
+position = Vector2(6, -20)
 
 [node name="PinkIbis" instance=ExtResource("cocktail") parent="Room/CocktailBar"]
-position = Vector2(-29, -21)
+position = Vector2(-45, -27)
 
 [node name="CoastRed" instance=ExtResource("coast_red") parent="Room/CocktailBar"]
-position = Vector2(35, -25)
+position = Vector2(47, -26)
 
 [node name="ClubSpecial" parent="Room/CocktailBar" instance=ExtResource("ClubSpecial")]
-position = Vector2(15, -23)
+position = Vector2(30, -23)
 
 [node name="Clerk" parent="Room" instance=ExtResource("rig")]
 position = Vector2(316, 105)
@@ -195,11 +212,196 @@ polygon = PackedVector2Array(229,231,387,231,387,247,229,247)
 [node name="Sill" type="CollisionPolygon2D" parent="Room/Solids"]
 polygon = PackedVector2Array(173,247,228,247,228,252,173,252)
 
+[node name="DoubleBandCigar" parent="Room/SouthLounge" instance=ExtResource("double_band_cigar")]
+position = Vector2(-3, -18)
+
 [node name="OrderHUD" instance=ExtResource("order_hud") parent="."]
 
 [node name="BrassRest" type="Sprite2D" parent="Room/CocktailBar"]
-position = Vector2(-4, -23)
+position = Vector2(-21, -20)
 texture = ExtResource("brass_tray")
 
 [node name="Cigar" parent="Room/CocktailBar" instance=ExtResource("RingCigar")]
-position = Vector2(-4, -22)
+position = Vector2(-21, -19)
+
+[node name="FarChair" type="Sprite2D" parent="Room/FirstRow"]
+position = Vector2(-26, -34)
+show_behind_parent = true
+centered = false
+texture = ExtResource("cabaret_far_chair")
+
+[node name="NearChair" type="Sprite2D" parent="Room/FirstRow"]
+position = Vector2(11, -24)
+centered = false
+texture = ExtResource("cabaret_near_chair")
+
+[node name="Lamp" type="Sprite2D" parent="Room/FirstRow"]
+position = Vector2(-5, -40)
+centered = false
+texture = ExtResource("cabaret_lamp")
+
+[node name="FarChair" type="Sprite2D" parent="Room/SouthLounge"]
+position = Vector2(-26, -34)
+show_behind_parent = true
+centered = false
+texture = ExtResource("cabaret_far_chair")
+
+[node name="NearChair" type="Sprite2D" parent="Room/SouthLounge"]
+position = Vector2(11, -24)
+centered = false
+texture = ExtResource("cabaret_near_chair")
+
+[node name="Lamp" type="Sprite2D" parent="Room/SouthLounge"]
+position = Vector2(-5, -40)
+centered = false
+texture = ExtResource("cabaret_lamp")
+
+[node name="Shelf_Red1" type="Sprite2D" parent="Room/FanCabinet"]
+position = Vector2(-37, -36)
+centered = false
+texture = ExtResource("shelf_red")
+
+[node name="Shelf_Rum2" type="Sprite2D" parent="Room/FanCabinet"]
+position = Vector2(-26, -33)
+centered = false
+texture = ExtResource("shelf_rum")
+
+[node name="Shelf_Red3" type="Sprite2D" parent="Room/FanCabinet"]
+position = Vector2(-12, -36)
+centered = false
+texture = ExtResource("shelf_red")
+
+[node name="Shelf_Red4" type="Sprite2D" parent="Room/FanCabinet"]
+position = Vector2(8, -36)
+centered = false
+texture = ExtResource("shelf_red")
+
+[node name="Shelf_Rum5" type="Sprite2D" parent="Room/FanCabinet"]
+position = Vector2(20, -33)
+centered = false
+texture = ExtResource("shelf_rum")
+
+[node name="Shelf_Red6" type="Sprite2D" parent="Room/FanCabinet"]
+position = Vector2(33, -36)
+centered = false
+texture = ExtResource("shelf_red")
+
+[node name="Glass1" type="Sprite2D" parent="Room/FanCabinet"]
+position = Vector2(-34, -18)
+centered = false
+texture = ExtResource("hanging_glass")
+
+[node name="Glass2" type="Sprite2D" parent="Room/FanCabinet"]
+position = Vector2(-21, -18)
+centered = false
+texture = ExtResource("hanging_glass")
+
+[node name="Glass3" type="Sprite2D" parent="Room/FanCabinet"]
+position = Vector2(-8, -18)
+centered = false
+texture = ExtResource("hanging_glass")
+
+[node name="Glass4" type="Sprite2D" parent="Room/FanCabinet"]
+position = Vector2(8, -18)
+centered = false
+texture = ExtResource("hanging_glass")
+
+[node name="Glass5" type="Sprite2D" parent="Room/FanCabinet"]
+position = Vector2(22, -18)
+centered = false
+texture = ExtResource("hanging_glass")
+
+[node name="Glass6" type="Sprite2D" parent="Room/FanCabinet"]
+position = Vector2(33, -18)
+centered = false
+texture = ExtResource("hanging_glass")
+
+[node name="StageBackdrop" type="Sprite2D" parent="Room/Shell"]
+position = Vector2(35, 19)
+centered = false
+texture = ExtResource("stage_backdrop")
+
+[node name="Swag1" type="Sprite2D" parent="Room/Shell/StageBackdrop"]
+position = Vector2(0, 0)
+centered = false
+texture = ExtResource("club_swag")
+
+[node name="Swag2" type="Sprite2D" parent="Room/Shell/StageBackdrop"]
+position = Vector2(46, 0)
+centered = false
+texture = ExtResource("club_swag")
+
+[node name="Swag3" type="Sprite2D" parent="Room/Shell/StageBackdrop"]
+position = Vector2(92, 0)
+centered = false
+texture = ExtResource("club_swag")
+
+[node name="Swag4" type="Sprite2D" parent="Room/Shell/StageBackdrop"]
+position = Vector2(137, 0)
+centered = false
+texture = ExtResource("club_swag")
+
+[node name="WestWing" type="Sprite2D" parent="Room/Shell/StageBackdrop"]
+position = Vector2(0, 0)
+centered = false
+texture = ExtResource("club_west_curtain")
+
+[node name="EastWing" type="Sprite2D" parent="Room/Shell/StageBackdrop"]
+position = Vector2(161, 0)
+centered = false
+texture = ExtResource("club_east_curtain")
+
+[node name="BrassIbis" type="Sprite2D" parent="Room/Shell/StageBackdrop"]
+position = Vector2(78, 17)
+centered = false
+texture = ExtResource("brass_ibis")
+
+[node name="Nameplate" type="Sprite2D" parent="Room/Shell/StageBackdrop"]
+position = Vector2(73, 41)
+centered = false
+texture = ExtResource("ibis_letters")
+
+[node name="StageDeck" type="Sprite2D" parent="Room/Shell"]
+position = Vector2(28, 73)
+centered = false
+texture = ExtResource("stage_platform")
+
+[node name="Footlight1" type="Sprite2D" parent="Room/Shell/StageDeck"]
+position = Vector2(18, 37)
+centered = false
+texture = ExtResource("footlight")
+
+[node name="Footlight2" type="Sprite2D" parent="Room/Shell/StageDeck"]
+position = Vector2(41, 37)
+centered = false
+texture = ExtResource("footlight")
+
+[node name="Footlight3" type="Sprite2D" parent="Room/Shell/StageDeck"]
+position = Vector2(64, 37)
+centered = false
+texture = ExtResource("footlight")
+
+[node name="Footlight4" type="Sprite2D" parent="Room/Shell/StageDeck"]
+position = Vector2(87, 37)
+centered = false
+texture = ExtResource("footlight")
+
+[node name="Footlight5" type="Sprite2D" parent="Room/Shell/StageDeck"]
+position = Vector2(110, 37)
+centered = false
+texture = ExtResource("footlight")
+
+[node name="Footlight6" type="Sprite2D" parent="Room/Shell/StageDeck"]
+position = Vector2(133, 37)
+centered = false
+texture = ExtResource("footlight")
+
+[node name="Footlight7" type="Sprite2D" parent="Room/Shell/StageDeck"]
+position = Vector2(156, 37)
+centered = false
+texture = ExtResource("footlight")
+
+[node name="Footlight8" type="Sprite2D" parent="Room/Shell/StageDeck"]
+position = Vector2(179, 37)
+centered = false
+texture = ExtResource("footlight")

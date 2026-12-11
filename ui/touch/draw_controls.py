@@ -24,9 +24,25 @@ d = ImageDraw.Draw(pad)
 for x, y, dx, dy in [(42, 5, 0, 4), (42, 79, 0, -4), (5, 42, 4, 0), (79, 42, -4, 0)]:
     d.line((x, y, x + dx, y + dy), fill=EDGE)
 pad.save(OUT / "pad.png")
+
+# The dark keyline keeps each dash readable over both roads and pale pavement.
+ring_radius = 56
+ring_edge = ring_radius * 2 + 2
+ring = Image.new("RGBA", (ring_edge + 1, ring_edge + 1))
+ring_draw = ImageDraw.Draw(ring)
+for i in range(16):
+    angle = i * 22.5
+    ring_draw.arc((0, 0, ring_edge, ring_edge), angle - 8, angle + 8,
+                  fill=(24, 24, 24, 205), width=3)
+    ring_draw.arc((1, 1, ring_edge - 1, ring_edge - 1), angle - 7, angle + 7,
+                  fill=(246, 246, 246, 230), width=1)
+ring.save(OUT / "sprint_ring.png")
+
 disc(13, (210, 210, 210, 180)).save(OUT / "thumb.png")
 button = disc(15, (30, 30, 30, 145))
 button.save(OUT / "button.png")
+disc(15, (137, 57, 38, 145)).save(OUT / "cancel_throw.png")
+disc(21, (30, 30, 30, 145)).save(OUT / "fire_button.png")
 
 # Curled fingers face up-right. The crossing thumb is articulated inside the palm.
 d = ImageDraw.Draw(button)

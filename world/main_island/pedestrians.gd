@@ -75,6 +75,7 @@ class Walker:
 	var simulated_at: float
 	var appearance_seed: int
 	var look: Dictionary
+	var deferred_walk_time := 0.0
 	var actor: CharacterRig
 	var is_officer := false
 	var police_armor: Combat.Armor
@@ -82,6 +83,8 @@ class Walker:
 	var carried_item: WorldItem
 	var lost_item := false
 	var next_use_in := 0.0
+	var obstacle_probe := KinematicCollision2D.new()
+	var probe_in := 0.0
 	var detour_path := PedestrianPath.new()
 	var detour_end := -1.0
 	var failed_detours := PackedVector2Array()
@@ -100,9 +103,17 @@ class Walker:
 		return location_at(distance)
 
 	func location_at(at: float) -> Vector2:
+		# Inside one straight segment the three samples share exactly the same tangent.
+		var i := clampi(route.distances.bsearch(at), 1, route.points.size() - 1)
+		var t := inverse_lerp(route.distances[i - 1], route.distances[i], at)
+		var center := route.points[i - 1].lerp(route.points[i], t)
+		if is_zero_approx(lateral):
+			return center
+		if at - 6 >= route.distances[i - 1] and at + 6 <= route.distances[i]:
+			return center + route.points[i - 1].direction_to(route.points[i]).orthogonal() * lateral
 		var before := route.sample(maxf(0,at-6))
 		var after := route.sample(minf(route.length,at+6))
-		return route.sample(at) + before.direction_to(after).orthogonal()*lateral
+		return center + before.direction_to(after).orthogonal()*lateral
 
 	func catch_up(seconds: float) -> void:
 		var wait := minf(seconds, condition.get("shot_wait", 0.0))
@@ -131,6 +142,11 @@ class Walker:
 var _routes: Array[Walkway] = []
 var active: Array[Walker] = []
 var sleeping: Array[Walker] = []
+var _pending_returns: Array[Walker] = []
+var _starting_stations: Array[Array] = []
+var _pending_stations: Array[Array] = []
+var _spawn_area := Rect2()
+const AppearanceBudget := preload("res://world/main_island/appearance_budget.gd")
 var _customers: Dictionary[Vector2, Walker] = {}
 var _stations := {}
 var _recent_shots: Dictionary[Vector2, float] = {}
@@ -139,6 +155,7 @@ var _rng := RandomNumberGenerator.new()
 @onready var _traffic: Node = $"../Traffic"
 var _objects: Node2D
 var _elapsed := 0.0
+var _mobile := OS.has_feature("web") and "--mobile-web-budget" in OS.get_cmdline_user_args()
 var _until_update := 0.0
 var _first := true
 var _last_center := Vector2.ZERO
@@ -192,11 +209,24 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	_elapsed += delta
+	var full_rate := Rect2()
+	if _mobile:
+		var vp := get_viewport()
+		full_rate = (vp.canvas_transform.affine_inverse() * vp.get_visible_rect()).grow(128.0)
+	var tick := Engine.get_physics_frames()
 	for i in range(active.size() - 1, -1, -1):
 		var walker := active[i]
-		_walk(walker, delta)
+		var step := delta + walker.deferred_walk_time
+		# Distant civilians still sweep their complete motion. Emergency and crew
+		# behavior use the regular tick, as do walkers approaching the screen.
+		if _mobile and not full_rate.has_point(walker.actor.global_position) and not walker.is_officer \
+				and not walker.actor.interacting and not walker.actor.ejecting() and (tick + walker.actor.get_instance_id()) % 3 != 0:
+			walker.deferred_walk_time = step
+			continue
+		walker.deferred_walk_time = 0
+		_walk(walker, step)
 		if walker.actor.is_inside_tree():
-			_update_item(walker, delta)
+			_update_item(walker, step)
 	_until_update -= delta
 	if _until_update > 0.0:
 		return
@@ -253,11 +283,15 @@ func disembark_driver(at: Vector2, car: PhysicsBody2D, driver_seed: int, look: D
 
 
 func board_officer(officer: Officer) -> void:
+	board_driver(officer)
+
+
+func board_driver(actor: CharacterRig) -> void:
 	for walker in active:
-		if walker.actor == officer:
+		if walker.actor == actor:
 			active.erase(walker)
 			break
-	officer.get_parent().remove_child(officer)
+	actor.get_parent().remove_child(actor)
 
 
 func _update_item(walker: Walker, delta := 0.0) -> void:
@@ -362,8 +396,11 @@ func _walk(walker: Walker, delta: float) -> void:
 	var forward := actor.position.direction_to(goal) if walker.joining else goal.direction_to(ahead)
 	if forward.is_zero_approx():
 		forward = actor.position.direction_to(goal)
-	if walker.pass_offset.is_zero_approx() and not forward.is_zero_approx():
-		var probe := KinematicCollision2D.new()
+	# The predictive sweep looks 18 units ahead. Actual movement still collides every tick.
+	walker.probe_in -= delta
+	if walker.probe_in <= 0.0 and walker.pass_offset.is_zero_approx() and not forward.is_zero_approx():
+		walker.probe_in = minf(0.08, 2.0 / maxf(walker.speed, 1.0))
+		var probe := walker.obstacle_probe
 		if actor.test_move(actor.global_transform, forward * 18, probe):
 			if not probe.get_collider() is CharacterRig:
 				_plan_detour(walker)
@@ -448,7 +485,7 @@ func _consider_visit(walker: Walker) -> void:
 	for door: StorefrontDoor in get_tree().get_nodes_in_group(&"enterable_doors"):
 		var offset := door.to_global(door.approach) - actor.global_position
 		var distance := offset.length_squared()
-		if distance >= best or _customers.has(door.global_position):
+		if door.closed_for_recovery or distance >= best or _customers.has(door.global_position):
 			continue
 		# Stay on the frontage side of the street.
 		var depth := door.to_local(actor.global_position).dot(door.approach.normalized())
@@ -472,7 +509,7 @@ func _cancel_visit(walker: Walker) -> void:
 func _approach_shop(walker: Walker, delta: float) -> void:
 	var door := walker.visit_door
 	var actor := walker.actor
-	if not door.is_inside_tree() or _customers.has(door.global_position):
+	if not door.is_inside_tree() or door.closed_for_recovery or _customers.has(door.global_position):
 		_cancel_visit(walker)
 		return
 	var goal := door.to_global(door.approach)
@@ -518,7 +555,7 @@ func _update_customers(retention: Rect2) -> void:
 					door = loaded
 					walker.visit_door = loaded
 					break
-		if not retention.has_point(point) or not is_instance_valid(door) or not door.is_inside_tree():
+		if not retention.has_point(point) or not is_instance_valid(door) or not door.is_inside_tree() or door.closed_for_recovery:
 			walker.condition = walker.actor.get_node("Combat").save_condition()
 			walker.carried_item = null
 			walker.actor.free()
@@ -715,6 +752,10 @@ func _update_population(view: Rect2, nearby: Rect2) -> void:
 	for origin: Vector2 in _recent_shots.keys():
 		if _recent_shots[origin] <= _elapsed:
 			_recent_shots.erase(origin)
+	_starting_stations.clear()
+	_pending_returns.clear()
+	_pending_stations.clear()
+	_spawn_area = nearby
 	var quiet_street := _near_gunfire(view.get_center())
 	var visible_area := view.grow(50)
 	var retention := nearby.grow(220)
@@ -752,8 +793,7 @@ func _update_population(view: Rect2, nearby: Rect2) -> void:
 		if not walker.condition.get("down", false) and (quiet_street or _near_gunfire(p) or walker.route.on_crossing(walker.distance)):
 			continue
 		if nearby.has_point(p) and not visible_area.has_point(p) and active.size() + _customers.size() < MAX_ACTIVE and (walker.condition.get("down", false) or _clear(p)):
-			sleeping.remove_at(i)
-			_activate(walker)
+			_pending_returns.append(walker)
 			local_count += 1
 	while sleeping.size() > 48:
 		sleeping.pop_front()
@@ -767,6 +807,9 @@ func _update_population(view: Rect2, nearby: Rect2) -> void:
 			break
 		if station[0].district in ["shore", "beach"] and view.grow(100).has_point(station[2]):
 			target = 4
+	var center := view.get_center()
+	_pending_returns.sort_custom(func(a: Walker, b: Walker):
+		return a.location().distance_squared_to(center) < b.location().distance_squared_to(center))
 	var budget := target if _first else 2
 	if _first:
 		var on_screen := _nearby_stations(view.grow(-20))
@@ -774,23 +817,67 @@ func _update_population(view: Rect2, nearby: Rect2) -> void:
 			var i := _rng.randi_range(0,on_screen.size()-1)
 			var station: Array = on_screen.pop_at(i)
 			if not _near_gunfire(station[2]) and _clear(station[2]) and _spaced(station[2]):
-				_spawn(station, view.get_center())
+				_starting_stations.append(station)
 				local_count += 1
 				budget -= 1
+	if budget <= 0 or local_count >= target or active.size() + _customers.size() >= MAX_ACTIVE:
+		return
+	# Shortlist a random sample, then fill from the routes nearest the approaching camera.
+	var focus := center + (nearby.get_center() - center) * 2
+	var candidates: Array[Array] = []
 	for attempt in mini(80, stations.size()):
-		if local_count >= target or budget == 0 or active.size() + _customers.size() >= MAX_ACTIVE:
-			break
 		var index := _rng.randi_range(0, stations.size()-1)
 		var station: Array = stations[index]
 		stations[index] = stations.back()
 		stations.pop_back()
-		var point: Vector2 = station[2]
-		if visible_area.has_point(point) or _near_gunfire(point):
-			continue
-		if _feeds_view(station, view) and _clear(point) and _spaced(point):
-			_spawn(station, view.get_center())
+		if not visible_area.has_point(station[2]):
+			candidates.append(station)
+	candidates.sort_custom(func(a: Array, b: Array):
+		return focus.distance_squared_to(a[2]) < focus.distance_squared_to(b[2]))
+	for station in candidates:
+		if local_count >= target or budget <= 0 or active.size() + _customers.size() + _pending_stations.size() >= MAX_ACTIVE:
+			break
+		if _feeds_view(station, view) and not _near_gunfire(station[2]) and _clear(station[2]) and _spaced(station[2]):
+			_pending_stations.append(station)
 			local_count += 1
 			budget -= 1
+
+
+func _process(_delta: float) -> void:
+	if not is_physics_processing() or (_starting_stations.is_empty() and _pending_returns.is_empty() and _pending_stations.is_empty()):
+		return
+	if active.size() + _customers.size() >= MAX_ACTIVE or not AppearanceBudget.claim():
+		return
+	var vp := get_viewport()
+	var view := vp.get_canvas_transform().affine_inverse() * vp.get_visible_rect()
+	var visible_area := view.grow(50)
+	var quiet := _near_gunfire(view.get_center())
+	while not _starting_stations.is_empty():
+		var station: Array = _starting_stations.pop_front()
+		var at: Vector2 = station[2]
+		if not quiet and view.get_center().distance_squared_to(_last_center) < 32.0 ** 2 and view.has_point(at) and not _near_gunfire(at) and _clear(at) and _spaced(at):
+			_spawn(station, view.get_center())
+			return
+	while not _pending_returns.is_empty():
+		var walker: Walker = _pending_returns.pop_front()
+		var at := walker.location()
+		if not sleeping.has(walker) or _elapsed - walker.slept_at > MEMORY_SECONDS:
+			continue
+		if visible_area.has_point(at) or not _spawn_area.has_point(at) or not view.grow(640).has_point(at):
+			continue
+		if not walker.condition.get("down", false) and (quiet or _near_gunfire(at) or not _clear(at)):
+			continue
+		sleeping.erase(walker)
+		_activate(walker)
+		return
+	while not _pending_stations.is_empty():
+		var station: Array = _pending_stations.pop_front()
+		var at: Vector2 = station[2]
+		if quiet or visible_area.has_point(at) or not view.grow(640).has_point(at) or _near_gunfire(at):
+			continue
+		if _clear(at) and _spaced(at):
+			_spawn(station, view.get_center())
+			return
 
 
 func _feeds_view(station: Array, view: Rect2) -> bool:
@@ -855,6 +942,7 @@ func _activate(walker: Walker, officer: Officer = null) -> void:
 	walker.detour_route = null
 	walker.blocked_time = 0.0
 	if walker.is_officer:
+		AppearanceBudget.reserve_dispatch()
 		if officer == null:
 			officer = OfficerScene.instantiate()
 			officer.appearance_seed = walker.appearance_seed

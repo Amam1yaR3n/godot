@@ -18,28 +18,41 @@ func check(ok: bool, message: String) -> void:
 		failed = true
 
 
-func check_distribution() -> void:
-	var last_rate := -1.0
-	var last_grade := -1.0
-	for stars in Patrol.CHANCE.size():
-		var armored := 0
-		var grades := 0
-		for appearance_seed in range(1, 8193):
-			var equipment := Patrol.issue(appearance_seed, stars)
-			if equipment.equipped >= 0:
-				armored += 1
-				grades += equipment.equipped
-				check(equipment.equipped in Patrol.POOLS[stars], "Model allowed at this rank")
-		var rate := armored / 8192.0
-		var mean := float(grades) / armored
-		check(absf(rate * 100.0 - Patrol.CHANCE[stars]) < 2.0, "Wear chance at rank %d" % stars)
-		check(rate > last_rate and mean > last_grade, "More and better armor at each rank")
-		last_rate = rate
-		last_grade = mean
+func check_issued_armor() -> void:
+	const Model := Patrol.Armor.Model
+	var expected := [-1, -1, Model.B01, Model.B01, Model.D24, Model.P30, Model.P30]
+	for stars in expected.size():
+		for appearance_seed in [1, 8043]:
+			var actor: Officer = OfficerScene.instantiate()
+			actor.appearance_seed = appearance_seed
+			actor.prepare_appearance(stars)
+			check(actor.combat.armor.equipped == expected[stars], "Fixed armor for rank %d" % stars)
+			var twin: Officer = OfficerScene.instantiate()
+			twin.appearance_seed = appearance_seed
+			twin.prepare_appearance(stars)
+			check(twin.walk_texture == actor.walk_texture and twin.fall_parts_texture == actor.fall_parts_texture,
+				"Matching uniforms share their generated textures")
+			check(twin.combat.armor != actor.combat.armor, "Each officer owns the condition of their vest")
+			twin.free()
+			actor.free()
+
+
+func check_seated_preparation() -> void:
+	var actor: Officer = OfficerScene.instantiate()
+	actor.appearance_seed = 19732
+	actor.prepare_seated(3)
+	check(actor.uniform_image != null and actor.needs_gait(), "Recruit has cabin artwork before generating gait")
+	var vest := actor.combat.armor
+	check(actor.advance_gait() and actor.needs_gait(), "Walk and run textures use separate jobs")
+	actor.prepare_appearance()
+	check(not actor.needs_gait() and actor.run_texture != null and actor.combat.armor == vest,
+		"Immediate dismount completes the uniform and preserves the issued vest")
+	actor.free()
 
 
 func run() -> void:
-	check_distribution()
+	check_seated_preparation()
+	check_issued_armor()
 	game = load("res://world/IslandGame.tscn").instantiate()
 	game.arsenal.ammo_upgrade_path = ""
 	root.add_child(game)
@@ -67,11 +80,20 @@ func run() -> void:
 		quit(1)
 		return
 	check(trip.car.scene_file_path == Game.Traffic.ArmoredCruiser.resource_path, "Live six-star armored dispatch")
+	check(trip.car.condition.max_health == 673, "Dispatched armored cruiser uses the stock health rating")
 	var cabin := trip.car.driver_view as Game.Traffic.CruiserDriver
 	for occupant in [cabin.officer, cabin.passenger]:
 		if occupant:
-			var expected := Patrol.issue(occupant.appearance_seed, 6)
-			check(occupant.get_node("Combat").armor.equipped == expected.equipped, "Dispatch uses the live rank for each seat")
+			var expected := Patrol.Armor.Model.P30
+			check(occupant.get_node("Combat").armor.equipped == expected, "Dispatch uses the live rank for each seat")
+	# Offscreen dispatch issues equipment immediately and finishes the first card on a later frame.
+	check(cabin.texture == null, "Offscreen dispatch deferred its driver portrait")
+	for frame in 12:
+		await process_frame
+		if cabin.texture:
+			break
+	check(cabin.texture != null, "The deferred driver portrait finished")
+	var seated_texture := cabin.texture
 	var officer := cabin.release_officer()
 	var combat: Game.NpcCombat = officer.get_node("Combat")
 	var armor := combat.armor
@@ -90,6 +112,7 @@ func run() -> void:
 		check(is_equal_approx(armor.remaining[armor.equipped], capacity - raw * 0.4), "Live bullet consumes 40% of raw damage in durability")
 		crowd.board_officer(officer)
 		cabin.seat_officer(officer)
+		check(cabin.texture == seated_texture, "Reboarding reuses the driver's window texture")
 		wanted.level = 1
 		officer = cabin.release_officer()
 		crowd.disembark_driver(location, trip.car, officer.appearance_seed, {}, officer)
@@ -114,7 +137,7 @@ func run() -> void:
 		await capture_models()
 	game.free()
 	if not failed:
-		print("Police armor rank distribution, dispatch, damage and streaming passed")
+		print("Police armor issue, dispatch, damage and streaming passed")
 	quit(int(failed))
 
 
@@ -126,18 +149,13 @@ func capture_models() -> void:
 	for tick in 30:
 		await physics_frame
 	var tile := Vector2i(120,148)
-	var sheet := Image.create_empty(tile.x*4,tile.y*9,false,Image.FORMAT_RGB8)
+	var sheet := Image.create_empty(tile.x*4,tile.y*Patrol.Armor.MODELS.size(),false,Image.FORMAT_RGB8)
 	var faces := [CharacterRig.Facing.FRONT,CharacterRig.Facing.RIGHT,CharacterRig.Facing.BACK,CharacterRig.Facing.LEFT]
 	for model in Patrol.Armor.MODELS.size():
-		var stars := 0
-		while model not in Patrol.POOLS[stars]:
-			stars += 1
-		var seed_value := 1
-		while Patrol.issue(seed_value,stars).equipped != model:
-			seed_value += 1
 		var actor: Officer = OfficerScene.instantiate()
-		actor.appearance_seed = seed_value
-		actor.prepare_appearance(stars)
+		actor.appearance_seed = 1
+		actor.get_node("Combat").armor = Patrol.issue(model)
+		actor.prepare_appearance()
 		actor.position = game.player.position + Vector2(44,0)
 		game.get_node("Objects").add_child(actor)
 		actor.get_node("Stroll").set_physics_process(false)

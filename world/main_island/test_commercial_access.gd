@@ -216,6 +216,13 @@ func run() -> void:
 	walk("Market crossing", [Vector2(-10016, 8568), Vector2(-10016, 8699), Vector2(-9888, 8699)])
 	walk("Bus and cycle transfer", [Vector2(-9785, 8580), Vector2(-9701, 8580),
 		Vector2(-9688, 8545), Vector2(-9494, 8545), Vector2(-9494, 8568), Vector2(-9358, 8568)])
+	# Follow the public paving from each street to the working shop entrance.
+	walk("Slipway watch shop", [Vector2(-15424, 10779), Vector2(-15424, 10494),
+		Vector2(-15612, 10494), Vector2(-15612, 10481)])
+	walk("Nacre gallery entrance", [Vector2(10782, -5015), Vector2(10782, -4949),
+		Vector2(10579, -4949), Vector2(10579, -4960)])
+	walk("Beach Street pharmacy", [Vector2(10600, -6238), Vector2(10641, -6238),
+		Vector2(10641, -6260)])
 	walk("Seaside boardwalk", [Vector2(11160, -4947), Vector2(11160, -4710), Vector2(11018, -4710),
 		Vector2(11018, -4491), Vector2(11036, -4491)])
 	walk("Exchange crossing", [Vector2(-1862, 3902), Vector2(-1866, 3902),
@@ -342,7 +349,7 @@ func run() -> void:
 		check(stopped, "Could not park at charger %s" % bay_x)
 		check(car.exit_position(player, road_bounds) != Vector2.INF, "Blocked car door at charger %s" % bay_x)
 
-	game.arsenal.wallet.collect(game.vehicle_registry.Garages.LISTINGS.WaveGarageBack.price)
+	game.arsenal.wallet.collect(game.vehicle_registry.next_garage_price())
 	check(game.vehicle_registry.buy_garage("WaveGarageBack"), "Purchase the garage before testing its passage")
 	car.park()
 	car.position = Vector2(-1900, 3968)
@@ -351,10 +358,12 @@ func run() -> void:
 		if not await drive_to(target):
 			quit(1)
 			return
+	game._board_vehicle(car, true)
+	player.position = car.position
 	for tick in 50:
 		await physics_frame
-	var gate = game.get_node("Objects/CommercialDistricts/HeadlandExchange/WaveGarageBack/EntryGate")
-	check(gate.get_node("Arm").disabled, "Garage barrier stayed closed")
+	var gate = game.get_node("Objects/WaveGarageBack/RollerDoor")
+	check(gate.get_node("Barrier").disabled, "Garage barrier stayed closed")
 	await drive_to(Vector2(-2100, 4327))
 	test_streets(game)
 	game.free()

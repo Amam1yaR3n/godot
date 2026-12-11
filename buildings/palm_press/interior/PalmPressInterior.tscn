@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Texture2D" path="res://buildings/palm_press/interior/brass_cafe_table.png" id="brass_cafe_table"]
 [ext_resource type="PackedScene" path="res://buildings/shop_fittings/walls/SecurityCamera.tscn" id="SecurityCamera"]
 [ext_resource type="Script" path="res://buildings/food_counter/food_counter.gd" id="interior"]
 [ext_resource type="PackedScene" path="res://buildings/food_counter/OrderHUD.tscn" id="order_hud"]
@@ -27,6 +28,10 @@
 [ext_resource type="Texture2D" path="res://buildings/palm_press/interior/leather_banquette.png" id="booth"]
 [ext_resource type="PackedScene" path="res://buildings/palm_press/interior/FilterCoffee.tscn" id="filter"]
 [ext_resource type="PackedScene" path="res://characters/items/everyday/cuban_espresso.tscn" id="cuban_espresso"]
+
+[ext_resource type="Texture2D" path="res://buildings/palm_press/interior/ceramic_dripper.png" id="ceramic_dripper"]
+[ext_resource type="Texture2D" path="res://buildings/palm_press/interior/coffee_server_full.png" id="coffee_server_full"]
+[ext_resource type="Texture2D" path="res://buildings/palm_press/interior/coffee_server_low.png" id="coffee_server_low"]
 
 [node name="PalmPressInterior" type="CanvasLayer"]
 layer = 1
@@ -93,6 +98,26 @@ centered = false
 offset = Vector2(-21, -27)
 texture = ExtResource("stand")
 
+[node name="LeftServer" type="Sprite2D" parent="Room/BrewBench/Top/PourOverStand"]
+position = Vector2(-17, -14)
+centered = false
+texture = ExtResource("coffee_server_full")
+
+[node name="RightServer" type="Sprite2D" parent="Room/BrewBench/Top/PourOverStand"]
+position = Vector2(2, -14)
+centered = false
+texture = ExtResource("coffee_server_low")
+
+[node name="LeftDripper" type="Sprite2D" parent="Room/BrewBench/Top/PourOverStand"]
+position = Vector2(-16, -29)
+centered = false
+texture = ExtResource("ceramic_dripper")
+
+[node name="RightDripper" type="Sprite2D" parent="Room/BrewBench/Top/PourOverStand"]
+position = Vector2(3, -29)
+centered = false
+texture = ExtResource("ceramic_dripper")
+
 [node name="TastingBench" instance=ExtResource("BaseCabinet") parent="Room"]
 position = Vector2(108, 152)
 
@@ -117,11 +142,21 @@ centered = false
 offset = Vector2(-32, -45)
 texture = ExtResource("booth")
 
+[node name="BrassTable" type="Sprite2D" parent="Room/WindowBooth"]
+position = Vector2(-14, -28)
+centered = false
+texture = ExtResource("brass_cafe_table")
+
 [node name="GardenBooth" type="Sprite2D" parent="Room"]
 position = Vector2(324, 202)
 centered = false
 offset = Vector2(-32, -45)
 texture = ExtResource("booth")
+
+[node name="BrassTable" type="Sprite2D" parent="Room/GardenBooth"]
+position = Vector2(-14, -28)
+centered = false
+texture = ExtResource("brass_cafe_table")
 
 [node name="SingleOrigin" instance=ExtResource("filter") parent="Room/WindowBooth"]
 position = Vector2(-1, -21)

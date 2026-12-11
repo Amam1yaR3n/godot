@@ -1,0 +1,49 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://vehicles/VehicleChassis.tscn" id="chassis"]
+[ext_resource type="Texture2D" path="res://vehicles/lamborghini_sian_fkp37/body.png" id="body"]
+[ext_resource type="Texture2D" path="res://vehicles/lamborghini_sian_fkp37/shadow.png" id="shadow"]
+[ext_resource type="Texture2D" path="res://vehicles/lamborghini_sian_fkp37/lenses.png" id="lenses"]
+[ext_resource type="Shader" path="res://vehicles/rolling_tiles.gdshader" id="tiles"]
+[ext_resource type="Texture2D" path="res://vehicles/lamborghini_sian_fkp37/wheel_map.png" id="wheel_map"]
+[ext_resource type="Texture2D" path="res://vehicles/lamborghini_sian_fkp37/wheel_tiles.png" id="wheel_tiles"]
+
+[sub_resource type="ShaderMaterial" id="wheels"]
+shader = ExtResource("tiles")
+shader_parameter/wheel_map = ExtResource("wheel_map")
+shader_parameter/wheel_tiles = ExtResource("wheel_tiles")
+
+[node name="LamborghiniSianFKP37" instance=ExtResource("chassis")]
+left_lenses = Array[Vector2]([Vector2(38, -19), Vector2(40.75, -0.25), Vector2(16.25, 13.75), Vector2(-16, 13), Vector2(-39.75, -1.25), Vector2(-38, -19), Vector2(-15, -32), Vector2(16, -32)])
+right_lenses = Array[Vector2]([Vector2(40.25, -1.25), Vector2(16, 13), Vector2(-15.75, 13.75), Vector2(-40.25, -0.25), Vector2(-40.75, -21.75), Vector2(-16, -32), Vector2(15, -32), Vector2(38, -19)])
+door_offsets = Array[Vector2]([Vector2(0, -19), Vector2(22, -13), Vector2(31, 0), Vector2(22, 13), Vector2(0, 19), Vector2(-22, 13), Vector2(-31, 0), Vector2(-22, -13)])
+body_extents = Array[Vector2]([Vector2(47, 30), Vector2(43, 38), Vector2(22, 39), Vector2(44, 38), Vector2(46, 30), Vector2(44, 38), Vector2(22, 37), Vector2(43, 38)])
+ground_outline = Array[Vector2]([Vector2(-44.3, -17.3), Vector2(-40.3, -20.3), Vector2(40, -20.3), Vector2(44, -17.3), Vector2(44, 17.3), Vector2(40, 20.3), Vector2(-40.3, 20.3), Vector2(-44.3, 17.3)])
+cabin_forward = 3
+wheel_radius = 7.4
+drive_speed = 389
+acceleration = 571
+braking = 763
+turn_speed = 133
+lateral_settle_time = 0.18
+combustion_engine = true
+enclosed_doors = true
+single_headlamp = false
+wheel_contact_offsets = PackedVector2Array(-25, -18.4, -25, 18.4, 26, -18.4, 26, 18.4)
+
+[node name="Sprite" parent="." index="1"]
+material = SubResource("wheels")
+region_enabled = true
+region_rect = Rect2(0, 0, 2832, 2144)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("body")
+
+[node name="SunShadow" parent="Sprite" index="0"]
+texture = ExtResource("shadow")
+frame = 0
+hframes = 1
+vframes = 8
+directional_sheet = ExtResource("shadow")
+
+[node name="Lenses" parent="Sprite" index="1"]
+texture = ExtResource("lenses")

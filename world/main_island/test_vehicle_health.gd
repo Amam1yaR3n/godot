@@ -105,9 +105,29 @@ func check_special_vehicles(at: Vector2) -> void:
 		unit.shot_in = 0
 		unit.aim_point = target
 		var health := game.vitals.health
-		game.get_node("Wanted")._aim_and_fire(unit, officer, 1.0 / 60.0)
+		var wanted: Wanted = game.get_node("Wanted")
+		var previous_rank := wanted.level
+		wanted.level = 1
+		var rounds_before := unit.loadout.rounds
+		wanted._aim_and_fire(unit, officer, 1.0 / 60.0)
+		check(wanted._fire_target(true) == special.global_position and game.vitals.health == health
+				and unit.loadout.rounds == rounds_before - 1, "One-star fire spares even an exposed driver: " + scene.resource_path)
+		wanted.level = 2
+		unit.shot_in = 0
+		unit.aim_point = target
+		wanted._aim_and_fire(unit, officer, 1.0 / 60.0)
+		wanted.level = previous_rank
 		check(game.vitals.health == health - unit.loadout.damage and game._driving, "Police can wound the player driving " + scene.resource_path)
 		game.vitals.restore(100, 0)
+		var steps: AudioStreamPlayer2D
+		if condition.model == "red_hare":
+			steps = game.hoofbeats
+		elif condition.model == "chocobo":
+			steps = game.chocobo_footsteps
+		if steps:
+			for tick in 12:
+				special.drive(Vector2.RIGHT, game._map_bounds, 1.0 / 60.0)
+			check(steps.playing and steps.stream != null, "Riding a traffic-spawned " + condition.model + " plays its footsteps")
 		game._leave_vehicle(original_position)
 		officer.free()
 		game.traffic.trips.erase(special)
@@ -214,9 +234,9 @@ func check_traffic_rider(at: Vector2, model: PackedScene, melee: bool) -> void:
 			await punch(trip)
 	else:
 		# A short-range shotgun blast resolves all pellets before dismounting once.
-		var wound := trip.rider_max_health - trip.rider_damage - 21
-		if wound > 0:
-			game.traffic.hit_rider(bike, player, wound, true)
+		var wound := trip.rider_max_health - trip.rider_damage - 1
+		game.traffic.hit_rider(bike, player, wound, true)
+		check(trip.occupied_by_npc() and trip.rider_damage == trip.rider_max_health - 1, "Gunfire leaves a rider mounted at one HP")
 		game.arsenal.buy_weapon(game.SHOTGUN)
 		game._equip(game.SHOTGUN)
 		player.global_position = at - Vector2(30, 0)
@@ -248,15 +268,8 @@ func check_takeover_injuries(at: Vector2) -> void:
 	game._board_vehicle(cycle)
 	game.vitals.health = 24
 	game.play_player_hit(8)
-	check(not game._struggle and not game._driving and not trip.claimed and cycle.driver_view.visible,
-			"A wounded player falling during a takeover leaves the original rider in control")
-	while game.player.ejecting():
-		game._move_player(1.0 / 60.0)
-	game._move_player(Shots.Combat.KNOCKOUT_SECONDS - 0.1)
-	check(game._player_fallen(), "A living rider remains unconscious until recovery")
-	game._move_player(0.2)
-	check(not game._player_fallen() and is_zero_approx(game.player.body.rotation), "The surviving player can stand again")
-	game._board_vehicle(cycle)
+	check(game.vitals.health == 16 and game._struggle == trip and game._driving and not game._player_fallen(),
+			"A surviving player can continue the takeover after a low-health hit")
 	game._finish_struggle(true)
 	var driver: Shots.Combat = game.get_node("Pedestrians").active.back().actor.get_node("Combat")
 	check(driver.health == driver.max_health - 7, "Surviving rider keeps existing wounds when leaving the bike")
@@ -365,17 +378,23 @@ func run() -> void:
 	var upper_hit := Shots.obstacle(player, upper, Vector2.RIGHT, 155)
 	check(upper_hit.get("collider") == car, "Shots can hit the cabin above the wheels")
 	fire_at(target)
-	check(car.condition.health == car.condition.max_health - int(game._pistol.damage) and npc.health == npc.max_health, "A complete car intercepts the shot and takes the weapon's damage")
+	var pistol_damage := int(game._pistol.damage)
+	check(car.condition.health == car.condition.max_health - 11 and npc.health == npc.max_health, "The sedan takes 11 damage from a stock pistol hit and shields the resident")
 
 	var top := car.drive_speed
-	car.condition.take_damage(car.condition.health - floori(car.condition.max_health * 0.5))
+	for hit in 8:
+		car.condition.take_gunfire(pistol_damage)
 	check(car.condition.smoke != null and car.drive_speed < top and car.power < 1.0, "Half health starts steam and cuts propulsion")
 	var first := car.condition.smoke.position
 	car.heading = 4
 	check(car.condition.smoke.position.x < first.x, "The smoke follows the engine through a turn")
 	var blasts := [0]
 	car.condition.destroyed.connect(func(): blasts[0] += 1)
-	car.condition.take_damage(car.condition.health - floori(car.condition.max_health * 0.1))
+	for hit in 6:
+		car.condition.take_gunfire(pistol_damage)
+	check(not car.condition.wrecked and car.can_board(car.global_position + car.door_offset()), "The sedan remains drivable after 15 stock pistol hits")
+	car.condition.take_gunfire(pistol_damage)
+	check(car.condition.wrecked, "The 16th stock pistol hit wrecks the sedan")
 	car.condition.take_damage(9999)
 	check(blasts[0] == 1 and car.condition.wrecked and not car.can_board(car.global_position + car.door_offset()), "Critical damage triggers one permanent wreck")
 	fire_at(target)
@@ -412,6 +431,14 @@ func run() -> void:
 	wanted.center = officer.position
 	wanted._last_known = bike.position
 	unit.officer.start_police_duty(player)
+	wanted._prepare_loadout(unit, officer)
+	var rounds_before := unit.loadout.rounds
+	unit.shot_in = 0
+	unit.aim_point = bike.driver_aim_point()
+	wanted._advance_unit(unit, 1.0 / 60.0)
+	check(unit.loadout.rounds == rounds_before - 1 and game.vitals.health == health
+			and Shots.obstacle(officer, ray_start, Vector2.RIGHT, 110, [], null, bike).get("collider") == bike,
+			"A one-star shot hits the bicycle chassis and spares the rider even when its ray lines up with the saddle")
 	officer.position = bike.position - Vector2(33, 0)
 	wanted._advance_unit(unit, 1.0 / 60.0)
 	var seat_at := bike.position
@@ -427,6 +454,7 @@ func run() -> void:
 	officer.position = bike.position - Vector2(72, 0)
 	health = game.vitals.health
 	wanted.level = 2
+	wanted._prepare_loadout(unit, officer)
 	bike.velocity = Vector2.RIGHT * 95.0
 	unit.aim_point = bike.driver_view.aim_point()
 	unit.shot_in = 0

@@ -1,4 +1,4 @@
-"""Native griddle and removable patties, on a common 39 by 18 canvas."""
+"""Griddle body, steel turner and individual grilled patty."""
 from pathlib import Path
 from PIL import Image, ImageDraw
 
@@ -18,15 +18,22 @@ for x in (31,35):
     d.point((x,14),fill="#5f645b")
 for x in (3,32):
     d.line((x,17,x+3,17),fill=edge)
-d.polygon([(28,7),(31,7),(32,9),(27,9)],fill="#c4c4b4",outline="#8b9287")
-d.line((31,7,34,3),fill="#bf9466",width=2)
-d.point((34,3),fill="#d7b78b")
-body.save(HERE/"griddle.png")
+body.save(HERE / "griddle.png")
 
-load = Image.new("RGBA",size)
-d = ImageDraw.Draw(load)
-for x,y in ((5,4),(16,5)):
-    d.ellipse((x,y,x+8,y+4),fill="#a6684d",outline="#694c40")
-    d.line((x+2,y+1,x+5,y+1),fill="#c68a67")
-    d.point((x+4,y+3),fill="#85573f")
-load.save(HERE/"griddle_patties.png")
+spatula = Image.new("RGBA", (10, 10))
+d = ImageDraw.Draw(spatula)
+d.polygon([(0,7),(4,4),(6,6),(4,9),(0,9)], "#b9c3b9", "#77847e")
+d.line((1,8,4,6), "#e5e2ce")
+d.line((5,5,8,1), "#6b6053", width=2)
+d.line((6,4,9,1), "#c49364", width=2)
+d.point((8,1), "#e2bd92")
+spatula.save(HERE / "griddle_spatula.png")
+
+patty = Image.new("RGBA", (10, 6))
+d = ImageDraw.Draw(patty)
+d.polygon([(0,2),(2,0),(6,0),(8,1),(9,3),(8,4),(6,5),(2,5),(0,4)],
+          "#9e6047", "#684737")
+d.line([(1,2),(3,1),(6,1)], "#c78560")
+d.line((2,3,4,2), "#89533e")
+d.line((5,3,7,2), "#89533e")
+patty.save(HERE / "griddle_patties.png")

@@ -59,6 +59,10 @@ pen.rounded_rectangle((10, 14, 53, 20), radius=2, fill=board_edge)
 pen.rounded_rectangle((11, 15, 52, 19), radius=1, fill=wood_light)
 pen.line((12, 17, 51, 17), fill=board_seam)
 pen.line((12, 19, 51, 19), fill=timber)
+# Two boards polished at their usual sitting position, stopping at the shared joint.
+pen.line((25,15,38,15),fill="#f4d6a8")
+pen.line((27,16,36,16),fill="#efd1a3")
+pen.line((24,18,37,18),fill="#f2cea0")
 atlas.paste(front, (0, 0))
 
 back = Image.new("RGBA", (64, 32))
@@ -91,6 +95,8 @@ for y in (12, 30):
     pen.point((13, y), fill=cream)
 
 # Mirror the structure before adding the upper-left highlight and ground shadow.
+pen.line((16,22,16,30), fill="#f4d6a8")
+pen.line((19,21,19,28), fill="#f2cea0")
 left = right.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
 for offset, profile, highlight_x, feet in (
         (288, right, 12, (9, 21)), (192, left, 18, (8, 20))):

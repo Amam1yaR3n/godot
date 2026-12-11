@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://characters/NpcRig.tscn" id="rig"]
+[ext_resource type="Script" path="res://characters/gang/gang_member.gd" id="member"]
+[ext_resource type="Script" path="res://characters/shell_child/stroll.gd" id="stroll"]
+[ext_resource type="Texture2D" path="res://characters/gang/front.png" id="front"]
+[ext_resource type="Texture2D" path="res://characters/gang/back.png" id="back"]
+[ext_resource type="Texture2D" path="res://characters/gang/side.png" id="side"]
+[ext_resource type="Texture2D" path="res://characters/gang/portraits.png" id="faces"]
+[ext_resource type="Texture2D" path="res://characters/gang/lean.png" id="lean"]
+[ext_resource type="Texture2D" path="res://characters/gang/stocky.png" id="stocky"]
+[ext_resource type="Texture2D" path="res://characters/gang/broad.png" id="broad"]
+[ext_resource type="Texture2D" path="res://characters/police/broad/hand.png" id="hand"]
+
+[ext_resource type="Script" path="res://characters/gang/gang_combat.gd" id="combat"]
+
+[node name="GangMember" groups=["gang_members"] instance=ExtResource("rig")]
+scale = Vector2(0.5, 0.5)
+script = ExtResource("member")
+editor_build = 2
+portrait_sheet = ExtResource("faces")
+uniform_parts = Array[Texture2D]([ExtResource("lean"), ExtResource("stocky"), ExtResource("broad")])
+armor_directory = "res://characters/gang/armor"
+front_texture = ExtResource("front")
+back_texture = ExtResource("back")
+side_texture = ExtResource("side")
+hand_texture = ExtResource("hand")
+fall_parts_texture = ExtResource("broad")
+body_offset = Vector2(-48, -88)
+aim_center = Vector2(0, -20)
+reach = 23.0
+
+[node name="Combat" parent="." index="5"]
+script = ExtResource("combat")
+
+[node name="Stroll" type="Node" parent="."]
+script = ExtResource("stroll")

@@ -2,11 +2,12 @@
 
 from PIL import Image
 from pixel_parts import HERE
-from furniture import furniture
-from counter import counter
+from furniture import furniture, wire_bin_front, display_trays
+from counter import cash_register, counter, impulse_goods, open_cash_register
 from merchandise import merchandise
-from walls import walls, broken_security_camera
-from service import service
+from shelf_sets import shelf_parts
+from walls import walls, broken_security_camera, wall_details
+from service import service, service_parts
 
 
 def pack(groups):
@@ -44,7 +45,7 @@ def sprite_properties(regions, key):
     ]
 
 
-def scene(piece, regions):
+def scene(piece, regions, stock_scenes):
     w, h = piece.image.size
     lines = [
         "[gd_scene format=3]",
@@ -52,6 +53,10 @@ def scene(piece, regions):
         '[ext_resource type="Texture2D" path="res://buildings/shop_fittings/fittings.png" id="atlas"]',
         "",
     ]
+    for product in dict.fromkeys(product for product, _, _ in piece.stock):
+        if product in stock_scenes:
+            category, _ = stock_scenes[product]
+            lines.insert(-1, f'[ext_resource type="PackedScene" path="res://buildings/shop_fittings/{category}/{product}.tscn" id="{product}"]')
     if piece.name == "SecurityCamera":
         lines.insert(-1, '[ext_resource type="AudioStream" path="res://buildings/shop_fittings/walls/camera_spark.wav" id="spark"]')
     if piece.foot:
@@ -80,6 +85,23 @@ def scene(piece, regions):
             f"position = Vector2(0, {-depth / 2:g})",
             'shape = SubResource("feet")',
         ]
+    if piece.stock:
+        lines += ["", '[node name="Stock" type="Node2D" parent="."]',
+                  f"position = Vector2({-(w // 2)}, {-h})"]
+        for index, (product, x, y) in enumerate(piece.stock):
+            rx, ry, rw, rh = regions[product]
+            if product in stock_scenes:
+                _, density = stock_scenes[product]
+                # Stock positions specify the upper left. A packed item anchors at its foot.
+                px = x + (rw // 2) / density
+                py = y + rh / density
+                lines += ["", f'[node name="{product}{index + 1}" parent="Stock" instance=ExtResource("{product}")]',
+                          f"position = Vector2({px:.9g}, {py:.9g})"]
+                continue
+            lines += ["", f'[node name="{product}{index + 1}" type="Sprite2D" parent="Stock"]',
+                      f"position = Vector2({x}, {y})", 'texture = ExtResource("atlas")',
+                      "centered = false", "region_enabled = true",
+                      f"region_rect = Rect2({rx}, {ry}, {rw}, {rh})"]
     for key, (x, y) in piece.sockets.items():
         lines += [
             "",
@@ -102,6 +124,10 @@ def scene(piece, regions):
     return "\n".join(lines) + "\n"
 
 
+def loose_parts():
+    return [wire_bin_front(), *service_parts(), *impulse_goods(), *display_trays(), *shelf_parts(), *wall_details()]
+
+
 def build():
     groups = {
         "furniture": furniture(),
@@ -109,13 +135,18 @@ def build():
         "goods": merchandise(),
         "walls": walls(),
         "service": service(),
+        "parts": loose_parts(),
     }
     regions = pack(groups)
+    stock_scenes = {piece.name: (category, piece.pixels_per_unit)
+                    for category, pieces in groups.items() for piece in pieces
+                    if piece.stock or piece.pixels_per_unit != 1}
     for category, pieces in groups.items():
         dest = HERE / category
         dest.mkdir(exist_ok=True)
         for piece in pieces:
-            (dest / (piece.name + ".tscn")).write_text(scene(piece, regions))
+            (dest / (piece.name + ".tscn")).write_text(scene(piece, regions, stock_scenes))
+    open_cash_register(cash_register(), empty=True).image.save(HERE / "counter" / "cash_register_empty.png")
     broken_security_camera().save(HERE / "walls" / "broken_camera.png")
     return groups
 

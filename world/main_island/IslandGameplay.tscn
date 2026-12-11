@@ -1,7 +1,12 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://ui/settings/Settings.tscn" id="settings"]
+[ext_resource type="Texture2D" path="res://ui/settings/gear.png" id="gear"]
+[ext_resource type="Texture2D" path="res://ui/interaction/gift.png" id="gift"]
+[ext_resource type="Theme" path="res://ui/touch/hud_buttons.tres" id="hud_buttons"]
+
 [ext_resource type="Script" path="res://ui/garage_notice.gd" id="garage_notice"]
-[ext_resource type="Texture2D" path="res://ui/jewelry_diamond.png" id="diamond"]
+[ext_resource type="PackedScene" path="res://ui/JewelryValue.tscn" id="jewelry_hud"]
 [ext_resource type="PackedScene" path="res://ui/VehicleNameplate.tscn" id="plate"]
 [ext_resource type="PackedScene" path="res://ui/PaintShop.tscn" id="paint_shop"]
 [ext_resource type="PackedScene" path="res://ui/CustomsShop.tscn" id="customs_shop"]
@@ -94,11 +99,6 @@
 
 [ext_resource type="PackedScene" path="res://vehicles/lifeguard_pickup/LifeguardPickup.tscn" id="lifeguard_pickup"]
 
-[ext_resource type="PackedScene" path="res://vehicles/witch_broom/WitchBroom.tscn" id="witch_broom"]
-[ext_resource type="PackedScene" path="res://vehicles/magic_carpet/MagicCarpet.tscn" id="magic_carpet"]
-[ext_resource type="PackedScene" path="res://vehicles/red_hare/RedHare.tscn" id="red_hare"]
-[ext_resource type="PackedScene" path="res://vehicles/chocobo/Chocobo.tscn" id="chocobo"]
-[ext_resource type="PackedScene" path="res://vehicles/flying_nimbus/FlyingNimbus.tscn" id="nimbus"]
 [ext_resource type="PackedScene" path="res://vehicles/optimus_prime/OptimusConvoy.tscn" id="optimus_convoy"]
 [ext_resource type="PackedScene" path="res://vehicles/boat_tow/BoatTow.tscn" id="boat_tow"]
 
@@ -107,6 +107,8 @@
 [ext_resource type="PackedScene" path="res://characters/police/stocky/StockyOfficer.tscn" id="stocky_officer"]
 
 [ext_resource type="PackedScene" path="res://characters/police/broad/BroadOfficer.tscn" id="broad_officer"]
+
+[ext_resource type="PackedScene" path="res://characters/gang/CourtyardMember.tscn" id="gang_member"]
 
 [ext_resource type="PackedScene" path="res://characters/security/SecurityGuard.tscn" id="security_guard"]
 
@@ -134,6 +136,32 @@
 [ext_resource type="AudioStreamOggVorbis" path="res://world/main_island/ambience/light_wind.ogg" id="light_wind"]
 [ext_resource type="AudioStreamOggVorbis" path="res://world/main_island/ambience/shore_waves.ogg" id="shore_waves"]
 
+[ext_resource type="PackedScene" path="res://buildings/single_garage/SingleGarage.tscn" id="single_garage"]
+
+[ext_resource type="PackedScene" path="res://buildings/quay_garage/QuayGarage.tscn" id="quay_garage"]
+
+[ext_resource type="PackedScene" path="res://buildings/strand_garage/StrandGarage.tscn" id="strand_garage"]
+
+[ext_resource type="PackedScene" path="res://buildings/headland_garage/HeadlandGarage.tscn" id="headland_garage"]
+
+[ext_resource type="PackedScene" path="res://buildings/orchard_garage/OrchardGarage.tscn" id="orchard_garage"]
+
+[ext_resource type="PackedScene" path="res://buildings/civic_garage/CivicGarage.tscn" id="civic_garage"]
+
+[ext_resource type="PackedScene" path="res://buildings/csl_garage/CslGarage.tscn" id="csl_garage"]
+[ext_resource type="Texture2D" path="res://buildings/csl_garage/approach.png" id="csl_garage_drive"]
+[ext_resource type="Texture2D" path="res://buildings/single_garage/approach.png" id="single_garage_drive"]
+
+[ext_resource type="Texture2D" path="res://buildings/quay_garage/approach.png" id="quay_garage_drive"]
+
+[ext_resource type="Texture2D" path="res://buildings/headland_garage/approach.png" id="headland_garage_drive"]
+
+[ext_resource type="Texture2D" path="res://buildings/strand_garage/approach.png" id="strand_garage_drive"]
+
+[ext_resource type="Texture2D" path="res://buildings/orchard_garage/approach.png" id="orchard_garage_drive"]
+
+[ext_resource type="Texture2D" path="res://buildings/civic_garage/approach.png" id="civic_garage_drive"]
+
 [node name="IslandGame" unique_id=1702334400 instance=ExtResource("game")]
 script = ExtResource("script")
 grass_footing = ExtResource("grass_footing")
@@ -147,26 +175,6 @@ position = Vector2(0, 0)
 
 [node name="StarterCar" parent="Objects" index="0"]
 metadata/parking_heading = 4
-
-[node name="Chocobo" parent="Objects" instance=ExtResource("chocobo")]
-position = Vector2(-11237, 9293)
-heading = 1
-
-[node name="MagicCarpet" parent="Objects" instance=ExtResource("magic_carpet")]
-position = Vector2(-11150, 9293)
-heading = 1
-
-[node name="WitchBroom" parent="Objects" instance=ExtResource("witch_broom")]
-position = Vector2(-10796, 9293)
-heading = 3
-
-[node name="RedHare" parent="Objects" instance=ExtResource("red_hare")]
-position = Vector2(-10887, 9293)
-heading = 3
-
-[node name="FlyingNimbus" parent="Objects" instance=ExtResource("nimbus")]
-position = Vector2(-10982, 9293)
-heading = 0
 
 [node name="Pickup" type="Marker2D" parent="Objects"]
 position = Vector2(-10487, 9319)
@@ -188,6 +196,9 @@ metadata/parking_heading = 4
 [node name="FamilyMinivan" type="Marker2D" parent="Objects"]
 position = Vector2(384, 5448)
 metadata/parking_heading = 0
+
+[node name="MateoCurb" type="Marker2D" parent="Objects"]
+position = Vector2(154, 6162)
 
 [node name="RetroMicrocar" type="Marker2D" parent="Objects"]
 position = Vector2(337, 6198)
@@ -433,6 +444,174 @@ position = Vector2(-2415, 3855)
 [node name="BroadOfficer" parent="Objects" instance=ExtResource("broad_officer")]
 position = Vector2(-2536, 3857)
 
+[node name="FoundryCards" parent="Objects" instance=ExtResource("gang_member")]
+position = Vector2(-1873, 3371)
+facing = 1
+
+[node name="Stroll" parent="Objects/FoundryCards" index="6"]
+process_mode = 4
+
+[node name="FoundryBench" parent="Objects" instance=ExtResource("gang_member")]
+position = Vector2(-1833, 3360)
+facing = 3
+
+[node name="Stroll" parent="Objects/FoundryBench" index="6"]
+process_mode = 4
+
+[node name="FoundryMechanic" parent="Objects" instance=ExtResource("gang_member")]
+position = Vector2(-1897, 3246)
+facing = 2
+
+[node name="SlipwayCrates" parent="Objects" instance=ExtResource("gang_member")]
+position = Vector2(-15700, 10072)
+facing = 1
+
+[node name="Stroll" parent="Objects/SlipwayCrates" index="6"]
+process_mode = 4
+
+[node name="SlipwayTable" parent="Objects" instance=ExtResource("gang_member")]
+position = Vector2(-15654, 10077)
+facing = 3
+
+[node name="Stroll" parent="Objects/SlipwayTable" index="6"]
+process_mode = 4
+
+[node name="SlipwayNets" parent="Objects" instance=ExtResource("gang_member")]
+position = Vector2(-15532, 10018)
+facing = 2
+
+[node name="LagoonDeck" parent="Objects" instance=ExtResource("gang_member")]
+position = Vector2(8793, -464)
+facing = 2
+
+[node name="Stroll" parent="Objects/LagoonDeck" index="6"]
+process_mode = 4
+
+[node name="LagoonPaddles" parent="Objects" instance=ExtResource("gang_member")]
+position = Vector2(8868, -467)
+facing = 3
+
+[node name="Stroll" parent="Objects/LagoonPaddles" index="6"]
+process_mode = 4
+
+[node name="LagoonGrill" parent="Objects" instance=ExtResource("gang_member")]
+position = Vector2(8895, -521)
+facing = 2
+
+[node name="SaltmeadowGrader" parent="Objects" instance=ExtResource("gang_member")]
+position = Vector2(-9144, 10082)
+facing = 1
+
+[node name="Stroll" parent="Objects/SaltmeadowGrader" index="6"]
+process_mode = 4
+
+[node name="SaltmeadowPacker" parent="Objects" instance=ExtResource("gang_member")]
+position = Vector2(-9126, 10113)
+facing = 3
+
+[node name="Stroll" parent="Objects/SaltmeadowPacker" index="6"]
+process_mode = 4
+
+[node name="SaltmeadowRunner" parent="Objects" instance=ExtResource("gang_member")]
+position = Vector2(-9014, 10138)
+facing = 2
+
+[node name="CollegeSelector" parent="Objects" instance=ExtResource("gang_member")]
+position = Vector2(146, 1309)
+facing = 1
+
+[node name="Stroll" parent="Objects/CollegeSelector" index="6"]
+process_mode = 4
+
+[node name="CollegeCollector" parent="Objects" instance=ExtResource("gang_member")]
+position = Vector2(179, 1311)
+facing = 3
+
+[node name="Stroll" parent="Objects/CollegeCollector" index="6"]
+process_mode = 4
+
+[node name="CollegePrints" parent="Objects" instance=ExtResource("gang_member")]
+position = Vector2(96, 1252)
+facing = 2
+
+[node name="WindwardDyer" parent="Objects" instance=ExtResource("gang_member")]
+position = Vector2(10730, -7857)
+facing = 3
+
+[node name="Stroll" parent="Objects/WindwardDyer" index="6"]
+process_mode = 4
+
+[node name="WindwardLine" parent="Objects" instance=ExtResource("gang_member")]
+position = Vector2(10681, -7830)
+facing = 2
+
+[node name="Stroll" parent="Objects/WindwardLine" index="6"]
+process_mode = 4
+
+[node name="WindwardRinse" parent="Objects" instance=ExtResource("gang_member")]
+position = Vector2(10915, -7864)
+facing = 2
+
+[node name="OldTownThrower" parent="Objects" instance=ExtResource("gang_member")]
+position = Vector2(-12862, 9967)
+facing = 2
+
+[node name="Stroll" parent="Objects/OldTownThrower" index="6"]
+process_mode = 4
+
+[node name="OldTownScorer" parent="Objects" instance=ExtResource("gang_member")]
+position = Vector2(-12776, 9956)
+facing = 3
+
+[node name="Stroll" parent="Objects/OldTownScorer" index="6"]
+process_mode = 4
+
+[node name="OldTownSpectator" parent="Objects" instance=ExtResource("gang_member")]
+position = Vector2(-12876, 9894)
+facing = 1
+
+[node name="Stroll" parent="Objects/OldTownSpectator" index="6"]
+process_mode = 4
+
+[node name="SouthBankGrafter" parent="Objects" instance=ExtResource("gang_member")]
+position = Vector2(-3705, 8043)
+facing = 2
+
+[node name="Stroll" parent="Objects/SouthBankGrafter" index="6"]
+process_mode = 4
+
+[node name="SouthBankKeeper" parent="Objects" instance=ExtResource("gang_member")]
+position = Vector2(-3577, 8045)
+facing = 3
+
+[node name="Stroll" parent="Objects/SouthBankKeeper" index="6"]
+process_mode = 4
+
+[node name="SouthBankGrower" parent="Objects" instance=ExtResource("gang_member")]
+position = Vector2(-3699, 8076)
+facing = 2
+
+[node name="ShorebirdWatcher" parent="Objects" instance=ExtResource("gang_member")]
+position = Vector2(10083, -1062)
+facing = 2
+wears_memorial_patch = true
+
+[node name="Stroll" parent="Objects/ShorebirdWatcher" index="6"]
+process_mode = 4
+
+[node name="ShorebirdRecorder" parent="Objects" instance=ExtResource("gang_member")]
+position = Vector2(10238, -1044)
+facing = 1
+wears_memorial_patch = true
+
+[node name="Stroll" parent="Objects/ShorebirdRecorder" index="6"]
+process_mode = 4
+
+[node name="ShorebirdSpotter" parent="Objects" instance=ExtResource("gang_member")]
+position = Vector2(10105, -1060)
+facing = 2
+wears_memorial_patch = true
+
 [node name="MallSecurityGuard" parent="Objects" instance=ExtResource("security_guard")]
 position = Vector2(-1252, 4303)
 
@@ -463,27 +642,35 @@ chart = ExtResource("chart")
 places = ExtResource("map_places")
 world_units_per_hud_pixel = 44.0
 
-[node name="JewelryValue" type="HBoxContainer" parent="HUD"]
-visible = false
-anchor_right = 1.0
-offset_top = 31.0
-alignment = 1
-mouse_filter = 2
-theme_override_constants/separation = 4
-
-[node name="Icon" type="TextureRect" parent="HUD/JewelryValue"]
-texture = ExtResource("diamond")
+[node name="SettingsButton" type="Button" parent="HUD/Minimap"]
+offset_left = -33.0
+offset_top = 0.0
+offset_right = -5.0
+offset_bottom = 28.0
+theme = ExtResource("hud_buttons")
+icon = ExtResource("gear")
+icon_alignment = 1
+toggle_mode = true
 texture_filter = 1
-stretch_mode = 3
-mouse_filter = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+accessibility_name = "设置"
 
-[node name="Amount" type="Label" parent="HUD/JewelryValue"]
-accessibility_name = "普通珠宝价值"
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.70, 0.89, 0.88, 1)
-theme_override_colors/font_outline_color = Color(0.13, 0.21, 0.24, 1)
-theme_override_constants/outline_size = 3
-theme_override_font_sizes/font_size = 12
+[node name="InteractionButton" type="Button" parent="HUD/Minimap"]
+offset_left = -33.0
+offset_top = 32.0
+offset_right = -5.0
+offset_bottom = 60.0
+theme = ExtResource("hud_buttons")
+icon = ExtResource("gift")
+icon_alignment = 1
+toggle_mode = true
+texture_filter = 1
+focus_mode = 0
+mouse_default_cursor_shape = 2
+accessibility_name = "互动"
+
+[node name="JewelryValue" parent="HUD" instance=ExtResource("jewelry_hud")]
 
 [node name="PhoneButton" type="TextureButton" parent="HUD"]
 anchor_top = 1.0
@@ -497,6 +684,24 @@ mouse_default_cursor_shape = 2
 accessibility_name = "手机"
 texture_filter = 1
 texture_normal = ExtResource("phone_icon")
+
+[node name="Unread" type="Polygon2D" parent="HUD/PhoneButton"]
+visible = false
+position = Vector2(23, 4)
+color = Color(0.95, 0.25, 0.24, 1)
+polygon = PackedVector2Array(0,-3.5, 1.75,-3, 3,-1.75, 3.5,0, 3,1.75, 1.75,3, 0,3.5, -1.75,3, -3,1.75, -3.5,0, -3,-1.75, -1.75,-3)
+
+[node name="WeaponCaseHint" type="Label" parent="HUD"]
+visible = false
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 12
+offset_top = -60
+offset_bottom = -38
+mouse_filter = 2
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 13
+text = "E 打开武器箱"
 
 [node name="GarageNotice" type="Label" parent="HUD"]
 visible = false
@@ -634,12 +839,12 @@ max_polyphony = 2
 stream = ExtResource("sand_steps")
 max_polyphony = 2
 
+[node name="ChocoboFootsteps" type="AudioStreamPlayer2D" parent="."]
+max_distance = 320.0
+
 [node name="Hoofbeats" type="AudioStreamPlayer2D" parent="."]
 max_distance = 320.0
 max_polyphony = 3
-
-[node name="ChocoboFootsteps" type="AudioStreamPlayer2D" parent="."]
-max_distance = 320.0
 
 [node name="Waves" type="AudioStreamPlayer" parent="CoastalAmbience"]
 stream = ExtResource("shore_waves")
@@ -653,9 +858,80 @@ script = ExtResource("vehicle_key")
 
 [node name="PlayerPhone" parent="." instance=ExtResource("player_phone")]
 
+[node name="SingleGarage" parent="Objects" instance=ExtResource("single_garage")]
+position = Vector2(-11520, 10466)
+
+[node name="Driveway" type="Sprite2D" parent="Objects/SingleGarage"]
+z_as_relative = false
+z_index = 0
+centered = false
+offset = Vector2(-50, 1)
+texture = ExtResource("single_garage_drive")
+
+[node name="QuayGarage" parent="Objects" instance=ExtResource("quay_garage")]
+position = Vector2(-15913, 8540)
+
+[node name="Driveway" type="Sprite2D" parent="Objects/QuayGarage"]
+z_as_relative = false
+z_index = 0
+centered = false
+offset = Vector2(-56, 1)
+texture = ExtResource("quay_garage_drive")
+
+[node name="StrandGarage" parent="Objects" instance=ExtResource("strand_garage")]
+position = Vector2(11795, -6270)
+
+[node name="Driveway" type="Sprite2D" parent="Objects/StrandGarage"]
+z_as_relative = false
+z_index = 0
+centered = false
+offset = Vector2(-57, 1)
+texture = ExtResource("strand_garage_drive")
+
+[node name="WaveGarageBack" parent="Objects" instance=ExtResource("headland_garage")]
+position = Vector2(-2084, 4330)
+
+[node name="Driveway" type="Sprite2D" parent="Objects/WaveGarageBack"]
+z_as_relative = false
+z_index = 0
+centered = false
+offset = Vector2(-82, -124)
+texture = ExtResource("headland_garage_drive")
+
+[node name="OrchardGarage" parent="Objects" instance=ExtResource("orchard_garage")]
+position = Vector2(7820, -4725)
+
+[node name="Driveway" type="Sprite2D" parent="Objects/OrchardGarage"]
+z_as_relative = false
+z_index = 0
+centered = false
+offset = Vector2(-53, 1)
+texture = ExtResource("orchard_garage_drive")
+
+[node name="CivicGarage" parent="Objects" instance=ExtResource("civic_garage")]
+position = Vector2(1697, 3351)
+
+[node name="Driveway" type="Sprite2D" parent="Objects/CivicGarage"]
+z_as_relative = false
+z_index = 0
+centered = false
+offset = Vector2(-56, 1)
+texture = ExtResource("civic_garage_drive")
+
+[node name="CslGarage" parent="Objects" instance=ExtResource("csl_garage")]
+position = Vector2(9834, -9816)
+
+[node name="Driveway" type="Sprite2D" parent="Objects/CslGarage"]
+z_as_relative = false
+z_index = 0
+centered = false
+offset = Vector2(-57, 1)
+texture = ExtResource("csl_garage_drive")
+
+[node name="Settings" parent="HUD" instance=ExtResource("settings")]
+
+[connection signal="opened" from="HUD/Settings" to="." method="_settings_opened"]
 [connection signal="gunshot_fired" from="." to="Pedestrians" method="on_gunshot"]
-[connection signal="hoof_struck" from="Objects/RedHare" to="." method="_on_hoof_struck"]
-[connection signal="footfall" from="Objects/Chocobo" to="." method="_on_chocobo_footfall"]
 
 [node name="CommunityLife" parent="Objects" instance=ExtResource("community_life")]
 

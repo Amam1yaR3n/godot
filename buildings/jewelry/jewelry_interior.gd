@@ -1,12 +1,15 @@
 extends "res://buildings/corner_mart/interior/sunmart_interior.gd"
 
+const Handover := preload("res://buildings/shop_fittings/counter_handover.gd")
 const Security := preload("res://buildings/jewelry/jewelry_security.gd")
 
 const Treasures := preload("res://buildings/jewelry/treasures.gd")
 const Icons := preload("res://buildings/jewelry/goods_icons.gd")
 
 const ROBBERY_STARS := 3
+const GUARD_RANK := 3
 
+signal display_collected
 signal collected(label: String, value: int, icon: String, is_cash: bool, premium: bool)
 
 @export var room_size := Vector2(330,222)
@@ -14,15 +17,21 @@ signal collected(label: String, value: int, icon: String, is_cash: bool, premium
 @export var high_value := false
 @export var risk_ceiling := 2
 
-var warning := preload("res://buildings/jewelry/door_warning.gd").new()
 var pressure := 0.0
 var register_area: Rect2
+var handover := Handover.new()
+var handover_active := false
+var _cashier: Sprite2D
 var robbed := false
 var stock: Dictionary
 var visit_record: Dictionary
 var security: Security
 var _fittings: Array[Sprite2D] = []
-var _picked_icon := Sprite2D.new()
+var intact_panes: Array[Sprite2D] = []
+@onready var _glass_break_sound := AudioStreamPlayer.new()
+@onready var _common_pickup_sound := AudioStreamPlayer.new()
+@onready var _rare_pickup_sound := AudioStreamPlayer.new()
+@onready var _picked_icon := Sprite2D.new()
 var _treasure_case: Sprite2D
 var _treasure_display: Sprite2D
 var _treasure_id: String
@@ -30,38 +39,50 @@ var _opening: Sprite2D
 var _reach_time := 0.0
 
 
-func security_stars() -> int:
-	var wanted := get_parent().get_node_or_null("Wanted")
-	return maxi(ROBBERY_STARS, wanted.level) if wanted else ROBBERY_STARS
+func station_guard(at: Vector2) -> void:
+	var guard := preload("res://characters/security/SecurityGuard.tscn").instantiate() as Security.Firearm.ArmedCharacter
+	guard.appearance_seed = maxi(1, hash([scene_file_path, at]))
+	guard.name = "ShopGuard"
+	guard.position = at
+	guard.z_index = 0
+	guard.collision_layer = 0
+	guard.collision_mask = $Room/Player.collision_mask
+	$Room.add_child(guard)
 
 
 func _enter_tree() -> void:
-	if high_value:
-		var stars := security_stars()
-		for actor in $Room.get_children():
-			if actor.is_in_group(&"security_guards"):
-				actor.prepare_appearance(stars)
+	for actor in $Room.get_children():
+		if actor.is_in_group(&"security_guards"):
+			actor.fixed_equipment_rank = GUARD_RANK
+			actor.prepare_appearance()
 
 
 func _ready() -> void:
 	super()
-	if robbed or not stock.is_empty() or visit_record.has("report_sequence"):
+	if robbed or visit_record.has("broken_panes") or not stock.is_empty() or visit_record.has("report_sequence"):
 		bubbles.end_shop_service()
-	if high_value:
-		security = Security.new()
-		security.setup(self, visit_record)
-	add_child(warning)
+	security = Security.new()
+	security.setup(self, visit_record)
+	_glass_break_sound.stream = preload("res://buildings/jewelry/glass_break.wav")
+	_glass_break_sound.volume_db = -6.0
+	_glass_break_sound.max_polyphony = 3
+	add_child(_glass_break_sound)
+	_common_pickup_sound.stream = preload("res://buildings/jewelry/pickup_common.wav")
+	_rare_pickup_sound.stream = preload("res://buildings/jewelry/pickup_rare.wav")
+	add_child(_common_pickup_sound)
+	add_child(_rare_pickup_sound)
 	_picked_icon.hide()
 	_picked_icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_picked_icon.z_index = 4
 	$Room.add_child(_picked_icon)
-	visitor.melee_hit.connect(_officer_hit)
+	visitor.melee_hit.connect(_officer_hit.bind(Security.Combat.melee_damage()))
 	_treasure_id = Treasures.delivery(scene_file_path.get_file().get_basename(), visit_record)
 	var piece: Dictionary = Treasures.PIECES.get(_treasure_id, {})
 	for child in $Room.get_children():
 		if child.is_in_group("jewelry_fixtures"):
 			_fittings.append(child)
-			child.frame = stock.get(child.name, 0)
+			var stock_frame: int = stock.get(child.name, 0)
+			child.frame = stock_frame
 			if child.name == piece.get("case", &""):
 				_display_treasure(child, piece)
 			if child.get_meta("glass", false):
@@ -71,28 +92,57 @@ func _ready() -> void:
 				pane.centered = false
 				pane.offset = child.offset
 				pane.hframes = 3
-				pane.frame = 2 if child.frame > 0 else 0
+				if stock_frame > 0 or visit_record.get("broken_panes", {}).has(child.name):
+					pane.frame = 2
+				else:
+					intact_panes.append(pane)
 				child.add_child(pane)
 			if int(child.get_meta("kind")) == 1:
+				_cashier = child
+				_set_register_footprint(_cashier)
 				register_area = Rect2(child.position - Vector2(30,0), Vector2(60,28))
+	if visit_record.has("counter_cash"):
+		start_handover()
+
+
+func start_handover() -> void:
+	var funds: Handover.Stock = visit_record.get("counter_cash")
+	if handover_active or (_cashier.frame == 2 and (not funds or funds.bundles.is_empty())):
+		return
+	handover_active = true
+	if not funds:
+		funds = Handover.Stock.new()
+		funds.cash = _cashier.get_meta("price")
+		funds.bundle_value = ceili(funds.cash / 4.0)
+		visit_record.counter_cash = funds
+	var desk: Sprite2D = $Room/CashierDesk
+	handover.setup(bubbles.clerk, desk, Vector2(-4, -31), funds)
+	if _cashier.frame == 0:
+		_cashier.frame = 1
+		stock[_cashier.name] = 1
+		_animate_opening(_cashier)
+	handover.drawer_emptied.connect(_empty_register)
+	if funds.reserve == 0:
+		_empty_register()
+	handover.start()
+
+
+func _empty_register() -> void:
+	_cashier.frame = 2
+	stock[_cashier.name] = 2
 
 
 func _display_treasure(fixture: Sprite2D, piece: Dictionary) -> void:
-	# Empty upholstery sits below the merchandise and the original glass pane.
-	var empty := Sprite2D.new()
-	empty.centered = false
-	empty.texture = fixture.texture
-	empty.hframes = fixture.hframes
-	empty.frame = 2
-	empty.offset = fixture.offset
-	fixture.self_modulate.a = 0
-	fixture.add_child(empty)
+	# Keep all local layers on the same sorting foot as the furniture.
+	var taken := fixture.frame == 2
+	fixture.texture = load("res://buildings/jewelry/treasures/mounts/%s.png" % _treasure_id)
+	fixture.frame = 2 if taken else 0
 	if _treasure_id == "chaos_emeralds":
 		var tray := Sprite2D.new()
 		tray.texture = Treasures.texture("emerald_tray")
 		tray.scale = Treasures.SCALE
 		tray.position = piece.at
-		empty.add_child(tray)
+		fixture.add_child(tray)
 	if fixture.frame == 2:
 		return
 	_treasure_case = fixture
@@ -101,7 +151,15 @@ func _display_treasure(fixture: Sprite2D, piece: Dictionary) -> void:
 	_treasure_display.scale = Treasures.SCALE
 	_treasure_display.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_treasure_display.position = piece.at
-	empty.add_child(_treasure_display)
+	fixture.add_child(_treasure_display)
+	var front := Sprite2D.new()
+	front.name = "FrontFittings"
+	front.centered = false
+	front.offset = fixture.offset
+	front.texture = fixture.texture
+	front.hframes = fixture.hframes
+	front.frame = 1
+	fixture.add_child(front)
 
 
 func _frame_room() -> void:
@@ -112,23 +170,48 @@ func _frame_room() -> void:
 
 func nearby_fixture() -> Sprite2D:
 	var nearest: Sprite2D
-	var best := 22.0
+	var best := 1.0
 	for fixture in _fittings:
-		if fixture.frame == 2:
+		if fixture.frame == 2 and (fixture != _cashier or handover.piles.is_empty()):
 			continue
 		var half_width := float(fixture.get_meta("width")) / 2
 		var foot := fixture.position
 		var point := visitor.position.clamp(foot - Vector2(half_width,15), foot + Vector2(half_width,0))
-		var distance := visitor.position.distance_to(point)
-		if distance < best:
+		var score := visitor.position.distance_squared_to(point) / (22.0 * 22.0)
+		if fixture == _cashier:
+			score = minf(score, _register_distance_squared() / (REGISTER_REACH * REGISTER_REACH))
+		if score < best:
 			nearest = fixture
-			best = distance
+			best = score
 	return nearest
+
+
+func _closed_glass(fixture: Sprite2D) -> bool:
+	var pane := fixture.get_node_or_null("Glass") as Sprite2D
+	return pane != null and pane.frame < 2
+
+
+func break_pane(pane: Sprite2D) -> void:
+	if not intact_panes.has(pane):
+		return
+	intact_panes.erase(pane)
+	visit_record.get_or_add("broken_panes", {})[pane.get_parent().name] = true
+	visit_record.away = 0.0
+	security.begin_incident()
+	pane.frame = 1
+	_glass_break_sound.play()
+	var fracture := pane.create_tween()
+	fracture.tween_interval(0.12)
+	fracture.tween_callback(pane.set_frame.bind(2))
 
 
 func _context_label() -> String:
 	var fixture := nearby_fixture()
 	if fixture:
+		if fixture == _cashier and handover_active:
+			return "" if handover.piles.is_empty() else "取走现金"
+		if _closed_glass(fixture):
+			return "先击碎玻璃"
 		if fixture == _treasure_case:
 			return "取走" + str(Treasures.PIECES[_treasure_id].name)
 		var kind := int(fixture.get_meta("kind"))
@@ -136,8 +219,6 @@ func _context_label() -> String:
 			return "打开" + str(fixture.get_meta("label"))
 		if kind == 1:
 			return "取走现金"
-		if kind == 2:
-			return "取走" + str(fixture.get_meta("safe_contents"))
 		return "搜刮" + str(fixture.get_meta("label"))
 	return super()
 
@@ -146,26 +227,28 @@ func _interact() -> bool:
 	var fixture := nearby_fixture()
 	if not fixture:
 		return super()
-	if _reach_time > 0.0 or _opening == fixture:
+	if _reach_time > 0.0 or _opening == fixture or _closed_glass(fixture):
+		return true
+	if fixture == _cashier and handover_active:
+		if not handover.piles.is_empty():
+			visitor.aim_hand_at(CharacterRig.Hand.RIGHT, handover.top_position())
+			_reach_time = 0.18
+			var amount := handover.collect()
+			collected.emit("现金", amount, "cash", true, false)
 		return true
 	var kind := int(fixture.get_meta("kind"))
 	var price := int(fixture.get_meta("price"))
-	if security:
+	if high_value:
 		security.begin_incident()
 	elif stock.is_empty():
 		bubbles.end_shop_service()
 	fixture.frame += 1
-	var glass := fixture.get_node_or_null("Glass") as Sprite2D
-	if glass and glass.frame == 0:
-		glass.frame = 1
-		var fracture := create_tween()
-		fracture.tween_interval(0.12)
-		fracture.tween_callback(glass.set_frame.bind(2))
 	var is_treasure := fixture == _treasure_case
 	var was_solo := is_treasure or bool(fixture.get_meta("solo", false))
 	stock[fixture.name] = 2 if was_solo else fixture.frame
 	if is_treasure:
 		_treasure_display.hide()
+		fixture.get_node("FrontFittings").hide()
 		fixture.frame = 2
 		_treasure_case = null
 	elif was_solo:
@@ -174,15 +257,25 @@ func _interact() -> bool:
 		lift.tween_callback(fixture.set_frame.bind(2))
 	if kind != 0 and fixture.frame == 1:
 		_animate_opening(fixture)
-	visitor.aim_hand_at(CharacterRig.Hand.RIGHT, fixture.global_position - Vector2(0,28))
+	var hand_target := fixture.global_position - Vector2(0,28)
+	var pickup_origin := fixture.position - Vector2(0,32)
+	if fixture.has_meta(&"cash_slot"):
+		var cash_slot: Vector2 = fixture.get_meta(&"cash_slot")
+		hand_target = fixture.to_global(fixture.offset + cash_slot)
+		pickup_origin = $Room.to_local(hand_target)
+	visitor.aim_hand_at(CharacterRig.Hand.RIGHT, hand_target)
 	_reach_time = 0.18
 	if kind == 0 or fixture.frame == 2:
+		if is_treasure:
+			_rare_pickup_sound.play()
+		elif kind != 1:
+			_common_pickup_sound.play()
 		var icon_key := str(fixture.get_meta("icon"))
 		if kind == 0 and fixture.frame == 1:
 			icon_key = fixture.get_meta("icons")[0]
 		_picked_icon.texture = _treasure_display.texture if is_treasure else Icons.texture(icon_key)
 		_picked_icon.scale = Treasures.SCALE if is_treasure else Vector2.ONE
-		_picked_icon.position = fixture.position - Vector2(0,32)
+		_picked_icon.position = pickup_origin
 		_picked_icon.show()
 		var lift := create_tween()
 		lift.tween_property(_picked_icon,"position",visitor.position - Vector2(0,27),0.16)
@@ -200,8 +293,9 @@ func _interact() -> bool:
 				var amount := price-share*(end-first-1) if i==end-1 else share
 				collected.emit(names[i],amount,icons[i],false,amount>=450)
 		else:
-			var contents := str(fixture.get_meta("safe_contents")) if kind==2 else "现金"
-			collected.emit(contents,price,icon_key,kind==1,kind==2)
+			collected.emit("现金", price, icon_key, true, false)
+		if is_treasure or kind == 0:
+			display_collected.emit()
 	update_item_controls()
 	return true
 
@@ -232,7 +326,7 @@ func update_item_controls() -> void:
 	if security and security.game and touch:
 		touch.set_holding_item(held_item != null)
 		touch.set_state(not held_item, _context_label(), "", -1.0, security.game._equipped,
-				security.game.ammo_label.text, not vitals.exhausted)
+				security.game.ammo_label.text, not vitals.exhausted, false, "", security.can_reload())
 	else:
 		super()
 
@@ -240,7 +334,6 @@ func update_item_controls() -> void:
 func _officer_hit(damage := 12, gun: Texture2D = null) -> void:
 	vitals.take_damage(damage, gun)
 	visitor.flash_on_hit()
-	outfit.play(ActionPoses.Action.HIT)
 
 
 func _animate_opening(fixture: Sprite2D) -> void:

@@ -24,24 +24,6 @@ def draw():
         d.line((20,y,379,y),fill="#ad7260")
         for x in range(22+(y%3)*5,378,18):
             d.line((x,y+1,x,min(y+6,61)), fill="#a86b59")
-    # The raised pass has a shallow stone sill, with the steel hood above.
-    d.rectangle((85,20,166,54), fill="#aa9986", outline=INK)
-    d.rectangle((88,23,163,50), fill="#79756a", outline="#665f55")
-    d.rectangle((90,24,161,28), fill="#8e9184")
-    d.line((90,45,160,45),fill="#9b9786")
-    d.rectangle((83,50,168,54),fill="#c3b8a3",outline="#897e6d")
-    d.line((85,51,166,51),fill=IVORY)
-    # Two painted team pennants, and a ceramic rooster tile beside them.
-    for x,y,w,h,c in [(281,24,31,13,RED),(319,32,39,14,"#66817b")]:
-        d.polygon([(x,y),(x+w,y+4),(x,y+h)],fill=c,outline="#8f7663")
-        d.line((x+3,y+2,x+3,y+h-3),fill=CREAM)
-        d.polygon([(x+8,y+3),(x+13,y+4),(x+11,y+8),(x+8,y+9)],fill=IVORY)
-    d.rectangle((244,18,270,44),fill=IVORY,outline=BRICK,width=2)
-    d.polygon([(248,25),(251,27),(253,30),(256,29),(258,24),(258,22),(260,23),
-               (261,21),(263,23),(264,22),(264,25),(266,26),(263,27),(262,32),
-               (259,35),(254,35),(250,32)],fill=RED)
-    d.point((262,25),fill=IVORY)
-
     # Clip the tile courses to the actual T footprint, including both inside corners.
     tiles = Image.new("RGBA", image.size)
     t = ImageDraw.Draw(tiles)

@@ -3,6 +3,7 @@ extends RefCounted
 const PartLevels := preload("res://characters/items/part_levels.gd")
 ## Player-owned inventory shared by the street and the Ridge Arms counter.
 signal changed
+signal carry_changed(previous: Texture2D, current: Texture2D)
 
 const RevolverParts := preload("res://characters/items/revolver_parts.gd")
 const SniperParts := preload("res://characters/items/sniper_parts.gd")
@@ -18,31 +19,38 @@ const CARBINE := preload("res://characters/items/carbine.png")
 const SHOTGUN := preload("res://characters/items/shotgun.png")
 const AK47 := preload("res://characters/items/ak47.png")
 const SNIPER := preload("res://characters/items/sniper.png")
+const GATLING := preload("res://characters/items/gatling.tres")
+const GATLING_CAPACITY := 300
 const PELLET_ANGLES := [-0.14, -0.095, -0.045, 0.0, 0.05, 0.10, 0.145]
-const SHOT_DAMAGE := {PISTOL: 22, REVOLVER: 32, UZI: 15, CARBINE: 26, AK47: 29, SHOTGUN: 8, SNIPER: 100}
+const SHOT_DAMAGE := {PISTOL: 22, REVOLVER: 32, UZI: 15, CARBINE: 26, AK47: 29, SHOTGUN: 9, SNIPER: 100, GATLING: 16}
 const RIFLE_ART := {
+	GATLING: {"grip": Vector2(11, 16), "forend": Vector2(33, 5), "muzzle": Vector2(83, 15)},
 	SNIPER: {"grip": Vector2(25, 20), "forend": Vector2(51, 17), "muzzle": Vector2(88, 12)},
 	CARBINE: {"grip": Vector2(20, 13), "forend": Vector2(40, 9), "muzzle": Vector2(63, 6)},
 	AK47: {"grip": Vector2(22, 14), "forend": Vector2(48, 9), "muzzle": Vector2(71, 7)},
 }
 const SHOTGUN_GRIP := Vector2(23, 13)
 const PUMP_REST := Vector2(49, 10) - SHOTGUN_GRIP
+const SHORT_GUNS := [PISTOL, REVOLVER, UZI]
+const LONG_GUNS := [CARBINE, SHOTGUN, AK47, SNIPER, GATLING]
 const WEAPONS := [PISTOL, REVOLVER, UZI, CARBINE, SHOTGUN, AK47, SNIPER]
 const GRENADE := preload("res://characters/items/explosives/grenade.png")
 const STICKY := preload("res://characters/items/explosives/sticky.png")
 const EXPLOSIVES := [GRENADE, STICKY]
-const LOADOUT := WEAPONS + EXPLOSIVES
+const GUN_SLOT_ACTIONS := [&"equip_short_gun", &"equip_long_gun"]
+const EQUIP_ACTIONS := GUN_SLOT_ACTIONS + [&"equip_grenade", &"equip_sticky"]
 const EXPLOSIVE_DATA := {
 	GRENADE: {"name":"手雷", "price":60, "limit":5, "radius":108.0, "damage":80, "preview":preload("res://characters/items/explosives/grenade_counter.png")},
 	STICKY: {"name":"黏弹", "price":100, "limit":3, "radius":96.0, "damage":100, "preview":preload("res://characters/items/explosives/sticky_counter.png")},
 }
-enum Ammo { PISTOL, REVOLVER, SMG, RIFLE, SHELL }
+enum Ammo { PISTOL, REVOLVER, SMG, RIFLE, SHELL, GATLING }
 const AMMO_PREVIEWS := {
 	Ammo.PISTOL: preload("res://buildings/ridge_arms/workbench/ammo/pistol.png"),
 	Ammo.REVOLVER: preload("res://buildings/ridge_arms/workbench/ammo/revolver.png"),
 	Ammo.SMG: preload("res://buildings/ridge_arms/workbench/ammo/smg.png"),
 	Ammo.RIFLE: preload("res://buildings/ridge_arms/workbench/ammo/rifle.png"),
 	Ammo.SHELL: preload("res://buildings/ridge_arms/workbench/ammo/shell.png"),
+	Ammo.GATLING: GATLING,
 }
 const AMMO_DAMAGE_PERCENT := [0, 20, 40, 60]
 const AMMO_LEVEL_NAMES := ["普通", "Ⅰ", "Ⅱ", "Ⅲ"]
@@ -50,11 +58,12 @@ const AMMO_UPGRADE_FEES := [3000, 6000, 12000]
 const RIFLE_UPGRADE_FEES := [4500, 9000, 18000]
 # Reserve counts exclude loaded rounds. Rifles share the same reserve.
 const AMMO := [
-	{"name":"手枪弹", "limit":100, "box":50, "price":24},
-	{"name":"左轮弹", "limit":100, "box":50, "price":32},
-	{"name":"冲锋枪弹", "limit":300, "box":50, "price":28},
-	{"name":"步枪弹", "limit":300, "box":30, "price":22},
-	{"name":"霰弹", "limit":100, "box":10, "price":15},
+	{"name":"手枪弹", "limit":100, "box":50, "price":29},
+	{"name":"左轮弹", "limit":100, "box":50, "price":38},
+	{"name":"冲锋枪弹", "limit":300, "box":50, "price":34},
+	{"name":"步枪弹", "limit":300, "box":30, "price":26},
+	{"name":"霰弹", "limit":100, "box":10, "price":18},
+	{"name":"加特林子弹", "limit":GATLING_CAPACITY, "box":30, "price":26},
 ]
 const GUNS := {
 	PISTOL: {"name":"半自动手枪", "price":0, "ammo":Ammo.PISTOL, "capacity":12},
@@ -230,8 +239,10 @@ const PARTS := [
 ]
 
 var wallet: Wallet
+var unlimited_ammo := false
 var owned := {PISTOL:true}
-var loaded: Dictionary[Texture2D, int] = {PISTOL:12, REVOLVER:0, UZI:0, CARBINE:0, SHOTGUN:0, AK47:0, SNIPER:0}
+var carried: Array[Texture2D] = [PISTOL, null]
+var loaded: Dictionary[Texture2D, int] = {PISTOL:12, REVOLVER:0, UZI:0, CARBINE:0, SHOTGUN:0, AK47:0, SNIPER:0, GATLING:0}
 var reserve: Array[int] = [24, 0, 0, 0, 0]
 var ammo_upgrade_path := "user://ammo_upgrades.cfg"
 var _ammo_levels := ConfigFile.new()
@@ -320,7 +331,7 @@ func paid_for(gun: Texture2D) -> int:
 
 
 func capacity(gun: Texture2D) -> int:
-	return _capacity_for(gun, fitted_for(gun))
+	return GATLING_CAPACITY if gun == GATLING else _capacity_for(gun, fitted_for(gun))
 
 
 func level_for(gun: Texture2D, part: int) -> int:
@@ -332,6 +343,10 @@ func stats_for(gun: Texture2D, mask: int, preview_part := -1, preview_level := 0
 	if preview_level > 0:
 		levels = levels.duplicate()
 		levels[preview_part] = preview_level
+	return weapon_stats(gun, mask, levels)
+
+
+static func weapon_stats(gun: Texture2D, mask: int, levels: Dictionary = {}) -> Dictionary:
 	match gun:
 		PISTOL: return pistol_stats(mask, 1, levels)
 		REVOLVER: return RevolverParts.stats(mask, levels)
@@ -357,12 +372,53 @@ func can_store_displaced(mask: int, gun := PISTOL) -> bool:
 	return reserve[kind] + displaced_rounds(mask, gun) <= int(AMMO[kind].limit)
 
 
+static func carry_slot(gun: Texture2D) -> int:
+	return 0 if gun in SHORT_GUNS else 1
+
+
+func item_for_action(action: StringName) -> Texture2D:
+	var slot := GUN_SLOT_ACTIONS.find(action)
+	if slot >= 0:
+		return carried[slot]
+	match action:
+		&"equip_grenade": return GRENADE
+		&"equip_sticky": return STICKY
+	return null
+
+
+func can_equip(item: Texture2D) -> bool:
+	return owned.has(item) and (item in carried or item in EXPLOSIVES)
+
+
+func carry(gun: Texture2D) -> void:
+	if not owned.has(gun) or not SHOT_DAMAGE.has(gun):
+		return
+	var slot := carry_slot(gun)
+	var previous := carried[slot]
+	if previous != gun:
+		carried[slot] = gun
+		carry_changed.emit(previous, gun)
+
+
+func _receive_gun(gun: Texture2D, rounds: int) -> void:
+	owned[gun] = true
+	loaded[gun] = rounds
+	if carried[carry_slot(gun)] == null:
+		carry(gun)
+	changed.emit()
+
+
+func collect_gatling(rounds := GATLING_CAPACITY) -> bool:
+	if owned.has(GATLING):
+		return false
+	_receive_gun(GATLING, clampi(rounds, 0, GATLING_CAPACITY))
+	return true
+
+
 func buy_weapon(gun: Texture2D) -> bool:
 	if not GUNS.has(gun) or owned.has(gun) or not wallet.spend(GUNS[gun].price):
 		return false
-	owned[gun] = true
-	loaded[gun] = GUNS[gun].capacity
-	changed.emit()
+	_receive_gun(gun, GUNS[gun].capacity)
 	return true
 
 
@@ -386,7 +442,14 @@ func use_explosive(item: Texture2D) -> bool:
 	return true
 
 
+func return_grenade() -> void:
+	charges[GRENADE] = mini(charges[GRENADE] + 1, EXPLOSIVE_DATA[GRENADE].limit)
+	changed.emit()
+
+
 func uses_ammo(kind: int) -> bool:
+	if kind == Ammo.GATLING:
+		return owned.has(GATLING)
 	for gun in owned:
 		if GUNS.has(gun) and GUNS[gun].ammo == kind:
 			return true
@@ -409,15 +472,15 @@ func ammo_level(kind: int) -> int:
 
 
 static func ammo_upgrade_price(kind: int, target_level: int) -> int:
-	if kind < 0 or kind >= AMMO.size() or target_level < 1 or target_level > AMMO_UPGRADE_FEES.size():
+	if kind < 0 or kind >= Ammo.size() or target_level < 1 or target_level > AMMO_UPGRADE_FEES.size():
 		return 0
-	var fees := RIFLE_UPGRADE_FEES if kind == Ammo.RIFLE else AMMO_UPGRADE_FEES
+	var fees := RIFLE_UPGRADE_FEES if kind in [Ammo.RIFLE, Ammo.GATLING] else AMMO_UPGRADE_FEES
 	return fees[target_level - 1]
 
 
 func upgrade_ammo(kind: int, target_level: int) -> bool:
 	var price := ammo_upgrade_price(kind, target_level)
-	if price == 0 or not uses_ammo(kind) or wallet.balance < price:
+	if price == 0 or not uses_ammo(kind) or not wallet.can_afford(price):
 		return false
 	# Reopen before buying so a stale offer cannot overwrite another acquired level.
 	if load_ammo_upgrades() != OK or target_level != ammo_level(kind) + 1:
@@ -432,13 +495,18 @@ func upgrade_ammo(kind: int, target_level: int) -> bool:
 		if error != OK:
 			_ammo_levels.set_value("ammo", key, target_level - 1)
 			return false
-	wallet.spend(price)
+	if not wallet.spend(price):
+		_ammo_levels.set_value("ammo", key, target_level - 1)
+		if not ammo_upgrade_path.is_empty() and _ammo_levels.save(ammo_upgrade_path) != OK:
+			push_error("Could not restore unpaid ammo upgrade")
+		return false
 	changed.emit()
 	return true
 
 
 func hit_damage(gun: Texture2D, damage_with_parts: int) -> int:
-	return damage_at_ammo_level(gun, damage_with_parts, ammo_level(GUNS[gun].ammo))
+	var kind: int = Ammo.GATLING if gun == GATLING else GUNS[gun].ammo
+	return damage_at_ammo_level(gun, damage_with_parts, ammo_level(kind))
 
 
 static func damage_at_ammo_level(gun: Texture2D, damage_with_parts: int, level: int) -> int:
@@ -447,8 +515,19 @@ static func damage_at_ammo_level(gun: Texture2D, damage_with_parts: int, level: 
 	return damage_with_parts + roundi(factory_damage * percent / 100.0)
 
 
+func ammo_stock(kind: int) -> int:
+	return loaded[GATLING] if kind == Ammo.GATLING else reserve[kind]
+
+
+func _set_ammo_stock(kind: int, amount: int) -> void:
+	if kind == Ammo.GATLING:
+		loaded[GATLING] = amount
+	else:
+		reserve[kind] = amount
+
+
 func refill_count(kind: int) -> int:
-	return maxi(0, int(AMMO[kind].limit) - reserve[kind])
+	return maxi(0, int(AMMO[kind].limit) - ammo_stock(kind))
 
 
 func refill_price(kind: int, amount: int) -> int:
@@ -456,9 +535,11 @@ func refill_price(kind: int, amount: int) -> int:
 
 
 func collect_ammo(kind: int, amount: int) -> int:
+	if kind == Ammo.GATLING and not uses_ammo(kind):
+		return 0
 	var collected := clampi(amount, 0, refill_count(kind))
 	if collected > 0:
-		reserve[kind] += collected
+		_set_ammo_stock(kind, ammo_stock(kind) + collected)
 		changed.emit()
 	return collected
 
@@ -467,9 +548,15 @@ func buy_ammo(kind: int) -> bool:
 	if kind < 0 or kind >= AMMO.size() or not uses_ammo(kind):
 		return false
 	var amount := refill_count(kind)
-	if amount <= 0 or not wallet.spend(refill_price(kind, amount)):
+	if amount <= 0:
 		return false
-	collect_ammo(kind, amount)
+	var previous := ammo_stock(kind)
+	# Payment saves the reward weapon's ammunition together with the new balance.
+	_set_ammo_stock(kind, previous + amount)
+	if not wallet.spend(refill_price(kind, amount)):
+		_set_ammo_stock(kind, previous)
+		return false
+	changed.emit()
 	return true
 
 
@@ -549,7 +636,13 @@ func install(part: int, upgraded: bool, gun := PISTOL) -> bool:
 	return true
 
 
+func has_round(gun: Texture2D) -> bool:
+	return unlimited_ammo or loaded[gun] > 0
+
+
 func transfer_rounds(gun: Texture2D, requested: int) -> void:
+	if not GUNS.has(gun):
+		return
 	var kind: int = GUNS[gun].ammo
 	var size := capacity(gun)
 	var amount := clampi(requested, 0, mini(reserve[kind], size - loaded[gun]))

@@ -2,6 +2,7 @@ extends SceneTree
 ## Run with --headless --fixed-fps 60 --script res://world/main_island/test_traffic.gd.
 
 const Game := preload("res://world/main_island/island_game.gd")
+const Resident := preload("res://characters/crowd/resident.gd")
 const Vehicle := preload("res://vehicles/hatchback/drivable_hatchback.gd")
 
 var game: Game
@@ -53,9 +54,22 @@ func approach(car: Vehicle) -> void:
 	game.camera.force_update_scroll()
 
 
+# Keep exercising the normal weighted spawn when the fleet composition changes.
+func seed_traffic_model(scene: PackedScene) -> bool:
+	var rng := RandomNumberGenerator.new()
+	for value in 100000:
+		rng.seed = value
+		var index := rng.rand_weighted(Game.Traffic.Fleet._traffic_weights)
+		if Game.Traffic.Fleet.MODELS[index][0] == scene:
+			game.traffic._rng.seed = value
+			return true
+	check(false, "No traffic seed selects %s" % scene.resource_path)
+	return false
+
+
 func check_cruiser_driver() -> void:
-	# This fleet seed selects an occupied cruiser at the first surveyed lane.
-	game.traffic._rng.seed = 2
+	if not seed_traffic_model(Game.Traffic.Cruiser):
+		return
 	var lane = game.traffic._lanes[0]
 	var point: Vector2 = lane.path.sample_baked(600)
 	if not game.traffic._spawn([lane, 600, point]):
@@ -118,7 +132,8 @@ func check_special_rider_crashes(truck: Vehicle, at: Vector2) -> void:
 	lane.path.add_point(at + Vector2(600, 125))
 	lane.length = lane.path.get_baked_length()
 	var point := lane.path.sample_baked(0)
-	game.traffic._rng.seed = 2848
+	if not seed_traffic_model(preload("res://vehicles/hell_cycle/HellCycle.tscn")):
+		return
 	var trip := game.traffic._spawn([lane, 0, point])
 	check(trip != null and trip.car.condition.model == "hell_cycle", "Random traffic can roll a Hell Cycle")
 	if not trip:
@@ -247,12 +262,35 @@ func check_rider_crashes() -> void:
 	truck.free()
 
 
+func check_nearest_lanes() -> void:
+	for point: Vector2 in [Vector2(186, 4503), game.traffic._lanes[0].junction, Vector2(-32000, 24000)]:
+		var distances := PackedFloat64Array()
+		for lane in game.traffic._lanes:
+			distances.append(point.distance_squared_to(lane.path.get_closest_point(point)))
+		distances.sort()
+		var nearest := game.traffic._nearest_lanes(point, 8)
+		check(nearest.size() == 8, "Dispatch considers the eight nearest lanes")
+		for i in nearest.size():
+			check(point.distance_squared_to(nearest[i].path.get_closest_point(point)) == distances[i],
+					"Dispatch lane %d has the same distance as a full survey scan" % i)
+		check(game.traffic._nearest_lane(point) == nearest[0], "Single and multi-lane searches agree")
+
+
 func _run() -> void:
 	game = load("res://world/IslandGame.tscn").instantiate()
 	game.get_node("Traffic")._rng.seed = 1952
 	game.get_node("Pedestrians").population_seed = 1803
 	root.add_child(game)
+	check_nearest_lanes()
+	var seen_frames := {}
+	var observe_spawn := func(node: Node):
+		if (node is Vehicle or node is Resident) and node.get_parent() == game.get_node("Objects"):
+			var frame := Engine.get_process_frames()
+			check(not seen_frames.has(frame), "Two ambient spawns in the same rendered frame")
+			seen_frames[frame] = true
+	node_added.connect(observe_spawn)
 	await tick(4)
+	node_added.disconnect(observe_spawn)
 	var starts := {}
 	for car: Vehicle in game.traffic.trips:
 		starts[car] = car.position
@@ -343,9 +381,26 @@ func _run() -> void:
 
 	await check_cruiser_driver()
 	await tick(36)
-	approach(game.get_node("Objects/StarterCar"))
+	var parked: Vehicle = game.get_node("Objects/StarterCar")
+	for direction in 8:
+		parked.heading = direction
+		var outline := parked.footprint_at(direction)
+		var previous := outline[-1]
+		for corner in outline:
+			var middle := (previous + corner) * 0.5
+			var outward := (corner - previous).orthogonal().normalized()
+			if outward.dot(middle) < 0:
+				outward = -outward
+			check(parked.can_board(parked.to_global(middle + outward * 20)), "Within reach of every vehicle edge")
+			check(not parked.can_board(parked.to_global(middle + outward * 22)), "Outside boarding range")
+			previous = corner
+	parked.heading = 0
+	var rear_x := 0.0
+	for corner in parked.ground_outline:
+		rear_x = minf(rear_x, corner.x)
+	game.player.global_position = parked.to_global(Vector2(rear_x - parked.BOARDING_DISTANCE, 0))
 	tap()
-	check(game._driving and game._struggle == null, "Originally parked cars retain normal boarding")
+	check(game._driving and game.car == parked and game._struggle == null, "Board the parked car from behind its rear bumper")
 	await check_rider_crashes()
 	if not failed:
 		print("Traffic driving, ownership, rider crashes and offscreen recycling passed.")

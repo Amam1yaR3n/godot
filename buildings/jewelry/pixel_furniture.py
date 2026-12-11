@@ -18,8 +18,12 @@ def strip(folder: Path, key: str, frames):
     atlas.save(folder / (key + ".png"))
 
 
-def glass(folder, key, size, pane):
+PANE_OUTLINES = {}
+
+
+def glass(folder, key, size, pane, cover=None, shards=None):
     """Local pane silhouette controls the reflection, fracture, and shards at its sill."""
+    PANE_OUTLINES[folder / key] = pane
     w,h = size
     mask = Image.new("L",size)
     ImageDraw.Draw(mask).polygon(pane,255)
@@ -42,6 +46,10 @@ def glass(folder, key, size, pane):
         im.putalpha(ImageChops.multiply(im.getchannel("A"),mask))
         if state == 2:
             d.polygon([(w//4,h-3),(w//4+5,h-4),(w//4+3,h-1)],"#c4d2c5","#7c9289")
+        if cover is not None and state < 2:
+            im = cover.copy() if state == 0 else Image.alpha_composite(cover, im)
+        if shards is not None and state == 2:
+            im = shards
         frames.append(im)
     strip(folder,key+"_glass",frames)
 

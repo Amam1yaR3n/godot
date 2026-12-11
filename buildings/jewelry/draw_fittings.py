@@ -126,22 +126,6 @@ def breakable_glass(path):
     atlas.save(path)
 
 
-def sill(p,l,r,y,trim,glass,lining,goods):
-    if r-l<22:return
-    p.rectangle((l,y-10,r,y+1),trim,"#655b50")
-    p.rectangle((l+2,y-9,r-2,y-2),glass,"#788c83")
-    p.line((l+3,y-2,r-3,y-2),lining)
-    for i,kind in enumerate(goods):
-        x=round(l+(i+.5)*(r-l)/len(goods))
-        if kind in ("pocket","chrono","watch"):
-            p.ellipse((x-3,y-8,x+3,y-2),"#dfc89e","#857458");p.point((x,y-5),"#716958")
-        elif kind in ("pearls","chain"):
-            p.arc((x-4,y-10,x+4,y-3),0,180,"#e0d7bc",2)
-        else:
-            p.polygon([(x,y-8),(x+3,y-5),(x,y-2),(x-3,y-5)],lining,"#9a886c")
-    p.line((l+3,y-6,l+6,y-9),"#dae2d4")
-
-
 def opening_strip(folder, key, *, old_iron=False):
     """Frames between the artist's closed and open poses, hinged safe or sliding till."""
     source=Image.open(folder/(key+".png")).convert("RGBA")

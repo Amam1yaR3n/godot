@@ -2,6 +2,11 @@
 
 [ext_resource type="Texture2D" path="res://street_props/litter_bin/litter_bin.png" id="bin"]
 
+[ext_resource type="Script" path="res://street_props/street_wear/bin_contents.gd" id="contents"]
+[ext_resource type="Texture2D" path="res://street_props/street_wear/bin_liner.png" id="bin_liner"]
+[ext_resource type="Texture2D" path="res://street_props/street_wear/bin_cup.png" id="bin_cup"]
+[ext_resource type="Texture2D" path="res://street_props/street_wear/bin_overflow.png" id="bin_overflow"]
+
 [node name="StreetLitterBin" type="StaticBody2D"]
 z_index = 2
 texture_filter = 1
@@ -12,6 +17,9 @@ color = Color(0.263, 0.239, 0.286, 0.24)
 polygon = PackedVector2Array(-6, -2, -2, -4, 4, -4, 8, -2, 12, 1, 13, 3, 12, 5, 9, 7, 3, 7, -2, 5, -6, 2)
 
 [node name="Bin" type="Sprite2D" parent="."]
+script = ExtResource("contents")
+variants = Array[Texture2D]([ExtResource("bin_liner"), ExtResource("bin_cup"), ExtResource("bin_overflow")])
+filled_offset = Vector2(0, -4)
 texture = ExtResource("bin")
 centered = false
 offset = Vector2(-8, -21)

@@ -11,11 +11,46 @@ extends "res://buildings/auto_repair/roller_door.gd"
 @onready var backdrop := get_node_or_null("../Interior") as Sprite2D
 
 
+var closed := false
+
+
 func _ready() -> void:
 	add_to_group(&"paint_shop_doors")
+	var hours := get_tree().get_first_node_in_group(&"shop_hours")
+	if hours:
+		hours.shop_closure_changed.connect(_set_shop_closed)
+		if hours.shop_reopening_days.has(global_position):
+			_set_shop_closed(global_position, true)
+
+
+func _set_shop_closed(place: Vector2, value: bool) -> void:
+	if place != global_position:
+		return
+	closed = value
+	var entrance := get_node_or_null("../HueEntrance") as StorefrontDoor
+	if entrance:
+		if closed:
+			if entrance.opened:
+				entrance.toggle()
+			entrance.remove_from_group(&"storefront_doors")
+		else:
+			entrance.add_to_group(&"storefront_doors")
+
+
+func _access_allowed() -> bool:
+	return not closed
+
+
+func street_exit() -> Vector2:
+	# Step onto the driveway before the shutter starts to close.
+	var outward := -paint_bay.get_center()
+	var normal := Vector2(signf(outward.x), 0) if side_edge != 0 else Vector2(0, signf(outward.y))
+	return to_global(normal * 32.0)
 
 
 func contains_vehicle(vehicle: VehicleChassis) -> bool:
+	if closed:
+		return false
 	var center := to_local(vehicle.global_position)
 	var left_lane := open_bay.has_point(center)
 	if not left_lane and not (barrier.disabled and (paint_bay.has_point(center) or deep_bay.has_point(center))):

@@ -59,6 +59,7 @@ func _run() -> void:
 		var at := stop.along-168
 		var start := lane.path.sample_baked(at)
 		game.player.position = center + Vector2(-200,0)
+		game.camera.reset_smoothing()
 		game.camera.force_update_scroll()
 		game.get_node("SceneryChunks").update_view()
 		await physics_frame

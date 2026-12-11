@@ -22,12 +22,6 @@ def draw():
         d.line((11,y,389,y),fill=JOINT)
     for x in range(17,390,30):
         d.line((x,70,x,232),fill=JOINT)
-    # Two continuous floor inlays run from the thresholds to the perimeter lanes.
-    for shift,tone in [(0,"#8f9e83"),(3,"#a7b39a")]:
-        d.line([(177-shift,229),(177-shift,76+shift),(39+shift,76+shift),
-                (17+shift,98+shift),(17+shift,222-shift),(163,222-shift)],fill=tone)
-        d.line([(222+shift,229),(222+shift,76+shift),(376-shift,76+shift),
-                (383-shift,84+shift),(383-shift,222-shift),(237,222-shift)],fill=tone)
     d.polygon([(8,45),(34,16),(391,16),(391,68),(35,68),(8,97)],
               fill="#e7d8be",outline="#9a947f")
     for i,y in enumerate(range(24,68,8)):

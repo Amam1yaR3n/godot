@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://world/shadow_caster.gd" id="hull_tracker"]
 [ext_resource type="Script" path="res://vehicles/hatchback/sun_shadow.gd" id="shadow_script"]
 
 [ext_resource type="Script" path="res://vehicles/hatchback/drivable_hatchback.gd" id="driving"]
@@ -14,7 +15,7 @@ light_mode = 1
 resource_local_to_scene = true
 polygon = PackedVector2Array(-8,-4,8,-4,8,4,-8,4)
 
-[node name="VehicleChassis" type="CharacterBody2D" groups=["drivable_vehicles"]]
+[node name="VehicleChassis" type="CharacterBody2D" groups=["drivable_vehicles", "scannable_vehicles"]]
 z_index = 2
 texture_filter = 1
 motion_mode = 1
@@ -43,6 +44,7 @@ emission = NodePath("../Sprite/Lenses")
 [node name="RightHeadlight" parent="." instance=ExtResource("headlight")]
 
 [node name="BodyOccluder" type="LightOccluder2D" parent="."]
+script = ExtResource("hull_tracker")
 occluder = SubResource("body_cast")
 occluder_light_mask = 8
 sdf_collision = false

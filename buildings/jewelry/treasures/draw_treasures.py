@@ -67,30 +67,6 @@ def ocean_heart():
     return a
 
 
-def millennium_puzzle():
-    a = Master(72, 66)
-    a.poly([(6,24),(16,16),(64,16),(55,25),(31,63)],AMBER,BRONZE)
-    a.poly([(55,25),(64,16),(59,33),(31,63)],"#9c6937",BRONZE)
-    a.poly([(6,24),(55,24),(31,63)],"#d49a48",BRONZE)
-    a.line([(7,24),(54,24),(62,17)],LIGHT)
-    for pts in [[(14,22),(17,20),(21,20),(23,17)],[(28,23),(32,20),(42,20),(44,17)],
-                [(11,30),(19,30),(19,27),(24,27),(24,25)],[(44,25),(44,28),(50,28)],
-                [(19,44),(23,44),(23,46),(27,46)],[(31,59),(31,54),(35,54),(35,50),(39,50)],
-                [(58,24),(56,29),(58,29)],[(42,44),(45,40),(48,39)]]:
-        a.line(pts,"#966737")
-    a.poly([(16,34),(21,33),(27,29),(32,28),(37,30),(41,33),(46,33),(44,37),
-            (39,37),(34,41),(31,42),(31,46),(28,48),(26,47),(28,44),(28,41),(23,39),(17,38)],LIGHT,BRONZE)
-    a.poly([(20,35),(26,32),(31,30),(35,32),(40,35),(34,38),(29,39),(24,37)],GOLD,BRONZE)
-    a.oval((27,31,34,38),AMBER,BRONZE)
-    a.line([(33,41),(35,44),(38,44),(41,41),(40,39),(38,39),(37,41)],BRONZE,2)
-    a.line([(34,41),(36,43),(38,43)],LIGHT)
-    a.link(23,2,23,19,True)
-    a.box((29,17,37,22),GOLD,BRONZE);a.line([(30,18),(36,18)],LIGHT)
-    for x,y,w,h in [(40,12,8,5),(45,15,7,6),(50,18,8,6),(55,22,6,9),(58,29,5,9)]:
-        a.link(x,y,w,h,True)
-    return a
-
-
 def arkenstone():
     a = Master(68, 46)
     rim=[(1,27),(5,18),(16,9),(30,4),(47,2),(54,6),(61,13),(65,24),
@@ -273,56 +249,6 @@ def coronation_egg():
     return a
 
 
-def golden_mask():
-    a = Master(82, 85)
-    dark_blue, blue, turquoise = "#263f59", "#426581", "#719b9f"
-    a.oval((3,50,78,83),AMBER,BRONZE)
-    for x in range(0,13):
-        ang=math.radians(15+12*x)
-        p=(40+round(35*math.cos(ang)),61+round(19*math.sin(ang)))
-        q=(40+round(28*math.cos(ang)),60+round(16*math.sin(ang)))
-        a.line([p,q],(blue,RUBY,GOLD,turquoise)[x%4],3)
-    a.arc((4,45,77,82),8,172,BRONZE,2)
-    hood=Master(82,85)
-    hood.poly([(2,47),(7,33),(11,19),(19,10),(29,4),(39,2),(48,3),(59,8),
-               (68,18),(72,32),(79,47),(76,52),(70,56),(67,71),(60,76),
-               (47,76),(43,63),(38,63),(35,76),(22,76),(16,72),(12,56),(6,52)],AMBER,BRONZE)
-    mask=hood.image.getchannel("A")
-    bands=Master(82,85)
-    for y in [20,28,36,44,52,60,68]:
-        bands.line([(0,y),(21,y),(29,y+2),(50,y+2),(59,y),(81,y)],blue,3)
-        bands.line([(0,y+2),(19,y+2),(27,y+4),(52,y+4),(62,y+2),(81,y+2)],dark_blue)
-    for x in (13,23,34,46,57,67):
-        bands.line([(x,-1),(40+(x-40)//2,22)],blue,3)
-    hood.image.paste(Image.composite(bands.image,hood.image,bands.image.getchannel("A")),(0,0),mask)
-    a.image.alpha_composite(hood.image)
-    a.line([(2,47),(7,32),(12,19),(20,10),(30,4),(39,2),(48,3),(59,8),
-            (68,18),(72,32),(79,47),(76,52),(70,56),(67,71),(60,76),(48,76)],BRONZE)
-    for x in (23,57):
-        a.oval((x-4,32,x+3,44),GOLD,BRONZE)
-        a.arc((x-3,34,x+2,42),135,363,LIGHT)
-    a.poly([(22,28),(25,22),(34,20),(46,20),(54,22),(59,28),(56,42),
-            (50,49),(45,54),(40,55),(34,53),(27,46),(24,39)],"#e5ad5f",BRONZE)
-    a.poly([(24,32),(27,27),(34,25),(36,29),(32,32),(28,32),(29,40),(26,38)],"#f4cb7b")
-    a.poly([(53,27),(57,30),(54,41),(50,47),(48,46),(51,42)],"#c18a48")
-    for x in (0,18):
-        a.line([(24+x,30),(28+x,27),(33+x,27),(36+x,29)],dark_blue,2)
-        a.poly([(24+x,33),(28+x,31),(33+x,31),(36+x,34),(32+x,35),(28+x,35)],PEARL,dark_blue)
-        a.oval((29+x,31,32+x,35),dark_blue)
-    a.line([(39,32),(38,39),(37,41),(40,42),(43,41)],GOLD)
-    a.line([(40,34),(40,39)],LIGHT)
-    a.line([(35,46),(39,45),(41,45),(45,46),(40,47),(36,46)],"#965e37")
-    a.line([(37,48),(42,48)],LIGHT)
-    a.poly([(36,53),(44,53),(44,70),(42,75),(38,75),(36,72)],blue,BRONZE)
-    for y in range(55,71,4):a.line([(37,y),(40,y+2),(43,y-1)],AMBER)
-    a.oval((37,72,43,76),AMBER,BRONZE)
-    a.poly([(35,21),(34,16),(32,12),(33,9),(36,8),(38,10),(36,12),(36,16),(39,19),
-            (40,10),(39,7),(42,5),(45,7),(44,10),(42,12),(42,19),(45,14),(49,13),
-            (51,15),(47,16),(44,22)],AMBER,BRONZE)
-    a.d.point((42,7),RUBY)
-    return a
-
-
 def hope_diamond():
     a = Master(80, 74)
     for sign in (-1,1):
@@ -359,6 +285,6 @@ def hope_diamond():
 
 
 if __name__ == "__main__":
-    for draw in (ocean_heart, millennium_puzzle, arkenstone, five_gem_crown,
-                 chaos_emeralds, golden_cup, coronation_egg, golden_mask, hope_diamond):
+    for draw in (ocean_heart, arkenstone, five_gem_crown,
+                 chaos_emeralds, golden_cup, coronation_egg, hope_diamond):
         draw().image.save(DEST / (draw.__name__ + ".png"))

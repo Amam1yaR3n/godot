@@ -7,6 +7,8 @@ d=ImageDraw.Draw(im)
 ink, red, shadow = "#865c50","#b97562","#a06555"
 piping, glint = "#e1b398","#d8957c"
 for right in (False,True):
+    seat=Image.new("RGBA",(85,42))
+    d=ImageDraw.Draw(seat)
     def poly(points,fill,edge=None):
         d.polygon([(84-x if right else x,y) for x,y in points],fill=fill,outline=edge)
     def line(points,fill):
@@ -21,6 +23,13 @@ for right in (False,True):
     line([(4,7),(6,4),(7,4),(7,20)],piping)
     line([(2,22),(6,22),(9,24),(11,28),(23,28),(26,30)],piping)
     line([(15,20),(23,20)],glint)
+    # Shadows on the two seats still belong to the same northwest light.
+    if right:
+        d.line((59,23,61,20),fill=glint)
+    bounds=(56,0,85,42) if right else (0,0,29,42)
+    filename="booth_west.png" if right else "booth_east.png"
+    seat.crop(bounds).save(Path(__file__).with_name(filename))
+d=ImageDraw.Draw(im)
 d.ellipse((35,33,49,39),fill="#aeb4ab",outline="#747d74")
 d.line((37,35,40,34),fill="#dedfcb")
 d.rectangle((40,23,44,35),fill="#aab2a8",outline="#757f77")

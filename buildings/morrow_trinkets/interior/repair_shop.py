@@ -1,6 +1,7 @@
 """Original repair fixtures for Morrow. Native coordinates include the walking baseline."""
-from math import cos, sin, pi
-from pixel_furniture import canvas, glass_cases, opening_atlases
+
+from registers import write_register
+from pixel_furniture import canvas, glass_cases
 
 INK="#463c3b"
 JOIN="#715341"
@@ -173,7 +174,7 @@ def claim_cubby(state):
     return im
 
 
-def receipt_counter(opening,empty=False):
+def cashier_desk():
     im,d=canvas((86,57))
     for x in (3,76):
         d.rectangle((x,29,x+6,55),OAK,INK)
@@ -193,21 +194,6 @@ def receipt_counter(opening,empty=False):
     d.rectangle((6,18,22,23),OAK,INK)
     d.ellipse((25,20,34,24),CORAL,JOIN)
     d.ellipse((27,14,32,22),CORAL,JOIN)
-    d.rectangle((58,8,75,17),NAVY,INK)
-    d.rounded_rectangle((62,3,73,9),2,PAPER,JOIN)
-    d.line((64,5,71,5),OAK)
-    d.rectangle((61,10,73,13),INK,JOIN)
-    for x in (63,66,69):d.point((x,11),SHINE)
-    d.polygon([(58,15),(74,15),(77,22),(73,25),(53,25),(53,22)],NAVY,INK)
-    for x in (57,61,65,69):
-        for y in (17,20):d.ellipse((x,y,x+2,y+1),CREAM)
-    push=round(7*opening)
-    d.rectangle((53,24,75,28+push),NAVY,INK)
-    if push>1:
-        d.rectangle((55,25,73,25+push),JOIN,INK)
-        if not empty:d.rectangle((57,26,63,29),"#a7ae8c",JOIN)
-    d.rectangle((53,26+push,75,29+push),NAVY,INK)
-    d.line((61,27+push,67,27+push),BRASS)
     return im
 
 
@@ -220,72 +206,8 @@ def lens_bench():
         for y in (33,40,47):
             d.rectangle((x,y,x+w,y+6),JOIN,OAK)
             d.line((x+w//2-2,y+3,x+w//2+2,y+3),BRASS,2)
-    # Stool slides beneath the open right-hand side.
-    for x,k in ((60,-2),(70,2)):
-        d.line((x,43,x+k,54),JOIN,3)
-    d.ellipse((56,39,74,46),NAVY,INK)
-    d.arc((58,40,72,44),0,178,DENIM)
     d.polygon([(1,28),(4,20),(80,20),(86,29),(85,32),(1,32)],OAK,INK)
     d.line((3,30,84,30),LIP)
-    d.polygon([(39,22),(75,22),(80,28),(36,28)],GREEN,JOIN)
-    d.rectangle((5,4,24,23),OAK,INK)
-    d.rectangle((7,7,22,14),JOIN,INK)
-    for x,c in ((9,DENIM),(14,CORAL),(19,PAPER)):d.rectangle((x,10,x+2,14),c)
-    d.line((6,16,23,16),LIP)
-    d.ellipse((27,23,38,28),BRASS,JOIN)
-    arm=[(32,24),(32,17),(43,5),(56,10)]
-    d.line(arm,JOIN,4);d.line(arm,BRASS,2)
-    for x,y in arm[1:3]:
-        d.ellipse((x-2,y-2,x+2,y+2),BRASS,JOIN)
-        d.point((x,y),SHINE)
-    d.ellipse((52,7,68,17),BRASS,JOIN)
-    d.ellipse((54,9,66,14),"#9cbaae",JOIN)
-    d.line((57,12,61,10),CREAM)
-    d.ellipse((49,22,61,28),BRASS,JOIN)
-    d.ellipse((52,23,56,26),STEEL,JOIN)
-    for x,y in ((70,22),(73,27)):
-        d.ellipse((x-4,y-2,x+4,y+2),STEEL,JOIN)
-        d.point((x,y),BRASS)
-    d.line((40,27,46,21),STEEL)
-    return im
-
-
-def ticket_safe(opening,empty=False):
-    im,d=canvas((60,50))
-    for x in (12,48): d.rectangle((x,43,x+6,49),JOIN,INK)
-    d.rounded_rectangle((8,10,56,46),5,NAVY,INK)
-    d.arc((9,11,56,21),180,360,DENIM)
-    d.rectangle((12,18,53,43),JOIN,INK)
-    for y in (29,40):
-        d.line((14,y,51,y),OAK,2)
-        if not empty:
-            d.rounded_rectangle((20,y-7,42,y-2),2,CORAL,INK)
-            d.line((21,y-5,40,y-5),LIP)
-    span=round(40*cos(opening*.60*pi))
-    rise=round(4*sin(opening*.6*pi))
-    def face(u,v):return (12+round(u*span),v-round(rise*u))
-    d.polygon([face(0,17),face(1,17),face(1,43),face(0,43)],NAVY,INK)
-    if abs(span)>7:
-        a,b=face(.1,19),face(.89,40)
-        d.rounded_rectangle((min(a[0],b[0]),a[1],max(a[0],b[0]),b[1]),2,outline=STEEL)
-        x,y=face(.33,25)
-        d.rectangle((x-5,y-2,x+5,y+2),PAPER,JOIN)
-        d.line((x-2,y,x+3,y),OAK)
-        x,y=face(.23,34)
-        d.ellipse((x-3,y-3,x+3,y+3),BRASS,JOIN)
-        x,y=face(.65,24)
-        d.line((x,y-3,x+1,y+1),JOIN)
-        d.ellipse((x-2,y+1,x+2,y+5),CORAL,JOIN)
-        x,y=face(.84,29)
-        d.arc((x-3,y-4,x+3,y+6),245,472,BRASS,2)
-    for y in (20,34):d.rectangle((10,y,13,y+4),BRASS,JOIN)
-    d.rounded_rectangle((17,2,48,12),3,OAK,JOIN)
-    d.rectangle((20,3,45,8),JOIN,INK)
-    for x,c in ((24,BRASS),(37,STEEL)):
-        d.ellipse((x-4,3,x+4,9),c,INK)
-        d.point((x,6),CREAM)
-    d.rectangle((16,8,49,13),OAK,INK)
-    d.line((30,10,35,10),BRASS)
     return im
 
 
@@ -298,5 +220,4 @@ def draw_furnishings(folder):
     ])
     lens_bench().save(folder/"workbench.png")
     customer_chair().save(folder/"customer_chair.png")
-    opening_atlases(folder,"cashier",receipt_counter)
-    opening_atlases(folder,"safe",ticket_safe)
+    write_register(folder, cashier_desk())

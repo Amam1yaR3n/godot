@@ -1,0 +1,91 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://street_props/gang_yards/purple_line.png" id="purple_line"]
+
+[ext_resource type="PackedScene" path="res://street_props/community_life/BeanTrellis.tscn" id="BeanTrellis"]
+
+[ext_resource type="Texture2D" path="res://street_props/gang_yards/nursery_ties.png" id="ties"]
+
+[ext_resource type="PackedScene" path="res://street_props/community_life/BeanTrellisShort.tscn" id="BeanTrellisShort"]
+
+[ext_resource type="PackedScene" path="res://street_props/community_life/CabbageRow.tscn" id="CabbageRow"]
+
+[ext_resource type="PackedScene" path="res://street_props/low_lamps/CourtyardLamp.tscn" id="CourtyardLamp"]
+
+[ext_resource type="Shader" path="res://world/main_island/frontage_paving.gdshader" id="paving"]
+[ext_resource type="Texture2D" path="res://ground/planting_surfaces/damp.png" id="loam"]
+
+[sub_resource type="ShaderMaterial" id="bed"]
+shader = ExtResource("paving")
+shader_parameter/tile_origin = Vector2(32, 32)
+
+[sub_resource type="RectangleShape2D" id="cabinet_foot"]
+size = Vector2(94, 15)
+
+[node name="SouthBankNursery" type="Node2D"]
+y_sort_enabled = true
+texture_filter = 1
+
+[node name="BeanBed" type="Polygon2D" parent="."]
+z_index = 1
+material = SubResource("bed")
+texture = ExtResource("loam")
+polygon = PackedVector2Array(-202, 0, -195, -6, -179, -7, -160, -5, -144, -7, -122, -5, -115, -3, -104, -6, -78, -5, -66, 0, -68, 6, -77, 10, -107, 12, -133, 9, -153, 11, -176, 9, -195, 10, -202, 5)
+
+[node name="MainTrellis" parent="." instance=ExtResource("BeanTrellis")]
+position = Vector2(-164, 2)
+
+[node name="Art" parent="MainTrellis" index="2"]
+texture = ExtResource("ties")
+
+[node name="SecondTrellis" parent="." instance=ExtResource("BeanTrellisShort")]
+position = Vector2(-89, 4)
+
+[node name="NewPlanting" parent="." instance=ExtResource("CabbageRow")]
+position = Vector2(105, 4)
+
+[node name="WorkLight" parent="." instance=ExtResource("CourtyardLamp")]
+position = Vector2(164, -27)
+
+[node name="SeizedCabinet" type="StaticBody2D" parent="."]
+position = Vector2(101, -40)
+z_index = 2
+
+[node name="Foot" type="CollisionShape2D" parent="SeizedCabinet"]
+position = Vector2(0, -5)
+shape = SubResource("cabinet_foot")
+
+[node name="SunShadow" type="Polygon2D" parent="SeizedCabinet"]
+z_index = -1
+color = Color(0.27, 0.26, 0.23, 0.22)
+polygon = PackedVector2Array(-46, -6, 32, -13, 58, -5, 63, 1, 55, 5, -38, 5)
+
+[node name="Locker" type="Sprite2D" parent="SeizedCabinet"]
+position = Vector2(-51, -64)
+texture = ExtResource("purple_line")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 112, 70)
+
+[node name="FullCase" type="Sprite2D" parent="SeizedCabinet"]
+position = Vector2(-40, -78)
+texture = ExtResource("purple_line")
+centered = false
+region_enabled = true
+region_rect = Rect2(114, 0, 36, 27)
+
+[node name="FallenCan" type="Sprite2D" parent="."]
+position = Vector2(199, -17)
+texture = ExtResource("purple_line")
+centered = false
+region_enabled = true
+region_rect = Rect2(196, 50, 30, 20)
+z_index = 2
+
+[node name="BuckledTrellis" type="Sprite2D" parent="."]
+position = Vector2(167, -58)
+texture = ExtResource("purple_line")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 73, 65, 32)
+z_index = 2

@@ -49,7 +49,6 @@ def room():
         d.line((x,57,x,67), fill="#617e6e")
     d.line((43,55,356,55), fill=MINT)
     d.line((42,70,357,70), fill=JOIN, width=2)
-    shop_sign(d,178,30)
     d.rectangle((38,17,361,21), fill=PINE, outline=EDGE)
     d.line((40,18,359,18), fill=MINT)
     for x in (37,357):
@@ -70,22 +69,23 @@ def display_window():
     # Seen from the aisle, the transom and low sill frame the two merchandise bays.
     image = Image.new("RGBA", (128,37))
     d = ImageDraw.Draw(image)
-    d.rectangle((1,1,126,33),fill="#9bb1a1",outline=JOIN)
-    d.rectangle((5,4,122,23),fill="#a5b9a8",outline=EDGE)
-    for x in (7,71):
-        d.line((x+1,17,x+10,8),fill="#b9cbbb",width=2)
-    for x in (1,62,122):
-        d.rectangle((x,2,x+3,25), fill=WOOD, outline=JOIN)
-    d.rectangle((0,0,127,3),fill=HONEY,outline=JOIN)
-    for n,x in enumerate(range(3,125,10)):
-        r=min(x+9,124)
-        d.polygon([(x,3),(r,3),(r,5),(r-2,7),(x+2,7),(x,5)],
-                  fill=("#dbb76f","#f0d49a")[n%2], outline=("#b59762","#cbb385")[n%2])
-    d.rectangle((0,24,127,29),fill=HONEY,outline=JOIN)
-    d.line((2,25,125,25),fill="#ead3a7")
-    d.rectangle((2,30,125,36), fill=PINE, outline=EDGE)
-    for x in (5,65):
-        d.line((x,32,x+55,32), fill="#91aa93")
+    for x in (1, 120):
+        d.rectangle((x, 3, x+6, 33), fill=PINE, outline=EDGE)
+        d.line((x+2, 6, x+2, 29), fill=MINT)
+    d.polygon([(0,4),(4,0),(123,0),(127,4),(127,8),(0,8)],
+              fill="#dbc69e", outline=JOIN)
+    d.line((4,2,123,2),fill="#eeddb9")
+    d.line((2,7,125,7),fill="#b59873")
+    for x in (7, 117):
+        d.line((x,1,x-2,4,x-2,7),fill="#ad9471")
+    d.polygon([(6,22),(120,22),(126,27),(126,31),(1,31),(1,27)],
+              fill="#b58c67",outline=JOIN)
+    d.line((5,26,122,26),fill="#d9b68b")
+    d.rectangle((2,29,125,34),fill="#d6bf96",outline=JOIN)
+    d.line((4,30,123,30),fill="#e8d5af")
+    for x in (2,118):
+        d.rectangle((x,29,x+6,36),fill="#c8ad87",outline=JOIN)
+        d.point((x+3,32),fill="#9e825f")
     image.save(HERE/"display_window.png")
 
 

@@ -1,52 +1,104 @@
 extends HBoxContainer
 
 const Wallet := preload("res://characters/polo_man/wallet.gd")
-const GAIN_COLOR := Color("#abe392")
-const LOSS_COLOR := Color("#fa9185")
-const LOSS_OUTLINE := Color("#46242a")
+const AmountChange := preload("res://ui/amount_change.gd")
 
 @onready var _balance: Label = $Balance
-@onready var _change: Label = $Icon/Change
+@onready var _change: AmountChange = $Icon/Change
 @onready var _cash_received: AudioStreamPlayer = $CashReceived
 @onready var _cash_spent: AudioStreamPlayer = $CashSpent
-var _last_balance: int
-var _displayed_change := 0
-var _motion: Tween
+
+
+# Keep the live HBox in charge of layout and the animated amount. On mobile
+# the settled icon, outline and digits can be submitted as a single native-resolution texture.
+var _cache: SubViewport
+var _snapshot: Sprite2D
+var _cached_icon: TextureRect
+var _cached_balance: Label
+var _cache_pending := false
 
 
 func bind(wallet: Wallet) -> void:
-	_last_balance = wallet.balance
-	_balance.text = "$%d" % _last_balance
+	_change.bind(_balance, wallet.balance)
+	if _cache:
+		_request_cache()
 	wallet.balance_changed.connect(_on_balance_changed)
 
 
 func _on_balance_changed(balance: int) -> void:
-	var difference := balance - _last_balance
-	_last_balance = balance
-	_balance.text = "$%d" % balance
-	if difference == 0:
+	if balance == _change.total:
 		return
-	var sound := _cash_received if difference > 0 else _cash_spent
+	var sound := _cash_received if balance > _change.total else _cash_spent
 	if not sound.playing:
 		sound.play()
+	_change.present(balance, true)
 
-	var continuing := _change.visible and signi(difference) == signi(_displayed_change)
-	_displayed_change = _displayed_change + difference if continuing else difference
-	_change.text = ("+$%d" if difference > 0 else "−$%d") % absi(_displayed_change)
-	_change.add_theme_color_override("font_color", GAIN_COLOR if difference > 0 else LOSS_COLOR)
-	_change.add_theme_color_override("font_outline_color", _balance.get_theme_color("font_outline_color") if difference > 0 else LOSS_OUTLINE)
-	if _motion:
-		_motion.kill()
-	_change.show()
-	_change.self_modulate.a = 1.0
-	# Shop interiors disable street processing, but their wallet stays live.
-	_motion = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS).set_ignore_time_scale(true)
-	if DisplayServer.accessibility_should_reduce_animation():
-		_change.offset_transform_position.y = 0.0
-	else:
-		if not continuing:
-			_change.offset_transform_position.y = 5.0 * signi(difference)
-		_motion.tween_property(_change, "offset_transform_position:y", 0.0, 0.16).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	_motion.tween_interval(0.85)
-	_motion.tween_property(_change, "self_modulate:a", 0.0, 0.20)
-	_motion.tween_callback(_change.hide)
+
+func _ready() -> void:
+	if not (OS.has_feature("web") and "--mobile-web-budget" in OS.get_cmdline_user_args()):
+		return
+	_cache = SubViewport.new()
+	_cache.disable_3d = true
+	_cache.transparent_bg = true
+	_cache.gui_disable_input = true
+	_cache.world_2d = World2D.new()
+	_cache.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	add_child(_cache)
+	_cached_icon = TextureRect.new()
+	_cached_icon.texture_filter = $Icon.texture_filter
+	_cached_icon.stretch_mode = $Icon.stretch_mode
+	_cache.add_child(_cached_icon)
+	_cached_balance = _balance.duplicate(0) as Label
+	_cache.add_child(_cached_balance)
+	_snapshot = Sprite2D.new()
+	_snapshot.centered = false
+	_snapshot.texture = _cache.get_texture()
+	_snapshot.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	var blend := CanvasItemMaterial.new()
+	blend.blend_mode = CanvasItemMaterial.BLEND_MODE_PREMULT_ALPHA
+	_snapshot.material = blend
+	_snapshot.hide()
+	add_child(_snapshot)
+	for item: Control in [self, $Icon, _balance]:
+		item.item_rect_changed.connect(_request_cache)
+	_balance.theme_changed.connect(_request_cache)
+	visibility_changed.connect(_request_cache)
+	_change.visibility_changed.connect(_request_cache)
+	get_viewport().size_changed.connect(_request_cache)
+	_request_cache()
+
+
+func _request_cache() -> void:
+	if not _cache_pending:
+		_cache_pending = true
+		_refresh_cache.call_deferred()
+
+
+func _refresh_cache() -> void:
+	_cache_pending = false
+	if not is_inside_tree():
+		return
+	var settled := is_visible_in_tree() and not _change.visible and not _balance.text.is_empty()
+	_snapshot.visible = settled
+	# Canvas visibility suppresses the original draw commands while preserving
+	# the HBox minimum size and the local visibility of the animated label.
+	var icon: TextureRect = $Icon
+	RenderingServer.canvas_item_set_visible(icon.get_canvas_item(), icon.visible and not settled)
+	RenderingServer.canvas_item_set_visible(_balance.get_canvas_item(), _balance.visible and not settled)
+	if not settled:
+		return
+	var screen := get_viewport().get_stretch_transform() * get_global_transform_with_canvas()
+	var outline := _balance.get_theme_constant("outline_size")
+	var bounds := screen * icon.get_rect().merge(_balance.get_rect().grow(outline))
+	var first := bounds.position.floor()
+	_cache.size = Vector2i(bounds.end.ceil() - first).max(Vector2i.ONE)
+	_cache.oversampling_override = get_viewport().get_oversampling()
+	_cache.canvas_transform = Transform2D(screen.x, screen.y, screen.origin - first)
+	_cached_icon.texture = icon.texture
+	_cached_icon.position = icon.position
+	_cached_icon.size = icon.size
+	_cached_balance.text = _balance.text
+	_cached_balance.position = _balance.position
+	_cached_balance.size = _balance.size
+	_snapshot.transform = screen.affine_inverse() * Transform2D(0.0, first)
+	_cache.render_target_update_mode = SubViewport.UPDATE_ONCE

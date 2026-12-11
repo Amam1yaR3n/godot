@@ -1,0 +1,138 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/furniture/DisplayTable.tscn" id="DisplayTable"]
+
+[ext_resource type="PackedScene" path="res://buildings/citrus_market/interior/fittings/LabelScale.tscn" id="LabelScale"]
+
+[ext_resource type="PackedScene" path="res://buildings/citrus_market/interior/fittings/OrangeNetTied.tscn" id="OrangeNetTied"]
+
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/service/StackedCartons.tscn" id="StackedCartons"]
+
+[ext_resource type="Texture2D" path="res://street_props/gang_yards/crate_stamp.png" id="crate_stamp"]
+
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/service/NestedCrates.tscn" id="NestedCrates"]
+
+[ext_resource type="PackedScene" path="res://street_props/yard_life/GardenWheelbarrow.tscn" id="GardenWheelbarrow"]
+
+[ext_resource type="PackedScene" path="res://street_props/community_life/CatchScale.tscn" id="CatchScale"]
+
+[ext_resource type="PackedScene" path="res://street_props/low_lamps/CourtyardLamp.tscn" id="CourtyardLamp"]
+
+[ext_resource type="PackedScene" path="res://street_props/neighborhood_lights/ShieldedWalkLight.tscn" id="ShieldedWalkLight"]
+
+[ext_resource type="PackedScene" path="res://vegetation/kumquat/Kumquat.tscn" id="Kumquat"]
+
+[ext_resource type="Texture2D" path="res://ground/planting_surfaces/thin_soil.png" id="soil"]
+
+[ext_resource type="PackedScene" path="res://buildings/citrus_market/interior/fittings/Lemons.tscn" id="Lemons"]
+
+[ext_resource type="PackedScene" path="res://buildings/citrus_market/interior/fittings/Grapefruit.tscn" id="Grapefruit"]
+
+[ext_resource type="PackedScene" path="res://buildings/citrus_market/interior/fittings/Limes.tscn" id="Limes"]
+
+[ext_resource type="Shader" path="res://world/main_island/frontage_paving.gdshader" id="surface"]
+
+[sub_resource type="ShaderMaterial" id="cultivatedSoil"]
+shader = ExtResource("surface")
+shader_parameter/tile_origin = Vector2(32, 32)
+
+[node name="SaltmeadowPackingYard" type="Node2D"]
+y_sort_enabled = true
+texture_filter = 1
+
+[node name="GradingBench" parent="." instance=ExtResource("DisplayTable")]
+position = Vector2(-139, -32)
+z_index = 2
+
+[node name="Footprint" parent="GradingBench" index="0"]
+collision_layer = 1
+collision_mask = 1
+
+[node name="LabelScale" parent="GradingBench" instance=ExtResource("LabelScale")]
+position = Vector2(-12, -20)
+
+[node name="OrangeNetTied" parent="GradingBench" instance=ExtResource("OrangeNetTied")]
+position = Vector2(17, -19)
+
+[node name="OutboundBoxes" parent="." instance=ExtResource("StackedCartons")]
+position = Vector2(-176, -73)
+z_index = 2
+
+[node name="Footprint" parent="OutboundBoxes" index="0"]
+collision_layer = 1
+collision_mask = 1
+
+[node name="DispatchMark" type="Sprite2D" parent="OutboundBoxes"]
+position = Vector2(0, -13)
+texture = ExtResource("crate_stamp")
+
+[node name="Returns" parent="." instance=ExtResource("NestedCrates")]
+position = Vector2(-64, 59)
+z_index = 2
+
+[node name="Footprint" parent="Returns" index="0"]
+collision_layer = 1
+collision_mask = 1
+
+[node name="PickingBarrow" parent="." instance=ExtResource("GardenWheelbarrow")]
+position = Vector2(70, 7)
+facing = 2
+
+[node name="CatchScale" parent="." instance=ExtResource("CatchScale")]
+position = Vector2(-69, -66)
+
+[node name="CourtyardLamp" parent="." instance=ExtResource("CourtyardLamp")]
+position = Vector2(-86, -20)
+
+[node name="ShieldedWalkLight" parent="." instance=ExtResource("ShieldedWalkLight")]
+position = Vector2(59, 102)
+
+[node name="CitrusTree1" parent="." instance=ExtResource("Kumquat")]
+position = Vector2(73, -79)
+
+[node name="CitrusTree2" parent="." instance=ExtResource("Kumquat")]
+position = Vector2(146, -76)
+
+[node name="CitrusTree3" parent="." instance=ExtResource("Kumquat")]
+position = Vector2(156, 10)
+
+[node name="Lemons" parent="." instance=ExtResource("Lemons")]
+position = Vector2(-154, 23)
+z_index = 2
+
+[node name="Grapefruit" parent="." instance=ExtResource("Grapefruit")]
+position = Vector2(-103, 26)
+z_index = 2
+
+[node name="Limes" parent="." instance=ExtResource("Limes")]
+position = Vector2(-144, 46)
+z_index = 2
+
+[node name="Base" type="StaticBody2D" parent="Lemons"]
+
+[node name="Foot" type="CollisionPolygon2D" parent="Lemons/Base"]
+polygon = PackedVector2Array(-20, -8, 20, -8, 20, 0, -20, 0)
+
+[node name="Base" type="StaticBody2D" parent="Grapefruit"]
+
+[node name="Foot" type="CollisionPolygon2D" parent="Grapefruit/Base"]
+polygon = PackedVector2Array(-20, -8, 20, -8, 20, 0, -20, 0)
+
+[node name="Base" type="StaticBody2D" parent="Limes"]
+
+[node name="Foot" type="CollisionPolygon2D" parent="Limes/Base"]
+polygon = PackedVector2Array(-20, -8, 20, -8, 20, 0, -20, 0)
+
+[node name="NorthRow" type="Polygon2D" parent="."]
+z_index = 1
+show_behind_parent = true
+material = SubResource("cultivatedSoil")
+texture = ExtResource("soil")
+polygon = PackedVector2Array(52, -91, 56, -97, 82, -96, 109, -93, 155, -94, 167, -89, 169, -68, 162, -62, 115, -64, 95, -62, 57, -66, 51, -72)
+
+[node name="EastRow" type="Polygon2D" parent="."]
+z_index = 1
+show_behind_parent = true
+material = SubResource("cultivatedSoil")
+texture = ExtResource("soil")
+polygon = PackedVector2Array(139, -5, 153, -8, 173, -6, 178, 0, 177, 19, 168, 25, 143, 23, 136, 19, 135, 4)

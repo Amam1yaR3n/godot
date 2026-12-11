@@ -103,7 +103,9 @@ def room():
         d.line((x+5,8,x+5,224), "#af937a")
     brick(d,(1,1,398,7), SAND)
     d.line((4,2,395,2),LIGHT)
-    sign(d,131,10)
+    plaque, painter = canvas(111, 24)
+    sign(painter, 0, 0)
+    plaque.save(HERE / "sunmart_plaque.png")
     window(d,91,9,34)
     # Rubber floor mat and the sill seen from the inside.
     d.rounded_rectangle((177,220,222,241), radius=2, fill=FRAME, outline="#62665a")
@@ -187,16 +189,9 @@ def shelf():
     for x in (2,100):
         brick(d,(x,17,x+5,42),TEAL,FRAME)
     brick(d,(4,18,102,38),"#a18f75",TRIM)
-    for x in range(8,48,10): goods(d,x,37,"box")
-    for x in range(59,100,8): goods(d,x,37,"can")
     brick(d,(1,36,106,40),CREAM,INK)
     d.line((3,37,104,37),LIGHT)
     brick(d,(1,10,106,22),LIGHT,TRIM)
-    for start,kind,count,step in [(5,"bag",3,10),(40,"box",3,9),(70,"bottle",2,8),(89,"can",2,8)]:
-        for i in range(count):
-            goods(d,start+i*step+1,13,kind)
-        for i in range(count):
-            goods(d,start+i*step,18,kind)
     brick(d,(1,19,106,23),CREAM,INK)
     for x in (10,45,73,93):
         brick(d,(x,20,x+6,22),CORAL,DEEP)
@@ -219,22 +214,22 @@ def cooler():
     d.line((7,7,11,4),TEAL)
     for x in range(63,80,3):
         d.line((x,4,x,6),SAND)
+    front, glass = canvas(88,79)
     for left in (4,45):
         brick(d,(left,15,left+37,65),TEAL,FRAME)
         brick(d,(left+2,17,left+35,62),"#77918a",DARK)
-        for row,bottom in enumerate((31,46,60)):
-            kind="bottle" if row==0 or row==1 and left==4 else "can"
-            for x in range(left+4,left+31,8):
-                goods(d,x,bottom,kind,True)
+        shelves = (36,50,62) if left == 4 else (36,47,62)
+        for bottom in shelves:
             d.line((left+3,bottom+1,left+34,bottom+1),GLINT)
-        d.line((left+4,23,left+8,19),"#b9c9ba")
-        d.line((left+8,23,left+11,20),"#acbfb4")
+        glass.line((left+4,23,left+8,19),"#b9c9ba")
+        glass.line((left+8,23,left+11,20),"#acbfb4")
         x=left+33 if left==4 else left+2
-        brick(d,(x,34,x+2,46),CREAM,FRAME)
+        brick(glass,(x,34,x+2,46),CREAM,FRAME)
     brick(d,(9,68,78,73),SAND,TRIM)
     for y in (69,71):
         d.line((13,y,74,y),"#777b6d")
     img.save(HERE/"cooler.png")
+    front.save(HERE/"cooler_glass.png")
 
 
 def display(empty=False):

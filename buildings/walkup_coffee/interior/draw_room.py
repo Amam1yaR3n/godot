@@ -1,12 +1,8 @@
 """Copper Cup's tiled takeaway room and the street-facing serving hatch."""
 from pathlib import Path
-from types import SimpleNamespace
-import sys
 from PIL import Image, ImageDraw
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parents[2] / "art_tools"))
-from urban_pixel import lettering
 
 
 def draw():
@@ -43,12 +39,6 @@ def draw():
             code = (x * 173 + y * 137) % 53
             if code < 6:
                 d.point((x + code, y + code % 3), fill=("#cbbb9e", "#eadebf")[code % 2])
-    d.rounded_rectangle((157, 48, 238, 73), 4, fill="#b88e67", outline=ink)
-    d.rounded_rectangle((159, 50, 236, 71), 3, fill="#f1d8b4", outline="#ab805d")
-    lettering(SimpleNamespace(point=lambda x,y:(x,y), pen=d), 177, 53, "COPPER CUP", "#865d48")
-    d.arc((201, 62, 207, 67), 250, 100, fill=copper, width=2)
-    d.rounded_rectangle((191, 62, 202, 68), 2, fill=copper, outline="#94674e")
-    d.line((189, 69, 205, 69), fill="#aa805f")
     for left, right in ((36, 282), (339, 364)):
         d.rectangle((left, 208, right, 219), fill=glaze, outline=teal)
         d.line((left + 1, 209, right - 1, 209), fill="#abc0a7")

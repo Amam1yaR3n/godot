@@ -10,6 +10,7 @@ const VEHICLE_SYMBOLS := preload("res://ui/minimap/vehicle_symbols.png")
 const REGISTERED_CAR := Rect2(44, 0, 22, 18)
 const UNREGISTERED_CAR := Rect2(66, 0, 22, 18)
 
+var overview_badges: Dictionary[Vector3, bool] = {}
 var occupied_garages: Dictionary[Vector3, bool] = {}
 var closed_shops: Dictionary[Vector3, bool] = {}
 var _places: Places
@@ -17,6 +18,24 @@ var _bounds_origin: Vector2
 var _scale := 0.0
 var _style := Style.DOTS
 var _destination := Vector3.INF
+var _centers := PackedVector2Array()
+var _locations := PackedVector3Array()
+var _layout_dirty := true
+var _window := Rect2()
+
+
+func invalidate_layout() -> void:
+	_layout_dirty = true
+	queue_redraw()
+
+
+# The parent clips to the radar. Keep a margin so travelling one pixel does
+# not rebuild the draw list; offscreen shops never enter the WebGL batch.
+func set_compact_window(view: Rect2) -> void:
+	if _window.encloses(view):
+		return
+	_window = view.grow(24.0)
+	queue_redraw()
 
 
 func project(places: Places, bounds_origin: Vector2, scale_factor: float, style: Style, destination := Vector3.INF) -> void:
@@ -27,46 +46,54 @@ func project(places: Places, bounds_origin: Vector2, scale_factor: float, style:
 	_scale = scale_factor
 	_style = style
 	_destination = destination
-	queue_redraw()
+	invalidate_layout()
 
 
-# Only rebuild these canvas commands when the chart or its scale changes.
-# Travelling pans the existing atlas batch beneath the HUD's clipping rectangle.
+# Keep the global label layout stable while the radar pans its visible window.
 func _draw() -> void:
 	if not _places or _places.locations.is_empty():
 		return
 	if _style == Style.DOTS:
 		_draw_clusters()
 		return
-	var centers := PackedVector2Array()
-	var locations := PackedVector3Array()
+	var compact := _style == Style.COMPACT_BADGES
+	var diameter := 8 if compact else 12
+	if _layout_dirty:
+		_layout_badges(diameter)
+		_layout_dirty = false
+	var atlas := COMPACT_ATLAS if compact else ATLAS
+	# Include the full badge at each edge, including the garage's car overlay.
+	var visible_centers := _window.grow(diameter)
+	for i in _centers.size():
+		if not compact or visible_centers.has_point(_centers[i]):
+			draw_badge(self, _centers[i], _locations[i], diameter, atlas)
+
+
+func _layout_badges(diameter: int) -> void:
+	_centers.clear()
+	_locations.clear()
 	var pending := PackedInt32Array()
 	var occupied: Dictionary[Vector2i, Vector2] = {}
-	var diameter := 8 if _style == Style.COMPACT_BADGES else 12
 	var gap := diameter + 0.5
 	if _destination.is_finite():
 		var reserved := (Vector2(_destination.x, _destination.y) - _bounds_origin) * _scale
 		occupied[Vector2i((reserved / gap).floor())] = reserved
 	for location in _places.locations:
-		if location == _destination:
+		if location == _destination or _places.hidden_contacts.has(location):
 			continue
-		locations.append(location)
+		_locations.append(location)
 		var anchor := (Vector2(location.x, location.y) - _bounds_origin) * _scale
-		centers.append(anchor)
+		_centers.append(anchor)
 		if _available(anchor, gap, occupied):
 			occupied[Vector2i((anchor / gap).floor())] = anchor
 		else:
-			pending.append(centers.size() - 1)
+			pending.append(_centers.size() - 1)
 	# Reserve the natural positions first so one displaced icon cannot push
 	# an entire row of shops away from its street.
 	for index in pending:
-		var center := _nearest_free(centers[index], gap, occupied)
-		centers[index] = center
+		var center := _nearest_free(_centers[index], gap, occupied)
+		_centers[index] = center
 		occupied[Vector2i((center / gap).floor())] = center
-
-	var atlas := COMPACT_ATLAS if _style == Style.COMPACT_BADGES else ATLAS
-	for i in centers.size():
-		draw_badge(self, centers[i], locations[i], diameter, atlas)
 
 
 func draw_badge(canvas: CanvasItem, center: Vector2, location: Vector3, diameter: float, atlas: Texture2D) -> void:
@@ -92,7 +119,7 @@ func _draw_clusters() -> void:
 	const SEPARATION := 48.0
 	var shown := PackedVector2Array()
 	for place in _places.locations:
-		if place == _destination or occupied_garages.has(place):
+		if place == _destination or overview_badges.has(place) or _places.hidden_contacts.has(place):
 			continue
 		var anchor := (Vector2(place.x, place.y) - _bounds_origin) * _scale
 		var covered := false
@@ -105,8 +132,8 @@ func _draw_clusters() -> void:
 			draw_circle(anchor, 2.4, Color("#384348"))
 			draw_circle(anchor, 1.7, shop_tint(place))
 
-	for place in occupied_garages:
-		if place != _destination and _places.locations.has(place):
+	for place in overview_badges:
+		if place != _destination:
 			var anchor := (Vector2(place.x, place.y) - _bounds_origin) * _scale
 			draw_badge(self, anchor, place, 12, ATLAS)
 

@@ -13,6 +13,15 @@ class Part:
 	var art: Node2D
 	var object: Node2D
 	var sort_anchor: Node2D
+	var bounds_dirty := true
+	var local_bounds := Rect2()
+
+	func invalidate_bounds() -> void:
+		bounds_dirty = true
+
+var _mobile := OS.has_feature("web") and "--mobile-web-budget" in OS.get_cmdline_user_args()
+var _last_check_us := 0
+var _blockers := {}
 
 var subject: Node2D
 var subject_sprites: Array[Sprite2D] = []
@@ -41,6 +50,7 @@ func _exit_tree() -> void:
 		RenderingServer.canvas_item_set_modulate(object.get_canvas_item(), object.modulate)
 	fade_progress.clear()
 	for art in registered:
+		_disconnect_bounds(registered[art])
 		RenderingServer.canvas_item_set_visibility_notifier(art.get_canvas_item(), false, Rect2(), Callable(), Callable())
 
 
@@ -71,6 +81,10 @@ func _register(node: Node) -> void:
 	if not part.object:
 		part.object = part.sort_anchor
 	registered[part.art] = part
+	if node is TileMapLayer:
+		node.changed.connect(part.invalidate_bounds)
+	elif node is Polygon2D or node is Sprite2D:
+		node.item_rect_changed.connect(part.invalidate_bounds)
 	# Godot culls against the drawable's own bounds as it moves, animates or streams.
 	RenderingServer.canvas_item_set_visibility_notifier(part.art.get_canvas_item(), true, Rect2(),
 			func(): on_screen[part.art] = part, func(): on_screen.erase(part.art))
@@ -79,10 +93,21 @@ func _register(node: Node) -> void:
 func _remove(node: Node) -> void:
 	if node is Node2D:
 		on_screen.erase(node)
+		_blockers.erase(node)
+		var part := registered.get(node) as Part
+		if part:
+			_disconnect_bounds(part)
 		if registered.erase(node):
 			RenderingServer.canvas_item_set_visibility_notifier(node.get_canvas_item(), false, Rect2(), Callable(), Callable())
 		if fade_progress.erase(node):
 			RenderingServer.canvas_item_set_modulate(node.get_canvas_item(), node.modulate)
+
+
+func _disconnect_bounds(part: Part) -> void:
+	if part.art is TileMapLayer:
+		part.art.changed.disconnect(part.invalidate_bounds)
+	elif part.art is Polygon2D or part.art is Sprite2D:
+		part.art.item_rect_changed.disconnect(part.invalidate_bounds)
 
 
 func _depth(item: CanvasItem) -> int:
@@ -125,12 +150,26 @@ func _track_subject(next: Node2D) -> void:
 func _update() -> void:
 	var vehicle := follow_camera.vehicle if follow_camera else null
 	var current: Node2D = vehicle if vehicle else rig
-	if subject != current:
+	var changed := subject != current
+	if changed:
 		_track_subject(current)
 	# The walking rig, which hosts this effect, is hidden while driving.
 	if not visible or not subject.is_visible_in_tree():
-		_apply({})
+		_blockers.clear()
+		_last_check_us = 0
+		_apply(_blockers)
 		return
+	var now := Time.get_ticks_usec()
+	if _mobile and not changed and now - _last_check_us < 32000:
+		_apply(_blockers)
+		return
+	_last_check_us = now
+	_blockers.clear()
+	_find_blockers(vehicle)
+	_apply(_blockers)
+
+
+func _find_blockers(vehicle: Node2D) -> void:
 	var project := get_viewport().get_stretch_transform() * subject.get_canvas_transform()
 	var bounds := Rect2()
 	for sprite in subject_sprites:
@@ -139,16 +178,20 @@ func _update() -> void:
 			bounds = bounds.merge(rect) if bounds.has_area() else rect
 	var target := Rect2(Vector2.ZERO, get_viewport().get_texture().get_size())
 	if not bounds.intersects(target):
-		_apply({})
 		return
 	var z := _depth(subject)
 	var candidates: Array[Part] = []
+	var covers: Array[Rect2] = []
 	for art: Node2D in on_screen:
 		var part := on_screen[art]
 		if not art.is_visible_in_tree():
 			continue
 		var pose := project * art.global_transform
-		if not (pose * _local_bounds(art)).intersects(bounds):
+		if part.bounds_dirty or art is AnimatedSprite2D:
+			part.local_bounds = _local_bounds(art)
+			part.bounds_dirty = false
+		var projected := pose * part.local_bounds
+		if not projected.intersects(bounds):
 			continue
 		if vehicle and vehicle.is_ancestor_of(art):
 			continue
@@ -160,8 +203,12 @@ func _update() -> void:
 			continue
 		if _opaque(art):
 			candidates.append(part)
+			covers.append(projected.grow(1))
 	if candidates.is_empty():
-		_apply({})
+		return
+
+	var body: Sprite2D = vehicle.sprite if vehicle is VehicleChassis else rig.body
+	if body.texture and body.is_visible_in_tree() and pixels.has_exposed_pixel(body, project * body.global_transform, covers):
 		return
 
 	var first := Vector2i(bounds.position.floor())
@@ -170,15 +217,13 @@ func _update() -> void:
 		if sprite.is_visible_in_tree():
 			pixels.sprite(sprite, project * sprite.global_transform)
 	pixels.finish_pose()
-	var blockers := {}
 	for part in candidates:
-		pixels.hit = blockers.has(part.object)
+		pixels.hit = _blockers.has(part.object)
 		_draw_part(part.art, project * part.art.global_transform)
 		if pixels.hit:
-			blockers[part.object] = true
+			_blockers[part.object] = true
 	if pixels.painted.get_used_rect().has_area():
-		blockers.clear()
-	_apply(blockers)
+		_blockers.clear()
 
 
 func _apply(blockers: Dictionary) -> void:

@@ -86,6 +86,7 @@ def draw(b):
         b.layer("Planter"+str(i),r,solid=True)
         b.box(r,0,9,LIGHT,SAND)
         shrub(b,x+6,71,13,8)
+    b.merge_disjoint_parts(("Planter0", "Planter1"))
 
 
 if __name__=='__main__':

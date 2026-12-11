@@ -1,5 +1,8 @@
 [gd_scene format=3]
 
+[ext_resource type="Texture2D" path="res://buildings/walkup_coffee/interior/horizontal_plaque.png" id="horizontal_plaque"]
+[ext_resource type="Texture2D" path="res://buildings/walkup_coffee/interior/garden/room.png" id="branch_shell"]
+[ext_resource type="Texture2D" path="res://buildings/shop_fittings/locked_doors/walkup_coffee.png" id="locked_leaf"]
 [ext_resource type="PackedScene" path="res://buildings/walkup_coffee/interior/CopperCupInterior.tscn" id="parent"]
 [ext_resource type="Texture2D" path="res://buildings/walkup_coffee/interior/garden/ceiling_light.png" id="ceiling_light"]
 [ext_resource type="Texture2D" path="res://buildings/walkup_coffee/interior/garden/fitting_shadows.png" id="fitting_shadows"]
@@ -8,8 +11,10 @@
 [ext_resource type="PackedScene" path="res://buildings/shop_fittings/walls/PrintCitrus.tscn" id="PrintCitrus"]
 
 [node name="GardenCopper" instance=ExtResource("parent")]
-register_area = Rect2(64,160,86,28)
-customer_spot = Vector2(111,174)
+exit_point = Vector2(295, 234)
+exit_outward = Vector2(0, 1)
+register_area = Rect2(99, 160,86,28)
+customer_spot = Vector2(146, 174)
 ceiling_lamps = PackedVector2Array(100,125,172,117,263,116,117,179,254,176)
 greetings = PackedStringArray("长椅旁的花刚换过。")
 
@@ -20,40 +25,123 @@ texture = ExtResource("ceiling_light")
 texture = ExtResource("fitting_shadows")
 
 [node name="BrewEnd" parent="Room"]
-position = Vector2(80, 124)
+position = Vector2(115, 124)
 
 [node name="PressBar" parent="Room"]
-position = Vector2(127, 124)
+position = Vector2(162, 124)
 
 [node name="GrindBar" parent="Room"]
-position = Vector2(174, 124)
+frame = 2
+position = Vector2(209, 124)
 
 [node name="CoffeeSamples" parent="Room"]
-position = Vector2(137, 159)
+frame = 2
+position = Vector2(172, 159)
 
 [node name="Till" parent="Room"]
-position = Vector2(90, 159)
+frame = 1
+position = Vector2(125, 159)
 
 [node name="Pickup" parent="Room"]
 position = Vector2(273, 126)
 
 [node name="Clerk" parent="Room"]
-position = Vector2(109, 133)
+position = Vector2(144, 133)
 
 [node name="StandPlant" parent="Room"]
 position = Vector2(338, 151)
 
 [node name="GardenBench" parent="Room" instance=ExtResource("WaitingBench")]
-position = Vector2(228, 183)
+position = Vector2(289, 182)
 
 [node name="CutFlowers" parent="Room" type="Sprite2D"]
-position = Vector2(199, 183)
+position = Vector2(255, 184)
 texture = ExtResource("flowers")
 centered = false
 offset = Vector2(-14, -36)
 
 [node name="FlowerPail" parent="Room/Solids" type="CollisionPolygon2D"]
-polygon = PackedVector2Array(193, 178, 205, 178, 205, 184, 193, 184)
+polygon = PackedVector2Array(249, 179, 261, 179, 261, 185, 249, 185)
 
 [node name="BotanicalPrint" parent="Room" instance=ExtResource("PrintCitrus")]
-position = Vector2(253, 81)
+position = Vector2(201, 81)
+
+[node name="LockedDoor" parent="Room"]
+position = Vector2(57, 101)
+texture = ExtResource("locked_leaf")
+centered = false
+offset = Vector2(-13, -49)
+region_enabled = false
+
+[node name="CupRail" parent="Room"]
+position = Vector2(160, 82)
+
+[node name="WallLampEast" parent="Room"]
+position = Vector2(232, 84)
+
+[node name="SecurityCamera" parent="Room"]
+position = Vector2(221, 55)
+
+[node name="Shell" parent="Room"]
+texture = ExtResource("branch_shell")
+
+[node name="Player" parent="Room"]
+position = Vector2(295, 208)
+
+[node name="BackWall" parent="Room/Solids"]
+disabled = true
+
+[node name="WestWall" parent="Room/Solids"]
+disabled = true
+
+[node name="EastWall" parent="Room/Solids"]
+disabled = true
+
+[node name="FrontLeft" parent="Room/Solids"]
+disabled = true
+
+[node name="FrontRight" parent="Room/Solids"]
+disabled = true
+
+[node name="Sill" parent="Room/Solids"]
+disabled = true
+
+[node name="Perimeter1" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(39, 101, 352, 101, 352, 92, 39, 92)
+
+[node name="Perimeter2" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(352, 101, 388, 129, 394, 122, 358, 94)
+
+[node name="Perimeter3" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(388, 129, 388, 178, 397, 178, 397, 129)
+
+[node name="Perimeter4" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(388, 178, 359, 200, 364, 207, 393, 185)
+
+[node name="Perimeter5" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(359, 200, 345, 200, 345, 209, 359, 209)
+
+[node name="Perimeter6" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(345, 200, 345, 216, 354, 216, 354, 200)
+
+[node name="Perimeter7" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(345, 216, 320, 229, 324, 237, 349, 224)
+
+[node name="Perimeter8" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(320, 242, 270, 242, 270, 251, 320, 251)
+
+[node name="Perimeter9" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(270, 229, 255, 214, 249, 220, 264, 235)
+
+[node name="Perimeter10" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(255, 214, 39, 214, 39, 223, 255, 223)
+
+[node name="Perimeter11" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(39, 214, 39, 101, 30, 101, 30, 214)
+
+[node name="WallLampWest" parent="Room"]
+position = Vector2(92, 51)
+
+[node name="BrandPlaque" parent="Room/Shell"]
+texture = ExtResource("horizontal_plaque")
+position = Vector2(125, 33)

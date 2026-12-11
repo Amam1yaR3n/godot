@@ -17,7 +17,7 @@ BUILDINGS = {
     "monitor": "phase_electronics", "phone": "coral_corner", "gun": "ridge_arms",
     "spray": "auto_repair", "wrench": "apex_customs", "key": "coast_motors",
     "bank": "city_bank bay_exchange cove_savings", "gem": "shell_gallery taven magpie_silver morrow_trinkets orla_gold", "pawn": "brass_ball_pawn",
-    "contact": "side_b_records", "gym": "upstairs_gym",
+    "contact": "side_b_records laundromat bait_charter_shack", "gym": "upstairs_gym",
     "target": "headland_range", "beer": "ibis_club sloop_tavern",
     "eight": "eight_ball", "golf": "heron_putt", "arcade": "pixel_pier", "badge": "county_sheriff",
     "medical": "bayview_hospital community_clinic palm_rx", "fire": "fire_rescue_station",
@@ -37,7 +37,7 @@ SHOP_NAMES = {
     "auto_repair": "焕彩汽修", "apex_customs": "巅峰汽车改装", "coast_motors": "海岸车行",
     "city_bank": "城市银行", "bay_exchange": "海湾汇兑银行", "cove_savings": "海湾储蓄银行",
     "shell_gallery": "珠母贝珠宝店", "taven": "塔文古董珠宝与名表店", "orla_gold": "欧拉社区金饰店", "morrow_trinkets": "莫罗二手首饰铺", "magpie_silver": "喜鹊二手银饰店", "brass_ball_pawn": "铜球典当行",
-    "side_b_records": "反面唱片行", "upstairs_gym": "熔炉健身房", "headland_range": "岬角射击场",
+    "bait_charter_shack": "回线渔具铺", "side_b_records": "反面唱片行", "laundromat": "潮线自助洗衣房", "upstairs_gym": "熔炉健身房", "headland_range": "岬角射击场",
     "ibis_club": "朱鹭俱乐部", "sloop_tavern": "单桅帆船酒馆", "eight_ball": "黑八台球厅",
     "heron_putt": "苍鹭迷你高尔夫", "pixel_pier": "像素码头街机厅",
     "palm_rx": "棕榈药房", "community_clinic": "社区诊所",
@@ -51,7 +51,7 @@ AREA_NAMES = {
     "DuneCoffeeCourt": "沙丘咖啡庭院", "EsplanadeCoffee": "海滨长廊咖啡区",
     "EsplanadeDining": "海滨长廊餐饮区", "ExchangeAvenue": "交易大道", "ExchangeStreet": "交易街",
     "FamilyBeachBakery": "亲子海滩面包坊", "HarborRoad": "港湾路",
-    "HeadlandExchange": "岬角金融区", "HeadlandRoad": "岬角路", "Highway": "环岛公路",
+    "HeadlandAnglers": "东北岬角木平台", "HeadlandExchange": "岬角金融区", "HeadlandRoad": "岬角路", "LibraryAvenue": "图书馆大道", "GroveLane": "林苑巷", "Highway": "环岛公路",
     "InletRoad": "海口路", "LagoonRoad": "潟湖路", "MarketCross": "集市横街",
     "MarketHighStreet": "集市大街", "MarshRoad": "沼泽路", "NorthGardens": "北苑",
     "OldMarket": "老集市", "PalmBeachLane": "棕榈海滩巷", "ReedLane": "芦苇巷",
@@ -65,6 +65,8 @@ RESOURCE = re.compile(r'^\[ext_resource type="PackedScene" [^\n]*path="res://([^
 NODE = re.compile(r'^\[node name="([^"]+)"([^\n]*)\]\n([^\[]*)', re.M)
 POSITION = re.compile(r'^position = Vector2\(([^,]+),\s*([^)]+)\)', re.M)
 INSTANCE = re.compile(r'instance=ExtResource\("([^"]+)"\)')
+INTERIOR = re.compile(r'^interior_scene = "([^"]*)"', re.M)
+PARENT_INTERIOR = re.compile(r'^metadata/interior_scene = "([^"]*)"', re.M)
 
 
 def shop_name(path, symbol):
@@ -101,27 +103,100 @@ def position(properties):
 
 
 @lru_cache(None)
-def entrances(path):
+def door_root(path):
+    scene = (ROOT / path).read_text()
+    _, header, properties = NODE.search(scene).groups()
+    interior = INTERIOR.search(properties)
+    base = INSTANCE.search(header)
+    if base:
+        resources = {key: resource for resource, key in RESOURCE.findall(scene)}
+        base_header, base_interior = door_root(resources[base[1]])
+        header += base_header
+        interior = interior or base_interior
+    return header, interior
+
+
+@lru_cache(None)
+def entrances(path, branch_interior=None):
     building = Path(path).parent.name
     if building in UNMARKED_BUILDINGS:
-        return {}
+        return {}, set(), {}
     kind = CATEGORY.get(building)
     scene = (ROOT / path).read_text()
-    doors = {key for resource, key in RESOURCE.findall(scene) if "/entrance/" in resource}
+    doors = {key: resource for resource, key in RESOURCE.findall(scene) if "/entrance/" in resource}
     points = {}
+    accessible = set()
+    interiors = {}
     for name, header, properties in NODE.findall(scene):
+        if 'parent="' not in header:
+            default = PARENT_INTERIOR.search(properties)
+            if branch_interior is None and default:
+                branch_interior = default[1]
+            continue
         instance = INSTANCE.search(header)
+        default_interior = None
+        door_header = header
         if instance and instance[1] in doors:
             if not kind:
                 raise ValueError(f"Missing map icon for {path}")
             points.setdefault(kind, position(properties))
-        elif kind == "spray" and name == "RollerDoor":
+            door_header, default_interior = door_root(doors[instance[1]])
+        elif kind == "cart" and name == "MarketEntry":
             points[kind] = position(properties)
-        elif (name == "MarketEntry" and kind == "cart") or (name == "BayDoor1" and kind == "fire"):
+        elif (kind == "spray" and name == "RollerDoor") or (kind == "fire" and name == "BayDoor1"):
             points[kind] = position(properties)
-        elif building == "gas_station" and name == "Island1":
+            accessible.add(kind)
+        elif building == "gas_station" and name == "Island1" and '"fuel_forecourts"' in scene:
             points["pump"] = position(properties)
-    return points
+            accessible.add("pump")
+
+        if '"customs_bays"' in door_header:
+            points[kind] = position(properties)
+            accessible.add(kind)
+        elif '"storefront_doors"' in door_header:
+            # StorefrontDoor reads its parent's metadata after instance overrides.
+            interior = INTERIOR.search(properties) or default_interior
+            target = interior[1] if interior else ""
+            if 'parent="."' in header and branch_interior is not None:
+                target = branch_interior
+            if target.startswith("res://") and (ROOT / target[6:]).is_file():
+                accessible.add(kind)
+                interiors[kind] = target[6:]
+    # Visibility is per symbol: a forecourt and its shop share a building.
+    return points, accessible, interiors
+
+
+@lru_cache(None)
+def delivery_stock(path, interior=False):
+    """Read shelf instances at bake time so the phone never has to load a shop interior."""
+    scene = (ROOT / path).read_text()
+    if any(f'path="res://buildings/{script}.gd"' in scene for script in
+           ("food_counter/food_product", "cuban_bakery/products/bakery_product")):
+        return [path]
+    scenes = {key: target for target, key in RESOURCE.findall(scene)}
+    items = {}
+    for _, header, _ in NODE.findall(scene):
+        parent = re.search(r'parent="([^"]+)"', header)
+        if interior and parent and parent[1].split("/")[0] != "Room":
+            continue
+        instance = INSTANCE.search(header)
+        if instance:
+            # An inherited room supplies its parent shop's stock as well.
+            for item in delivery_stock(scenes[instance[1]], interior and not parent):
+                items[item] = True
+    return list(items)
+
+
+def bake_delivery_catalog(shops):
+    menus = {}
+    for name, interiors in sorted(shops.items()):
+        items = dict.fromkeys(item for path in sorted(interiors) for item in delivery_stock(path, True))
+        if items:
+            menus[name] = list(items)
+    path = ROOT / "ui/phone/delivery_catalog.json"
+    content = json.dumps(menus, ensure_ascii=False, indent=2) + "\n"
+    if not path.exists() or path.read_text() != content:
+        path.write_text(content)
 
 
 def bake_places():
@@ -131,6 +206,8 @@ def bake_places():
     groups = ", ".join(json.dumps(header[3], ensure_ascii=False) for header in headers)
     labels = ", ".join(json.dumps(header[4], ensure_ascii=False) for header in headers)
     entries = []
+    visible = []
+    food_shops = defaultdict(set)
     for layer in ("CommercialDistricts", "Neighborhoods"):
         scene = (HERE / f"{layer}.tscn").read_text()
         resources = {key: path for path, key in RESOURCE.findall(scene) if path.startswith("buildings/")}
@@ -139,19 +216,32 @@ def bake_places():
             parent = re.search(r'parent="([^"]+)"', header)
             if not parent:
                 continue
+            instance = INSTANCE.search(header)
+            if parent[1] not in origins and not (instance and instance[1] in resources):
+                # Props can attach to furniture inside an instanced building.
+                continue
             x, y = position(properties)
             px, py = origins[parent[1]]
             x, y = x + px, y + py
             origins[name if parent[1] == "." else parent[1] + "/" + name] = (x, y)
-            instance = INSTANCE.search(header)
             if instance and instance[1] in resources:
                 path = resources[instance[1]]
-                for symbol, (dx, dy) in entrances(path).items():
+                override = PARENT_INTERIOR.search(properties)
+                points, accessible, interiors = entrances(path, override[1] if override else None)
+                for symbol, (dx, dy) in points.items():
                     area = AREA_NAMES[parent[1].split("/")[0]]
+                    if symbol in interiors and symbol in {"cart", "burger", "cutlery", "coffee", "bread", "bottle", "beer"}:
+                        food_shops[shop_name(path, symbol)].add(interiors[symbol])
+                    if symbol in accessible:
+                        visible.append(len(entries))
                     entries.append((x + dx, y + dy, symbols.index(symbol), shop_name(path, symbol), area))
+    bake_delivery_catalog(food_shops)
+    # Assign street addresses before filtering so hiding a branch never renames its neighbour.
+    areas = branch_addresses(entries)
+    addresses = ", ".join(json.dumps(areas[i], ensure_ascii=False) for i in visible)
+    entries = [entries[i] for i in visible]
     rows = [f"    {x:g}, {y:g}, {tile}" for x, y, tile, _, _ in entries]
     names = ", ".join(json.dumps(entry[3], ensure_ascii=False) for entry in entries)
-    addresses = ", ".join(json.dumps(area, ensure_ascii=False) for area in branch_addresses(entries))
     output = HERE / "map_places.tres"
     content = ('[gd_resource type="Resource" format=3]\n\n'
                '[ext_resource type="Script" path="res://ui/minimap/map_places.gd" id="places"]\n\n'

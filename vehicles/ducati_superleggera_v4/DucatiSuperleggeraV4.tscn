@@ -1,0 +1,52 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://vehicles/VehicleChassis.tscn" id="chassis"]
+[ext_resource type="Texture2D" path="res://vehicles/ducati_superleggera_v4/body.png" id="body"]
+[ext_resource type="Texture2D" path="res://vehicles/ducati_superleggera_v4/shadow.png" id="shadow"]
+[ext_resource type="Texture2D" path="res://vehicles/ducati_superleggera_v4/lenses.png" id="lenses"]
+[ext_resource type="Shader" path="res://vehicles/rolling_tiles.gdshader" id="tiles"]
+[ext_resource type="Texture2D" path="res://vehicles/ducati_superleggera_v4/wheel_map.png" id="wheel_map"]
+[ext_resource type="Texture2D" path="res://vehicles/ducati_superleggera_v4/wheel_tiles.png" id="wheel_tiles"]
+[ext_resource type="PackedScene" path="res://vehicles/ducati_superleggera_v4/Rider.tscn" id="custom_driver"]
+
+[sub_resource type="ShaderMaterial" id="wheels"]
+shader = ExtResource("tiles")
+shader_parameter/wheel_map = ExtResource("wheel_map")
+shader_parameter/wheel_tiles = ExtResource("wheel_tiles")
+
+[node name="DucatiSuperleggeraV4" groups=["motorcycles"] instance=ExtResource("chassis")]
+left_lenses = Array[Vector2]([Vector2(20, -19), Vector2(17, -10), Vector2(3.75, -4.25), Vector2(-12.25, -6.25), Vector2(-20.75, -14.75), Vector2(-17, -24), Vector2(-3, -29), Vector2(12, -27)])
+right_lenses = Array[Vector2]([Vector2(20.75, -14.25), Vector2(11.75, -6.25), Vector2(-3.75, -4.75), Vector2(-17, -10), Vector2(-20, -19), Vector2(-12, -27), Vector2(3, -29), Vector2(17, -24)])
+door_offsets = Array[Vector2]([Vector2(0, -10), Vector2(12, -7), Vector2(18, 0), Vector2(12, 7), Vector2(0, 10), Vector2(-12, 7), Vector2(-18, 0), Vector2(-12, -7)])
+body_extents = Array[Vector2]([Vector2(24, 29), Vector2(20, 28), Vector2(12, 32), Vector2(20, 28), Vector2(25, 28), Vector2(20, 32), Vector2(12, 30), Vector2(20, 32)])
+ground_outline = Array[Vector2]([Vector2(-24, -3.5), Vector2(-20, -6.5), Vector2(20, -6.5), Vector2(24, -3.5), Vector2(24, 3.5), Vector2(20, 6.5), Vector2(-20, 6.5), Vector2(-24, 3.5)])
+cabin_forward = -8
+wheel_radius = 7.1
+drive_speed = 386
+acceleration = 605
+braking = 745
+turn_speed = 168
+lateral_settle_time = 0.0
+combustion_engine = true
+enclosed_doors = false
+single_headlamp = false
+wheel_contact_offsets = PackedVector2Array(-16.7, 0, 16.5, 0)
+
+[node name="Sprite" parent="." index="1"]
+material = SubResource("wheels")
+region_enabled = true
+region_rect = Rect2(0, 0, 1920, 1920)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("body")
+
+[node name="SunShadow" parent="Sprite" index="0"]
+texture = ExtResource("shadow")
+frame = 0
+hframes = 1
+vframes = 8
+directional_sheet = ExtResource("shadow")
+
+[node name="Lenses" parent="Sprite" index="1"]
+texture = ExtResource("lenses")
+
+[node name="DriverView" parent="Sprite" instance=ExtResource("custom_driver")]

@@ -45,8 +45,9 @@ func visit() -> void:
 			var cash := inv.wallet.balance
 			var first := inv.stats_for(gun, 1 << index)
 			check(not inv.upgrade_part(gun, index, 2), label + " requires initial purchase")
+			var purchase_price := inv.wallet.purchase_price(part.price)
 			press(menu.confirm)
-			check(inv.wallet.balance == cash - part.price and Arsenal.has_part(inv.paid_for(gun), index), label + " first purchase")
+			check(inv.wallet.balance == cash - purchase_price and Arsenal.has_part(inv.paid_for(gun), index), label + " first purchase")
 			check(game.get(LIVE_STATS[gun]) == first, label + " level I applied on street")
 			if part.has("upgrades"):
 				functional += 1
@@ -54,7 +55,7 @@ func visit() -> void:
 				var previous := first
 				for level in [2, 3]:
 					var projected := inv.stats_for(gun, 1 << index, index, level)
-					var price: int = part.upgrades[level - 2].price
+					var price := inv.wallet.purchase_price(part.upgrades[level - 2].price)
 					check(menu.next_level == level and menu.confirm.text.contains(str(price)), label + " price in catalogue")
 					check(menu.info.text.begins_with(part.effects[level - 1]), label + " effect in catalogue")
 					check(projected != previous, label + " gains a gameplay effect each time")
@@ -96,10 +97,12 @@ func visit() -> void:
 
 func _check_conditions() -> void:
 	var inv := game.arsenal
+	game.arsenal.carry(Arsenal.SNIPER)
 	game._equip(Arsenal.SNIPER)
 	game._burst[Arsenal.SNIPER] = 1.0
 	check(is_zero_approx(game._spread_angle()), "Scoped rifle retains zero spread after repeated shots")
 	game._burst.erase(Arsenal.SNIPER)
+	game.arsenal.carry(Arsenal.CARBINE)
 	game._equip(Arsenal.CARBINE)
 	check(inv.install(Carbine.Part.BEAD, true, Arsenal.CARBINE), "Fit short-burst sight")
 	game._burst[Arsenal.CARBINE] = 1.0
@@ -134,6 +137,7 @@ func _check_conditions() -> void:
 
 func _check_reload(gun: Texture2D, part: int, rounds: int, expected_seconds: float) -> void:
 	var inv := game.arsenal
+	game.arsenal.carry(gun)
 	game._equip(gun)
 	if not Arsenal.has_part(inv.fitted_for(gun), part):
 		check(inv.install(part, true, gun), "Refit reload part")

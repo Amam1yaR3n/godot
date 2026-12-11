@@ -1,5 +1,6 @@
 """Shelf stock. Each row's picked state preserves its full row's footprint and anchor."""
 
+from shelf_sets import SHELF_SETS
 from pixel_parts import (
     Piece,
     canvas,
@@ -95,17 +96,7 @@ def product_shapes():
         BROWN,
         RED,
     )
-    add(
-        "StackedBoxes",
-        """
-        .eeeeeeeee.. .ehhhpphme.. .emmmppmme.. .eeeeeeeee.. eeeeeeeeeee.
-        ehpphhhhhme. emppmmmmmme. eeeeeeeeeee. .eeeeeeeeeee .ehhhhhpphme .emmmmmppmme .eeeeeeeeeee
-    """,
-        WOOD,
-        OAK,
-        BROWN,
-        TEAL,
-    )
+    goods["StackedBoxes"], _ = canvas(*SHELF_SETS["StackedBoxes"][0])
     add(
         "SnackBag",
         """
@@ -146,29 +137,8 @@ def product_shapes():
         ("Milk", "bottled_milk"),
     ]:
         goods[name] = native_frame("characters/items/everyday/" + texture + ".png")
-    add(
-        "BookStack",
-        """
-        ..eeeeeeeeeee ..emmmmmmmmme ..epppppppppe ..eeeeeeeeeee eeeeeeeeeee..
-        eaaaaaaaaae.. epppppppppe.. eeeeeeeeeee.. .eeeeeeeeeeee .ehhhhhhhhhhe .eppppppppppe .eeeeeeeeeeee
-    """,
-        TEAL,
-        OAK,
-        BROWN,
-        CORAL,
-    )
-    add(
-        "BookSpines",
-        """
-        ...eee....... .eeeaee...ee. .emeaee...ehe .emeaeeeeehe
-        eemeaeemeehe epmepemmeepe eemeaemmeehe ehmeaeppmehe
-        ehmeaeemeehe ehmepemmeepe eeeeeeeeeeee
-    """,
-        BLUE,
-        OAK,
-        FRAME,
-        CORAL,
-    )
+    goods["BookStack"], _ = canvas(*SHELF_SETS["BookStack"][0])
+    goods["BookSpines"], _ = canvas(*SHELF_SETS["BookSpines"][0])
     add(
         "FaceCover",
         """
@@ -271,18 +241,7 @@ def product_shapes():
         LEAF,
         TEAL,
     )
-    add(
-        "Towels",
-        """
-        ..eeeeeeeeeee. .ehhhpphhhhhhe .emmaapmmmmmme .eeeeeeeeeeeee
-        eeeeeeeeeeee.. ehhhhpphhhhe.. emmmaapmmmme.. eeeeeeeeeeee..
-        .eeeeeeeeeeeee .ehhhpphhhhhme .eeeeeeeeeeeee
-    """,
-        TEAL,
-        GLINT,
-        FRAME,
-        MOSS,
-    )
+    goods["Towels"], _ = canvas(*SHELF_SETS["Towels"][0])
     add(
         "FoldedShirt",
         """
@@ -294,17 +253,7 @@ def product_shapes():
         FRAME,
         OAK,
     )
-    add(
-        "FabricRolls",
-        """
-        .eeee...eeee. ehhhhe.ehhhhhe ehmmhheehmmhhe emhhmmeemhhmme
-        ememmmeememmme emmhmeeemmhmee .eeee...eeee.
-    """,
-        CORAL,
-        OAK,
-        RED,
-        TEAL,
-    )
+    goods["FabricRolls"], _ = canvas(*SHELF_SETS["FabricRolls"][0])
     add(
         "GiftBag",
         """
@@ -354,31 +303,28 @@ ASSORTMENTS = {
 }
 
 
-def arrange(images, picked=False, tray=False):
+def assortment(name, items, goods, picked):
+    tray = name == "Breakfast"
     padding = 2 if tray else 0
-    w = sum(im.width for im in images) + len(images) - 1 + 2 * padding
-    h = max(im.height for im in images) + padding
-    img, d = canvas(w, h)
+    width = sum(goods[key].width for key in items) + len(items) - 1 + 2 * padding
+    height = max(goods[key].height for key in items) + padding
+    image, d = canvas(width, height)
     if tray:
-        d.rounded_rectangle((0, h - 5, w - 1, h - 1), 2, fill=CREAM, outline=TRIM)
+        d.rounded_rectangle((0, height-5, width-1, height-1), 2, fill=CREAM, outline=TRIM)
+    stock = []
     x = padding
-    for i, product in enumerate(images):
-        if not picked or i not in (1, 4):
-            img.alpha_composite(product, (x, h - padding - product.height))
-        x += product.width + 1
-    return img
+    for index, key in enumerate(items):
+        if not picked or index not in (1, 4):
+            stock.append((key, x, height-padding-goods[key].height))
+        x += goods[key].width + 1
+    return Piece(name + ("Picked" if picked else "Full"), image, stock=tuple(stock))
 
 
 def merchandise():
     goods = product_shapes()
-    pieces = [Piece(name, img) for name, img in goods.items()]
+    pieces = [Piece(name, img, stock=SHELF_SETS[name][1]) if name in SHELF_SETS
+              else Piece(name, img) for name, img in goods.items()]
     for name, items in ASSORTMENTS.items():
-        images = [goods[key] for key in items]
         for picked in (False, True):
-            pieces.append(
-                Piece(
-                    name + ("Picked" if picked else "Full"),
-                    arrange(images, picked, tray=name == "Breakfast"),
-                )
-            )
+            pieces.append(assortment(name, items, goods, picked))
     return pieces

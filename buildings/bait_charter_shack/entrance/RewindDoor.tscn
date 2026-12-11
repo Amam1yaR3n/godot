@@ -1,0 +1,46 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://buildings/doors/store_door.gd" id="door"]
+[ext_resource type="Texture2D" path="res://buildings/bait_charter_shack/rewind/entry_jamb.png" id="jamb"]
+[ext_resource type="Texture2D" path="res://buildings/bait_charter_shack/rewind/entry_leaf.png" id="leaf"]
+[ext_resource type="Texture2D" path="res://buildings/bait_charter_shack/rewind/stand.png" id="stand"]
+[ext_resource type="Texture2D" path="res://buildings/bait_charter_shack/rewind/reel_body.png" id="reel"]
+[ext_resource type="Texture2D" path="res://buildings/bait_charter_shack/rewind/mounted_spool.png" id="spool"]
+[ext_resource type="Texture2D" path="res://buildings/bait_charter_shack/rewind/mounted_crank.png" id="crank"]
+
+[node name="Entrance" type="Marker2D" groups=["storefront_doors", "contact_entrances"]]
+texture_filter = 1
+script = ExtResource("door")
+interior_scene = "res://buildings/bait_charter_shack/rewind/RewindInterior.tscn"
+aperture = Rect2i(3, 9, 21, 40)
+
+[node name="Jamb" type="Sprite2D" parent="."]
+centered = false
+offset = Vector2(-13, -45)
+texture = ExtResource("jamb")
+
+[node name="DisplayStand" type="Sprite2D" parent="Jamb"]
+centered = false
+position = Vector2(-10, -19)
+texture = ExtResource("stand")
+
+[node name="DisplayReel" type="Sprite2D" parent="Jamb/DisplayStand"]
+centered = false
+position = Vector2(0, -10)
+texture = ExtResource("reel")
+
+[node name="Spool" type="Sprite2D" parent="Jamb/DisplayStand/DisplayReel"]
+centered = false
+position = Vector2(5, 2)
+texture = ExtResource("spool")
+
+[node name="Crank" type="Sprite2D" parent="Jamb/DisplayStand/DisplayReel"]
+centered = false
+position = Vector2(15, 3)
+texture = ExtResource("crank")
+
+[node name="Leaf" type="Sprite2D" parent="."]
+centered = false
+offset = Vector2(-13, -52)
+texture = ExtResource("leaf")
+hframes = 7

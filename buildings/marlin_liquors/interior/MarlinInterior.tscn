@@ -1,5 +1,20 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://characters/items/everyday/double_band_cigar.tscn" id="double_band_cigar"]
+[ext_resource type="Texture2D" path="res://buildings/marlin_liquors/interior/marlin_crest.png" id="marlin_crest"]
+[ext_resource type="Texture2D" path="res://buildings/marlin_liquors/interior/wall_plaque.png" id="wall_plaque"]
+[ext_resource type="Texture2D" path="res://buildings/marlin_liquors/interior/cellar_case.png" id="cellar_case"]
+[ext_resource type="Texture2D" path="res://buildings/marlin_liquors/interior/cellar_dividers.png" id="cellar_dividers"]
+[ext_resource type="Texture2D" path="res://buildings/marlin_liquors/interior/bottle_heel.png" id="bottle_heel"]
+[ext_resource type="Texture2D" path="res://buildings/marlin_liquors/interior/ribbon_reel.png" id="ribbon"]
+[ext_resource type="Texture2D" path="res://buildings/marlin_liquors/interior/shelf_red.png" id="shelf_red"]
+[ext_resource type="Texture2D" path="res://buildings/marlin_liquors/interior/shelf_rum.png" id="shelf_rum"]
+[ext_resource type="Texture2D" path="res://buildings/marlin_liquors/interior/lying_coast_red.png" id="lying_red"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/goods/GiftBox.tscn" id="parcel"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/counter/FoldedBags.tscn" id="bag"]
+[ext_resource type="Texture2D" path="res://buildings/marlin_liquors/interior/wrap_rack.png" id="rack"]
+[ext_resource type="Texture2D" path="res://buildings/marlin_liquors/interior/walnut_counter.png" id="walnut"]
+[ext_resource type="Texture2D" path="res://buildings/shop_fittings/locked_doors/marlin_liquors.png" id="locked_leaf"]
 [ext_resource type="Script" path="res://buildings/food_counter/food_counter.gd" id="interior"]
 [ext_resource type="PackedScene" path="res://buildings/shop_fittings/retail/RingCigar.tscn" id="RingCigar"]
 [ext_resource type="Texture2D" path="res://buildings/shop_fittings/retail/humidor.png" id="humidor"]
@@ -21,7 +36,7 @@
 [ext_resource type="PackedScene" path="res://buildings/shop_fittings/counter/FoldedBags.tscn" id="FoldedBags"]
 [ext_resource type="PackedScene" path="res://buildings/marlin_liquors/interior/AmberRum.tscn" id="rum"]
 [ext_resource type="PackedScene" path="res://buildings/shop_fittings/counter/CashRegister.tscn" id="CashRegister"]
-[ext_resource type="PackedScene" path="res://buildings/shop_fittings/furniture/DisplayTable.tscn" id="DisplayTable"]
+[ext_resource type="PackedScene" path="res://buildings/marlin_liquors/interior/WineIsland.tscn" id="DisplayTable"]
 [ext_resource type="Texture2D" path="res://buildings/marlin_liquors/interior/gift_case.png" id="case"]
 [ext_resource type="PackedScene" path="res://buildings/marlin_liquors/interior/CoastRed.tscn" id="red"]
 [ext_resource type="PackedScene" path="res://buildings/shop_fittings/goods/CartonsPicked.tscn" id="CartonsPicked"]
@@ -76,15 +91,25 @@ centered = false
 texture = ExtResource("fitting_shadows")
 
 [node name="WalnutHutch" type="Sprite2D" parent="Room"]
-position = Vector2(162, 122)
+position = Vector2(169, 122)
 centered = false
-offset = Vector2(-46, -57)
+offset = Vector2(-67, -57)
 texture = ExtResource("hutch")
 
 [node name="GiftCounter" instance=ExtResource("BaseCabinet") parent="Room"]
+texture = ExtResource("walnut")
+region_enabled = false
+offset = Vector2(-23, -31)
+hframes = 3
+frame = 1
 position = Vector2(253, 142)
 
 [node name="CounterTill" instance=ExtResource("DrawerCabinet") parent="Room"]
+texture = ExtResource("walnut")
+region_enabled = false
+offset = Vector2(-23, -31)
+hframes = 3
+frame = 2
 position = Vector2(300, 142)
 
 [node name="WrapStack" instance=ExtResource("FoldedBags") parent="Room/WalnutHutch"]
@@ -109,16 +134,21 @@ texture = ExtResource("case")
 position = Vector2(-16, 0)
 
 [node name="LowerCartons" instance=ExtResource("CartonsPicked") parent="Room/Display/Lower"]
+visible = false
 position = Vector2(4, 0)
 
 [node name="WallLight" instance=ExtResource("WallLamp") parent="Room"]
-position = Vector2(309, 62)
+position = Vector2(318, 51)
 
 [node name="CellarLight" instance=ExtResource("WallLamp") parent="Room"]
 position = Vector2(61, 53)
 
 [node name="StockDoor" instance=ExtResource("StaffDoor") parent="Room"]
-position = Vector2(356, 80)
+position = Vector2(356, 86)
+texture = ExtResource("locked_leaf")
+centered = false
+offset = Vector2(-14, -51)
+region_enabled = false
 
 [node name="CellarCase" instance=ExtResource("BottleCrates") parent="Room"]
 position = Vector2(41, 132)
@@ -155,7 +185,7 @@ collision_layer = 268435456
 collision_mask = 0
 
 [node name="WalnutHutch" type="CollisionPolygon2D" parent="Room/Solids"]
-polygon = PackedVector2Array(117,109,207,109,207,122,117,122)
+polygon = PackedVector2Array(104,109,234,109,234,122,104,122)
 
 [node name="BackWall" type="CollisionPolygon2D" parent="Room/Solids"]
 polygon = PackedVector2Array(15,17,386,17,386,85,15,85)
@@ -178,6 +208,9 @@ polygon = PackedVector2Array(317,224,386,224,386,241,317,241)
 [node name="Sill" type="CollisionPolygon2D" parent="Room/Solids"]
 polygon = PackedVector2Array(257,242,316,242,316,248,257,248)
 
+[node name="DoubleBandCigar" parent="Room/Display/Top" instance=ExtResource("double_band_cigar")]
+position = Vector2(-35, -2)
+
 [node name="OrderHUD" instance=ExtResource("order_hud") parent="."]
 
 [node name="Humidor" type="Sprite2D" parent="Room/GiftCounter/Top"]
@@ -195,3 +228,158 @@ position = Vector2(0, 1)
 
 [node name="ReserveCigar" parent="Room/GiftCounter/Top/Humidor" instance=ExtResource("ReserveCigar")]
 position = Vector2(1, 5)
+
+[node name="WrapRack" type="Sprite2D" parent="Room"]
+position = Vector2(280, 96)
+centered = false
+offset = Vector2(-41, -32)
+texture = ExtResource("rack")
+
+[node name="Red1_1_1" type="Sprite2D" parent="Room/WalnutHutch"]
+position = Vector2(-60, -48)
+centered = false
+texture = ExtResource("shelf_red")
+
+[node name="Rum1_1_2" type="Sprite2D" parent="Room/WalnutHutch"]
+position = Vector2(-50, -45)
+centered = false
+texture = ExtResource("shelf_rum")
+
+[node name="Red1_1_3" type="Sprite2D" parent="Room/WalnutHutch"]
+position = Vector2(-39, -48)
+centered = false
+texture = ExtResource("shelf_red")
+
+[node name="Rum1_2_1" type="Sprite2D" parent="Room/WalnutHutch"]
+position = Vector2(-60, -29)
+centered = false
+texture = ExtResource("shelf_rum")
+
+[node name="Red1_2_2" type="Sprite2D" parent="Room/WalnutHutch"]
+position = Vector2(-50, -32)
+centered = false
+texture = ExtResource("shelf_red")
+
+[node name="Red1_2_3" type="Sprite2D" parent="Room/WalnutHutch"]
+position = Vector2(-39, -32)
+centered = false
+texture = ExtResource("shelf_red")
+
+[node name="Rum2_1_1" type="Sprite2D" parent="Room/WalnutHutch"]
+position = Vector2(-17, -45)
+centered = false
+texture = ExtResource("shelf_rum")
+
+[node name="Red2_1_2" type="Sprite2D" parent="Room/WalnutHutch"]
+position = Vector2(-7, -48)
+centered = false
+texture = ExtResource("shelf_red")
+
+[node name="Red2_1_3" type="Sprite2D" parent="Room/WalnutHutch"]
+position = Vector2(4, -48)
+centered = false
+texture = ExtResource("shelf_red")
+
+[node name="Red2_2_1" type="Sprite2D" parent="Room/WalnutHutch"]
+position = Vector2(-17, -32)
+centered = false
+texture = ExtResource("shelf_red")
+
+[node name="Red2_2_2" type="Sprite2D" parent="Room/WalnutHutch"]
+position = Vector2(-7, -32)
+centered = false
+texture = ExtResource("shelf_red")
+
+[node name="Rum2_2_3" type="Sprite2D" parent="Room/WalnutHutch"]
+position = Vector2(4, -29)
+centered = false
+texture = ExtResource("shelf_rum")
+
+[node name="Red3_1_1" type="Sprite2D" parent="Room/WalnutHutch"]
+position = Vector2(26, -48)
+centered = false
+texture = ExtResource("shelf_red")
+
+[node name="Rum3_1_3" type="Sprite2D" parent="Room/WalnutHutch"]
+position = Vector2(47, -45)
+centered = false
+texture = ExtResource("shelf_rum")
+
+[node name="Red3_2_1" type="Sprite2D" parent="Room/WalnutHutch"]
+position = Vector2(26, -32)
+centered = false
+texture = ExtResource("shelf_red")
+
+[node name="Rum3_2_2" type="Sprite2D" parent="Room/WalnutHutch"]
+position = Vector2(36, -29)
+centered = false
+texture = ExtResource("shelf_rum")
+
+[node name="Red3_2_3" type="Sprite2D" parent="Room/WalnutHutch"]
+position = Vector2(47, -32)
+centered = false
+texture = ExtResource("shelf_red")
+
+[node name="MarlinRed" type="Sprite2D" parent="Room/Display/Top/GiftCase"]
+position = Vector2(-12, -9)
+centered = false
+texture = ExtResource("lying_red")
+
+[node name="Parcel" parent="Room/WrapRack" instance=ExtResource("parcel")]
+position = Vector2(10, -4)
+
+[node name="SpareParcel" parent="Room/WrapRack" instance=ExtResource("parcel")]
+position = Vector2(24, -4)
+
+[node name="Wrapper" parent="Room/WrapRack" instance=ExtResource("bag")]
+position = Vector2(20, -15)
+
+[node name="Ribbon1" type="Sprite2D" parent="Room/WrapRack"]
+position = Vector2(-34, -29)
+centered = false
+texture = ExtResource("ribbon")
+
+[node name="Ribbon2" type="Sprite2D" parent="Room/WrapRack"]
+position = Vector2(-18, -29)
+centered = false
+texture = ExtResource("ribbon")
+
+[node name="CellarRack" type="Sprite2D" parent="Room/Shell"]
+position = Vector2(46, 51)
+centered = false
+texture = ExtResource("cellar_case")
+
+[node name="Bottle1" type="Sprite2D" parent="Room/Shell/CellarRack"]
+position = Vector2(6, 8)
+centered = false
+texture = ExtResource("bottle_heel")
+
+[node name="Bottle2" type="Sprite2D" parent="Room/Shell/CellarRack"]
+position = Vector2(22, 8)
+centered = false
+texture = ExtResource("bottle_heel")
+
+[node name="Bottle3" type="Sprite2D" parent="Room/Shell/CellarRack"]
+position = Vector2(6, 19)
+centered = false
+texture = ExtResource("bottle_heel")
+
+[node name="Bottle4" type="Sprite2D" parent="Room/Shell/CellarRack"]
+position = Vector2(22, 19)
+centered = false
+texture = ExtResource("bottle_heel")
+
+[node name="Dividers" type="Sprite2D" parent="Room/Shell/CellarRack"]
+position = Vector2(0, 0)
+centered = false
+texture = ExtResource("cellar_dividers")
+
+[node name="BrandPlaque" type="Sprite2D" parent="Room/Shell"]
+position = Vector2(152, 47)
+centered = false
+texture = ExtResource("wall_plaque")
+
+[node name="MarlinCrest" type="Sprite2D" parent="Room/Shell"]
+position = Vector2(177, 28)
+centered = false
+texture = ExtResource("marlin_crest")

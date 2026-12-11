@@ -1,13 +1,14 @@
 extends "res://ui/touch/service_buttons.gd"
 
-signal sale_requested(vehicle: VehicleChassis, proceeds: int)
+const PaintBay := preload("res://buildings/auto_repair/paint_bay.gd")
+
+signal sale_requested(vehicle: VehicleChassis, proceeds: int, bay: PaintBay)
 
 enum Service { PAINT, REPAIR, SELL, REGISTER }
 const Paint := preload("res://vehicles/body_paint.gd")
 const Wallet := preload("res://characters/polo_man/wallet.gd")
 const SERVICES := ["喷漆", "维修", "售卖", "登记"]
 const PRICE := 80
-const SALE_RATIO := 0.40
 const Registry := preload("res://vehicles/vehicle_registry.gd")
 
 @onready var confirm: Button = $Confirm
@@ -32,8 +33,8 @@ func _ready() -> void:
 		button.add_theme_stylebox_override("normal", style)
 		button.add_theme_stylebox_override("hover", style)
 		var selected := style.duplicate() as StyleBoxFlat
-		selected.set_border_width_all(3)
-		selected.border_color = Color("#faf5e6")
+		selected.set_border_width_all(2)
+		selected.border_color = Color("#263830") if style.bg_color.get_luminance() > 0.65 else Color("#fff0cf")
 		button.add_theme_stylebox_override("pressed", selected)
 		button.add_theme_stylebox_override("hover_pressed", selected)
 		button.custom_minimum_size = Vector2(24, 24)
@@ -45,18 +46,12 @@ func _ready() -> void:
 		button.pressed.connect(_select.bind(i))
 		buttons.append(button)
 	var services := ButtonGroup.new()
-	var active := StyleBoxFlat.new()
-	active.bg_color = Color("#263c40")
-	active.border_color = Color("#8ddbc6")
-	active.border_width_bottom = 2
-	active.set_corner_radius_all(2)
 	for i in SERVICES.size():
 		var tab := Button.new()
 		tab.text = SERVICES[i]
-		tab.custom_minimum_size = Vector2(43, 24)
-		tab.add_theme_font_size_override("font_size", 12)
-		tab.add_theme_stylebox_override("pressed", active)
-		tab.add_theme_stylebox_override("hover_pressed", active)
+		tab.theme_type_variation = &"ServiceTab"
+		tab.custom_minimum_size = Vector2(43, 26)
+		tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		tab.toggle_mode = true
 		tab.button_group = services
 		$Services.add_child(tab)
@@ -77,9 +72,12 @@ func track(vehicle: VehicleChassis, delta := 0.0) -> void:
 	if _scan_in > 0.0:
 		return
 	_scan_in = 0.10
-	var inside := _in_shop()
+	var inside := _current_bay() != null
 	if inside and not visible:
-		_service = Service.PAINT
+		var registration_only := vehicle.condition.invulnerable
+		_service = Service.REGISTER if registration_only else Service.PAINT
+		for tab: Button in $Services.get_children():
+			tab.disabled = registration_only and tab.get_index() != Service.REGISTER
 		_selected = -1
 		for button: Button in $Swatches.get_children():
 			button.set_pressed_no_signal(false)
@@ -88,13 +86,13 @@ func track(vehicle: VehicleChassis, delta := 0.0) -> void:
 		_update_offer()
 
 
-func _in_shop() -> bool:
+func _current_bay() -> PaintBay:
 	if not is_instance_valid(_vehicle) or not _vehicle.player_driven or not Registry.eligible(_vehicle):
-		return false
-	for door in get_tree().get_nodes_in_group(&"paint_shop_doors"):
+		return null
+	for door: PaintBay in get_tree().get_nodes_in_group(&"paint_shop_doors"):
 		if door.contains_vehicle(_vehicle):
-			return true
-	return false
+			return door
+	return null
 
 
 func _select(color: int) -> void:
@@ -114,9 +112,9 @@ func _price() -> int:
 		Service.REPAIR:
 			return _vehicle.condition.repair_price()
 		Service.SELL:
-			return roundi(_vehicle.modified_value() * SALE_RATIO)
+			return _vehicle.sale_price()
 		Service.REGISTER:
-			return 0 if registry.owns(_vehicle) else _vehicle.condition.insured_value
+			return 0 if registry.owns(_vehicle) else Registry.registration_price(_vehicle)
 	return PRICE
 
 
@@ -143,7 +141,10 @@ func _update_offer() -> void:
 			available = _quote > 0
 			caption = "确认维修" if available else "车况完好"
 		Service.SELL:
-			caption = "确认售卖"
+			caption = registry.trade_block(_vehicle)
+			available = caption.is_empty()
+			if available:
+				caption = "确认售卖"
 		Service.REGISTER:
 			available = _quote > 0
 			caption = "确认登记" if available else "已登记"
@@ -152,17 +153,20 @@ func _update_offer() -> void:
 				if not reason.is_empty():
 					caption = reason
 					available = false
-	if available and _service != Service.SELL and wallet.balance < _quote:
+	if available and _service != Service.SELL and not wallet.can_afford(_quote):
 		caption = "余额不足"
 		available = false
 	confirm.disabled = not available
 	confirm.text = caption
-	amount.text = ("+$%d" if _service == Service.SELL else "$%d") % _quote
+	amount.text = "+$%d" % _quote if _service == Service.SELL else "$%d" % wallet.purchase_price(_quote)
 	confirm.accessibility_name = caption + " " + amount.text
 
 
 func _purchase() -> void:
-	if not is_visible_in_tree() or get_tree().paused or not _in_shop():
+	if not is_visible_in_tree() or get_tree().paused:
+		return
+	var bay := _current_bay()
+	if not bay:
 		return
 	if confirm.disabled or _quote != _price():
 		_update_offer()
@@ -181,7 +185,7 @@ func _purchase() -> void:
 			if wallet.spend(_quote):
 				_vehicle.condition.repair()
 		Service.SELL:
-			sale_requested.emit(_vehicle, _quote)
+			sale_requested.emit(_vehicle, _quote, bay)
 			return
 		Service.REGISTER:
 			if _quote > 0:

@@ -1,0 +1,52 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://vehicles/VehicleChassis.tscn" id="chassis"]
+[ext_resource type="Texture2D" path="res://vehicles/bentley_bacalar/body.png" id="body"]
+[ext_resource type="Texture2D" path="res://vehicles/bentley_bacalar/shadow.png" id="shadow"]
+[ext_resource type="Texture2D" path="res://vehicles/bentley_bacalar/lenses.png" id="lenses"]
+[ext_resource type="Shader" path="res://vehicles/rolling_tiles.gdshader" id="tiles"]
+[ext_resource type="Texture2D" path="res://vehicles/bentley_bacalar/wheel_map.png" id="wheel_map"]
+[ext_resource type="Texture2D" path="res://vehicles/bentley_bacalar/wheel_tiles.png" id="wheel_tiles"]
+[ext_resource type="PackedScene" path="res://vehicles/bentley_bacalar/BacalarDriver.tscn" id="custom_driver"]
+
+[sub_resource type="ShaderMaterial" id="wheels"]
+shader = ExtResource("tiles")
+shader_parameter/wheel_map = ExtResource("wheel_map")
+shader_parameter/wheel_tiles = ExtResource("wheel_tiles")
+
+[node name="BentleyBacalar" instance=ExtResource("chassis")]
+left_lenses = Array[Vector2]([Vector2(44.25, -21.75), Vector2(42, 2), Vector2(13, 16), Vector2(-23, 14), Vector2(-45.25, -2.75), Vector2(-42, -25), Vector2(-16.25, -37.75), Vector2(19.25, -37.75)])
+right_lenses = Array[Vector2]([Vector2(46, -3), Vector2(23.75, 13.75), Vector2(-13, 16), Vector2(-42, 2), Vector2(-43.75, -21.75), Vector2(-23, -37), Vector2(16.75, -37.75), Vector2(42.75, -24.75)])
+door_offsets = Array[Vector2]([Vector2(0, -19), Vector2(22, -13), Vector2(31, 0), Vector2(22, 13), Vector2(0, 19), Vector2(-22, 13), Vector2(-31, 0), Vector2(-22, -13)])
+body_extents = Array[Vector2]([Vector2(47, 31), Vector2(44, 39), Vector2(23, 40), Vector2(44, 39), Vector2(47, 31), Vector2(44, 39), Vector2(23, 41), Vector2(44, 39)])
+ground_outline = Array[Vector2]([Vector2(-44.9, -17.4), Vector2(-40.9, -20.4), Vector2(42.3, -20.4), Vector2(46.3, -17.4), Vector2(46.3, 17.4), Vector2(42.3, 20.4), Vector2(-40.9, 20.4), Vector2(-44.9, 17.4)])
+cabin_forward = 0
+wheel_radius = 7.75
+drive_speed = 337
+acceleration = 478
+braking = 676
+turn_speed = 127
+lateral_settle_time = 0.24
+combustion_engine = true
+enclosed_doors = true
+single_headlamp = false
+wheel_contact_offsets = PackedVector2Array(-26, -18.2, -26, 18.2, 27.4, -18.2, 27.4, 18.2)
+
+[node name="Sprite" parent="." index="1"]
+material = SubResource("wheels")
+region_enabled = true
+region_rect = Rect2(0, 0, 2832, 2144)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("body")
+
+[node name="SunShadow" parent="Sprite" index="0"]
+texture = ExtResource("shadow")
+frame = 0
+hframes = 1
+vframes = 8
+directional_sheet = ExtResource("shadow")
+
+[node name="Lenses" parent="Sprite" index="1"]
+texture = ExtResource("lenses")
+
+[node name="DriverView" parent="Sprite" instance=ExtResource("custom_driver")]

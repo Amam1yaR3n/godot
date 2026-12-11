@@ -1,5 +1,7 @@
 extends "res://characters/polo_man/action_poses.gd"
 
+signal knocked_down
+
 const Armor := preload("res://characters/armor/body_armor.gd")
 const VehicleCondition := preload("res://vehicles/damage/vehicle_condition.gd")
 const Contact := preload("res://characters/melee_range.gd")
@@ -10,7 +12,7 @@ const AMMO_DROP_CHANCE := 0.60
 const PUNCH_HIT := preload("res://characters/sounds/punch_hit.wav")
 # CartoonPunch by nicholasdaryl (CC0), https://freesound.org/s/563356/
 const VEHICLE_HIT := preload("res://characters/sounds/vehicle_hit.wav")
-enum Behavior { CALM, COUNTER, FLEE, RETURNING, DOWN, WARY, STARTLED, DEAD, STUMBLING, WATCHING, POLICE_DUTY }
+enum Behavior { CALM, COUNTER, FLEE, RETURNING, DOWN, WARY, STARTLED, DEAD, STUMBLING, WATCHING, POLICE_DUTY, ARMED_COUNTER }
 const NOTICE_RADIUS := 150.0
 const AIM_RADIUS := 300.0
 const SHOT_RADIUS := 390.0
@@ -27,11 +29,24 @@ const RUN_ACCELERATION := 145.0
 const FIRST_STEP_SPEED := 28.0
 const RUN_GAIT_SPEED := 56.0
 
+static var force_melee_counter := OS.is_debug_build() and bool(ProjectSettings.get_setting("debug/combat/force_melee_counter", false))
+
+static var force_gun_counter := not force_melee_counter and OS.is_debug_build() and bool(ProjectSettings.get_setting("debug/combat/force_gun_counter", false))
+
 @export_range(0, 1) var counter_chance := 0.2
-var behavior := Behavior.CALM
+const COUNTER_DRAW_DELAY := 0.30
+enum CounterPhase { NONE, OPENING_PUNCH, DRAW_DELAY, GUN }
+var counter_phase := CounterPhase.NONE
+var _counter_draw_left := 0.0
+var behavior := Behavior.CALM:
+	set(value):
+		behavior = value
+		if counter_phase != CounterPhase.NONE and value in [Behavior.CALM, Behavior.RETURNING, Behavior.DOWN, Behavior.DEAD]:
+			counter_phase = CounterPhase.NONE
 var max_health: int
 var health: float
 var armor: Armor
+var guaranteed_cash := false
 var carried_cash: int
 var carried_ammo_kind := -1
 var _loot_dropped := false
@@ -82,12 +97,16 @@ var _sight_check_in := 0.0
 @onready var _standing_core_scale := _core.scale
 
 
+static func melee_damage() -> int:
+	return 100 if force_melee_counter else 12
+
+
 static func roll_health(rng: RandomNumberGenerator) -> int:
 	return rng.randi_range(50, 100)
 
 
-static func incapacitated(remaining: float, maximum: float) -> bool:
-	return remaining <= maximum * 0.2
+static func incapacitated(remaining: float, maximum: float, gunshot: bool) -> bool:
+	return remaining <= 0.0 if gunshot else remaining <= maximum * 0.2
 
 
 func _ready() -> void:
@@ -154,6 +173,8 @@ func notice_melee(attacker: CharacterRig, intervene: bool) -> void:
 
 
 func notice_weapon(attacker: CharacterRig, targeted: bool) -> void:
+	if not can_draw_counter_weapon() or (force_melee_counter and behavior == Behavior.COUNTER):
+		return
 	if fallen() or _shot_panic or behavior == Behavior.POLICE_DUTY:
 		return
 	if behavior == Behavior.FLEE:
@@ -181,6 +202,8 @@ func notice_weapon(attacker: CharacterRig, targeted: bool) -> void:
 
 
 func hear_shot(attacker: CharacterRig, origin := Vector2.INF) -> void:
+	if not can_draw_counter_weapon() or (force_melee_counter and behavior == Behavior.COUNTER):
+		return
 	if fallen() or behavior == Behavior.POLICE_DUTY:
 		return
 	_notice(attacker)
@@ -223,10 +246,20 @@ func take_hit(attacker: CharacterRig, damage: int, gunshot := false, gun: Textur
 		_finish_stumble()
 	_lower_flee_hands()
 	var was_calm := behavior in [Behavior.CALM, Behavior.RETURNING, Behavior.WARY, Behavior.WATCHING]
-	if gunshot:
+	if not gunshot:
+		if force_gun_counter and counter_phase == CounterPhase.NONE:
+			counter_phase = CounterPhase.OPENING_PUNCH
+			if rig.has_method(&"holster_weapon"):
+				rig.call(&"holster_weapon")
+		rig.play_action_sound(PUNCH_HIT)
+	if force_melee_counter or counter_phase == CounterPhase.OPENING_PUNCH or (force_gun_counter and behavior == Behavior.POLICE_DUTY):
+		_notice(attacker)
+		_shot_panic = false
+		if behavior != Behavior.POLICE_DUTY:
+			behavior = Behavior.COUNTER
+	elif gunshot:
 		hear_shot(attacker)
 	else:
-		rig.play_action_sound(PUNCH_HIT)
 		_notice(attacker)
 		if was_calm:
 			behavior = Behavior.COUNTER if _rng.randf() < counter_chance else Behavior.FLEE
@@ -235,9 +268,9 @@ func take_hit(attacker: CharacterRig, damage: int, gunshot := false, gun: Textur
 	if not toward.is_zero_approx():
 		rig.facing = Contact.facing(toward)
 	rig.velocity = Vector2.ZERO
-	if incapacitated(health, max_health):
+	if incapacitated(health, max_health, gunshot):
 		_fall_side = -1.0 if toward.x > 0 else 1.0
-		_knock_out(false, gunshot and health == 0)
+		_knock_out(false, health == 0)
 		return
 	play(Action.HIT)
 	_attention = maxf(_attention, 6.0)
@@ -249,7 +282,7 @@ func _drop_loot() -> void:
 		return
 	_loot_dropped = true
 	var parent := rig.get_parent()
-	if carried_cash > 0 and randf() < CASH_DROP_CHANCE:
+	if carried_cash > 0 and (guaranteed_cash or randf() < CASH_DROP_CHANCE):
 		var cash := LootPickup.instantiate()
 		cash.amount = carried_cash
 		cash.position = rig.position + Vector2(0, 10)
@@ -399,6 +432,25 @@ func _physics_process(delta: float) -> void:
 			advance_gait(moved.length(), delta, true)
 			return
 		_dodge_remaining = 0.0
+	if counter_phase == CounterPhase.OPENING_PUNCH:
+		if not is_instance_valid(_opponent) or not _opponent.exposed_to_attack() or _attention <= 0:
+			counter_phase = CounterPhase.NONE
+		elif current != Action.IDLE:
+			advance(delta)
+			return
+		else:
+			if behavior != Behavior.POLICE_DUTY:
+				_attention -= delta
+			_advance_counter_melee(Contact.target_position(_opponent) - rig.global_position, delta)
+			return
+	if counter_phase == CounterPhase.DRAW_DELAY:
+		if current != Action.IDLE:
+			advance(delta)
+		else:
+			_counter_draw_left -= delta
+			if _counter_draw_left <= 0.0:
+				counter_phase = CounterPhase.GUN
+		return
 	if behavior == Behavior.POLICE_DUTY:
 		advance(delta)
 		return
@@ -420,7 +472,7 @@ func _physics_process(delta: float) -> void:
 	if behavior == Behavior.STUMBLING:
 		_advance_stumble(delta)
 		return
-	if _remembers_player and not _shot_panic:
+	if _remembers_player and not _shot_panic and not (force_melee_counter and behavior == Behavior.COUNTER):
 		_sight_check_in -= delta
 		if _sight_check_in <= 0.0:
 			_sight_check_in = 0.2
@@ -467,7 +519,7 @@ func _physics_process(delta: float) -> void:
 			rig.advance_walk(0)
 		else:
 			var away := Vector2.RIGHT if toward.is_zero_approx() else -toward
-			var moved := _step(away, _escape_speed if _shot_panic else 102.0, delta, null, true)
+			var moved := _step(away, _escape_speed if _shot_panic else 102.0, delta, true)
 			if _shot_panic:
 				_stumble_after -= moved
 				if _stumble_after <= 0:
@@ -479,18 +531,24 @@ func _physics_process(delta: float) -> void:
 					return
 		_raise_flee_hands(delta)
 		return
-	if toward.length() > 210:
+	if not force_melee_counter and toward.length() > 210:
 		behavior = Behavior.RETURNING
 		return
+	_advance_counter_melee(toward, delta)
+
+
+func _advance_counter_melee(toward: Vector2, delta: float) -> void:
 	if not toward.is_zero_approx():
 		rig.facing = Contact.facing(toward)
 	if Contact.distance_to_target(rig, _opponent) == INF:
-		_step(toward, 74.0, delta, _opponent, true)
+		walk_to(rig.global_position + toward, 74.0, delta, _opponent, true)
 		return
 	rig.advance_walk(0)
 	_recover = maxf(0, _recover - delta)
 	if _recover == 0:
 		play(Action.MELEE)
+		if counter_phase == CounterPhase.OPENING_PUNCH:
+			return
 		var taps := _rng.randi_range(0, 2)
 		for i in taps:
 			queue_punch()
@@ -529,7 +587,12 @@ func _lower_flee_hands() -> void:
 
 
 func _counter_contact(_punch_kind: int) -> void:
-	if behavior in [Behavior.COUNTER, Behavior.POLICE_DUTY] and is_instance_valid(_opponent) and _opponent.exposed_to_attack():
+	var opening := counter_phase == CounterPhase.OPENING_PUNCH
+	if opening:
+		counter_phase = CounterPhase.DRAW_DELAY
+		_counter_draw_left = COUNTER_DRAW_DELAY
+		_attention = 6.0
+	if (opening or behavior in [Behavior.COUNTER, Behavior.POLICE_DUTY]) and is_instance_valid(_opponent) and _opponent.exposed_to_attack():
 		if Contact.distance_to_target(rig, _opponent) < INF:
 			_opponent.play_action_sound(PUNCH_HIT)
 			_opponent.melee_hit.emit()
@@ -555,15 +618,18 @@ func end_police_duty(boarding := false) -> void:
 			set_physics_process(false)
 
 
+func can_draw_counter_weapon() -> bool:
+	return counter_phase == CounterPhase.NONE or counter_phase == CounterPhase.GUN
+
+
 func ready_to_engage() -> bool:
-	return behavior == Behavior.POLICE_DUTY and current == Action.IDLE and _dodge_remaining <= 0.0
+	return behavior == Behavior.POLICE_DUTY and can_draw_counter_weapon() and current == Action.IDLE and _dodge_remaining <= 0.0
 
 
 func patrol_step(destination: Vector2, speed: float, delta: float, engage: bool, target: PhysicsBody2D = null,
 		running := false, record_trail := true) -> void:
 	if not ready_to_engage():
 		return
-	var toward := destination - rig.global_position
 	_recover = maxf(0, _recover - delta)
 	if engage and is_instance_valid(_opponent) and _opponent.exposed_to_attack():
 		var offset := Contact.target_position(_opponent) - rig.global_position
@@ -575,7 +641,7 @@ func patrol_step(destination: Vector2, speed: float, delta: float, engage: bool,
 					play(Action.MELEE)
 					_recover = 1.0
 				return
-	_step(toward, speed, delta, target, running or engage, record_trail)
+	walk_to(destination, speed, delta, target, running or engage, record_trail)
 
 
 # Use the last voluntary step, including a sidewalk or patrol step. After a pause
@@ -593,10 +659,13 @@ func advance_gait(distance: float, delta: float, running := false) -> void:
 	rig.advance_walk(distance, running and _stride_speed >= RUN_GAIT_SPEED)
 
 
-func _step(vector: Vector2, speed: float, delta: float, target: PhysicsBody2D = null,
+func walk_to(destination: Vector2, speed: float, delta: float, target: PhysicsBody2D = null,
 		running := false, record_trail := true) -> float:
-	if behavior in [Behavior.COUNTER, Behavior.POLICE_DUTY, Behavior.RETURNING]:
-		vector = _path.next_step(rig, rig.global_position + vector, delta, target)
+	var step := _path.next_step(rig, destination, delta, target)
+	return _step(step, speed, delta, running, record_trail)
+
+
+func _step(vector: Vector2, speed: float, delta: float, running := false, record_trail := true) -> float:
 	var direction := vector.normalized()
 	var travel := minf(vector.length(), _next_speed(speed, delta) * delta)
 	var before := rig.global_position
@@ -608,7 +677,7 @@ func _step(vector: Vector2, speed: float, delta: float, target: PhysicsBody2D = 
 	var moved := rig.global_position-before
 	if moved.length_squared() > 0.0001:
 		rig.facing = Contact.walking_facing(moved, rig.facing)
-		if record_trail and behavior != Behavior.RETURNING and rig.global_position.distance_to(_trail[-1]) >= 12:
+		if record_trail and not _trail.is_empty() and behavior != Behavior.RETURNING and rig.global_position.distance_to(_trail[-1]) >= 12:
 			_trail.append(rig.global_position)
 	advance_gait(moved.length(), delta, running)
 	return moved.length()
@@ -625,7 +694,7 @@ func _return_home(delta: float) -> void:
 			_opponent = null
 			set_physics_process(_remembers_player)
 	else:
-		_step(remaining, 51.0, delta)
+		walk_to(_trail[-1], 51.0, delta)
 
 
 func _stop_action() -> void:
@@ -650,6 +719,8 @@ func _knock_out(settled: bool, dead := false) -> void:
 	_begin_fall(settled)
 	if not settled:
 		_drop_loot()
+		get_tree().call_group(&"wanted_reports", &"on_npc_incapacitated", self)
+		knocked_down.emit()
 	set_physics_process(not settled or not dead)
 
 
@@ -755,7 +826,7 @@ func _fit_prone_shape() -> void:
 
 func save_condition() -> Dictionary:
 	return {"health":health, "cash":carried_cash, "down":fallen(), "dead":behavior == Behavior.DEAD, "side":_fall_side,
-			"loot_dropped":_loot_dropped, "ammo_kind":carried_ammo_kind,
+			"guaranteed_cash":guaranteed_cash, "loot_dropped":_loot_dropped, "ammo_kind":carried_ammo_kind,
 			"wake_in":_wake_in, "remembers_player":_remembers_player,
 			"shot_wait":_attention if _shot_panic else 0.0,
 			"position":rig.global_position, "facing":int(rig.facing), "vehicle_reaction_time":vehicle_reaction_time}
@@ -766,6 +837,7 @@ func restore_condition(condition: Dictionary) -> void:
 	vehicle_reaction_time = condition.get("vehicle_reaction_time", vehicle_reaction_time)
 	_remembers_player = condition.get("remembers_player", false)
 	set_physics_process(_remembers_player)
+	guaranteed_cash = condition.get("guaranteed_cash", false)
 	carried_cash = condition.get("cash", 0 if condition.down else carried_cash)
 	_loot_dropped = condition.get("loot_dropped", condition.down or carried_cash == 0)
 	carried_ammo_kind = condition.get("ammo_kind", carried_ammo_kind)

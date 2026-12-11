@@ -2,7 +2,7 @@
 from math import cos, pi, sin, tau
 
 from vehicle_art import Model, road_vehicle
-from parked_vehicles import tube
+from parked_vehicles import tube as tube
 
 FRAME = (118, 134)  # Same working area and on-screen pixel pitch as MidengineSupercar.
 RUBBER = ("#282c30", "#383c3e", "#4c5050")
@@ -10,7 +10,7 @@ ALLOY = ("#717575", "#b3b5af", "#deded1")
 RECESS = "#353b40"
 
 
-def wheels(m, spec, phase, spoke, count, metal=ALLOY, hub_fraction=.22, rim_fraction=.74, lugs=False):
+def wheels(m, spec, phase, spoke, count, metal=ALLOY, hub_fraction=.22, rim_fraction=.74, lugs=False, rim_metal=ALLOY):
     """One rotating spoke polygon in polar coordinates, repeated on each wheel face."""
     track, axles, radius, width = spec
     for side in (-1, 1):
@@ -21,7 +21,7 @@ def wheels(m, spec, phase, spoke, count, metal=ALLOY, hub_fraction=.22, rim_frac
                 x = side*(outside+offset)
                 m.cylinder((min(x,x+side*.22),axle,radius),radius*fraction,
                            radius*fraction,.22,"x",material,24)
-            disc(.04,rim_fraction,ALLOY)
+            disc(.04,rim_fraction,rim_metal)
             disc(.32,rim_fraction-.10,RECESS)
             for index in range(count):
                 angle = phase + tau*index/count
@@ -72,12 +72,12 @@ def arch(m,side,x,y,r,thickness,material):
         m.face([point(a,.12),point(a,thickness),point(b,thickness),point(b,.12)],material)
 
 
-def bake_car(directory,name,body,spec,spoke,count,*,metal=ALLOY,hub=.22,rim=.74,lugs=False,**handling):
+def bake_car(directory,name,body,spec,spoke,count,*,metal=ALLOY,hub=.22,rim=.74,lugs=False,rim_metal=ALLOY,**handling):
     # Construct the sculpted shell once. Wheel faces alone vary with spin.
     def pose(phase):
         model = Model()
         model.append(body,(1,0))
-        wheels(model,spec,phase,spoke,count,metal,hub,rim,lugs)
+        wheels(model,spec,phase,spoke,count,metal,hub,rim,lugs,rim_metal)
         return model
     road_vehicle(directory,name,pose(0),spec,frame_size=FRAME,density=2,
                  pose_model=pose,rubber=RUBBER,compact_rolling=True,authored_contacts=True,**handling)

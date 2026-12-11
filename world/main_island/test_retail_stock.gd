@@ -5,12 +5,15 @@ const Game := preload("res://world/main_island/island_game.gd")
 const PLACES := preload("res://world/main_island/map_places.tres")
 const ART := "res://buildings/shop_fittings/retail/art/"
 const STOCK := {
-	"阳光便利店": ["单支香烟", "一次性电子烟", "罐装拉格啤酒"],
-	"旗鱼酒行": ["海岸红葡萄酒", "海港陈酿朗姆酒", "单支环标雪茄"],
+	"红公鸡炸鸡": ["红公鸡辣蜜全鸡桶"],
+	"果园生鲜市场": ["果园精选礼篮"],
+	"麦芯面包坊": ["拉米加烤肉午餐篮"],
+	"阳光便利店": ["单支香烟", "一次性电子烟", "罐装拉格啤酒", "盐青柠运动饮料"],
+	"旗鱼酒行": ["海岸红葡萄酒", "海港陈酿朗姆酒", "单支环标雪茄", "双环烈味雪茄"],
 	"海湾杂货铺": ["单支香烟", "罐装拉格啤酒"],
 	"鲜选超市": ["海岸红葡萄酒", "罐装拉格啤酒"],
 	"单桅帆船酒馆": ["港湾生啤", "单杯海港朗姆酒"],
-	"朱鹭俱乐部": ["朱鹭番石榴鸡尾酒", "海岸红葡萄酒", "单支环标雪茄"],
+	"朱鹭俱乐部": ["朱鹭番石榴鸡尾酒", "海岸红葡萄酒", "单支环标雪茄", "双环烈味雪茄"],
 }
 var game: Game
 var failed := false
@@ -58,7 +61,7 @@ func buy_and_use(shop: Game.FoodCounter, product: Game.FoodCounter.Product, butt
 	for tick in 14:
 		await physics_frame
 	if consumed.is_empty():
-		shop.wallet.spend(cash)
+		shop.wallet.balance = 0
 		await tap_choice(shop, button)
 		check(shop.menu.visible and shop.held_item == null and shop.wallet.balance == 0, "Decline unpaid stock")
 		shop.wallet.collect(cash)
@@ -182,6 +185,8 @@ func run() -> void:
 	capture = args.has("--capture")
 	args.erase("--capture")
 	game = load("res://world/IslandGame.tscn").instantiate()
+	var save_path := OS.get_temp_dir().path_join("test_retail_stock_%d_%d.cfg" % [OS.get_process_id(), Time.get_ticks_usec()])
+	game.vehicle_registry.save_path = save_path
 	root.add_child(game)
 	current_scene = game
 	var visits := 0
@@ -199,4 +204,6 @@ func run() -> void:
 		await physics_frame
 	if not failed:
 		print("Retail checkout verified at ", visits, " stores, consumed ", consumed.size(), " distinct products")
+	if FileAccess.file_exists(save_path):
+		DirAccess.remove_absolute(save_path)
 	quit(int(failed))

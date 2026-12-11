@@ -129,8 +129,17 @@ func run() -> void:
 	current_scene = game
 	var population = game.get_node("Pedestrians")
 	population.set_physics_process(false)
+	while game._leaving_hospital:
+		await physics_frame
 	player = game.player
 	player.melee_hit.connect(func(): counters += 1)
+	player.melee_hit.emit()
+	check(game.actions.current == Poses.Action.IDLE, "A hit leaves the player free to act immediately")
+	punch()
+	player.melee_hit.emit()
+	check(game.actions.current == Poses.Action.MELEE, "Another hit does not interrupt the player's punch")
+	game.actions.advance(1)
+	counters = 0
 	test_roster()
 	await test_witnesses()
 
@@ -202,9 +211,12 @@ func run() -> void:
 			"The shopkeeper stands and moves away")
 
 	# Exercise retirement and restoration through the real population manager.
-	spawn = game.get_node("City/PlayerStart").global_position
-	var stations: Array = population._nearby_stations(Rect2(spawn-Vector2(270,270),Vector2(540,540)))
-	population._spawn(stations[0],spawn)
+	spawn = Vector2(-3200, -2000)
+	var route := preload("res://world/main_island/pedestrians.gd").Walkway.new()
+	route.points = PackedVector2Array([spawn, spawn + Vector2(200, 0)])
+	route.distances = PackedFloat64Array([0, 200])
+	route.length = 200
+	population._spawn([route, 100.0], spawn)
 	var w = population.active.back()
 	var down_position: Vector2 = w.actor.position + Vector2(3,2)
 	w.actor.position = down_position

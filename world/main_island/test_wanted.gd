@@ -7,10 +7,16 @@ const Resident := preload("res://characters/crowd/Resident.tscn")
 var game: Game
 var wanted: Wanted
 var failed := false
+var wallet_path := "user://test_wanted_%d_%d.cfg" % [OS.get_process_id(), Time.get_ticks_usec()]
 
 
 func _initialize() -> void:
 	call_deferred("run")
+
+
+func _finalize() -> void:
+	if FileAccess.file_exists(wallet_path):
+		DirAccess.remove_absolute(wallet_path)
 
 
 func check(ok: bool, message: String) -> void:
@@ -137,8 +143,8 @@ func check_explosions() -> void:
 			charge.global_position = at
 		charge.detonate()
 		charge.detonate()
-		check(wanted.pending_crimes.size() == 1, "Each charge reports precisely one detonation")
-		check(wanted.level == 5, "Six stars wait for the incident report")
+		check(wanted.pending_crimes.size() == (0 if i == 3 else 1), "Only non-escalating detonations wait for a report")
+		check(wanted.level == (6 if i == 3 else 5), "The threshold detonation raises six stars immediately")
 		wanted._advance_crimes(Wanted.MAX_CRIME_DELAY)
 		check(wanted.level == (6 if i == 3 else 5), "A fresh detonation counts even without casualties")
 	wanted._clear()
@@ -167,9 +173,9 @@ func check_attacking_police() -> void:
 	check_police_report("Punching a lone officer")
 	wanted._accept_report(1, game.player.position)
 	game._strike_npc(0)
-	check(wanted.level == 1 and not wanted.pending_crimes.is_empty(), "An active wanted level also waits for escalation")
-	wanted._advance_crimes(Wanted.MAX_CRIME_DELAY)
-	check(wanted.level == 3, "Attacking an officer raises one star to three after the delay")
+	var stars := game.get_node("HUD/WantedStars")
+	check(wanted.level == 3 and stars.lit == 3 and stars._offense.text == "袭警" and wanted.pending_crimes.is_empty(),
+			"Attacking an officer while wanted raises both the level and HUD immediately")
 	wanted._clear()
 	officer.position = game.player.position + Vector2(85, 0)
 	combat.health = combat.max_health
@@ -199,6 +205,18 @@ func check_attacking_police() -> void:
 			break
 	check(combat.health > 0 and combat.health < combat.max_health, "The officer survived the vehicle impact")
 	check_police_report("Injuring an officer with a vehicle")
+	wanted._accept_report(1, car.position)
+	combat.take_hit(game.player, 10000)
+	check(combat.behavior == Game.NpcCombat.Behavior.DOWN and wanted._replacements_due == 1,
+			"A nonlethal street knockout requests replacement police")
+	var deadline := wanted._backup_available_at
+	check(deadline >= wanted._elapsed + Wanted.MIN_OFFICER_REPLACEMENT_DELAY
+			and deadline <= wanted._elapsed + Wanted.MAX_OFFICER_REPLACEMENT_DELAY,
+			"Knockouts use the normal reinforcement response window")
+	combat.take_hit(game.player, 10000, true, game.PISTOL)
+	check(combat.behavior == Game.NpcCombat.Behavior.DEAD and wanted._replacements_due == 1
+			and wanted._backup_available_at == deadline, "Killing an already downed officer does not order a second crew")
+	wanted._clear()
 
 
 func measure_pursuit(unit: Wanted.Unit, rank: int, seconds: float) -> float:
@@ -222,7 +240,7 @@ func check_police_pistol() -> void:
 	var player := game.player
 	player.position = Vector2(-2400, -2400)
 	var officer := Game.Traffic.CruiserDriver.OfficerScene.instantiate()
-	officer.appearance_seed = 8043
+	officer.appearance_seed = 8046 # Pistol at two stars, revolver at three for the timing checks.
 	officer.position = player.position - Vector2(78, 0)
 	game.get_node("Objects").add_child(officer)
 	officer.get_node("Stroll").set_physics_process(false)
@@ -248,6 +266,7 @@ func check_police_pistol() -> void:
 		wanted._advance_unit(unit, 1.0 / 60.0)
 	check(shots == [start] and officer.weapon.visible,
 			"A two-star officer draws and fires from their position")
+	check(unit.loadout.rounds == unit.loadout.capacity - 1, "One street shot consumes one round")
 	var wall := StaticBody2D.new()
 	var collision := CollisionShape2D.new()
 	var shape := RectangleShape2D.new()
@@ -271,6 +290,8 @@ func check_police_pistol() -> void:
 	var car_health := game.car.condition.health
 	game._board_vehicle(game.car, true)
 	await frames(2)
+	# This shot checks vehicle damage; random accuracy is sampled separately below.
+	unit.aim_point = game.car.global_position
 	for i in 90:
 		wanted._advance_unit(unit, 1.0 / 60.0)
 	check(shots.size() == 4 and game.car.condition.health < car_health, "An officer on foot damages the occupied stationary car")
@@ -282,17 +303,21 @@ func check_police_pistol() -> void:
 	check(game.car.condition.health < car_health, "An officer on foot can shoot the moving car")
 	game._leave_vehicle(game.car.exit_position(player, game._player_bounds))
 	game.car.position = parked
-	# Flush the teleported collider before firing the next 128 test shots in one tick.
+	# Flush the teleported collider before sampling shots in one tick.
 	await frames(2)
 	wanted.level = 1
 	wanted._advance_unit(unit, 1.0 / 60.0)
 	check(not officer.weapon.visible, "Dropping below two stars holsters an already drawn pistol")
 	wanted.level = 2
 	game.gunshot_fired.disconnect(record)
-	var near_hits := sample_police_hits(unit, officer, 78.0)
-	var far_hits := sample_police_hits(unit, officer, 200.0)
-	check(near_hits < 64 and near_hits > far_hits and far_hits > 0,
-			"Police can miss a stationary player and hit less often at a distance")
+	var near_hits := sample_police_hits(unit, officer, 78.0, 1.0)
+	var half_health_hits := sample_police_hits(unit, officer, 78.0, 0.5)
+	var low_health_hits := sample_police_hits(unit, officer, 78.0, 0.25)
+	var far_hits := sample_police_hits(unit, officer, 200.0, 1.0)
+	check(near_hits > half_health_hits and half_health_hits > low_health_hits and low_health_hits > 0,
+			"At the same distance police hit a healthier player more often")
+	check(near_hits < 64 and near_hits > far_hits and far_hits >= near_hits * 0.7,
+			"At 200 pixels police retain at least 70% of their close-range hits on a stationary player")
 	check_police_weapons(unit, officer)
 	wanted._clear()
 	check(not officer.weapon.visible and wanted.pending_crimes.is_empty(), "Ending pursuit holsters the pistol without reporting police shots")
@@ -303,24 +328,39 @@ func check_police_pistol() -> void:
 
 func check_police_ammo() -> void:
 	const Weapons := Wanted.Weapons
-	var previous := [0, 0, 0]
-	for stars in range(1, Wanted.MAX_LEVEL + 1):
-		var counts := [0, 0, 0]
-		for roll in 100:
-			var grade := Weapons.ammo_for_officer(stars, roll)
-			for index in grade:
-				counts[index] += 1
-		for index in counts.size():
-			check(counts[index] == Weapons.AMMO_CHANCES[stars - 1][index] and counts[index] >= previous[index],
-				"Whole-percent ammo distribution follows wanted level")
-		previous = counts
+	for rank in Weapons.LOADOUTS.size():
+		var pool: Array = Weapons.LOADOUTS[rank].guns
+		var seen := {}
+		for appearance_seed in range(1, 129):
+			var gun := Weapons.gun_for(rank, appearance_seed)
+			seen[gun] = true
+			check(gun in pool and Weapons.INTERVAL.has(gun), "Only supported weapons are issued")
+		check(seen.size() == pool.size() and seen.size() > 1, "All gun choices occur at rank %d" % rank)
 	var kit := Weapons.new()
-	for gun: Texture2D in Game.Arsenal.WEAPONS:
+	for gun: Texture2D in Game.Arsenal.WEAPONS + [Game.Arsenal.GATLING]:
+		if gun in [Game.Arsenal.SNIPER, Game.Arsenal.GATLING]:
+			var previous_gun := kit.gun
+			var magazine := kit.save_magazine()
+			kit.configure(gun, 6)
+			check(kit.gun == previous_gun and kit.save_magazine() == magazine, "Excluded guns leave the equipped gun and magazine intact")
+			continue
 		for grade in 4:
 			kit.configure(gun, 6, grade)
 			var fitted: int = kit.fitted_stats.get("damage", Game.Arsenal.SHOT_DAMAGE[gun])
 			var equivalent := Game.Arsenal.damage_at_ammo_level(gun, fitted, grade)
 			check(kit.damage == roundi(equivalent * 0.9) and kit.damage < equivalent, "Police ammo shares player bonuses with reduced damage")
+		for round_index in kit.capacity:
+			check(kit.spend_round(), "An NPC can fire every round in its magazine")
+		check(kit.rounds == 0 and not kit.spend_round(), "An empty NPC weapon cannot fire")
+		var reload_step := kit.reload_left
+		kit.configure(gun, 6, 0)
+		kit.advance_reload(reload_step * 0.5)
+		check(kit.rounds == 0 and not kit.spend_round(), "Reissuing the same model preserves an unfinished reload")
+		kit.advance_reload(reload_step * 0.5)
+		if gun == Game.Arsenal.SHOTGUN:
+			check(kit.rounds == 1 and not kit.spend_round(), "The NPC loads one shell at a time")
+			kit.advance_reload(reload_step * kit.capacity)
+		check(kit.rounds == kit.capacity and kit.spend_round(), "The NPC can fire again after reloading")
 
 
 func check_police_weapons(unit: Wanted.Unit, officer: Game.Traffic.CruiserDriver.Officer) -> void:
@@ -329,19 +369,21 @@ func check_police_weapons(unit: Wanted.Unit, officer: Game.Traffic.CruiserDriver
 	var shots := [0]
 	var count_shot := func(_at: Vector2): shots[0] += 1
 	game.gunshot_fired.connect(count_shot)
+	var ammo_grades := [0, 1, 1, 1, 2]
+	var mod_counts := [0, 0, 1, 1, 2]
 	for rank in range(2, Wanted.MAX_LEVEL + 1):
 		wanted.level = rank
-		var pool: Array = Weapons.TIERS[mini(rank - 2, Weapons.TIERS.size() - 1)]
-		for i in pool.size():
-			officer.appearance_seed = pool.size() + i
-			wanted._advance_unit(unit, 0.0)
-			var issued := Weapons.ammo_for_officer(rank, posmod(hash(officer.appearance_seed), 100))
-			check(unit.loadout.ammo_level == issued, "Responding officer receives ammo for the active wanted level")
-			check(officer.equipped == pool[i] and officer.weapon.visible
-					and officer.weapon.get_node("Artwork").texture == pool[i]
-					and officer.fitted == unit.loadout.parts
-					and officer.weapon.get_node("Shot").stream == Weapons.SOUND[pool[i]],
-					"Each tier equips its officer with matching artwork and sound")
+		var gun := Weapons.gun_for(rank, officer.appearance_seed)
+		var expected := Weapons.new()
+		expected.configure(gun, 2 + int(mod_counts[rank - 2]), ammo_grades[rank - 2])
+		wanted._advance_unit(unit, 0.0)
+		check(unit.loadout.ammo_level == ammo_grades[rank - 2] and unit.loadout.parts == expected.parts,
+				"Fixed service ammo and parts")
+		check(officer.equipped == gun and officer.weapon.visible
+				and officer.weapon.get_node("Artwork").texture == gun
+				and officer.fitted == unit.loadout.parts
+				and officer.weapon.get_node("Shot").stream == Weapons.SOUND[gun],
+				"Each tier equips its officer with matching artwork and sound")
 	var kit := unit.loadout
 	kit.configure(game.CARBINE, 4)
 	var service_parts := kit.parts
@@ -381,15 +423,27 @@ func check_police_weapons(unit: Wanted.Unit, officer: Game.Traffic.CruiserDriver
 	game.gunshot_fired.disconnect(count_shot)
 
 
-func sample_police_hits(unit: Wanted.Unit, officer: Game.Traffic.CruiserDriver.Officer, distance: float) -> int:
+func sample_police_hits(unit: Wanted.Unit, officer: Game.Traffic.CruiserDriver.Officer,
+		distance: float, health_fraction: float) -> int:
 	officer.position = game.player.position - Vector2(distance, 0)
+	var previous_health := game.vitals.health
+	var target_health := (game.vitals.BASE_CAP + game.vitals.extra_health) * health_fraction
 	var hits := 0
 	seed(8042)
 	for shot in 64:
 		game.actions.advance(1.0)
+		if unit.loadout.reload_left > 0.0:
+			var half_reload := unit.loadout.reload_left * 0.5
+			unit.shot_in = 0.0
+			wanted._aim_and_fire(unit, officer, half_reload)
+			check(unit.loadout.rounds == 0 and not officer.weapon.visible, "An officer lowers an empty pistol to reload")
+			wanted._aim_and_fire(unit, officer, half_reload)
+			check(unit.loadout.rounds == unit.loadout.capacity, "The officer finishes reloading before shooting again")
+		game.vitals.health = target_health
 		unit.shot_in = 0.0
 		wanted._aim_and_fire(unit, officer, 1.0 / 60.0)
-		hits += int(game.actions.current == game.ActionPoses.Action.HIT)
+		hits += int(game.vitals.health < target_health)
+	game.vitals.health = previous_health
 	return hits
 
 
@@ -399,7 +453,20 @@ func check_reboarding(unit: Wanted.Unit) -> void:
 	var siren: AudioStreamPlayer2D = cruiser.get_node("Sprite/Beacon/Siren")
 	check(not siren.playing, "The parked patrol car falls silent when the officer dismounts")
 	var health: int = unit.officer.health
+	# Break sight to the getaway car regardless of the responding officer's gun.
+	var street_view := root.canvas_transform
 	game._board_vehicle(game.car, true)
+	game.car.position += Vector2.RIGHT * 600
+	var wall := StaticBody2D.new()
+	var shape := RectangleShape2D.new()
+	shape.size = Vector2(12, 400)
+	var collision := CollisionShape2D.new()
+	collision.shape = shape
+	wall.add_child(collision)
+	wall.position = game.car.position - Vector2.RIGHT * 150
+	game.add_child(wall)
+	game.camera.enabled = false
+	root.canvas_transform = street_view
 	await frames(2)
 	check(unit.officer != null and officer.is_visible_in_tree(), "A visible officer must reach the door before boarding")
 	var saw_running := false
@@ -414,10 +481,11 @@ func check_reboarding(unit: Wanted.Unit) -> void:
 	check(saw_running, "The officer uses the uniformed running animation to reach the cruiser")
 	check(not unit.officer and cruiser.driver_view.officer == officer and not officer.is_inside_tree() and siren.playing,
 			"The same officer boards the responding cruiser and its siren resumes")
+	wall.free()
+	game.camera.enabled = true
 	if unit.officer:
 		game._leave_vehicle(game.car.exit_position(game.player, game._player_bounds))
 		return
-	var before := cruiser.position
 	var partner := wanted._crewmate(unit)
 	if partner:
 		for i in 360:
@@ -425,7 +493,13 @@ func check_reboarding(unit: Wanted.Unit) -> void:
 				break
 			await physics_frame
 		check(not partner.officer and cruiser.driver_view.passenger != null, "The cruiser collects its passenger before departing")
-	await frames(14)
+	# Exercise a getaway here. A stationary suspect is handled by the vehicle-stop test.
+	var forward := Vector2.from_angle(cruiser._travel_angle)
+	game.car.position = cruiser.position + forward * 140
+	var before := cruiser.position
+	for i in 14:
+		game.car.drive(forward, game._map_bounds, 1.0 / 60.0, true)
+		await physics_frame
 	check(cruiser.position.distance_to(before) > 2 and not unit.trip.claimed, "The cruiser drives after the player's vehicle")
 	await capture("vehicle_pursuit")
 	game._leave_vehicle(game.car.exit_position(game.player, game._player_bounds))
@@ -488,6 +562,7 @@ func check_vehicle_interception() -> void:
 	check(blocked, "A cruiser overtakes from behind, merges ahead and brakes across the route")
 	check(not shots.is_empty() and sedan.condition.health < health and cruiser.condition.health == cruiser.condition.max_health,
 			"The seated passenger shoots the moving car during the pass and clears its own cruiser")
+	check(passenger.loadout.rounds == passenger.loadout.capacity - shots.size(), "Each passenger shot uses one round")
 	var approach_speed := sedan.velocity.length()
 	var stopped_by_cruiser := false
 	for i in 120:
@@ -512,8 +587,16 @@ func check_vehicle_interception() -> void:
 	wanted._advance_unit(driver, 2.0)
 	check(shots.size() == count, "The driver concentrates on steering while in range")
 	wanted.level = 1
-	wanted._advance_unit(passenger, 2.0)
-	check(shots.size() == count, "A one-star crew keeps its firearms holstered")
+	sedan.velocity = Vector2.RIGHT * 85
+	var driver_health := game.vitals.health
+	var car_health := sedan.condition.health
+	wanted._prepare_loadout(passenger, cabin.passenger)
+	passenger.loadout.spread = 0.0
+	passenger.shot_in = 0.0
+	wanted._advance_unit(passenger, DT)
+	check(shots.size() == count + 1 and sedan.condition.health < car_health and game.vitals.health == driver_health,
+			"A one-star passenger fires at the moving vehicle and only the vehicle loses health")
+	count = shots.size()
 	wanted.level = 2
 	var wall := StaticBody2D.new()
 	var collision := CollisionShape2D.new()
@@ -531,7 +614,248 @@ func check_vehicle_interception() -> void:
 	wanted._advance_unit(driver, 2.0)
 	check(shots.size() == count, "A solo driver continues the interception without firing")
 	game.gunshot_fired.disconnect(record)
+	await check_cruiser_fatigue(driver, sedan)
+	check_directional_search(driver, sedan)
 	wanted._clear()
+	check(is_inf(trip.pursuit_speed_limit), "Ending the response clears the pursuit speed limit")
+	await check_stopped_vehicle(sedan, false)
+	var roadster: VehicleChassis = preload("res://vehicles/roadster/Roadster.tscn").instantiate()
+	game.get_node("Objects").add_child(roadster)
+	await check_stopped_vehicle(roadster, true)
+	await check_obstructed_vehicle_stop(sedan, true)
+	await check_obstructed_vehicle_stop(sedan, false)
+
+
+func check_stopped_vehicle(sedan: VehicleChassis, paired: bool) -> void:
+	const DT := 1.0 / 60.0
+	sedan.park()
+	sedan.position = Vector2(-14000, -12000 if paired else -13000)
+	if not game._driving:
+		game._board_vehicle(sedan, true)
+	var trip := Game.Traffic.Trip.new()
+	trip.car = Game.Traffic.Cruiser.instantiate()
+	trip.car.position = sedan.position + Vector2.RIGHT * 300
+	game.get_node("Objects").add_child(trip.car)
+	trip.car.driver_view.assign_officer(123)
+	if paired:
+		trip.car.driver_view.assign_officer(456, true)
+	game.traffic.assign_response(trip, sedan.position)
+	wanted._accept_report(1, sedan.position)
+	wanted.phase = Wanted.Phase.PURSUIT
+	wanted._backup_available_at = wanted._elapsed + 60.0
+	var driver := wanted._add_cruiser(trip, true)
+	var approach_time := 0.0
+	for tick in 600:
+		await physics_frame
+		wanted._physics_process(DT)
+		if trip.car.position.distance_to(sedan.position) <= Wanted.VEHICLE_STOP_RANGE:
+			approach_time += DT
+		if driver.officer:
+			break
+		game.traffic._drive(trip, DT, [sedan, trip.car])
+	check(driver.officer != null and game._driving and approach_time + DT >= Wanted.VEHICLE_STOP_DELAY
+			and trip.car.velocity.is_zero_approx(), "The one-star cruiser closes from ahead, waits through a brief stop and parks before deploying")
+	if not driver.officer:
+		wanted._clear()
+		return
+	var body_health := sedan.condition.health
+	var player_health := game.vitals.health
+	# Aim spread is tested separately. Here a clear shot must reach the vehicle damage path.
+	for unit in wanted.units:
+		if unit.officer:
+			wanted._prepare_loadout(unit, unit.officer.rig)
+			unit.loadout.spread = 0.0
+			unit.aim_point = Vector2.INF
+	var shots: Array[Vector2] = []
+	var record := func(at: Vector2): shots.append(at)
+	game.gunshot_fired.connect(record)
+	for tick in 180:
+		await physics_frame
+		wanted._physics_process(DT)
+		if sedan.condition.health < body_health:
+			break
+	check(not shots.is_empty() and sedan.condition.health < body_health and game.vitals.health == player_health
+			and game._driving, "One-star officers damage the stopped car after deploying and spare its driver")
+	if paired:
+		# A returning driver can be aboard while the other officer still has a clear shot.
+		var partner := wanted._crewmate(driver)
+		sedan.position = trip.car.position + Vector2.DOWN * 145
+		sedan.velocity = Vector2.DOWN * 60
+		if not partner.officer:
+			wanted._dismount(partner)
+		partner.officer.rig.position = trip.car.position + Vector2.DOWN * 62
+		driver.officer.rig.position = trip.car.exit_position(driver.officer.rig, game._player_bounds)
+		wanted._return_to_cruiser(driver, DT)
+		check(trip.waiting_for_crew and partner.officer != null, "The driver is waiting for the second officer")
+		for tick in 120:
+			await physics_frame
+			wanted._physics_process(DT)
+			if not trip.waiting_for_crew:
+				break
+		check(not trip.waiting_for_crew and trip.car.driver_view.passenger != null,
+				"The second officer boards when the suspect drives away within firing range")
+		var departure := trip.car.position
+		game.traffic.trips[trip.car] = trip
+		for tick in 45:
+			await physics_frame
+			sedan.drive(Vector2.DOWN * 0.4, game._map_bounds, DT, true)
+			wanted._physics_process(DT)
+			game.traffic._physics_process(DT)
+		check(trip.car.position.distance_to(departure) > 8.0, "The reunited crew drives away from the stop")
+		game.traffic.trips.erase(trip.car)
+	sedan.position += Vector2.LEFT * 600
+	sedan.velocity = Vector2.LEFT * 80
+	for tick in 240:
+		await physics_frame
+		wanted._physics_process(DT)
+		if not driver.officer and not trip.waiting_for_crew:
+			break
+	check(not driver.officer and game._driving and not trip.waiting_for_crew
+			and (not paired or trip.car.driver_view.passenger != null), "Driving away interrupts the stop and the crew returns to the cruiser")
+	sedan.park()
+	body_health = sedan.condition.health
+	for tick in 720:
+		await physics_frame
+		wanted._physics_process(DT)
+		if sedan.condition.health < body_health and driver.officer:
+			break
+		if not trip.claimed and not trip.waiting_for_crew:
+			game.traffic._drive(trip, DT, [sedan, trip.car])
+	check(driver.officer and game._driving and wanted.phase == Wanted.Phase.PURSUIT, "Stopping again allows the officers to deploy again")
+	game._leave_vehicle(sedan.exit_position(game.player, game._player_bounds))
+	var before := shots.size()
+	for tick in 100:
+		await physics_frame
+		wanted._physics_process(DT)
+	check(shots.size() == before and wanted.phase == Wanted.Phase.PURSUIT, "Exiting the car immediately ends one-star gunfire")
+	game.gunshot_fired.disconnect(record)
+	wanted._clear()
+
+
+func check_obstructed_vehicle_stop(sedan: VehicleChassis, doors_blocked: bool) -> void:
+	const DT := 1.0 / 60.0
+	sedan.position = Vector2(-14000, -11000 if doors_blocked else -10000)
+	if not game._driving:
+		game._board_vehicle(sedan, true)
+	var trip := Game.Traffic.Trip.new()
+	trip.car = Game.Traffic.Cruiser.instantiate()
+	var parked := sedan.position + Vector2.RIGHT * 72
+	trip.car.position = parked
+	game.get_node("Objects").add_child(trip.car)
+	trip.car._set_travel_angle(0.0)
+	trip.car.driver_view.assign_officer(123)
+	var posts := StaticBody2D.new()
+	var obstacles := [Vector2(4, -23), Vector2(4, 23)] if doors_blocked else [Vector2(-40, 0)]
+	for at: Vector2 in obstacles:
+		var collider := CollisionShape2D.new()
+		var shape := RectangleShape2D.new()
+		shape.size = Vector2(20, 6) if doors_blocked else Vector2(3, 64)
+		collider.shape = shape
+		collider.position = at
+		posts.add_child(collider)
+	posts.position = parked
+	game.add_child(posts)
+	await physics_frame
+	if doors_blocked:
+		check(not trip.car.exit_position(game.player, game._player_bounds).is_finite(), "Both cruiser doors are obstructed at the first stop")
+	else:
+		check(not wanted._sees(trip.car, sedan), "A wall obscures the stopped suspect")
+	game.traffic.assign_response(trip, sedan.position)
+	wanted._accept_report(1, sedan.position)
+	wanted.phase = Wanted.Phase.PURSUIT
+	wanted._backup_available_at = wanted._elapsed + 60.0
+	var driver := wanted._add_cruiser(trip, true)
+	for tick in 360:
+		await physics_frame
+		wanted._physics_process(DT)
+		if driver.officer:
+			break
+		game.traffic._drive(trip, DT, [sedan, trip.car])
+	check(driver.officer != null, "Police continue on foot after an obstructed stop")
+	if doors_blocked:
+		check(trip.car.position.distance_to(parked) > 15, "The cruiser moves until a door is clear")
+	wanted._clear()
+	posts.free()
+
+
+func check_directional_search(driver: Wanted.Unit, sedan: VehicleChassis) -> void:
+	const DT := 1.0 / 60.0
+	var origin := driver.trip.car.position
+	game._player_bounds = game._map_bounds
+	wanted.escape_time = DT
+	wanted._accept_report(1, origin)
+	wanted._check_local_in = 30.0
+	wanted._dispatch_in = 30.0
+	sedan.position = origin + Vector2.RIGHT * 600
+	wanted._physics_process(DT)
+	check(driver.trip.response_target.x > origin.x and driver.trip.response_target != sedan.position
+			and driver.trip.quarry == null, "A searching cruiser heads toward the occupied car without starting interception")
+	sedan.position = origin + Vector2.LEFT * 600
+	wanted._physics_process(3.1)
+	check(driver.trip.response_target.x < origin.x and wanted.phase == Wanted.Phase.SEARCH
+			and wanted.center == origin, "The cruiser redirects its blue-zone search when the player changes sides")
+	var radius := wanted._zone_radius(Wanted.Phase.SEARCH)
+	sedan.position = origin + Vector2.RIGHT * radius * 2
+	wanted._physics_process(3.1)
+	var cruiser_goal := driver.trip.response_target - origin
+	check(cruiser_goal.x > 0 and cruiser_goal.length() <= radius + 0.01 and wanted.escape_time > 0,
+			"The cruiser searches the player's side of the circle while the player escapes outside it")
+	wanted._dismount(driver)
+	if not driver.officer:
+		check(false, "The search officer can dismount on the clear strip")
+		return
+	sedan.position = origin + Vector2.DOWN * 600
+	wanted._physics_process(3.1)
+	check(driver.goal.y > origin.y and driver.goal != sedan.position and wanted._last_known == origin,
+			"A foot officer searches toward the player while the report remains the last confirmed location")
+	sedan.position = origin + Vector2.UP * radius * 2
+	wanted._physics_process(3.1)
+	var foot_goal := driver.goal - origin
+	check(foot_goal.y < 0 and foot_goal.length() <= radius + 0.01 and wanted.phase == Wanted.Phase.SEARCH,
+			"The foot officer turns toward the escaped player and keeps the waypoint inside the circle")
+	wanted._physics_process(Wanted.ESCAPE_SECONDS - wanted.escape_time + DT)
+	check(wanted.phase == Wanted.Phase.CLEAR and game.minimap._zone_radius == 0.0,
+			"Directional searching still ends when the player stays outside for the escape countdown")
+
+
+func check_cruiser_fatigue(driver: Wanted.Unit, sedan: VehicleChassis) -> void:
+	const DT := 1.0 / 60.0
+	var trip := driver.trip
+	var cruiser := trip.car
+	cruiser.park()
+	cruiser.position = Vector2(-15000, -14000)
+	sedan.park()
+	sedan.position = cruiser.position + Vector2.RIGHT * 10000
+	game.traffic.assign_response(trip, sedan.position)
+	wanted.level = 1
+	driver.chase_time = 0.0
+	for tick in range(1, 28 * 60 + 1):
+		await physics_frame
+		wanted.center = cruiser.position
+		wanted._last_known = sedan.position
+		wanted._advance_unit(driver, DT)
+		game.traffic._drive(trip, DT, [sedan, cruiser])
+		if tick == 24 * 60:
+			check(absf(trip.road_speed - cruiser.drive_speed) < 1.0, "The cruiser holds full speed for 24 seconds at one star")
+	var early_ratio := lerpf(1.0, 57.5 / 120.0, 4.0 / Wanted.CHASE_FATIGUE_SECONDS)
+	check(absf(trip.road_speed - cruiser.drive_speed * early_ratio) < 1.0, "The cruiser slows gradually during the first four seconds of fatigue")
+	wanted.level = 6
+	for tick in 90:
+		await physics_frame
+		wanted.center = cruiser.position
+		wanted._advance_unit(driver, DT)
+		game.traffic._drive(trip, DT, [sedan, cruiser])
+	check(absf(trip.road_speed - cruiser.drive_speed * 1.06) < 1.0, "A six-star cruiser reaches its boosted speed after 28 seconds of pursuit")
+	for rank in range(1, 7):
+		driver.chase_time = 24.0 + (rank - 1) * 5.0
+		var bonus := 1.0 + maxi(0, rank - 3) * 0.02
+		check(is_equal_approx(driver.advance_chase_speed_ratio(rank, 0.0), bonus), "Full speed until the endurance threshold at rank %d" % rank)
+		var tired_ratio := (55.0 + 2.5 * rank) / Wanted.Unit.fresh_foot_speed(rank)
+		for quarter in range(1, 5):
+			var speed_ratio := driver.advance_chase_speed_ratio(rank, Wanted.CHASE_FATIGUE_SECONDS / 4.0)
+			var expected := lerpf(1.0, tired_ratio, quarter / 4.0) * bonus
+			check(is_equal_approx(speed_ratio, expected), "Gradual fatigue at quarter %d, rank %d" % [quarter, rank])
+		check(is_equal_approx(driver.advance_chase_speed_ratio(rank, 10.0), tired_ratio * bonus), "Sustained pursuit holds the exhausted speed at rank %d" % rank)
 
 
 func check_patrol_sight(origin: Vector2) -> void:
@@ -568,8 +892,13 @@ func check_patrol_sight(origin: Vector2) -> void:
 	wall.free()
 	await frames(2)
 	check(wanted.phase == Wanted.Phase.PURSUIT and wanted.level == 1, "A foot patrol restores the lost star on sight")
+	check(not game.minimap.patrol_countdown.visible, "Resuming pursuit hides the patrol countdown")
 	# Escaping again after escalation retains the origin and the new level.
 	wanted._accept_report(4, post)
+	game.player.position = post + Vector2.RIGHT * 1410
+	await frames(2)
+	check(game.minimap._zone_radius == 1440.0 and wanted.escape_time == 0,
+			"Escalating to four stars expands the active red zone on the map and in pursuit")
 	game.player.position = origin + Vector2.RIGHT * 4000
 	wanted._begin_patrol()
 	await frames(90)
@@ -591,6 +920,11 @@ func check_patrol_levels(origin: Vector2) -> void:
 		wanted._clear()
 		wanted._accept_report(rank, origin)
 		wanted._begin_patrol()
+		var seconds := 60 + (rank - 1) * 15
+		check(is_equal_approx(wanted._patrol_ends_at - wanted._elapsed, seconds)
+				and game.minimap.patrol_countdown.visible, "Patrol duration scales with the escaped rank %d" % rank)
+		if rank == 1:
+			check(game.minimap.patrol_countdown.text == "1:00", "A one-star patrol starts at one minute")
 		await frames(340)
 		var drivers := 0
 		var walkers := 0
@@ -608,8 +942,15 @@ func check_patrol_levels(origin: Vector2) -> void:
 				"Map shows the dormant patrol radius for rank %d" % rank)
 		check(walkers == rank + 1 and drivers == ceili(rank / 2.0) and passengers == drivers,
 				"Foot and vehicle staffing for rank %d" % rank)
+		wanted._elapsed = wanted._patrol_ends_at - 0.08
+		await frames(2)
+		check(game.minimap.patrol_countdown.text == "0:01" and wanted.phase == Wanted.Phase.PATROL,
+				"The last patrol second remains visible")
+		await frames(6)
+		check(wanted.phase == Wanted.Phase.CLEAR and wanted.units.is_empty() and wanted.level == 0
+				and game.minimap._zone_radius == 0.0 and not game.minimap.patrol_countdown.visible,
+				"Patrol expiry releases the officers and clears both the map zone and countdown")
 		expected_radius += 240.0
-	wanted._clear()
 
 
 func check_search_escape() -> void:
@@ -622,8 +963,11 @@ func check_search_escape() -> void:
 	wanted._check_local_in = 30.0
 	wanted._dispatch_in = 30.0
 	await frames(3)
-	check(game.minimap._zone_radius == Wanted.SEARCH_RADIUS and game.minimap._zone_reveal < 1.0,
-			"A new blue search zone expands onto the map")
+	check(game.minimap._zone_radius == Wanted.SEARCH_RADIUS, "The one-star blue zone uses the base search radius")
+	if DisplayServer.accessibility_should_reduce_animation():
+		check(game.minimap._zone_reveal == 1.0, "Reduced motion shows the full search zone immediately")
+	else:
+		check(game.minimap._zone_reveal < 1.0, "A new blue search zone expands onto the map")
 	game.player.position = home + Vector2.RIGHT * (Wanted.SEARCH_RADIUS + 20)
 	await frames(4)
 	check(wanted.escape_time > 0 and stars.visible and stars.lit == 0, "Leaving the blue zone dims the stars")
@@ -643,6 +987,14 @@ func check_search_escape() -> void:
 			and game.minimap._zone_radius == 0 and not stars.visible, "Escaping the blue search clears the alert")
 	game.player.position = home
 	wanted._accept_report(4, home)
+	game.player.position = home + Vector2.RIGHT * 1300
+	await frames(2)
+	check(game.minimap._zone_radius == 1320.0 and wanted.escape_time == 0,
+			"The four-star blue zone includes the outer search area on the map and in escape logic")
+	game.player.position = home + Vector2.RIGHT * 1340
+	await frames(2)
+	check(wanted.escape_time > 0, "Crossing the four-star search boundary starts evasion")
+	game.player.position = home
 	wanted._on_scene = true
 	wanted._search_time = Wanted.SEARCH_SECONDS - 0.1
 	await frames(12)
@@ -652,6 +1004,7 @@ func check_search_escape() -> void:
 
 func run() -> void:
 	game = load("res://world/IslandGame.tscn").instantiate()
+	game.vehicle_registry.save_path = wallet_path
 	game.arsenal.ammo_upgrade_path = ""
 	# A fixed sedan survives the early police shot and gives later impact tests a stable footprint.
 	game.get_node("Objects/StarterCar").remove_meta(&"parking_heading")
@@ -751,10 +1104,16 @@ func run() -> void:
 		return
 	await capture("pursuit")
 	var pursuer := unit.officer.rig
+	# Isolate the endurance measurement from random gunfire and a hospital respawn.
+	var previous_melee := Wanted.Combat.force_melee_counter
+	Wanted.Combat.force_melee_counter = true
+	game.vitals.restore(100, 0)
 	var fresh := measure_pursuit(unit, 1, 0)
-	var tired := measure_pursuit(unit, 1, 13)
-	var serious := measure_pursuit(unit, 5, 13)
-	check(tired > 0 and tired < fresh and serious >= fresh, "Officers slow down and severe offenses extend their endurance")
+	var tired := measure_pursuit(unit, 1, 28)
+	var serious := measure_pursuit(unit, 5, 28)
+	Wanted.Combat.force_melee_counter = previous_melee
+	check(tired > 0 and tired < fresh and absf(serious - 132.0 * 1.04) < 1.0,
+			"One-star officers tire while five-star officers still run at their boosted pace")
 	# Reproduce the storefront obstruction with the two characters on opposite sides.
 	var parked := game.car.global_position
 	game.player.position = parked + Vector2.UP * 38
@@ -835,10 +1194,8 @@ func run() -> void:
 		await physics_frame
 		car.drive(Vector2.RIGHT, game._map_bounds, 1.0 / 60.0, true)
 	check(collision_victim.get_node("Combat").health == 0, "Player-driven collision was fatal")
-	check(wanted.level == 2, "A new collision fatality waits for its own alert")
-	wanted._advance_crimes(Wanted.MAX_CRIME_DELAY)
 	check(wanted.level == 3 and wanted._recent_incidents.size() == 2 and wanted.pending_crimes.is_empty(),
-			"A second death in the window raises two stars to three after its delay")
+			"A second death in the window immediately raises two stars to three")
 
 	game._leave_vehicle(car.exit_position(game.player, game._player_bounds))
 	for count in range(3, Wanted.SIX_STAR_INCIDENTS + 1):

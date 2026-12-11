@@ -8,6 +8,7 @@ OUT = Path(__file__).resolve().parent
 sys.path.insert(0, str(OUT.parents[1] / 'art_tools'))
 from pixel_outline import ink_silhouette
 from mounted_sign import paint_sign
+from surface_wear import market_wall, worn_step
 from swing_door import swing_sheet
 
 SIZE, O = (300, 280), (150, 152)
@@ -301,6 +302,10 @@ def build(name):
     for label,im,z,depth in layers:
         if z==0:
             ink_silhouette(im,INK,{DARK:(JADE,GLASS),'#815c4b':(RED,TILE)})
+        if name == 'Back' and label == 'Grocery':
+            market_wall(im, O)
+        if name == 'Back' and label == 'Apron':
+            worn_step(im, O, 20, 30)
         l,t,r,b=im.getbbox()
         assert 0<l<r<SIZE[0] and 0<t<b<SIZE[1]
         tile=im.crop((l,t,r,b))

@@ -38,7 +38,7 @@ class Garage:
         self.name = name
         self.w, self.d = width // 2, depth
         self.gate, self.h = door_width // 2, door_height
-        self.origin = (self.w + 7, depth + 110)
+        self.origin = (self.w + 14, depth + 110)
         self.width = 2 * self.origin[0] + 1
         self.layers = []
         self.feet = []
@@ -67,11 +67,17 @@ class Garage:
             shade,
         )
         f.line([(-w + 4, -d // 2), (w - 4, -d // 2)], "#858579")
-        f.rect(-g - 5, 1, g + 5, 29, "#b9b2a0", "#898575")
-        f.line([(-g - 4, 2), (g + 4, 2)], "#d0c7b2")
-        f.line([(-g - 4, 18), (g + 4, 18)], "#a29a88")
-        f.rect(-g, -2, g, 1, "#77786d")
+        # Only the threshold belongs to the slab. Each street supplies its own approach.
+        for left, right in ((-w - 2, -g), (g, w + 2)):
+            f.rect(left, 0, right, 3, slab, trim)
+        f.rect(-g, -2, g, 2, "#77786d")
         f.line([(-g + 1, -1), (g - 1, -1)], "#c6c2af")
+        sun = self.layer("SunShadow", 1, -1)
+        sun.poly([(w, -d), (w + 11, -d + 7), (w + 11, 8), (-w + 9, 8),
+                  (-w, 1), (w, 1)], (54, 54, 47, 50))
+        for left, right in ((-w, -g), (g, w)):
+            sun.poly([(left, 3), (right, 3), (right + 4, 6), (left + 4, 6)],
+                     (53, 49, 40, 67))
         f.rect(-19, -d + 17, 19, -d + 21, "#a49b82", "#746f60")
         f.line([(-18, -d + 18), (18, -d + 18)], "#cec09e")
         # Low ledges can be walked on, but guide a single car between their inner edges.
@@ -104,7 +110,7 @@ class Garage:
         d.rectangle((g - 6, h - 9, g + 5, h - 7), fill=shade)
         d.line((g - 5, h - 9, g + 4, h - 9), fill=light)
 
-    def save(self, *, case_parent, case_position, case_frame):
+    def save(self, *, case_parent=None, case_position=None, case_frame=0):
         # Crop transparent margins before packing so the GPU only draws the inked area.
         strips = []
         for name, sort_y, z, layer in self.layers:
@@ -172,5 +178,7 @@ class Garage:
                 '[node name="Clearance" type="CollisionShape2D" parent="RollerDoor/Threshold"]\nshape = SubResource("Threshold")',
             ]
         )
-        scene = place_weapon_case("\n\n".join(resources + nodes), case_parent, *case_position, case_frame)
+        scene = "\n\n".join(resources + nodes)
+        if case_parent is not None:
+            scene = place_weapon_case(scene, case_parent, *case_position, case_frame)
         (self.directory / (self.name + ".tscn")).write_text(scene)

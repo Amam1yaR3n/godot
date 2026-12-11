@@ -2,10 +2,14 @@
 import base64
 from collections import defaultdict
 from functools import lru_cache
+import json
 from math import floor
+import os
 from pathlib import Path
 import re
 import struct
+import subprocess
+import tempfile
 
 from build_map_places import bake_places
 
@@ -19,6 +23,7 @@ LAYERS = {
     "CommercialDistricts": ("Objects", 4), "FrontagePaving": ("City", 6),
     "StreetSurfaces": ("City", 7), "CommercialPaving": ("City", 8),
     "IslandMeadows": ("Objects", 5), "TrafficSignals": ("Objects", 6),
+    "StreetWear": ("Objects", 7),
 }
 REF = re.compile(r'(Ext|Sub)Resource\("([^"]+)"\)')
 CONTACT_TYPE = re.compile(r'type="(?:[^"]*Body2D|Area2D|CollisionShape2D|CollisionPolygon2D|TileMapLayer|TileMap|Script)"')
@@ -104,9 +109,21 @@ def needs_physics(path):
                re.findall(r'ext_resource type="PackedScene"[^\n]*?path="([^"]+)"', text))
 
 
-def priority_batches(batches, resources):
+def measure_placements():
+    project = ROOT.parents[1]
+    layers = [name for name, (parent, _) in LAYERS.items() if parent == "Objects"]
+    with tempfile.TemporaryDirectory() as directory:
+        result = Path(directory) / "bounds.json"
+        subprocess.run([os.environ.get("GODOT", "godot"), "--headless", "--path", str(project),
+                        "--script", "res://art_tools/bake_scenery_bounds.gd", "--", str(result), *layers],
+                       check=True)
+        return json.loads(result.read_text())
+
+
+def priority_batches(batches, resources, placements):
     core, detail = defaultdict(list), defaultdict(list)
     bounds = {}
+    detail_coverage = None
     for target, rows in batches.items():
         ground = LAYERS[target.split("/")[0]][0] == "City"
         owners = {}
@@ -125,30 +142,36 @@ def priority_batches(batches, resources):
                     instance = re.search(r'instance=ExtResource\("([^"]+)"\)', header)
                     critical = name in extended or not instance or needs_physics(
                         re.search(r' path="([^"]+)"', resources["Ext", instance[1]])[1])
+                if target == "StreetWear" and 'type="Sprite2D"' in header:
+                    critical = False
                 key = (target,)
+                box = ground_bounds(section) if ground else placements[f"{target}/{name}"]
                 if critical:
-                    if ground:
-                        box = ground_bounds(section)
-                    else:
-                        x, y = map(float, POSITION.search(section).groups())
-                        box = (x-OVERHANG, y-OVERHANG, x+OVERHANG, y+OVERHANG)
+                    if not ground:
+                        l, t, r, b = box
+                        section += f'\nmetadata/placement_bounds = Rect2({l}, {t}, {r-l}, {b-t})'
                     key = (target, floor((box[0]+box[2])/(2*CORE_BATCH_SIZE)),
                            floor((box[1]+box[3])/(2*CORE_BATCH_SIZE)))
                     old = bounds.get(key, box)
                     bounds[key] = (min(old[0], box[0]), min(old[1], box[1]),
                                    max(old[2], box[2]), max(old[3], box[3]))
+                elif detail_coverage is None:
+                    detail_coverage = box
+                else:
+                    left, top, right, bottom = detail_coverage
+                    detail_coverage = (min(left, box[0]), min(top, box[1]),
+                                       max(right, box[2]), max(bottom, box[3]))
                 owners[name] = (core if critical else detail, key)
             else:
                 name = relative.split("/", 1)[0]
             output, key = owners[name]
             output[key].append((relative, section))
-    return core, detail, bounds
+    return core, detail, bounds, detail_coverage
 
 
-def defer_dense_instances(groups):
+def defer_plain_instances(groups):
     # Keep nested overrides and custom properties on their original PackedScene.
-    # Dense cells otherwise construct dozens of complete prop subtrees at once.
-    candidates = []
+    # An off-tree marker needs neither a canvas item nor the full prop subtree.
     for entries in groups.values():
         parents = {relative.split("/")[0] for relative, _ in entries if relative}
         for i, (relative, section) in enumerate(entries):
@@ -160,15 +183,13 @@ def defer_dense_instances(groups):
             if re.search(r' name="([^"]+)"', header)[1] in parents:
                 continue
             if all(line.startswith(("position = ", "metadata/")) for line in properties.splitlines()):
-                marker = header[:instance.start()] + ' type="Node2D"]'
-                candidates.append((entries, i, marker + "\n" + properties
-                                   + "\nmetadata/core_instance = " + instance[1]))
-    if len(candidates) >= 32:
-        for entries, i, section in candidates:
-            entries[i] = ("", section)
+                marker = header[:instance.start()] + ' type="Node"]'
+                properties = re.sub(r'^position = ', 'metadata/placement_position = ', properties, flags=re.M)
+                entries[i] = ("", f"{marker}\n{properties}\nmetadata/core_instance = {instance[1]}")
 
 
 def bake():
+    placements = measure_placements()
     bake_places()
     DEST.mkdir(exist_ok=True)
     resources, chunks = {}, defaultdict(lambda: defaultdict(list))
@@ -208,7 +229,14 @@ def bake():
                 cell = ground_cell(ground_bounds(section))
             else:
                 x, y = map(float, POSITION.search(section).groups())
-                cell = (floor(x / CELL), floor(y / CELL), 1, 1)
+                cx, cy = floor(x / CELL), floor(y / CELL)
+                cell = (cx, cy, 1, 1)
+                bounds = placements.get(f"{target}/{name}")
+                if bounds:
+                    left, top, right, bottom = bounds
+                    if (left < cx*CELL-OVERHANG or right > (cx+1)*CELL+OVERHANG
+                            or top < cy*CELL-OVERHANG or bottom > (cy+1)*CELL+OVERHANG):
+                        cell = ground_cell(bounds)
             # Drivable yard vehicles can permanently leave their authored bay.
             if "metadata/road_point =" in section:
                 cell = None
@@ -234,10 +262,21 @@ def bake():
     index = [root, *skeleton]
     names = set()
     core_paths = []
+    core_areas = []
+    detail_areas = []
     for (x, y, width, height), batches in sorted(chunks.items()):
         coords = f"{x}_{y}_{width}_{height}"
-        core, detail, bounds = priority_batches(batches, resources)
-        defer_dense_instances(core)
+        core, detail, bounds, detail_coverage = priority_batches(batches, resources, placements)
+        if detail_coverage:
+            left, top, right, bottom = detail_coverage
+            detail_areas.append(f'"{coords}": Rect2({left}, {top}, {right-left}, {bottom-top})')
+        defer_plain_instances(core)
+        if bounds:
+            left = min(b[0] for b in bounds.values())
+            top = min(b[1] for b in bounds.values())
+            right = max(b[2] for b in bounds.values())
+            bottom = max(b[3] for b in bounds.values())
+            core_areas.append(f'"{coords}": Rect2({left}, {top}, {right-left}, {bottom-top})')
         for phase, groups in (("core", core), ("detail", detail)):
             if not groups:
                 continue
@@ -262,6 +301,8 @@ def bake():
                     nodes.append(reparent(section, batch + ("/" + relative if relative else "")))
             write_scene(name, nodes, resources)
     index[0] += "\nmetadata/core_scenes = {" + ", ".join(core_paths) + "}"
+    index[0] += "\nmetadata/core_areas = {" + ", ".join(core_areas) + "}"
+    index[0] += "\nmetadata/detail_areas = {" + ", ".join(detail_areas) + "}"
     write_scene("SceneryChunks", index, resources)
     for pattern in ("cell_*.tscn", "detail_*.tscn"):
         for file in DEST.glob(pattern):

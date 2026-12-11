@@ -1,5 +1,6 @@
 [gd_scene format=4]
 
+[ext_resource type="PackedScene" path="res://ui/AmountChange.tscn" id="amount_change"]
 [ext_resource type="PackedScene" path="res://characters/OcclusionReveal.tscn" id="occlusion_reveal"]
 [ext_resource type="Script" path="res://street_props/nightlife/street_evening.gd" id="evening_clock"]
 [ext_resource type="Script" path="res://buildings/lighting/window_lighting.gd" id="window_lighting"]
@@ -24,6 +25,8 @@
 [ext_resource type="Script" path="res://street_props/street_props_test.gd" id="6_test"]
 [ext_resource type="Script" path="res://world/follow_camera.gd" id="follow_camera"]
 [ext_resource type="PackedScene" path="res://ui/bullet_time/FocusEffect.tscn" id="focus_effect"]
+[ext_resource type="Script" path="res://ui/grenade_slot.gd" id="grenade_slot"]
+[ext_resource type="Script" path="res://ui/medicine_slots.gd" id="med_slots"]
 [ext_resource type="Script" path="res://ui/vitals_hud.gd" id="vitals_hud"]
 [ext_resource type="Script" path="res://ui/hud_readout.gd" id="hud_readout"]
 [ext_resource type="Script" path="res://ui/cash_hud.gd" id="cash_hud"]
@@ -40,6 +43,7 @@
 [ext_resource type="AudioStreamWAV" path="res://characters/items/uzi_reload.wav" id="13_uzi_reload"]
 [ext_resource type="AudioStreamWAV" path="res://characters/items/carbine_shot.wav" id="carbine_shot"]
 [ext_resource type="AudioStreamWAV" path="res://characters/items/carbine_reload.wav" id="carbine_reload"]
+[ext_resource type="AudioStreamWAV" path="res://characters/items/gatling_motor.wav" id="gatling_motor"]
 [ext_resource type="AudioStreamWAV" path="res://characters/items/ak47_shot.wav" id="ak47_shot"]
 [ext_resource type="AudioStreamWAV" path="res://characters/items/ak47_reload.wav" id="ak47_reload"]
 [ext_resource type="Texture2D" path="res://characters/items/shotgun_pump.png" id="shotgun_pump"]
@@ -104,6 +108,10 @@ centered = false
 texture = ExtResource("live_shell")
 region_enabled = true
 region_rect = Rect2(0, 0, 11, 5)
+
+[node name="GatlingMotor" type="AudioStreamPlayer" parent="Sidearm"]
+stream = ExtResource("gatling_motor")
+volume_db = -13.0
 
 [node name="ShotgunShot" type="AudioStreamPlayer" parent="Sidearm"]
 stream = ExtResource("shotgun_shot")
@@ -207,9 +215,9 @@ anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
 offset_left = -4.0
-offset_top = -37.0
+offset_top = -35.0
 offset_right = 52.0
-offset_bottom = -14.0
+offset_bottom = -5.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_outline_color = Color(0.08, 0.08, 0.08, 1)
@@ -234,6 +242,34 @@ offset_bottom = 43.0
 mouse_filter = 2
 texture_filter = 1
 script = ExtResource("vitals_hud")
+
+[node name="MedicineSlots" type="HBoxContainer" parent="HUD" groups=["medicine_slots"]]
+process_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = -178.0
+offset_top = -35.0
+offset_right = -88.0
+offset_bottom = -5.0
+mouse_filter = 2
+theme_override_constants/separation = 4
+script = ExtResource("med_slots")
+
+[node name="GrenadeSlot" type="HBoxContainer" parent="HUD"]
+process_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 68.0
+offset_top = -35.0
+offset_right = 158.0
+offset_bottom = -5.0
+mouse_filter = 2
+theme_override_constants/separation = 4
+script = ExtResource("grenade_slot")
 
 [node name="AimCursor" type="Node2D" parent="HUD"]
 visible = false
@@ -274,22 +310,7 @@ mouse_filter = 2
 texture = ExtResource("banknotes")
 stretch_mode = 3
 
-[node name="Change" type="Label" parent="HUD/Cash/Icon"]
-visible = false
-anchor_top = 0.5
-anchor_bottom = 0.5
-offset_left = -6.0
-offset_top = -8.0
-offset_right = -6.0
-offset_bottom = 8.0
-grow_horizontal = 0
-grow_vertical = 2
-offset_transform_enabled = true
-mouse_filter = 2
-theme_override_constants/outline_size = 3
-theme_override_font_sizes/font_size = 11
-horizontal_alignment = 2
-vertical_alignment = 1
+[node name="Change" parent="HUD/Cash/Icon" instance=ExtResource("amount_change")]
 
 [node name="Balance" type="Label" parent="HUD/Cash"]
 mouse_filter = 2

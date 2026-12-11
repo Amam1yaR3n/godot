@@ -88,6 +88,11 @@ func visit_branch(key: String, at: Vector2) -> void:
 	await walk(shop.visitor, Vector2(shelf.x, aisle_y))
 	await walk(shop.visitor, shelf)
 	action(&"interact_vehicle")
+	var box := shop.get_node_or_null("WeaponCaseMenu") as Game.GunCounter.CaseMenu
+	if not check(box != null and paused, "Open the branch weapon case"):
+		return
+	box._open_ammo()
+	await frames(2)
 	if not check(shop.dialogue.visible and shop.dialogue.from_shelf, "Use ammunition shelf"):
 		return
 	var inventory := game.arsenal
@@ -134,6 +139,8 @@ func visit() -> void:
 
 func run() -> void:
 	game = load("res://world/IslandGame.tscn").instantiate()
+	var save_path := "user://ridge_branches_%d.cfg" % OS.get_process_id()
+	game.vehicle_registry.save_path = save_path
 	game.get_node("Pedestrians").population_seed = 130
 	root.add_child(game)
 	current_scene = game
@@ -144,6 +151,7 @@ func run() -> void:
 	while Time.get_ticks_msec() < mixer_deadline:
 		OS.delay_msec(10)
 		await process_frame
+	DirAccess.remove_absolute(save_path)
 	if not failed:
 		print("Ridge Arms branch checks passed")
 	quit(int(failed))

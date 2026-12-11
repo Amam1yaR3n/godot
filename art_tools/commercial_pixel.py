@@ -1,5 +1,6 @@
 """Native-pixel orthographic building parts used by the island commercial district."""
 from pathlib import Path
+from itertools import combinations
 from PIL import Image, ImageColor, ImageDraw
 from pixel_outline import ink_silhouette
 
@@ -23,6 +24,7 @@ class Building:
         self.solids = []
         self.solid_plans = []
         self.children = []
+        self.day_batches = []
 
     def project(self,x,y,z=0):
         if self.view=='Side': x,y=-y,x
@@ -113,21 +115,61 @@ class Building:
         a,b=self.project(x,y)
         self.children.append((name,scene,a-ORIGIN[0],b-ORIGIN[1]))
 
-    def save(self,folder,name,prefix):
+    def merge_disjoint_parts(self, names):
+        """One sprite for fixed parts at the same sort position, with individual colliders."""
+        indices = [i for i, layer in enumerate(self.layers) if layer[0] in names]
+        assert len(indices) == len(names) and indices == list(range(indices[0], indices[-1]+1))
+        if all(self.layers[i][2:] == self.layers[indices[0]][2:] for i in indices):
+            self.day_batches.append(names)
+
+    def save(self,folder,name,prefix,interior_scene=None, *, inked_layers=()):
         atlas_path='res://buildings/'+folder.name+'/'+prefix+self.view.lower()+'.png'
         header=['[gd_scene format=3]',f'[ext_resource type="Texture2D" path="{atlas_path}" id="art"]']
         nodes=[f'[node name="{name}{self.view}" type="Node2D"]\ntexture_filter = 1\ny_sort_enabled = true\nz_index = 2']
+        if interior_scene:
+            nodes[0] += f'\nmetadata/interior_scene = "{interior_scene}"'
         tiles=[]
         row=0
+        crops = {}
+        regions = {}
+        merged = {}
         for key,image,depth,z in self.layers:
-            if key!='Shade': ink_silhouette(image,INK)
+            if key!='Shade' and key not in inked_layers: ink_silhouette(image,INK)
             crop=image.getbbox()
-            if crop is None: continue
-            l,t,r,b=crop
-            assert 0<l<r<image.width and 0<t<b<image.height, (name,key,crop)
-            tiles.append((row,image.crop(crop)))
-            nodes.append(f'[node name="{key}" type="Sprite2D" parent="."]\nposition = Vector2(0,{depth})\nz_index = {z}\ncentered = false\noffset = Vector2({l-ORIGIN[0]},{t-ORIGIN[1]-depth})\ntexture = ExtResource("art")\nregion_enabled = true\nregion_rect = Rect2(0,{row},{r-l},{b-t})')
-            row+=b-t+2
+            if crop:
+                crops[key] = crop
+        images = {key: image for key,image,_,_ in self.layers}
+        for names in self.day_batches:
+            # Lit sprites reuse their original subrects of the packed tile.
+            # Even a transparent margin must not include another part's ink.
+            for a, b in combinations((crops[key] for key in names), 2):
+                assert a[2] <= b[0] or b[2] <= a[0] or a[3] <= b[1] or b[3] <= a[1], names
+            sheet = images[names[0]].copy()
+            for key in names[1:]:
+                sheet.alpha_composite(images[key])
+            merged[names[0]] = (sheet, names)
+        if merged:
+            header.append('[ext_resource type="Script" path="res://buildings/lighting/day_facade_batch.gd" id="day_batch"]')
+        for key,image,depth,z in self.layers:
+            if key not in crops: continue
+            l,t,r,b = crops[key]
+            assert 0<l<r<image.width and 0<t<b<image.height, (name,key,crops[key])
+            if key in merged:
+                sheet,names = merged[key]
+                x,y,right,bottom = sheet.getbbox()
+                tiles.append((row,sheet.crop((x,y,right,bottom))))
+                for part in names:
+                    left,top,_,_ = crops[part]
+                    regions[part] = (left-x,row+top-y)
+                members = ', '.join(f'"{part}"' for part in names)
+                nodes.append(f'[node name="{key}Batch" type="Sprite2D" parent="."]\nvisible = false\nposition = Vector2(0,{depth})\nz_index = {z}\ncentered = false\noffset = Vector2({x-ORIGIN[0]},{y-ORIGIN[1]-depth})\ntexture = ExtResource("art")\nregion_enabled = true\nregion_rect = Rect2(0,{row},{right-x},{bottom-y})\nscript = ExtResource("day_batch")\nmetadata/day_parts = PackedStringArray({members})')
+                row += bottom-y+2
+            if key not in regions:
+                tiles.append((row,image.crop(crops[key])))
+                regions[key] = (0,row)
+                row += b-t+2
+            x,y = regions[key]
+            nodes.append(f'[node name="{key}" type="Sprite2D" parent="."]\nposition = Vector2(0,{depth})\nz_index = {z}\ncentered = false\noffset = Vector2({l-ORIGIN[0]},{t-ORIGIN[1]-depth})\ntexture = ExtResource("art")\nregion_enabled = true\nregion_rect = Rect2({x},{y},{r-l},{b-t})')
         atlas=Image.new('RGBA',(max(im.width for _,im in tiles),row-2))
         for y,im in tiles: atlas.paste(im,(0,y))
         atlas.save(folder/(prefix+self.view.lower()+'.png'))

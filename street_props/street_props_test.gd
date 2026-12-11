@@ -14,6 +14,7 @@ const DrivableVehicle := preload("res://vehicles/hatchback/drivable_hatchback.gd
 const PoliceOfficer := preload("res://characters/police/officer.gd")
 const MuzzleFlash := preload("res://characters/items/muzzle_flash.gd")
 const RECOIL_PX := 5.0  # Local artwork pixels.
+const CashTransport := preload("res://vehicles/cash_truck/cash_truck.gd")
 const Charge := preload("res://characters/items/explosives/charge.gd")
 const ShotStreak := preload("res://characters/items/shot_streak.gd")
 const SpentShell := preload("res://characters/items/spent_shell.gd")
@@ -22,6 +23,9 @@ const REVOLVER := preload("res://characters/items/revolver.png")
 const UZI := preload("res://characters/items/uzi.png")
 const CARBINE := preload("res://characters/items/carbine.png")
 const SNIPER := Arsenal.SNIPER
+const GATLING := Arsenal.GATLING
+const GATLING_WARMUP := 0.8
+const AUTOMATIC_WEAPONS := [UZI, CARBINE, Arsenal.AK47]
 const Scoped := Arsenal.SniperParts
 const ScopedView := preload("res://buildings/ridge_arms/workbench/sniper/held_view.gd")
 const SCOPED_MAGAZINES := [
@@ -111,9 +115,9 @@ const CYLINDER_CAPACITY := 6
 const UZI_CAPACITY := 24
 const UZI_SHOT_INTERVAL := 0.12
 const REVOLVER_SHOT_INTERVAL := 0.4
-const SHOT_INTERVALS := {PISTOL: 0.0, REVOLVER: REVOLVER_SHOT_INTERVAL, UZI: UZI_SHOT_INTERVAL, CARBINE: 0.23, SHOTGUN: PUMP_CYCLE, AK47: 0.15, SNIPER: 1.05}
+const SHOT_INTERVALS := {PISTOL: 0.0, REVOLVER: REVOLVER_SHOT_INTERVAL, UZI: UZI_SHOT_INTERVAL, CARBINE: 0.23, SHOTGUN: PUMP_CYCLE, AK47: 0.15, SNIPER: 1.05, GATLING: 0.075}
 # Maximum sideways deviation from the aim ray, in degrees at full burst.
-const FIXED_SPREAD_DEG := { CARBINE: 4.0, AK47: 6.0, SHOTGUN: 3.0, SNIPER: 0.0}
+const FIXED_SPREAD_DEG := { CARBINE: 4.0, AK47: 6.0, SHOTGUN: 3.0, SNIPER: 0.0, GATLING: 6.0}
 const BURST_PER_SHOT := 0.22
 const BURST_RECOVERY := 2.5
 const RELOAD_DURATION := 1.4
@@ -172,6 +176,7 @@ var _previous_audio_speed := 1.0
 @onready var ak47_shot: AudioStreamPlayer = $Sidearm/AK47Shot
 @onready var ak47_reload: AudioStreamPlayer = $Sidearm/AK47Reload
 @onready var carbine_reload: AudioStreamPlayer = $Sidearm/CarbineReload
+@onready var gatling_motor: AudioStreamPlayer = $Sidearm/GatlingMotor
 @onready var pump: Sprite2D = $Sidearm/Pump
 @onready var shotgun_shot: AudioStreamPlayer = $Sidearm/ShotgunShot
 @onready var shotgun_cycle: AudioStreamPlayer = $Sidearm/ShotgunCycle
@@ -188,7 +193,11 @@ const TouchControls := preload("res://ui/touch/touch_controls.gd")
 @onready var aim_cursor: AimCursor = $HUD/AimCursor
 
 var interaction_text := ""
-var _held_charge: Charge
+var _held_charge: Charge:
+	set(value):
+		_held_charge = value
+		if touch:
+			touch.set_grenade_held(value != null)
 var _planted_charge: Charge
 var _grenade_target := Vector2.ZERO
 var _grenade_aim_down := false
@@ -196,7 +205,10 @@ var _throw_time := 0.0
 var _throw_start := Vector2.ZERO
 var _throw_direction := Vector2.RIGHT
 var _equipped: Texture2D
-var _capacity: Dictionary[Texture2D, int] = {PISTOL: 12, REVOLVER: CYLINDER_CAPACITY, UZI: UZI_CAPACITY, CARBINE: 15, SHOTGUN: 6, AK47: 30, SNIPER: Arsenal.GUNS[SNIPER].capacity}
+var _last_firearm: Texture2D = PISTOL
+const GrenadeSlot := preload("res://ui/grenade_slot.gd")
+@onready var grenade_slot: GrenadeSlot = $HUD/GrenadeSlot
+var _capacity: Dictionary[Texture2D, int] = {PISTOL: 12, REVOLVER: CYLINDER_CAPACITY, UZI: UZI_CAPACITY, CARBINE: 15, SHOTGUN: 6, AK47: 30, SNIPER: Arsenal.GUNS[SNIPER].capacity, GATLING: Arsenal.GATLING_CAPACITY}
 var arsenal := Arsenal.new()
 var _rounds: Dictionary[Texture2D, int] = arsenal.loaded
 const Rev := Arsenal.RevolverParts
@@ -230,7 +242,9 @@ var _cylinder_view: CylinderView
 var _pistol := Arsenal.pistol_stats(0)
 @onready var _pistol_view := PistolView.new()
 var _pistol_sound_db := 0.0
-var _shot_cooldown: Dictionary[Texture2D, float] = {PISTOL: 0.0, REVOLVER: 0.0, UZI: 0.0, CARBINE: 0.0, SHOTGUN: 0.0, AK47: 0.0, SNIPER: 0.0}
+var _shot_cooldown: Dictionary[Texture2D, float] = {PISTOL: 0.0, REVOLVER: 0.0, UZI: 0.0, CARBINE: 0.0, SHOTGUN: 0.0, AK47: 0.0, SNIPER: 0.0, GATLING: 0.0}
+var _gatling_elapsed := 0.0
+var _gatling_phase := 0.0
 var _reload_after_pump := false
 var _pump_direction := Vector2.RIGHT
 var _pump_facing := CharacterRig.Facing.RIGHT
@@ -247,7 +261,7 @@ var _recoil: Tween
 var _player_bounds: Rect2
 var _map_bounds: Rect2
 var _driving := false
-var _rider_down_left := 0.0
+var _rider_died := false
 var _rider_fall_side := 1.0
 var _seated := false
 var _standing_z := 0
@@ -256,10 +270,12 @@ var _standing_z := 0
 func _ready() -> void:
 	var wallet := player.get_node("Wallet") as Wallet
 	$HUD/Vitals.bind(vitals)
+	$HUD/MedicineSlots.bind(wallet, vitals)
+	grenade_slot.equip_requested.connect(_select_explosive)
 	vitals.armor.equipped_changed.connect(actions.wear_armor)
 	$HUD/Cash.bind(wallet)
 	actions.strike.connect(_strike_npc)
-	player.melee_hit.connect(play_player_hit)
+	player.melee_hit.connect(play_player_hit.bind(NpcCombat.melee_damage()))
 	_set_map_limits()
 	sidearm.reparent(player.grip(CharacterRig.Hand.RIGHT), false)
 	sidearm.add_child(_pistol_view)
@@ -270,6 +286,7 @@ func _ready() -> void:
 	player.inventory = arsenal
 	arsenal.load_ammo_upgrades()
 	arsenal.changed.connect(_refresh_arsenal)
+	arsenal.carry_changed.connect(_carry_changed)
 	_pistol_sound_db = shot_sound.volume_db
 	_equip(PISTOL)
 
@@ -314,8 +331,18 @@ func _set_map_limits() -> void:
 	_player_bounds = Rect2(bounds.position + player.global_position - body.position, bounds.size - body.size)
 
 
+func _select_explosive(action: StringName) -> void:
+	if touch:
+		touch.action_pressed.emit(action)
+	else:
+		var event := InputEventAction.new()
+		event.action = action
+		event.pressed = true
+		_unhandled_input(event)
+
+
 func _equip(texture: Texture2D) -> void:
-	if not arsenal.owned.has(texture) or texture == _equipped:
+	if not arsenal.can_equip(texture) or texture == _equipped:
 		return
 	_release_grenade(player.global_position, true)
 	if _reload:
@@ -327,8 +354,11 @@ func _equip(texture: Texture2D) -> void:
 	if _recoil:
 		_recoil.kill()
 	_pullback = 0.0
+	_reset_gatling()
 	_equipped = texture
-	ammo_label.get_node("Weapon").texture = texture
+	if not Arsenal.EXPLOSIVES.has(texture):
+		_last_firearm = texture
+		ammo_label.get_node("Weapon").texture = texture
 	camera.leave_time = _scoped.leave if texture == SNIPER else 1.0
 	sniper_art.visible = texture == SNIPER
 	_set_base_texture(texture)
@@ -360,8 +390,24 @@ func _equip(texture: Texture2D) -> void:
 	muzzle.clear_flash()
 
 
+func _carry_changed(previous: Texture2D, current: Texture2D) -> void:
+	if previous and previous == _equipped:
+		var show_ammo := ammo_label.visible
+		_equip(current)
+		ammo_label.visible = show_ammo
+	elif previous and previous == _last_firearm:
+		_last_firearm = current
+		ammo_label.get_node("Weapon").texture = current
+		_update_ammo(false)
+	if touch:
+		touch.set_carried_weapons(arsenal.carried)
+
+
 func _set_base_texture(texture: Texture2D) -> void:
-	if _equipped == PISTOL:
+	sidearm.hframes = 4 if texture == GATLING else 1
+	if texture == GATLING:
+		sidearm.texture = GATLING.atlas
+	elif _equipped == PISTOL:
 		sidearm.texture = null
 		_pistol_view.configure(arsenal.fitted, texture != PISTOL)
 	elif _equipped == SNIPER:
@@ -434,8 +480,6 @@ func _refresh_arsenal() -> void:
 	_applied_revisions.assign(arsenal.level_revisions)
 	_show_sidearm_parts()
 	_update_ammo(false)
-	if touch:
-		touch.set_owned_weapons(Arsenal.LOADOUT, arsenal.owned)
 
 
 func _show_sidearm_parts() -> void:
@@ -549,16 +593,10 @@ func _move_player(delta: float) -> bool:
 	_move_time = 0.0
 	if player.ejecting():
 		player.advance_ejection(delta, _player_bounds)
-		if _rider_down_left > 0.0:
+		if _rider_died:
 			player.body.rotation = move_toward(player.body.rotation, _rider_fall_side * PI * 0.5, delta * PI * 2.0)
 		return false
-	if _rider_down_left > 0.0:
-		if vitals.health > 0.0:
-			_rider_down_left = maxf(0.0, _rider_down_left - delta)
-			if _rider_down_left == 0.0:
-				player.body.rotation = 0.0
-				player.get_node("SunShadow").show()
-				player.refresh_artwork()
+	if _rider_died:
 		return false
 	var acting := actions.current != ActionPoses.Action.IDLE
 	actions.advance(delta)
@@ -599,7 +637,7 @@ func _move_player(delta: float) -> bool:
 		if movement.is_zero_approx():
 			return false
 		_stand_up()
-	# Boarding input still resolves the nearest door at the instant of the press.
+	# Boarding input still resolves the nearest vehicle at the instant of the press.
 	_hint_scan_in -= delta
 	if _hint_scan_in <= 0 or player.global_position.distance_squared_to(_hint_scan_position) > 16.0 * 16.0:
 		_hint_car = _nearest_vehicle()
@@ -645,13 +683,11 @@ func _update_interaction_hint(near_car: DrivableVehicle) -> void:
 
 func _nearest_vehicle() -> DrivableVehicle:
 	var nearest: DrivableVehicle
-	var best_distance := INF
+	var best_squared := INF
 	for vehicle: DrivableVehicle in get_tree().get_nodes_in_group(&"drivable_vehicles"):
-		if vehicle.condition.wrecked or vehicle.has_meta(&"on_tow_duty"):
-			continue
-		var distance := vehicle.door_distance(player.global_position)
-		if distance <= DrivableVehicle.BOARDING_DISTANCE and distance < best_distance:
-			best_distance = distance
+		var distance_squared := vehicle.boarding_distance_squared(player.global_position)
+		if distance_squared < best_squared:
+			best_squared = distance_squared
 			nearest = vehicle
 	return nearest
 
@@ -738,7 +774,7 @@ func _on_rider_thrown(launch: Vector2) -> void:
 
 
 func _player_fallen() -> bool:
-	return player.ejecting() or _rider_down_left > 0.0
+	return player.ejecting() or _rider_died
 
 
 func _fall_from_vehicle() -> void:
@@ -854,17 +890,24 @@ func _full_speed() -> bool:
 
 
 func _aim_target() -> Vector2:
-	if touch and not touch.aim_direction.is_zero_approx():
+	if touch and (touch.firing or not touch.aim_direction.is_zero_approx()):
+		var direction := touch.aim_direction
+		if direction.is_zero_approx():
+			direction = MeleeContact.DIRECTIONS[player.facing]
 		var canvas := player.get_canvas_transform()
 		var center := canvas * player.to_global(player.aim_center)
-		return canvas.affine_inverse() * (center + touch.aim_direction * (132.0 if _equipped == SNIPER else 84.0))
+		return canvas.affine_inverse() * (center + direction * (132.0 if _equipped == SNIPER else 84.0))
 	return player.get_global_mouse_position()
 
 
 func _aim_held() -> bool:
-	if touch and not touch.aim_direction.is_zero_approx():
+	if touch and (touch.firing or not touch.aim_direction.is_zero_approx()):
 		return true
 	return Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) and get_window().has_focus()
+
+
+func _grenade_trigger_held() -> bool:
+	return (touch and touch.firing) or (Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) and get_window().has_focus())
 
 
 func _toggle_bullet_time() -> void:
@@ -893,6 +936,7 @@ func _stop_bullet_time() -> void:
 
 func _notification(what: int) -> void:
 	if what in [NOTIFICATION_PAUSED, NOTIFICATION_DISABLED, NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_WM_WINDOW_FOCUS_OUT]:
+		_reset_gatling()
 		_stop_bullet_time()
 
 
@@ -973,7 +1017,15 @@ func _set_aim_cursor(active: bool) -> void:
 			SHOTGUN: camera.aim_lead_scale = _shotgun.lead
 		var target := _aim_target()
 		camera.aim_displacement = target - player.to_global(player.aim_center)
-		aim_cursor.global_position = aim_cursor.get_canvas_transform().affine_inverse() * (player.get_canvas_transform() * target)
+		var touch_aim := touch != null and not touch.aim_direction.is_zero_approx()
+		if touch_aim and _capacity.has(_equipped) and not _reload:
+			var origin := muzzle.global_position
+			var ray := shot_direction(target)
+			var start := GunContact.shot_start(player.to_global(player.aim_center), origin, ray)
+			var hit := _street_contact(GunContact.residents(player), _targetable_drivers(), start, origin, ray)
+			if is_finite(hit.first_distance):
+				target = start + ray * hit.first_distance
+		aim_cursor.place(player, target, touch_aim)
 		aim_cursor.scale = Vector2.ONE if touch and touch.aim_finger >= 0 else Vector2(2, 2) / get_viewport().get_stretch_transform().get_scale()
 		var angle := _spread_angle()
 		var radius := 0.0
@@ -1011,27 +1063,32 @@ func _face_direction(direction: Vector2) -> void:
 
 func _process(delta: float) -> void:
 	if _player_fallen():
+		_reset_gatling()
 		return
 	var pump_before := _shot_cooldown[SHOTGUN]
 	_advance_shot_cooldowns(delta)
 	if _driving or _seated or actions.current != ActionPoses.Action.IDLE:
+		_reset_gatling()
 		return
 	var aiming := _aim_held()
 	if _equipped == Arsenal.GRENADE:
-		if aiming:
+		var trigger := _grenade_trigger_held()
+		if trigger:
 			_grenade_target = _aim_target()
 			if not _grenade_aim_down:
 				_prime_grenade(_grenade_target)
 		elif _grenade_aim_down:
 			_release_grenade(_grenade_target)
-		_grenade_aim_down = aiming
+		_grenade_aim_down = trigger
 		aim_cursor.set_fuse(_held_charge.fuse / Charge.FUSE if _held_charge else -1.0)
-	_set_aim_cursor(aiming)
-	if _equipped == SHOTGUN and pump_before > 0.0:
+	var pumping := _equipped == SHOTGUN and pump_before > 0.0
+	if pumping:
 		_update_pump()
-		if aiming:
-			aim_at(_aim_target())
-		else:
+	if aiming and (pumping or not _reload):
+		aim_at(_aim_target())
+	_set_aim_cursor(aiming)
+	if pumping:
+		if not aiming:
 			if player.facing != _pump_facing:
 				_pump_direction = [Vector2.DOWN, Vector2.UP, Vector2.RIGHT, Vector2.LEFT][player.facing]
 			aim_at(player.to_global(player.aim_center + _pump_direction * 100.0))
@@ -1044,15 +1101,14 @@ func _process(delta: float) -> void:
 			shell.eject(sidearm.to_global(EJECTION_PORT), sidearm.global_transform.x.normalized())
 		if remaining > 0.0:
 			return
-	if _capacity.has(_equipped) and (_rounds[_equipped] == 0 or _reload_after_pump) and _shot_cooldown[_equipped] == 0.0:
+	if Arsenal.GUNS.has(_equipped) and (not arsenal.has_round(_equipped) or _reload_after_pump) and _shot_cooldown[_equipped] == 0.0:
 		_start_reload()
 	if _reload:
 		return
+	var automatic_fire := _advance_trigger(delta, aiming)
 	if aiming:
-		var target := _aim_target()
-		aim_at(target)
-		if (_equipped in [UZI, CARBINE, AK47]) and (Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) or (touch and touch.firing)):
-			_try_fire(target)
+		if automatic_fire:
+			_try_fire(_aim_target())
 	elif _throw_time > 0.0 and _equipped == Arsenal.GRENADE:
 		_throw_time = maxf(0.0, _throw_time - delta)
 		var t := 1.0 - _throw_time / 0.19
@@ -1071,6 +1127,33 @@ func _process(delta: float) -> void:
 		player.rest_hand(CharacterRig.Hand.RIGHT)
 		if _two_handed():
 			player.rest_hand(CharacterRig.Hand.LEFT)
+
+
+func _reset_gatling() -> void:
+	if _gatling_elapsed > 0.0:
+		_gatling_elapsed = 0.0
+		_gatling_phase = 0.0
+		sidearm.frame = 0
+		gatling_motor.stop()
+
+
+func _advance_trigger(delta: float, aiming: bool) -> bool:
+	var mouse_trigger := Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+	var held := aiming and (mouse_trigger or (touch and touch.firing))
+	if _equipped != GATLING:
+		return held and _equipped in AUTOMATIC_WEAPONS
+	if not held or not arsenal.has_round(GATLING):
+		_reset_gatling()
+		return false
+	_gatling_elapsed = minf(_gatling_elapsed + delta, GATLING_WARMUP)
+	var progress := _gatling_elapsed / GATLING_WARMUP
+	gatling_motor.pitch_scale = lerpf(0.55, 1.65, progress)
+	if not gatling_motor.playing:
+		gatling_motor.play()
+	var speed := lerpf(4.0, 22.0, progress)
+	_gatling_phase = fmod(_gatling_phase + delta * speed, float(sidearm.hframes))
+	sidearm.frame = int(_gatling_phase)
+	return _gatling_elapsed >= GATLING_WARMUP
 
 
 func _advance_shot_cooldowns(delta: float) -> void:
@@ -1135,21 +1218,31 @@ func aim_at(target: Vector2, actor: CharacterRig = null) -> void:
 		actor.aim_hand_at(CharacterRig.Hand.RIGHT, target, _pullback)
 
 
+func _sticky_armed() -> bool:
+	return is_instance_valid(_planted_charge)
+
+
 func _update_ammo(emphasize := true) -> void:
 	if _equipped == SNIPER and camera.scoped:
 		aim_cursor.set_glass(_scoped.reticle,_shot_cooldown[SNIPER],SHOT_INTERVALS[SNIPER],_rounds[SNIPER],_scoped.get("reticle_level", 1))
 	if _equipped == SHOTGUN and _shotgun_view:
 		_shotgun_view.configure_body(_shotgun_mask, _rounds[SHOTGUN], _shotgun.get("indicator_level", 1))
-	if _equipped == Arsenal.STICKY and _planted_charge:
-		ammo_label.show_value("引爆", emphasize)
-	elif Arsenal.EXPLOSIVES.has(_equipped):
-		ammo_label.show_value("%d / %d" % [arsenal.charges[_equipped], Arsenal.EXPLOSIVE_DATA[_equipped].limit], emphasize)
-	elif _capacity.has(_equipped):
-		ammo_label.show_value("%d / %d" % [_rounds[_equipped], arsenal.reserve[Arsenal.GUNS[_equipped].ammo]], emphasize)
+	grenade_slot.sync(arsenal, _equipped, _sticky_armed())
+	if arsenal.unlimited_ammo:
+		ammo_label.show_value("∞", false)
+	elif _last_firearm == GATLING:
+		ammo_label.show_value(str(_rounds[GATLING]), emphasize)
+	else:
+		var reserve: int = arsenal.reserve[Arsenal.GUNS[_last_firearm].ammo]
+		ammo_label.show_value("%d / %d" % [_rounds[_last_firearm], reserve], emphasize)
+
+
+func has_reload_supply() -> bool:
+	return not arsenal.unlimited_ammo and Arsenal.GUNS.has(_equipped) and _rounds[_equipped] < _capacity[_equipped] and arsenal.reserve[Arsenal.GUNS[_equipped].ammo] > 0
 
 
 func _start_reload() -> void:
-	if not _capacity.has(_equipped) or _rounds[_equipped] >= _capacity[_equipped] or _reload or arsenal.reserve[Arsenal.GUNS[_equipped].ammo] == 0:
+	if _reload or not has_reload_supply():
 		return
 	if _equipped == SHOTGUN and _shot_cooldown[SHOTGUN] > 0.0:
 		_reload_after_pump = true
@@ -1541,9 +1634,9 @@ func _alert_melee_witnesses(residents: Array[NpcCombat], victim: NpcCombat) -> v
 func play_player_hit(damage := 12.0, gun: Texture2D = null) -> void:
 	vitals.take_damage(damage, gun)
 	if damage > 0.0 and _driving and car.has_targetable_driver():
-		if NpcCombat.incapacitated(vitals.health, vitals.BASE_CAP + vitals.extra_health):
+		if vitals.health <= 0.0:
 			_fall_from_vehicle()
-			_rider_down_left = NpcCombat.KNOCKOUT_SECONDS
+			_rider_died = true
 			_rider_fall_side = -1.0 if player.facing == CharacterRig.Facing.RIGHT else 1.0
 			player.get_node("SunShadow").hide()
 			sidearm.hide()
@@ -1552,12 +1645,11 @@ func play_player_hit(damage := 12.0, gun: Texture2D = null) -> void:
 		return
 	if not _driving and not _seated and not _player_fallen():
 		player.flash_on_hit()
-		_play_action(ActionPoses.Action.HIT)
 
 
 func _play_action(action: ActionPoses.Action) -> void:
 	_release_grenade(player.global_position, true)
-	_grenade_aim_down = _equipped == Arsenal.GRENADE and _aim_held()
+	_grenade_aim_down = _equipped == Arsenal.GRENADE and _grenade_trigger_held()
 	if _reload:
 		_end_reload()
 	if _recoil:
@@ -1610,31 +1702,15 @@ func _unhandled_input(event: InputEvent) -> void:
 			_start_reload()
 		get_viewport().set_input_as_handled()
 		return
-	var selection: Texture2D
-	if event.is_action_pressed("equip_pistol"):
-		selection = PISTOL
-	elif event.is_action_pressed("equip_revolver"):
-		selection = REVOLVER
-	elif event.is_action_pressed("equip_uzi"):
-		selection = UZI
-	elif event.is_action_pressed("equip_carbine"):
-		selection = CARBINE
-	elif event.is_action_pressed("equip_shotgun"):
-		selection = SHOTGUN
-	elif event.is_action_pressed("equip_ak47"):
-		selection = AK47
-	elif event.is_action_pressed("equip_grenade"):
-		selection = Arsenal.GRENADE
-	elif event.is_action_pressed("equip_sticky"):
-		selection = Arsenal.STICKY
-	elif event.is_action_pressed("equip_sniper"):
-		selection = SNIPER
-	if selection:
-		_equip(selection)
-		if sidearm.visible:
-			aim_at(_aim_target())
-		get_viewport().set_input_as_handled()
-		return
+	for key: StringName in Arsenal.EQUIP_ACTIONS:
+		if event.is_action_pressed(key):
+			var selection := arsenal.item_for_action(key)
+			if selection:
+				_equip(selection)
+				if sidearm.visible:
+					aim_at(_aim_target())
+			get_viewport().set_input_as_handled()
+			return
 	var click := event as InputEventMouseButton
 	if click == null or not get_window().has_focus():
 		return
@@ -1652,11 +1728,18 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 
 	get_viewport().set_input_as_handled()
+	_reset_gatling()
 	_try_fire(get_canvas_transform().affine_inverse() * click.position)
 
 
+func shot_direction(target: Vector2) -> Vector2:
+	var forward := muzzle.global_transform.x.normalized()
+	var to_cursor := target - muzzle.global_position
+	return to_cursor.normalized() if to_cursor.dot(forward) > 0.0 else forward
+
+
 func _try_fire(target: Vector2, actor: CharacterRig = null, indoor_hit := Callable()) -> void:
-	if _equipped == Arsenal.GRENADE:
+	if _equipped == Arsenal.GRENADE or (_equipped == GATLING and _gatling_elapsed < GATLING_WARMUP):
 		return
 	if _equipped == Arsenal.STICKY:
 		_use_sticky()
@@ -1664,9 +1747,10 @@ func _try_fire(target: Vector2, actor: CharacterRig = null, indoor_hit := Callab
 	if _reload and (_equipped == SHOTGUN or (_equipped == REVOLVER and _revolver.strip and _shot_cooldown[REVOLVER] <= 0.0)) and _rounds[_equipped] > 0:
 		_end_reload()
 	if _capacity.has(_equipped):
-		if _reload or _shot_cooldown[_equipped] > 0.0 or _rounds[_equipped] == 0:
+		if _reload or _shot_cooldown[_equipped] > 0.0 or not arsenal.has_round(_equipped):
 			return
-		_rounds[_equipped] -= 1
+		if not arsenal.unlimited_ammo:
+			_rounds[_equipped] -= 1
 		match _equipped:
 			PISTOL: _shot_cooldown[_equipped] = _pistol.interval
 			REVOLVER: _shot_cooldown[_equipped] = _revolver.interval
@@ -1677,9 +1761,7 @@ func _try_fire(target: Vector2, actor: CharacterRig = null, indoor_hit := Callab
 
 	aim_at(target, actor)
 	var origin := muzzle.global_position
-	var forward := muzzle.global_transform.x.normalized()
-	var to_cursor := target - origin
-	var direction := to_cursor.normalized() if to_cursor.dot(forward) > 0.0 else forward
+	var direction := shot_direction(target)
 
 	var raw_degrees := _spread_degrees()
 	var degrees := 0.0 if _equipped == SNIPER else maxf(0.1, raw_degrees)
@@ -1702,7 +1784,7 @@ func _try_fire(target: Vector2, actor: CharacterRig = null, indoor_hit := Callab
 		indoor_hit.call(origin, direction, damage, pellet_scale)
 	else:
 		_resolve_street_shot(origin, direction, damage, pellet_scale)
-	muzzle.flash(2.0 if _equipped == UZI else 1.0)
+	muzzle.flash(2.0 if _equipped in [UZI, GATLING] else 1.0)
 	if _equipped == SHOTGUN:
 		shotgun_shot.play()
 		shotgun_cycle.pitch_scale = PUMP_CYCLE / float(_shotgun.interval)
@@ -1714,7 +1796,7 @@ func _try_fire(target: Vector2, actor: CharacterRig = null, indoor_hit := Callab
 	elif _equipped in [CARBINE, SNIPER]:
 		carbine_shot.pitch_scale = 0.72 if _equipped == SNIPER else 1.0
 		carbine_shot.play()
-	elif _equipped == AK47:
+	elif _equipped in [AK47, GATLING]:
 		ak47_shot.play()
 	elif _equipped == UZI:
 		uzi_shot.play()
@@ -1731,24 +1813,31 @@ func _try_fire(target: Vector2, actor: CharacterRig = null, indoor_hit := Callab
 	_recoil.tween_property(self, "_pullback", 0.0, 0.105).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 
+func _targetable_drivers() -> Array[VehicleChassis]:
+	if traffic:
+		return traffic.vehicles_with_targetable_drivers()
+	return []
+
+
+func _street_contact(active: Array[NpcCombat], riders: Array[VehicleChassis], start: Vector2,
+		origin: Vector2, ray: Vector2) -> GunContact.Contact:
+	var length := firearm_range(_equipped, origin, ray) + start.distance_to(origin)
+	return GunContact.shot_contact(player, active, start, ray, length, riders, _equipped == SNIPER)
+
+
 func _resolve_street_shot(origin: Vector2, direction: Vector2, damage: int, pellet_scale: float) -> void:
 	var active := GunContact.residents(player)
 	gunshot_fired.emit(player.global_position)
-	var riders: Array[VehicleChassis] = []
-	if traffic:
-		riders = traffic.vehicles_with_targetable_drivers()
+	var riders := _targetable_drivers()
 	var rider_hits: Dictionary[VehicleChassis, int] = {}
 	var hits: Dictionary[NpcCombat,int] = {}
 	var vehicle_hits: Dictionary[GunContact.VehicleCondition, int] = {}
 	var angles: Array = PELLET_ANGLES if _equipped == SHOTGUN else [0.0]
 	for angle: float in angles:
 		var ray := direction.rotated(angle * pellet_scale)
-		# Include the reach of the raised gun so a close target or wall
-		# between the player and the muzzle also stops the shot.
-		var reach := maxf(0,(origin-player.to_global(player.aim_center)).dot(ray))
-		var start := origin-ray*reach
-		var length := firearm_range(_equipped, origin, ray)
-		var hit := GunContact.shot_contact(player, active, start, ray, length + reach, riders, _equipped == SNIPER)
+		var start := GunContact.shot_start(player.to_global(player.aim_center), origin, ray)
+		var reach := start.distance_to(origin)
+		var hit := _street_contact(active, riders, start, origin, ray)
 		if hit.rider:
 			rider_hits[hit.rider] = rider_hits.get(hit.rider, 0) + damage
 		elif hit.npc:
@@ -1760,13 +1849,11 @@ func _resolve_street_shot(origin: Vector2, direction: Vector2, damage: int, pell
 	for npc in active:
 		if not hits.has(npc) and npc.rig.global_position.distance_to(player.global_position) <= gunshot_radius():
 			npc.hear_shot(player)
-	var knocked_out := false
 	var killed := false
 	for npc in hits:
 		var before := npc.behavior
 		npc.take_hit(player, hits[npc], true, _equipped)
 		if npc.behavior != before:
-			knocked_out = knocked_out or npc.behavior == NpcCombat.Behavior.DOWN
 			killed = killed or npc.behavior == NpcCombat.Behavior.DEAD
 	var victims: Array[Node] = []
 	victims.assign(hits.keys())
@@ -1774,15 +1861,14 @@ func _resolve_street_shot(origin: Vector2, direction: Vector2, damage: int, pell
 		var victim := traffic.hit_rider(cycle, player, rider_hits[cycle], true)
 		victims.append(victim)
 		if victim is NpcCombat:
-			knocked_out = knocked_out or victim.behavior == NpcCombat.Behavior.DOWN
 			killed = killed or victim.behavior == NpcCombat.Behavior.DEAD
 	# Resolve seats before a destroyed chassis can eject its driver.
 	for struck in vehicle_hits:
-		struck.take_damage(vehicle_hits[struck], true)
+		struck.take_gunfire(vehicle_hits[struck], true)
 	var offense := "非法开枪" if victims.is_empty() else "持枪伤人"
 	_report_attack(victims, 2 if killed else 1, "枪杀他人" if killed else offense)
-	if killed or knocked_out:
-		aim_cursor.show_hit_result(killed)
+	if killed:
+		aim_cursor.show_hit_result(true)
 
 
 func gunshot_radius() -> float:
@@ -1833,6 +1919,15 @@ func _prime_grenade(target: Vector2) -> void:
 	aim_at(target)
 
 
+func _put_away_grenade() -> void:
+	if _held_charge and _held_charge.put_away(arsenal):
+		_held_charge = null
+		sidearm.hide()
+		sidearm.texture = Arsenal.GRENADE
+		player.rest_hand(CharacterRig.Hand.RIGHT)
+		aim_cursor.set_fuse(-1.0)
+
+
 func _release_grenade(target: Vector2, interrupted := false) -> void:
 	_grenade_aim_down = false
 	if interrupted:
@@ -1855,6 +1950,13 @@ func _use_sticky() -> void:
 		_planted_charge.detonate()
 		return
 	var at := player.global_position
+	for truck: CashTransport in get_tree().get_nodes_in_group(&"cash_transports"):
+		if not truck.rear_open and not truck.condition.wrecked and truck.rear_in_reach(at):
+			if arsenal.use_explosive(Arsenal.STICKY):
+				_planted_charge = _new_charge(Arsenal.STICKY, truck.get_node("RearDoor").global_position)
+				_planted_charge.reparent(truck.get_node("RearDoor"))
+				_update_ammo()
+			return
 	# Check the footprint, including a charge placed while standing against a wall.
 	var shape := CircleShape2D.new()
 	shape.radius = 3.0
@@ -1892,6 +1994,7 @@ func _on_charge_exploded(at: Vector2, kind: Texture2D, charge: Charge) -> void:
 	var data: Dictionary = Arsenal.EXPLOSIVE_DATA[kind]
 	var victims: Array[Node] = [charge]
 	var killed := false
+	var robberies: Array[CashTransport] = []
 	for npc in GunContact.residents(player):
 		var damage := _blast_damage(at, npc.rig.global_position, data)
 		if damage > 0:
@@ -1910,6 +2013,14 @@ func _on_charge_exploded(at: Vector2, kind: Texture2D, charge: Charge) -> void:
 	var player_damage := _blast_damage(at, player.global_position, data, car if _driving else null)
 	if player_damage > 0:
 		play_player_hit(player_damage)
+	for truck: CashTransport in get_tree().get_nodes_in_group(&"cash_transports"):
+		if truck.rear_open or not truck.stored_garage.is_empty():
+			continue
+		var door := truck.nearest_rear_point(at)
+		if at.distance_squared_to(door) <= CashTransport.BREACH_RANGE ** 2 and _blast_damage(at, door, data, truck) > 0:
+			truck.breach()
+			if not truck.robbery_reported:
+				robberies.append(truck)
 	var shape := CircleShape2D.new()
 	shape.radius = data.radius
 	var query := PhysicsShapeQueryParameters2D.new()
@@ -1925,4 +2036,8 @@ func _on_charge_exploded(at: Vector2, kind: Texture2D, charge: Charge) -> void:
 			var damage := _blast_damage(at, vehicle.global_position, data, vehicle)
 			condition.take_damage(damage, true)
 	gunshot_fired.emit(at)
-	_report_attack(victims, 2 if killed else 1, "爆炸致人死亡" if killed else "引发爆炸")
+	if robberies.is_empty():
+		_report_attack(victims, 2 if killed else 1, "爆炸致人死亡" if killed else "引发爆炸")
+	else:
+		for truck in robberies:
+			truck.report_robbery(victims)

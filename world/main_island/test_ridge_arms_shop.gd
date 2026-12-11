@@ -47,16 +47,21 @@ func cross(direction: Vector2, entering: bool) -> void:
 	motion(Vector2.ZERO)
 	check((game._shop != null) == entering and not paused, "Threshold direction %s" % direction)
 
+func press_key(code: Key) -> void:
+	var event := InputEventKey.new()
+	event.physical_keycode = code
+	for down in [true, false]:
+		event.pressed = down
+		root.push_input(event, true)
+
+
 func visit() -> void:
 	await frames(3)
-	check(game._equipped == Arsenal.PISTOL and game.arsenal.owned.keys() == [Arsenal.PISTOL], "New main-island session grants only the pistol")
-	check(game.touch._weapons == [Arsenal.PISTOL] and game.arsenal.fitted == 0, "Only the factory pistol appears in touch loadout")
-	for action in [&"equip_revolver", &"equip_uzi", &"equip_carbine", &"equip_shotgun", &"equip_ak47", &"equip_sniper"]:
-		var selection := InputEventAction.new()
-		selection.action = action
-		selection.pressed = true
-		root.push_input(selection, true)
-		check(game._equipped == Arsenal.PISTOL, "Unowned shortcut blocked: " + action)
+	var starting_weapons := [Arsenal.PISTOL]
+	check(game._equipped == Arsenal.PISTOL and game.arsenal.owned.keys() == starting_weapons, "Spawn with the starter pistol equipped")
+	check(game.touch._weapons == starting_weapons and game.arsenal.fitted == 0, "Touch loadout includes the factory pistol")
+	press_key(KEY_2)
+	check(game._equipped == Arsenal.PISTOL, "An empty long slot leaves the pistol equipped")
 	game.player.global_position = Vector2(7238 + 37, -6866 + 22 + 18)
 	game.camera.reset_smoothing()
 	game.camera.force_update_scroll()
@@ -97,9 +102,9 @@ func visit() -> void:
 	var talk := shop.dialogue
 	if not check(talk.visible and not menu.visible, "Counter E opens conversation"):
 		return
-	check(inv.owned.size() == 1 and game._equipped == game.PISTOL, "Only starting pistol")
+	check(inv.owned.keys() == starting_weapons and game._equipped == game.PISTOL, "Starting weapons at the counter")
 	game._equip(game.AK47)
-	check(game._equipped == game.PISTOL and game.touch._weapons.size() == 1, "Locked keyboard and touch weapons")
+	check(game._equipped == game.PISTOL and game.touch._weapons == starting_weapons, "Locked keyboard and touch weapons")
 	check(talk.choices.map(func(b): return b.text) == ["买枪","改装","买子弹","买防弹衣","买爆炸物"], "Counter offers explosives fifth")
 	await capture("counter_conversation")
 	press(talk.choices[1])
@@ -113,7 +118,7 @@ func visit() -> void:
 	if pistol_capture():
 		await capture_pistol_catalogue(menu)
 	var starting_cash := inv.wallet.balance
-	inv.wallet.spend(starting_cash)
+	inv.wallet.balance = 0
 	menu.rows[0].pressed.emit()
 	check(menu.confirm.disabled and not inv.install(0, true) and inv.purchased_parts == 0, "Insufficient cash leaves parts unchanged")
 	inv.wallet.collect(starting_cash)
@@ -157,13 +162,14 @@ func visit() -> void:
 	check(talk.choices.is_empty(), "Unowned ammunition is unavailable")
 	back()
 	var funds_before := inv.wallet.balance
-	inv.wallet.spend(funds_before - 24)
+	var box_price := int(Arsenal.AMMO[kind].price)
+	inv.wallet.balance = box_price
 	press(talk.choices[kind])
-	check(talk.choices.size() == 2 and talk.choices[0].disabled and talk.choices[1].disabled and not inv.buy_ammo(kind) and inv.reserve[kind] == 24 and inv.wallet.balance == 24, "A box budget cannot buy a partial refill")
+	check(talk.choices.size() == 2 and talk.choices[0].disabled and talk.choices[1].disabled and not inv.buy_ammo(kind) and inv.reserve[kind] == 24 and inv.wallet.balance == box_price, "A box budget cannot buy a partial refill")
 	back()
-	inv.wallet.collect(funds_before - 24)
+	inv.wallet.collect(funds_before - box_price)
 	press(talk.choices[kind])
-	check(talk.choices.size() == 2 and talk.choices[0].text == "补满  $37", "Refill offered alongside permanent upgrade")
+	check(talk.choices.size() == 2 and talk.choices[0].text == "补满  $45", "Refill offered alongside permanent upgrade")
 	check(talk.visible and not menu.visible, "Ammo stays in dialogue")
 	await capture("ammo_conversation")
 	press(talk.choices[0])
@@ -223,8 +229,10 @@ func visit() -> void:
 	for gun in Arsenal.WEAPONS:
 		if not inv.owned.has(gun):
 			check(inv.buy_weapon(gun), "All remaining guns purchasable")
-	check(game.touch._weapons == Arsenal.WEAPONS, "All paid weapons appear in picker")
-	for ammo_type in Arsenal.AMMO.size():
+	check(game.touch._weapons == [Arsenal.PISTOL, Arsenal.AK47], "Extra purchases go to the shared case")
+	game._equip(Arsenal.SHOTGUN)
+	check(game._equipped == Arsenal.AK47, "Stored weapon shortcut cannot replace the carried rifle")
+	for ammo_type in inv.reserve.size():
 		if inv.reserve[ammo_type] < Arsenal.AMMO[ammo_type].limit:
 			check(inv.buy_ammo(ammo_type), "Buy max ammo")
 		check(inv.reserve[ammo_type] == Arsenal.AMMO[ammo_type].limit and not inv.buy_ammo(ammo_type), "Category hard cap")
@@ -238,11 +246,23 @@ func visit() -> void:
 	check(not talk.visible and not menu.visible and not shop.shade.visible, "Leave conversation")
 	await reach(visitor, Vector2(305,123))
 	root.push_input(key, true)
-	check(talk.visible and talk.page == shop.Dialogue.Page.AMMO, "Ammo shelf opens ammunition dialogue directly")
+	var box := shop.get_node("WeaponCaseMenu") as Game.GunCounter.CaseMenu
+	check(paused and box._choices.size() == Arsenal.WEAPONS.size(), "Shelf opens the case with all owned guns")
+	press(box._choices[Arsenal.SHOTGUN])
+	check(game.touch._weapons == [Arsenal.PISTOL, Arsenal.SHOTGUN], "Case replaces the long gun")
+	box._open_ammo()
+	await frames(2)
+	check(talk.visible and talk.page == shop.Dialogue.Page.AMMO, "Case opens the ammunition dialogue")
 	back()
 	await reach(visitor, Vector2(272, 201))
 	await cross(Vector2.DOWN, false)
 	check(game.can_process() and game._equipped == game.PISTOL and inv.fitted == original_set, "Exit with installed gear")
+	press_key(KEY_2)
+	check(game._equipped == Arsenal.SHOTGUN, "2 selects the replacement chosen at the gun case")
+	inv.carry(Arsenal.UZI)
+	press_key(KEY_1)
+	check(game._equipped == Arsenal.UZI, "1 selects the currently carried short gun")
+	inv.carry(Arsenal.PISTOL)
 	var aim := game.player.global_position + Vector2(110,-20)
 	game.aim_at(aim)
 	game._try_fire(aim)
@@ -283,12 +303,14 @@ func visit() -> void:
 		game.touch.aim_direction = Vector2.ZERO
 	await check_series_on_street()
 	await check_revolver_on_street()
+	game.arsenal.carry(game.SHOTGUN)
 	game._equip(game.SHOTGUN)
 	inv.loaded[game.SHOTGUN] = 0
 	inv.reserve[Arsenal.Ammo.SHELL] = 1
 	game._start_reload()
 	await frames(100)
 	check(inv.loaded[game.SHOTGUN] == 1 and inv.reserve[Arsenal.Ammo.SHELL] == 0, "Shotgun seats only remaining shell")
+	game.arsenal.carry(game.CARBINE)
 	game._equip(game.CARBINE)
 	inv.loaded[game.CARBINE] = game._capacity[game.CARBINE] - 4
 	var rifle_stock := inv.reserve[Arsenal.Ammo.RIFLE]
@@ -304,6 +326,7 @@ func visit() -> void:
 
 
 func check_burst_fire() -> void:
+	game.arsenal.carry(game.UZI)
 	game._equip(game.UZI)
 	game.touch.aim_finger = 1
 	game.touch.aim_direction = Vector2.RIGHT
@@ -598,6 +621,7 @@ func check_carbine_on_street() -> void:
 	var ammo := Arsenal.Ammo.RIFLE
 	var cash := inv.wallet.balance
 	var origin := game.player.global_position
+	game.arsenal.carry(gun)
 	game._equip(gun)
 	if carbine_capture():
 		await capture_facings("carbine_factory_facings", Vector2i(288,304))
@@ -742,6 +766,7 @@ func check_shotgun_on_street() -> void:
 	var gun := Arsenal.SHOTGUN
 	var ammo := Arsenal.Ammo.SHELL
 	var cash := inv.wallet.balance
+	game.arsenal.carry(gun)
 	game._equip(gun)
 	game.touch.aim_direction = Vector2.RIGHT
 	await frames(20)
@@ -907,6 +932,7 @@ func check_ak_on_street() -> void:
 	var gun := Arsenal.AK47
 	var ammo := Arsenal.Ammo.RIFLE
 	var cash := inv.wallet.balance
+	game.arsenal.carry(gun)
 	game._equip(gun)
 	for i in 3:
 		inv.loaded[gun] = 3
@@ -1017,6 +1043,7 @@ func check_revolver_on_street() -> void:
 	var inv := game.arsenal
 	var gun := Arsenal.REVOLVER
 	var kind := Arsenal.Ammo.REVOLVER
+	game.arsenal.carry(gun)
 	game._equip(gun)
 	var outfits := [
 		[Rev.Part.SNUB,Rev.Part.SEVEN,Rev.Part.DOTS,Rev.Part.RACE,Rev.Part.WALNUT,Rev.Part.DISC],
@@ -1221,6 +1248,8 @@ func capture(label: String) -> void:
 func run() -> void:
 	game = load("res://world/IslandGame.tscn").instantiate()
 	game.arsenal.ammo_upgrade_path = ""
+	var wallet_path := "user://test_ridge_arms_shop_%d_%d.cfg" % [OS.get_process_id(), Time.get_ticks_usec()]
+	game.vehicle_registry.save_path = wallet_path
 	root.add_child(game)
 	current_scene = game
 	# An officer hitting the player legitimately interrupts a reload. Isolate timed shop checks.
@@ -1231,4 +1260,6 @@ func run() -> void:
 	await process_frame
 	if not failed:
 		print("RIDGE ARMS ownership, purchases, parts, touch, shared reserves, live fire and reload passed")
+	if FileAccess.file_exists(wallet_path):
+		DirAccess.remove_absolute(wallet_path)
 	quit(int(failed))

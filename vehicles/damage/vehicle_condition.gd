@@ -7,6 +7,7 @@ signal destroyed
 const STEAM := preload("res://vehicles/damage/steam.png")
 const BURST := preload("res://vehicles/damage/burst.png")
 const SHOT_LAYER := 1 << 15
+const GUNFIRE_DAMAGE_SCALE := 0.5
 const WRECK_FRACTION := 0.10
 const WRECK_MIN_AGE := 30.0
 const WRECK_RECHECK := 1.0
@@ -19,6 +20,10 @@ const COMPACT_VALUE := 9_000
 const INSURED_VALUES: Dictionary[String, int] = {
 	"BeachCruiser": 300, "CargoBicycle": 750, "MarketCargoBicycle": 850, "Pedicab": 1_400,
 	"DeliveryScooter": 1_800, "DirtBike": 5_000, "SidecarMotorcycle": 8_000,
+	"DucatiSuperleggeraV4": 118_000,
+	"KawasakiNinjaH2Carbon": 46_500,
+	"MVAgustaSuperveloce1000": 81_000,
+	"BMWR18Transcontinental": 39_500,
 	"CruiserMotorcycle": 12_000, "SportMotorcycle": 15_000,
 	"GolfCart": 3_000, "MarinaCart": 4_000, "BeachATV": 6_000,
 	"RetroMicrocar": 7_000, "CompactSedan": COMPACT_VALUE,
@@ -27,15 +32,31 @@ const INSURED_VALUES: Dictionary[String, int] = {
 	"IslandTaxi": 12_000, "Pickup": 18_000, "LifeguardPickup": 24_000,
 	"ShortJeep": 17_000, "DuneBuggy": 12_000, "BoatTow": 32_000,
 	"Lowrider": 28_000, "MuscleCoupe": 32_000, "Roadster": 36_000,
-	"ExecutiveSedan": 45_000, "LuxurySUV": 75_000, "StretchLimo": 85_000,
-	"MidengineSupercar": 150_000, "Porsche911Turbo": 180_000,
-	"RollsRoycePhantom": 320_000, "MercedesG636x6": 360_000,
-	"LamborghiniCountach": 400_000, "FerrariF40": 450_000, "Mercedes300SL": 500_000,
+	"ExecutiveSedan": 150_000, "StretchLimo": 154_000,
+	"MidengineSupercar": 176_500,
+	"MercedesG636x6": 228_000,
+	"LamborghiniCountach": 245_000, "FerrariF40": 259_800,
+	"PaganiZondaCinque": 286_000,
+	"Porsche911Dakar": 201_000,
+	"Bmw30Csl1973": 198_500,
+	"BentleyBacalar": 229_500,
+	"MitsuokaOrochi": 197_000,
+	"YangwangU9": 226_800,
+	"Porsche918Spyder": 261_500,
+	"LamborghiniSianFKP37": 283_000,
+	"MaseratiMC12": 259_000,
+	"FordGTGen2": 228_000,
+	"AstonMartinValkyrie": 300_000,
+	"BugattiChiron": 298_800,
+	"LamborghiniHuracanSterrato": 223_500,
+	"CadillacEldoradoBiarritz": 178_000,
+	"McLarenSpeedtail": 287_500,
 	"SurfVan": 26_000, "CaboverCamper": 42_000, "DeliveryVan": 18_000,
 	"PostalStepVan": 22_000, "IceCreamVan": 30_000, "BroadcastVan": 58_000,
 	"ElectricForklift": 16_000, "NurseryTractor": 20_000,
 	"HarborTractor": 22_000, "HarborTug": 30_000, "TipperTruck": 47_000,
 	"FlatbedTow": 40_000, "ReeferTruck": 48_000, "RefuseTruck": 65_000,
+	"CashTruck": 85_000,
 	"StreetSweeper": 38_000, "BucketTruck": 55_000, "IslandBus": 80_000,
 	"WoodenTrolley": 60_000, "SheriffCruiser": 30_000, "ArmoredCruiser": 90_000,
 	"BoxAmbulance": 70_000, "IslandFireEngine": 140_000,
@@ -45,11 +66,27 @@ const BUILD := {
 	"retro_microcar": 0.78,
 	"muscle_coupe": 1.65, "roadster": 1.7, "lowrider": 1.55,
 	"golf_cart": 0.7, "marina_cart": 0.75,
-	"executive_sedan": 2.4, "luxury_suv": 3.4, "stretch_limo": 3.6,
+	"executive_sedan": 2.4, "stretch_limo": 3.6,
 	"midengine_supercar": 5.0, "sheriff_cruiser": 1.8, "island_fire_engine": 2.2,
-	"armored_cruiser": 4.8,
-	"porsche_911_turbo": 6.5, "ferrari_f40": 8.5, "lamborghini_countach": 8.0,
-	"mercedes_300_sl": 7.6, "mercedes_g63_6x6": 8.8, "rolls_royce_phantom": 10.0,
+	"armored_cruiser": 3.2,
+	"cash_truck": 4.5,
+	"ferrari_f40": 8.5, "lamborghini_countach": 8.0,
+	"pagani_zonda_cinque": 8.6,
+	"porsche_911_dakar": 7.6,
+	"bmw_30_csl_1973": 6.6,
+	"bentley_bacalar": 7.3,
+	"mitsuoka_orochi": 5.6,
+	"yangwang_u9": 7.6,
+	"porsche_918_spyder": 8.0,
+	"lamborghini_sian_fkp37": 8.5,
+	"maserati_mc12": 8.2,
+	"ford_gt_gen2": 7.4,
+	"aston_martin_valkyrie": 8.7,
+	"bugatti_chiron": 9.2,
+	"lamborghini_huracan_sterrato": 6.4,
+	"cadillac_eldorado_biarritz": 4.2,
+	"mclaren_speedtail": 8.2,
+	"mercedes_g63_6x6": 8.8,
 	"batmobile_1989": 15.0, "bumblebee": 16.0, "optimus_prime": 24.0,
 	"red_hare": 3.5, "chocobo": 4.0,
 	"flying_nimbus": 9.0, "magic_carpet": 6.0, "witch_broom": 4.5,
@@ -59,13 +96,14 @@ const SPECIAL_MODELS := [
 	"optimus_prime", "bumblebee", "batmobile_1989", "hell_cycle", "red_hare",
 	"chocobo", "flying_nimbus", "magic_carpet", "witch_broom",
 ]
-const REAR_ENGINE := ["midengine_supercar", "porsche_911_turbo", "lamborghini_countach", "ferrari_f40"]
+const REAR_ENGINE := ["midengine_supercar", "lamborghini_countach", "ferrari_f40", "pagani_zonda_cinque", "mclaren_speedtail", "lamborghini_huracan_sterrato", "bugatti_chiron", "aston_martin_valkyrie", "ford_gt_gen2", "maserati_mc12", "lamborghini_sian_fkp37", "porsche_918_spyder", "mitsuoka_orochi", "porsche_911_dakar"]
 @export var max_health := 180
 @export var parked_engine_lead := 0.0
 var _stock_max_health: int
 var health: int
 var insured_value := COMPACT_VALUE
 var invulnerable := false
+var test_protection := false
 var wrecked := false
 var _outside_at_last_check := false
 var smoke: Sprite2D
@@ -148,8 +186,13 @@ func update_hull(ground: PackedVector2Array, height: float) -> void:
 	cabin.polygon = hull
 
 
+func take_gunfire(amount: int, player_caused := false) -> void:
+	if amount > 0:
+		take_damage(maxi(1, roundi(amount * GUNFIRE_DAMAGE_SCALE)), player_caused)
+
+
 func take_damage(amount: int, player_caused := false) -> void:
-	if invulnerable or max_health == 0 or wrecked or amount <= 0:
+	if test_protection or invulnerable or max_health == 0 or wrecked or amount <= 0:
 		return
 	var vehicle := get_parent() as VehicleChassis
 	if vehicle and not vehicle.stored_garage.is_empty():

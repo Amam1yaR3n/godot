@@ -1,5 +1,10 @@
 [gd_scene format=3]
 
+[ext_resource type="Texture2D" path="res://buildings/gull_burger/interior/striped_valance.png" id="striped_valance"]
+[ext_resource type="Texture2D" path="res://buildings/gull_burger/interior/kitchen_pass.png" id="kitchen_pass"]
+[ext_resource type="Texture2D" path="res://buildings/gull_burger/interior/wall_plaque.png" id="wall_plaque"]
+[ext_resource type="Texture2D" path="res://buildings/gull_burger/interior/pendant_shade.png" id="pendant_shade"]
+[ext_resource type="Texture2D" path="res://buildings/shop_fittings/locked_doors/gull_burger.png" id="locked_leaf"]
 [ext_resource type="PackedScene" path="res://characters/polo_man/PoloMan.tscn" id="player"]
 [ext_resource type="PackedScene" path="res://characters/CharacterRig.tscn" id="rig"]
 [ext_resource type="PackedScene" path="res://characters/OcclusionReveal.tscn" id="reveal"]
@@ -8,9 +13,7 @@
 [ext_resource type="Texture2D" path="res://characters/coffee_clerk/side.png" id="side"]
 [ext_resource type="Texture2D" path="res://characters/coffee_clerk/hand.png" id="hand"]
 [ext_resource type="Texture2D" path="res://characters/coffee_clerk/walk.png" id="walk"]
-[ext_resource type="Texture2D" path="res://buildings/red_roost/interior/bench.png" id="bench"]
-[ext_resource type="PackedScene" path="res://buildings/shop_fittings/furniture/DisplayTable.tscn" id="DisplayTable"]
-[ext_resource type="PackedScene" path="res://buildings/shop_fittings/counter/WaitingBench.tscn" id="WaitingBench"]
+[ext_resource type="PackedScene" path="res://buildings/gull_burger/interior/GullBooth.tscn" id="GullBooth"]
 [ext_resource type="PackedScene" path="res://buildings/shop_fittings/counter/CashRegister.tscn" id="CashRegister"]
 [ext_resource type="PackedScene" path="res://buildings/shop_fittings/counter/CardReader.tscn" id="CardReader"]
 [ext_resource type="PackedScene" path="res://buildings/shop_fittings/counter/BagDispenser.tscn" id="BagDispenser"]
@@ -53,12 +56,12 @@
 layer = 1
 process_mode = 1
 script = ExtResource("interior")
-register_area = Rect2(261, 127, 65, 28)
+register_area = Rect2(224, 133, 65, 28)
 greetings = PackedStringArray("欢迎！想吃哪款汉堡？", "牛肉饼刚煎好，来一个？", "今天想来点什么？")
 ceiling_lamps = PackedVector2Array(64,105,130,116,207,111,305,116,117,202,276,194)
 lamp_spread = Vector2(83, 60)
 lamp_color = Color(1, 0.93, 0.76, 1)
-customer_spot = Vector2(293, 138)
+customer_spot = Vector2(256, 144)
 exit_point = Vector2(270, 235)
 
 [node name="Backdrop" type="Polygon2D" parent="."]
@@ -87,7 +90,11 @@ centered = false
 texture = ExtResource("ceiling_light")
 
 [node name="StaffDoor" parent="Room" instance=ExtResource("StaffDoor")]
-position = Vector2(350, 68)
+position = Vector2(350, 70)
+texture = ExtResource("locked_leaf")
+centered = false
+offset = Vector2(-13, -49)
+region_enabled = false
 
 [node name="Camera" parent="Room" instance=ExtResource("SecurityCamera")]
 position = Vector2(31, 30)
@@ -95,21 +102,11 @@ position = Vector2(31, 30)
 [node name="TwinFryer" parent="Room" instance=ExtResource("TwinFryer")]
 position = Vector2(255, 56)
 
-[node name="LeftSeat" parent="Room" instance=ExtResource("WaitingBench")]
-position = Vector2(63, 96)
-texture = ExtResource("bench")
-region_enabled = false
+[node name="LeftTable" parent="Room" instance=ExtResource("GullBooth")]
+position = Vector2(63, 155)
 
-[node name="LeftTable" parent="Room" instance=ExtResource("DisplayTable")]
-position = Vector2(63, 118)
-
-[node name="RightSeat" parent="Room" instance=ExtResource("WaitingBench")]
-position = Vector2(128, 96)
-texture = ExtResource("bench")
-region_enabled = false
-
-[node name="RightTable" parent="Room" instance=ExtResource("DisplayTable")]
-position = Vector2(128, 118)
+[node name="RightTable" parent="Room" instance=ExtResource("GullBooth")]
+position = Vector2(128, 155)
 
 [node name="LunchTray" parent="Room/LeftTable/Top" instance=ExtResource("EmptyTray")]
 position = Vector2(-2, 2)
@@ -118,7 +115,7 @@ position = Vector2(-2, 2)
 position = Vector2(0, -3)
 
 [node name="ServiceCounter" parent="Room" type="Sprite2D"]
-position = Vector2(163, 126)
+position = Vector2(126, 132)
 centered = false
 offset = Vector2(0, -31)
 texture = ExtResource("service_counter")
@@ -172,7 +169,7 @@ texture = ExtResource("stool")
 position = Vector2(80, -12)
 
 [node name="Clerk" parent="Room" instance=ExtResource("rig")]
-position = Vector2(274, 94)
+position = Vector2(237, 100)
 z_index = 0
 scale = Vector2(0.5, 0.5)
 collision_layer = 268435456
@@ -218,7 +215,7 @@ polygon = PackedVector2Array(293,227,388,227,388,245,293,245)
 polygon = PackedVector2Array(246,245,293,245,293,251,246,251)
 
 [node name="Counter" parent="Room/Solids" type="CollisionPolygon2D"]
-polygon = PackedVector2Array(164,112,375,112,375,126,164,126)
+polygon = PackedVector2Array(127, 118, 338, 118, 338, 132, 127, 132)
 
 [node name="WindowBar" parent="Room/Solids" type="CollisionPolygon2D"]
 polygon = PackedVector2Array(40,213,194,213,194,225,40,225)
@@ -248,7 +245,8 @@ position = Vector2(-13, 0)
 position = Vector2(118, -12)
 
 [node name="DoubleOnionBurger" parent="Room/ServiceCounter/PickupTray/OpenBox/Food" instance=ExtResource("double_onion_burger")]
-position = Vector2(0, 0)
+position = Vector2(0, 1)
+scale = Vector2(0.75, 0.75)
 
 [node name="CrispyCodBurger" parent="Room/WindowBar" instance=ExtResource("crispy_cod_burger")]
 position = Vector2(34, -11)
@@ -260,3 +258,28 @@ position = Vector2(10, 1)
 position = Vector2(53, -11)
 
 [node name="OrderHUD" parent="." instance=ExtResource("order_hud")]
+
+[node name="DiningLamp1" type="Sprite2D" parent="Room/Shell"]
+position = Vector2(44, 21)
+centered = false
+texture = ExtResource("pendant_shade")
+
+[node name="DiningLamp2" type="Sprite2D" parent="Room/Shell"]
+position = Vector2(121, 21)
+centered = false
+texture = ExtResource("pendant_shade")
+
+[node name="BrandPlaque" type="Sprite2D" parent="Room/Shell"]
+position = Vector2(154, 20)
+centered = false
+texture = ExtResource("wall_plaque")
+
+[node name="KitchenPass" type="Sprite2D" parent="Room/Shell"]
+position = Vector2(229, 25)
+centered = false
+texture = ExtResource("kitchen_pass")
+
+[node name="StripedValance" type="Sprite2D" parent="Room/Shell/KitchenPass"]
+position = Vector2(0, -5)
+centered = false
+texture = ExtResource("striped_valance")

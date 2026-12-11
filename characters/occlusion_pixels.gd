@@ -2,6 +2,8 @@ extends RefCounted
 
 # Cache just the alpha masks of recently encountered atlases. Facing changes and
 # animated tiles can then reuse their source pixels without a GPU readback.
+const BakedFrames := preload("res://characters/occlusion_mask_frames.gd")
+const PAINTED_ROLLING := preload("res://vehicles/painted_rolling.gdshader")
 const CACHE_LIMIT := 24
 const RECESSED_LEAF := preload("res://buildings/doors/recessed_leaf.gdshader")
 const ROLLING_TILES := preload("res://vehicles/rolling_tiles.gdshader")
@@ -81,16 +83,57 @@ func _alpha(texture: Texture2D, lining: ShaderMaterial) -> Image:
 	return image
 
 
-func sprite(art: Sprite2D, transform: Transform2D) -> void:
-	if not art.texture:
-		return
+func _sprite_source(art: Sprite2D) -> Rect2:
 	var source := art.region_rect if art.region_enabled else Rect2(Vector2.ZERO, art.texture.get_size())
 	var cell := source.size / Vector2(art.hframes, art.vframes)
 	source = Rect2(source.position + Vector2(art.frame_coords) * cell, cell)
 	var lining := art.material as ShaderMaterial
-	if lining and lining.shader == ROLLING_TILES:
+	if lining and lining.shader in [ROLLING_TILES, PAINTED_ROLLING]:
 		# The base strip carries the exact silhouette for every wheel phase.
 		source.position.x = 0
+	return source
+
+
+# One uncovered opaque output pixel proves that the subject is still visible.
+# Only use the offline pose mask. Unbaked or ambiguous cases take the full path.
+func has_exposed_pixel(art: Sprite2D, pose: Transform2D, covers: Array[Rect2]) -> bool:
+	var source := _sprite_source(art)
+	var frame := BakedFrames.get_frame(art.texture, source, false)
+	if not frame or not frame.image:
+		return false
+	var dest := art.get_rect()
+	var size := dest.size / source.size
+	var start := dest.position
+	if art.flip_h:
+		size.x = -size.x
+		start.x = dest.end.x
+	if art.flip_v:
+		size.y = -size.y
+		start.y = dest.end.y
+	var to_screen := pose * Transform2D(Vector2(size.x, 0), Vector2(0, size.y), start + frame.offset * size)
+	if is_zero_approx(to_screen.determinant()):
+		return false
+	var inv := to_screen.affine_inverse()
+	var extent := Vector2(frame.image.get_size())
+	for uv: Vector2 in [Vector2(0.15, 0.5), Vector2(0.85, 0.5), Vector2(0.5, 0.22), Vector2(0.5, 0.78), Vector2(0.5, 0.5)]:
+		var center := (to_screen * (uv * extent)).floor() + Vector2(0.5, 0.5)
+		var covered := false
+		for rect in covers:
+			if rect.has_point(center):
+				covered = true
+				break
+		if not covered:
+			var sample := Vector2i((inv * center).floor())
+			if Rect2i(Vector2i.ZERO, frame.image.get_size()).has_point(sample) and frame.image.get_pixelv(sample).r > 0.5:
+				return true
+	return false
+
+
+func sprite(art: Sprite2D, transform: Transform2D) -> void:
+	if not art.texture:
+		return
+	var source := _sprite_source(art)
+	var lining := art.material as ShaderMaterial
 	if lining and lining.shader != RECESSED_LEAF:
 		lining = null
 	texture_rect(art.texture, source, art.get_rect(), transform, art.flip_h, art.flip_v, lining)
@@ -110,8 +153,20 @@ func texture_rect(texture: Texture2D, source: Rect2, dest: Rect2, transform: Tra
 		size.y = -size.y
 		start.y = dest.end.y
 	var tex_to_screen := transform * Transform2D(Vector2(size.x, 0), Vector2(0, size.y), start - source.position * size)
+	var alpha: Image
+	var frame := BakedFrames.get_frame(texture, source, erasing) if not lining else null
+	if frame:
+		alpha = frame.image
+		if not alpha:
+			return
+		tex_to_screen = tex_to_screen.translated_local(source.position + frame.offset)
+		source = Rect2(Vector2.ZERO, alpha.get_size())
+		clip = clip.intersection(_raster_bounds(tex_to_screen * source))
+		if not clip.has_area():
+			return
+	else:
+		alpha = _alpha(texture, lining)
 	var inverse := tex_to_screen.affine_inverse()
-	var alpha := _alpha(texture, lining)
 	# A whole rectangular wall, roof or sign is the common full-cover case.
 	var sample_bounds := inverse * Rect2(origin + Vector2(clip.position) + Vector2(0.5, 0.5), Vector2(clip.size - Vector2i.ONE))
 	var texels := Rect2i(Vector2i(sample_bounds.position.floor()), Vector2i(sample_bounds.end.floor()) - Vector2i(sample_bounds.position.floor()) + Vector2i.ONE)

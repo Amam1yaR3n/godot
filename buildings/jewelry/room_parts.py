@@ -50,24 +50,3 @@ def cash_desk(folder,wood,trim,cloth,prop=None):
         if prop:prop(im,p)
         atlas.alpha_composite(im,(state*80,0))
     atlas.save(folder/'cashier.png')
-
-
-def safe_case(folder,body,trim,lining,box_color):
-    atlas=Image.new("RGBA",(150,53))
-    for state in range(3):
-        im=Image.new("RGBA",(50,53));p=ImageDraw.Draw(im)
-        p.rectangle((16,9,47,50),body,INK);p.rectangle((16,5,47,10),trim,INK)
-        p.rectangle((19,12,44,46),lining,INK)
-        if state:
-            p.polygon([(18,12),(3,6),(3,42),(18,47)],body,INK)
-            p.polygon([(15,16),(6,12),(6,38),(15,41)],trim,INK)
-            p.line((21,30,43,30),trim,2)
-            if state==1:
-                for x,y in [(21,22),(32,22),(24,38)]:
-                    p.rectangle((x,y,x+9,y+6),box_color,INK);p.line((x+2,y+2,x+7,y+2),IVORY)
-        else:
-            p.rectangle((20,13,43,45),body,trim);p.rectangle((22,15,41,43),outline=trim)
-            p.ellipse((24,22,34,32),trim,INK);p.line((29,24,29,27),IVORY)
-            p.line((37,24,37,33),trim,2)
-        atlas.alpha_composite(im,(state*50,0))
-    atlas.save(folder/'safe.png')

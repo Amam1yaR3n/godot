@@ -1,5 +1,5 @@
 @tool
-extends CharacterRig
+extends "res://characters/npc_weapon_rig.gd"
 
 const Wardrobe := preload("res://characters/crowd/wardrobe.gd")
 const Appearance := preload("res://characters/crowd/resident_appearance.gd")

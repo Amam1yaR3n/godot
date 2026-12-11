@@ -47,9 +47,21 @@ def fuel_pump():
 
 
 if __name__ == "__main__":
-    sheet = Image.new("RGBA", (88, 18))
+    sheet = Image.new("RGBA", (256, 114))
     sheet.paste(car_front(), (0, 0))
     sheet.paste(fuel_pump(), (22, 0))
     sheet.paste(map_car("#76e6d0", "#173133"), (44, 0))
     sheet.paste(map_car("#bdbdbd", "#303030"), (66, 0))
+    # Below the four symbols: an empty dial followed by 5% ring masks.
+    for step in range(21):
+        x = (step % 8) * 32
+        y = 18 + (step // 8) * 32
+        dial = Image.new("RGBA", (32, 32))
+        draw = ImageDraw.Draw(dial)
+        if step == 0:
+            draw.ellipse((0, 0, 31, 31), fill="#29272b")
+            draw.ellipse((2, 2, 29, 29), fill="#343637", outline="#58575a", width=2)
+        else:
+            draw.arc((2, 2, 29, 29), -90, -90 + step * 18, fill="white", width=2)
+        sheet.paste(dial, (x, y))
     sheet.save(Path(__file__).with_name("vehicle_symbols.png"))

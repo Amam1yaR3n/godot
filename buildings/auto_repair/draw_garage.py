@@ -6,6 +6,7 @@ from PIL import Image, ImageDraw
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "art_tools"))
 from pixel_outline import ink_silhouette
 import hue_auto
+from surface_wear import workshop_wall, office_wall
 
 
 ROOT = Path(__file__).resolve().parent
@@ -309,6 +310,15 @@ def shutter():
         d.line((1,y+3,92,y+3),fill='#7c8e91')
     d.rectangle((1,54,92,56),fill='#77898a')
     panel(d,(41,49,53,53),'#d4c6a6',DARK,1)
+    # A replaced slat and two bent ribs remain attached to the moving door.
+    d.rectangle((1,36,92,39),fill='#aab3ae')
+    d.line((1,36,92,36),fill='#c5cabf')
+    for y in (44,49):
+        d.rectangle((14,y-1,35,y+1),fill='#9ba9a8')
+        d.line([(13,y),(19,y),(23,y+2),(29,y+2),(34,y),(38,y)],fill='#7c8e91')
+        d.line([(17,y-1),(22,y+1),(29,y+1),(33,y-1)],fill='#c1c9bc')
+    d.line([(2,55),(9,55),(12,54),(14,54)],fill='#9c7c67')
+    d.line((7,56,12,56), fill='#88715f')
     im.save(ROOT/'shutter.png')
 
 
@@ -342,6 +352,10 @@ def build(name):
         paint(v,ImageDraw.Draw(im))
         if label in ("Workshop", "Office"):
             ink_silhouette(im, EDGE, {DARK: (BLUE, GLASS)})
+        if name == "Front" and label == "Workshop":
+            workshop_wall(im, ORIGIN)
+        if name == "Front" and label == "Office":
+            office_wall(im, ORIGIN)
         crop=im.getbbox()
         assert crop and 0<crop[0]<crop[2]<SIZE[0] and 0<crop[1]<crop[3]<SIZE[1]
         tile=im.crop(crop)

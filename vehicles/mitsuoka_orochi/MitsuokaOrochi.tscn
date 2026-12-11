@@ -1,0 +1,49 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://vehicles/VehicleChassis.tscn" id="chassis"]
+[ext_resource type="Texture2D" path="res://vehicles/mitsuoka_orochi/body.png" id="body"]
+[ext_resource type="Texture2D" path="res://vehicles/mitsuoka_orochi/shadow.png" id="shadow"]
+[ext_resource type="Texture2D" path="res://vehicles/mitsuoka_orochi/lenses.png" id="lenses"]
+[ext_resource type="Shader" path="res://vehicles/rolling_tiles.gdshader" id="tiles"]
+[ext_resource type="Texture2D" path="res://vehicles/mitsuoka_orochi/wheel_map.png" id="wheel_map"]
+[ext_resource type="Texture2D" path="res://vehicles/mitsuoka_orochi/wheel_tiles.png" id="wheel_tiles"]
+
+[sub_resource type="ShaderMaterial" id="wheels"]
+shader = ExtResource("tiles")
+shader_parameter/wheel_map = ExtResource("wheel_map")
+shader_parameter/wheel_tiles = ExtResource("wheel_tiles")
+
+[node name="MitsuokaOrochi" instance=ExtResource("chassis")]
+left_lenses = Array[Vector2]([Vector2(39, -20), Vector2(37, -1), Vector2(13.75, 11.75), Vector2(-18, 11), Vector2(-39, -4), Vector2(-37, -22), Vector2(-13, -35), Vector2(18, -34)])
+right_lenses = Array[Vector2]([Vector2(39, -4), Vector2(18, 11), Vector2(-13, 12), Vector2(-37, -1), Vector2(-39, -20), Vector2(-18, -34), Vector2(13, -35), Vector2(37, -22)])
+door_offsets = Array[Vector2]([Vector2(0, -19), Vector2(22, -13), Vector2(31, 0), Vector2(22, 13), Vector2(0, 19), Vector2(-22, 13), Vector2(-31, 0), Vector2(-22, -13)])
+body_extents = Array[Vector2]([Vector2(45, 30), Vector2(40, 37), Vector2(22, 37), Vector2(41, 37), Vector2(44, 30), Vector2(41, 37), Vector2(22, 36), Vector2(40, 37)])
+ground_outline = Array[Vector2]([Vector2(-41.7, -17), Vector2(-37.7, -20), Vector2(39.6, -20), Vector2(43.6, -17), Vector2(43.6, 17), Vector2(39.6, 20), Vector2(-37.7, 20), Vector2(-41.7, 17)])
+cabin_forward = 2
+wheel_radius = 7.15
+drive_speed = 289
+acceleration = 447
+braking = 647
+turn_speed = 146
+lateral_settle_time = 0.23
+combustion_engine = true
+enclosed_doors = true
+single_headlamp = false
+wheel_contact_offsets = PackedVector2Array(-24.5, -17.9, -24.5, 17.9, 23.7, -17.9, 23.7, 17.9)
+
+[node name="Sprite" parent="." index="1"]
+material = SubResource("wheels")
+region_enabled = true
+region_rect = Rect2(0, 0, 2832, 2144)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("body")
+
+[node name="SunShadow" parent="Sprite" index="0"]
+texture = ExtResource("shadow")
+frame = 0
+hframes = 1
+vframes = 8
+directional_sheet = ExtResource("shadow")
+
+[node name="Lenses" parent="Sprite" index="1"]
+texture = ExtResource("lenses")

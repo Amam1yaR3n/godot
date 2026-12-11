@@ -1,5 +1,10 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://characters/items/everyday/orchard_gift_basket.tscn" id="orchard_gift_basket"]
+[ext_resource type="Texture2D" path="res://buildings/produce_market/interior/stand_rails.png" id="stand_rails"]
+[ext_resource type="Texture2D" path="res://buildings/produce_market/interior/stand_fruit.png" id="stand_fruit"]
+[ext_resource type="Texture2D" path="res://buildings/produce_market/interior/citrus_tray_lip.png" id="citrus_tray_lip"]
+[ext_resource type="Texture2D" path="res://buildings/shop_fittings/locked_doors/produce_market.png" id="locked_leaf"]
 [ext_resource type="Texture2D" path="res://buildings/produce_market/interior/fitting_shadows.png" id="fitting_shadows"]
 [ext_resource type="Texture2D" path="res://buildings/produce_market/interior/ceiling_light.png" id="ceiling_light"]
 [ext_resource type="Script" path="res://buildings/food_counter/food_counter.gd" id="interior"]
@@ -13,7 +18,7 @@
 [ext_resource type="Texture2D" path="res://characters/coffee_clerk/hand.png" id="hand"]
 [ext_resource type="Texture2D" path="res://buildings/produce_market/interior/room.png" id="room"]
 [ext_resource type="Texture2D" path="res://buildings/produce_market/interior/citrus_tray.png" id="citrus_tray"]
-[ext_resource type="Texture2D" path="res://buildings/produce_market/front.png" id="racks"]
+[ext_resource type="Texture2D" path="res://buildings/produce_market/interior/tilted_stand.png" id="racks"]
 [ext_resource type="Texture2D" path="res://buildings/produce_market/back.png" id="brand"]
 [ext_resource type="Texture2D" path="res://street_props/community_life/CatchScale.png" id="scale"]
 [ext_resource type="Texture2D" path="res://buildings/corner_mart/interior/window_fixture.png" id="window"]
@@ -33,9 +38,12 @@
 [ext_resource type="PackedScene" path="res://buildings/shop_fittings/walls/FloorPlant.tscn" id="FloorPlant"]
 
 [ext_resource type="PackedScene" path="res://buildings/produce_market/interior/ProduceCrate.tscn" id="ProduceCrate"]
+[ext_resource type="PackedScene" path="res://buildings/produce_market/interior/CabbageCrate.tscn" id="CabbageCrate"]
+[ext_resource type="PackedScene" path="res://buildings/produce_market/interior/GreensCrate.tscn" id="GreensCrate"]
 
 [ext_resource type="PackedScene" path="res://buildings/produce_market/interior/ProduceChiller.tscn" id="ProduceChiller"]
 
+[ext_resource type="PackedScene" path="res://buildings/citrus_market/interior/fittings/PanEmpty.tscn" id="CornTray"]
 [ext_resource type="PackedScene" path="res://buildings/produce_market/interior/ScalePan.tscn" id="ScalePan"]
 
 [ext_resource type="PackedScene" path="res://buildings/produce_market/interior/BagRoll.tscn" id="BagRoll"]
@@ -62,13 +70,13 @@
 layer = 1
 process_mode = 1
 script = ExtResource("interior")
-register_area = Rect2(63, 123, 66, 32)
+register_area = Rect2(97, 123, 66, 32)
 browse_label = "选购"
 greetings = PackedStringArray("今天想挑点什么？", "早！看看今天的鲜果吧。", "欢迎，水果都在这儿。")
 ceiling_lamps = PackedVector2Array(83, 114, 204, 124, 307, 124, 232, 206)
 lamp_spread = Vector2(86, 66)
 lamp_color = Color(1, 0.94, 0.77, 1)
-customer_spot = Vector2(87, 140)
+customer_spot = Vector2(121, 140)
 exit_point = Vector2(89, 235)
 
 [node name="Backdrop" parent="." type="Polygon2D"]
@@ -106,6 +114,10 @@ region_rect = Rect2(8, 239, 83, 19)
 
 [node name="StaffDoor" parent="Room" instance=ExtResource("StaffDoor")]
 position = Vector2(49, 68)
+texture = ExtResource("locked_leaf")
+centered = false
+offset = Vector2(-14, -47)
+region_enabled = false
 
 [node name="GrowerPrint" parent="Room" instance=ExtResource("CitrusPrint")]
 position = Vector2(118, 45)
@@ -129,13 +141,16 @@ position = Vector2(320, 84)
 position = Vector2(354, 87)
 
 [node name="Packing" parent="Room" instance=ExtResource("BaseCabinet")]
-position = Vector2(58, 122)
+position = Vector2(92, 122)
 
 [node name="Till" parent="Room" instance=ExtResource("BaseCabinet")]
-position = Vector2(106, 122)
+position = Vector2(140, 122)
+
+[node name="CornTray" parent="Room/Packing/Top" instance=ExtResource("CornTray")]
+position = Vector2(-10, 0)
 
 [node name="Bags" parent="Room/Packing/Top" instance=ExtResource("FoldedBags")]
-position = Vector2(0, 0)
+position = Vector2(11, 0)
 
 [node name="Register" parent="Room/Till/Top" instance=ExtResource("CashRegister")]
 position = Vector2(-5, 0)
@@ -156,16 +171,14 @@ position = Vector2(202, 169)
 centered = false
 offset = Vector2(-22, -56)
 texture = ExtResource("racks")
-region_enabled = true
-region_rect = Rect2(0, 543, 44, 57)
+
 
 [node name="MelonStand" parent="Room" type="Sprite2D"]
 position = Vector2(296, 169)
 centered = false
-offset = Vector2(-21, -58)
+offset = Vector2(-22, -56)
 texture = ExtResource("racks")
-region_enabled = true
-region_rect = Rect2(0, 602, 43, 59)
+
 
 [node name="WindowDisplay" parent="Room" type="Sprite2D"]
 position = Vector2(256, 224)
@@ -180,7 +193,7 @@ position = Vector2(132, 214)
 position = Vector2(45, 212)
 
 [node name="Clerk" parent="Room" instance=ExtResource("rig")]
-position = Vector2(75, 94)
+position = Vector2(109, 94)
 z_index = 0
 scale = Vector2(0.5, 0.5)
 collision_layer = 268435456
@@ -243,13 +256,11 @@ position = Vector2(0, -16)
 [node name="Chiller" parent="Room" instance=ExtResource("ProduceChiller")]
 position = Vector2(244, 101)
 
-[node name="Cabbage" parent="Room/Chiller/UpperLeft" instance=ExtResource("ProduceCrate")]
+[node name="Cabbage" parent="Room/Chiller/UpperLeft" instance=ExtResource("CabbageCrate")]
 position = Vector2(0, 0)
-frame = 1
 
-[node name="Greens" parent="Room/Chiller/UpperRight" instance=ExtResource("ProduceCrate")]
+[node name="Greens" parent="Room/Chiller/UpperRight" instance=ExtResource("GreensCrate")]
 position = Vector2(0, 0)
-frame = 2
 
 [node name="Citrus" parent="Room/Pantry/Middle1" type="Sprite2D"]
 centered = false
@@ -269,29 +280,127 @@ position = Vector2(19, -18)
 [node name="RollDispenser" parent="Room/Till" instance=ExtResource("BagRoll")]
 position = Vector2(15, -2)
 
+
+[node name="Orange1_1" parent="Room/CitrusStand" type="Sprite2D"]
+position = Vector2(-18, -57)
+centered = false
+texture = ExtResource("stand_fruit")
+region_enabled = true
+region_rect = Rect2(0, 0, 16, 16)
+
+[node name="Mango1_3" parent="Room/CitrusStand" type="Sprite2D"]
+position = Vector2(1, -57)
+centered = false
+texture = ExtResource("stand_fruit")
+region_enabled = true
+region_rect = Rect2(16, 0, 16, 16)
+
+[node name="Orange2_1" parent="Room/CitrusStand" type="Sprite2D"]
+position = Vector2(-18, -45)
+centered = false
+texture = ExtResource("stand_fruit")
+region_enabled = true
+region_rect = Rect2(0, 0, 16, 16)
+
+[node name="Mango2_3" parent="Room/CitrusStand" type="Sprite2D"]
+position = Vector2(1, -45)
+centered = false
+texture = ExtResource("stand_fruit")
+region_enabled = true
+region_rect = Rect2(16, 0, 16, 16)
+
+[node name="Orange3_1" parent="Room/CitrusStand" type="Sprite2D"]
+position = Vector2(-18, -33)
+centered = false
+texture = ExtResource("stand_fruit")
+region_enabled = true
+region_rect = Rect2(0, 0, 16, 16)
+
+[node name="Mango3_3" parent="Room/CitrusStand" type="Sprite2D"]
+position = Vector2(1, -33)
+centered = false
+texture = ExtResource("stand_fruit")
+region_enabled = true
+region_rect = Rect2(16, 0, 16, 16)
+
+[node name="Rails" parent="Room/CitrusStand" type="Sprite2D"]
+position = Vector2(-22, -56)
+centered = false
+texture = ExtResource("stand_rails")
+
 [node name="ClipPrice" parent="Room/CitrusStand" instance=ExtResource("ClipPriceTag")]
 position = Vector2(-9, -14)
 text = "0.85"
+
+
+[node name="Melon1_1" parent="Room/MelonStand" type="Sprite2D"]
+position = Vector2(-18, -57)
+centered = false
+texture = ExtResource("stand_fruit")
+region_enabled = true
+region_rect = Rect2(32, 0, 16, 16)
+
+[node name="Banana1_2" parent="Room/MelonStand" type="Sprite2D"]
+position = Vector2(1, -57)
+centered = false
+texture = ExtResource("stand_fruit")
+region_enabled = true
+region_rect = Rect2(64, 0, 16, 16)
+
+[node name="Melon2_1" parent="Room/MelonStand" type="Sprite2D"]
+position = Vector2(-18, -45)
+centered = false
+texture = ExtResource("stand_fruit")
+region_enabled = true
+region_rect = Rect2(32, 0, 16, 16)
+
+[node name="Banana2_2" parent="Room/MelonStand" type="Sprite2D"]
+position = Vector2(1, -45)
+centered = false
+texture = ExtResource("stand_fruit")
+region_enabled = true
+region_rect = Rect2(64, 0, 16, 16)
+
+[node name="Wedge3_1" parent="Room/MelonStand" type="Sprite2D"]
+position = Vector2(-18, -33)
+centered = false
+texture = ExtResource("stand_fruit")
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 16)
+
+[node name="Banana3_2" parent="Room/MelonStand" type="Sprite2D"]
+position = Vector2(1, -33)
+centered = false
+texture = ExtResource("stand_fruit")
+region_enabled = true
+region_rect = Rect2(64, 0, 16, 16)
+
+[node name="Rails" parent="Room/MelonStand" type="Sprite2D"]
+position = Vector2(-22, -56)
+centered = false
+texture = ExtResource("stand_rails")
 
 [node name="StakePrice" parent="Room/MelonStand" instance=ExtResource("StakePriceTag")]
 position = Vector2(1, -60)
 text = "2.50"
 
 
-[node name="MarketApple" parent="Room/WindowDisplay" instance=ExtResource("market_apple")]
-position = Vector2(12, -17)
+[node name="MarketApple" parent="Room/WeighStation/Pan" instance=ExtResource("market_apple")]
+position = Vector2(0, 13)
+scale = Vector2(0.8, 0.8)
 
 [node name="YellowBanana" parent="Room/WindowDisplay" instance=ExtResource("yellow_banana")]
-position = Vector2(31, -17)
+position = Vector2(12, -17)
 
 [node name="PinkGuavaHalf" parent="Room/WindowDisplay" instance=ExtResource("pink_guava_half")]
-position = Vector2(53, -17)
+position = Vector2(32, -17)
 
 [node name="GreenGrapes" parent="Room/WindowDisplay" instance=ExtResource("green_grapes")]
-position = Vector2(74, -17)
+position = Vector2(50, -17)
 
-[node name="GrilledSweetCorn" parent="Room/WeighStation/Pan" instance=ExtResource("grilled_sweet_corn")]
-position = Vector2(0, 13)
+[node name="GrilledSweetCorn" parent="Room/Packing/Top/CornTray" instance=ExtResource("grilled_sweet_corn")]
+position = Vector2(-2, -3)
+scale = Vector2(0.6, 0.6)
 
 [node name="PineappleCup" parent="Room/Chiller/LowerLeft" instance=ExtResource("pineapple_cup")]
 position = Vector2(0, 0)
@@ -299,4 +408,40 @@ position = Vector2(0, 0)
 [node name="FreshOrangeJuice" parent="Room/Chiller/LowerRight" instance=ExtResource("fresh_orange_juice")]
 position = Vector2(0, 0)
 
+[node name="OrchardGiftBasket" parent="Room/WindowDisplay" instance=ExtResource("orchard_gift_basket")]
+position = Vector2(74, -17)
+
 [node name="OrderHUD" parent="." instance=ExtResource("order_hud")]
+
+[node name="Orange1" parent="Room/Pantry/Middle1/Citrus" type="Sprite2D"]
+position = Vector2(-21, -18)
+centered = false
+texture = ExtResource("stand_fruit")
+region_enabled = true
+region_rect = Rect2(0, 0, 16, 16)
+
+[node name="Orange2" parent="Room/Pantry/Middle1/Citrus" type="Sprite2D"]
+position = Vector2(-12, -18)
+centered = false
+texture = ExtResource("stand_fruit")
+region_enabled = true
+region_rect = Rect2(0, 0, 16, 16)
+
+[node name="Mango3" parent="Room/Pantry/Middle1/Citrus" type="Sprite2D"]
+position = Vector2(-1, -18)
+centered = false
+texture = ExtResource("stand_fruit")
+region_enabled = true
+region_rect = Rect2(16, 0, 16, 16)
+
+[node name="Mango4" parent="Room/Pantry/Middle1/Citrus" type="Sprite2D"]
+position = Vector2(8, -18)
+centered = false
+texture = ExtResource("stand_fruit")
+region_enabled = true
+region_rect = Rect2(16, 0, 16, 16)
+
+[node name="TrayFront" parent="Room/Pantry/Middle1/Citrus" type="Sprite2D"]
+position = Vector2(-21, -15)
+centered = false
+texture = ExtResource("citrus_tray_lip")

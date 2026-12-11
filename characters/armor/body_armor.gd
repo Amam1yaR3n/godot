@@ -4,19 +4,18 @@ signal equipped_changed(model: String)
 
 const WEAR_FRACTION := 0.4
 const Guns := preload("res://characters/polo_man/arsenal.gd")
+enum Model { B01, D24, P30, R16, C40, A55, H90 }
 const MODELS := [
-	{"id":"b01", "name":"B-01 旧港背心", "price":60, "capacity":12, "resist":[35,15,0,0], "sprint":10.0},
-	{"id":"s12", "name":"S-12 暗潮内穿甲", "price":220, "capacity":32, "resist":[60,25,10,0], "sprint":10.0},
-	{"id":"d24", "name":"D-24 码头勤务甲", "price":280, "capacity":70, "resist":[45,55,10,0], "sprint":8.5},
-	{"id":"p30", "name":"P-30 港警巡勤甲", "price":580, "capacity":80, "resist":[75,55,35,10], "sprint":8.0},
-	{"id":"r16", "name":"R-16 矶隼轻板甲", "price":620, "capacity":45, "resist":[50,30,75,30], "sprint":9.5},
-	{"id":"c40", "name":"C-40 船坞护卫甲", "price":760, "capacity":100, "resist":[65,90,25,5], "sprint":7.0},
-	{"id":"a55", "name":"A-55 岬角重板甲", "price":1100, "capacity":110, "resist":[70,60,80,40], "sprint":6.5},
-	{"id":"x08", "name":"X-08 白礁应急甲", "price":1250, "capacity":65, "resist":[45,30,65,65], "sprint":9.0},
-	{"id":"h90", "name":"H-90 防波堤押运甲", "price":1650, "capacity":165, "resist":[85,85,85,50], "sprint":5.0},
+	{"id":"b01", "name":"B-01 旧港背心", "price":60, "capacity":13, "resist":[35,15,0,0], "sprint":10.0},
+	{"id":"d24", "name":"D-24 码头勤务甲", "price":280, "capacity":77, "resist":[45,55,10,0], "sprint":8.5},
+	{"id":"p30", "name":"P-30 港警巡勤甲", "price":580, "capacity":88, "resist":[75,55,35,10], "sprint":8.0},
+	{"id":"r16", "name":"R-16 矶隼轻板甲", "price":620, "capacity":50, "resist":[50,30,75,30], "sprint":9.5},
+	{"id":"c40", "name":"C-40 船坞护卫甲", "price":760, "capacity":110, "resist":[65,90,25,5], "sprint":7.0},
+	{"id":"a55", "name":"A-55 岬角重板甲", "price":1100, "capacity":121, "resist":[70,60,80,40], "sprint":6.5},
+	{"id":"h90", "name":"H-90 防波堤押运甲", "price":1650, "capacity":182, "resist":[85,85,85,50], "sprint":5.0},
 ]
 const GUN_GROUP := {Guns.PISTOL:0, Guns.REVOLVER:0, Guns.UZI:0, Guns.SHOTGUN:1,
-		Guns.CARBINE:2, Guns.AK47:2, Guns.SNIPER:3}
+		Guns.CARBINE:2, Guns.AK47:2, Guns.SNIPER:3, Guns.GATLING:2}
 
 var equipped := -1
 var remaining: Dictionary[int, float] = {}

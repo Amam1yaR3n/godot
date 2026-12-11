@@ -6,8 +6,8 @@ const BOAT_TOW := preload("res://vehicles/boat_tow/BoatTow.tscn")
 const APPROACHES := [
 	[Vector2(-12006, 7968), Vector2.UP, 194],
 	[Vector2(-16416, 9380), Vector2.LEFT, 236],
-	[Vector2(-820, 3391), Vector2.RIGHT, 246],
-	[Vector2(8620, -4987), Vector2.RIGHT, 246],
+	[Vector2(-812, 3415), Vector2.RIGHT, 246],
+	[Vector2(8628, -4971), Vector2.RIGHT, 246],
 ]
 
 var game

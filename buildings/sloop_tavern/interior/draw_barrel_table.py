@@ -21,16 +21,19 @@ def draw():
     d.ellipse((14,0,46,13),fill=oak,outline=ink)
     d.line((18,4,41,4),fill="#b28f6c")
     d.line((16,8,44,8),fill="#b28f6c")
-    for cx,cy in ((7,17),(53,20)):
-        for dx in (-4,1,4):
-            x=cx+dx
-            foot=x+(-1 if dx<0 else 1)
-            d.line((x,cy+3,foot,cy+11-(dx==1)*2),fill=ink,width=3)
-            d.line((x,cy+4,foot,cy+10-(dx==1)*2),fill=wood)
-        d.line((cx-4,cy+8,cx+4,cy+8),fill=ink)
-        d.ellipse((cx-7,cy-3,cx+7,cy+5),fill=wood,outline=ink)
-        d.ellipse((cx-7,cy-4,cx+7,cy+2),fill=oak,outline=ink)
     im.save(HERE/"barrel_table.png")
+    stool=Image.new("RGBA",(15,16))
+    d=ImageDraw.Draw(stool)
+    cx,cy=7,4
+    for dx in (-4,1,4):
+        x=cx+dx
+        foot=x+(-1 if dx<0 else 1)
+        d.line((x,cy+3,foot,cy+11-(dx==1)*2),fill=ink,width=3)
+        d.line((x,cy+4,foot,cy+10-(dx==1)*2),fill=wood)
+    d.line((cx-4,cy+8,cx+4,cy+8),fill=ink)
+    d.ellipse((cx-7,cy-3,cx+7,cy+5),fill=wood,outline=ink)
+    d.ellipse((cx-7,cy-4,cx+7,cy+2),fill=oak,outline=ink)
+    stool.save(HERE/"barrel_stool.png")
 
 
 if __name__=="__main__":

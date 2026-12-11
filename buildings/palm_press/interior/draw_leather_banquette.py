@@ -29,6 +29,9 @@ def draw():
     for l,r in [(2,6),(58,62)]:
         d.rectangle((l,18,r,35),fill=leather,outline=welt)
         d.line((l+1,18,l+1,34),fill=piping)
+    im.save(HERE/"leather_banquette.png")
+    im=Image.new("RGBA",(65,47))
+    d=ImageDraw.Draw(im)
     # Low central base and brass foot, separated from the bench by the open floor.
     d.ellipse((25,39,39,45),fill="#bc9a63",outline="#8b7655")
     d.line((28,40,35,40),fill="#dbc693")
@@ -37,7 +40,7 @@ def draw():
     d.ellipse((18,19,46,31),fill="#c1ad89",outline="#94836c")
     d.ellipse((18,17,46,29),fill="#e5d5b3",outline="#9b8b72")
     d.arc((20,19,44,27),175,272,fill="#f6e7c8")
-    im.save(HERE/"leather_banquette.png")
+    im.crop((18,17,47,46)).save(HERE/"brass_cafe_table.png")
 
 
 if __name__ == "__main__":

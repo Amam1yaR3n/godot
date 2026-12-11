@@ -9,11 +9,12 @@ from sport_motorcycle.draw import sportbike, GRIP as SPORT_GRIP
 from cruiser_motorcycle.draw import motorcycle, GRIP as MOTOR_GRIP
 
 
-def bake(directory, model, seat, grip, body_name, rolling_path="rolling.png"):
+def bake(directory, model, seat, grip, body_name, rolling_path="rolling.png", columns=None):
     body = Image.open(directory / body_name).convert("RGBA")
     grips = Image.open(directory / "foreground.png").convert("RGBA")
     rolling = Image.open(directory / rolling_path).convert("RGBA")
-    columns = 12 if body_name == "pedaling.png" else 1
+    if columns is None:
+        columns = 12 if body_name == "pedaling.png" else 1
     w, h = body.width // columns, body.height // 8
     bw, bh = rolling.width // 12, rolling.height // 8
     result = Image.new("RGBA", body.size)
@@ -54,6 +55,8 @@ def bake(directory, model, seat, grip, body_name, rolling_path="rolling.png"):
 
 
 if __name__ == "__main__":
+    from delivery_scooter.draw import scooter, GRIP as SCOOTER_GRIP
+    bake(ROOT/"delivery_scooter",scooter(),(0,-4.8,18.4),SCOOTER_GRIP,"rider.png", columns=3)
     bake(ROOT/"sport_motorcycle",sportbike(),(0,-7,19),SPORT_GRIP,"rider.png")
     bake(ROOT/"cruiser_motorcycle",motorcycle(),(0,-7.6,16.3),MOTOR_GRIP,"rider.png")
     bake(ROOT/"beach_cruiser",cruiser(),(0,-4.6,21.35),CRUISER_GRIP,"pedaling.png")

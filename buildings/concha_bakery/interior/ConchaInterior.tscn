@@ -1,5 +1,10 @@
 [gd_scene format=3]
 
+[ext_resource type="Texture2D" path="res://buildings/concha_bakery/interior/baking_sheet.png" id="baking_sheet"]
+[ext_resource type="Texture2D" path="res://buildings/concha_bakery/interior/rack_concha.png" id="rack_concha"]
+[ext_resource type="Texture2D" path="res://buildings/concha_bakery/interior/rack_posts.png" id="rack_posts"]
+[ext_resource type="Texture2D" path="res://buildings/concha_bakery/interior/tile_oven.png" id="tile_oven"]
+[ext_resource type="Texture2D" path="res://buildings/shop_fittings/locked_doors/concha_bakery.png" id="locked_leaf"]
 [ext_resource type="Script" path="res://buildings/food_counter/food_counter.gd" id="interior"]
 [ext_resource type="PackedScene" path="res://buildings/food_counter/OrderHUD.tscn" id="order_hud"]
 [ext_resource type="PackedScene" path="res://characters/polo_man/PoloMan.tscn" id="player"]
@@ -24,6 +29,7 @@
 [ext_resource type="PackedScene" path="res://buildings/shop_fittings/counter/CashRegister.tscn" id="CashRegister"]
 [ext_resource type="PackedScene" path="res://characters/items/everyday/fresh_orange_juice.tscn" id="fresh_orange_juice"]
 [ext_resource type="Texture2D" path="res://buildings/concha_bakery/interior/shell_counter.png" id="counter"]
+[ext_resource type="PackedScene" path="res://buildings/concha_bakery/interior/PastryPan.tscn" id="pastry_pan"]
 [ext_resource type="PackedScene" path="res://buildings/concha_bakery/interior/VanillaConcha.tscn" id="vanilla"]
 [ext_resource type="PackedScene" path="res://buildings/concha_bakery/interior/StrawberryConcha.tscn" id="strawberry"]
 [ext_resource type="PackedScene" path="res://characters/items/everyday/coconut_swirl.tscn" id="coconut_swirl"]
@@ -33,13 +39,13 @@
 layer = 1
 process_mode = 1
 script = ExtResource("interior")
-register_area = Rect2(249, 149, 89, 30)
+register_area = Rect2(278, 149, 89, 30)
 browse_label = "点单"
 greetings = PackedStringArray("欢迎，新出炉的贝壳面包要试试吗？")
 ceiling_lamps = PackedVector2Array(86,105,181,99,297,110,112,170,265,183)
 lamp_spread = Vector2(86, 62)
 lamp_color = Color(1, 0.95, 0.84, 1)
-customer_spot = Vector2(288, 166)
+customer_spot = Vector2(317, 166)
 exit_point = Vector2(277, 233)
 
 [node name="Backdrop" parent="." type="Polygon2D"]
@@ -83,7 +89,7 @@ position = Vector2(10, 0)
 position = Vector2(4, 0)
 
 [node name="Packing" instance=ExtResource("BaseCabinet") parent="Room"]
-position = Vector2(254, 145)
+position = Vector2(283, 145)
 
 [node name="CarryBags" instance=ExtResource("FoldedBags") parent="Room/Packing/Top"]
 position = Vector2(-7, 0)
@@ -92,7 +98,7 @@ position = Vector2(-7, 0)
 position = Vector2(11, 0)
 
 [node name="Till" instance=ExtResource("DrawerCabinet") parent="Room"]
-position = Vector2(301, 145)
+position = Vector2(330, 145)
 
 [node name="Register" instance=ExtResource("CashRegister") parent="Room/Till/Top"]
 position = Vector2(1, 0)
@@ -106,14 +112,20 @@ centered = false
 offset = Vector2(-50, -39)
 texture = ExtResource("counter")
 
-[node name="VanillaConcha" instance=ExtResource("vanilla") parent="Room/SweetCounter"]
+[node name="VanillaConchaTray" parent="Room/SweetCounter" instance=ExtResource("pastry_pan")]
 position = Vector2(-30, -26)
 
-[node name="StrawberryConcha" instance=ExtResource("strawberry") parent="Room/SweetCounter"]
+[node name="VanillaConcha" instance=ExtResource("vanilla") parent="Room/SweetCounter/VanillaConchaTray"]
+
+[node name="StrawberryConchaTray" parent="Room/SweetCounter" instance=ExtResource("pastry_pan")]
 position = Vector2(0, -26)
 
-[node name="CoconutSwirl" instance=ExtResource("coconut_swirl") parent="Room/SweetCounter"]
+[node name="StrawberryConcha" instance=ExtResource("strawberry") parent="Room/SweetCounter/StrawberryConchaTray"]
+
+[node name="CoconutSwirlTray" parent="Room/SweetCounter" instance=ExtResource("pastry_pan")]
 position = Vector2(30, -26)
+
+[node name="CoconutSwirl" instance=ExtResource("coconut_swirl") parent="Room/SweetCounter/CoconutSwirlTray"]
 
 [node name="CoolingRack" type="Sprite2D" parent="Room"]
 position = Vector2(192, 122)
@@ -122,7 +134,7 @@ offset = Vector2(-21, -48)
 texture = ExtResource("rack")
 
 [node name="Clerk" parent="Room" instance=ExtResource("rig")]
-position = Vector2(282, 112)
+position = Vector2(311, 112)
 z_index = 0
 scale = Vector2(0.5, 0.5)
 collision_layer = 268435456
@@ -177,3 +189,55 @@ polygon = PackedVector2Array(308,226,373,226,373,241,308,241)
 polygon = PackedVector2Array(246,242,307,242,307,248,246,248)
 
 [node name="OrderHUD" instance=ExtResource("order_hud") parent="."]
+
+[node name="LockedDoor" parent="Room" type="Sprite2D"]
+position = Vector2(248, 90)
+texture = ExtResource("locked_leaf")
+centered = false
+offset = Vector2(-13, -49)
+region_enabled = false
+
+[node name="Oven1" type="Sprite2D" parent="Room/Shell"]
+position = Vector2(53, 21)
+centered = false
+texture = ExtResource("tile_oven")
+
+[node name="Tray1" type="Sprite2D" parent="Room/CoolingRack"]
+position = Vector2(-19, -39)
+centered = false
+texture = ExtResource("baking_sheet")
+
+[node name="Tray2" type="Sprite2D" parent="Room/CoolingRack"]
+position = Vector2(-19, -27)
+centered = false
+texture = ExtResource("baking_sheet")
+
+[node name="Concha2_1" type="Sprite2D" parent="Room/CoolingRack"]
+position = Vector2(-16, -30)
+centered = false
+texture = ExtResource("rack_concha")
+
+[node name="Concha2_2" type="Sprite2D" parent="Room/CoolingRack"]
+position = Vector2(-3, -30)
+centered = false
+texture = ExtResource("rack_concha")
+
+[node name="Tray3" type="Sprite2D" parent="Room/CoolingRack"]
+position = Vector2(-19, -15)
+centered = false
+texture = ExtResource("baking_sheet")
+
+[node name="Concha3_1" type="Sprite2D" parent="Room/CoolingRack"]
+position = Vector2(-16, -18)
+centered = false
+texture = ExtResource("rack_concha")
+
+[node name="Concha3_2" type="Sprite2D" parent="Room/CoolingRack"]
+position = Vector2(-3, -18)
+centered = false
+texture = ExtResource("rack_concha")
+
+[node name="Posts" type="Sprite2D" parent="Room/CoolingRack"]
+position = Vector2(-21, -48)
+centered = false
+texture = ExtResource("rack_posts")

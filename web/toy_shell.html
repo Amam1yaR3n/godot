@@ -5,6 +5,7 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 	<meta name="theme-color" content="#171b1e">
 	<title>Key Lento</title>
+	<script id="toy-sdk" async src="https://s1.hdslb.com/bfs/seed/toy/app/sdk/toy-sdk.js"></script>
 	$GODOT_HEAD_INCLUDE
 
 	<style>
@@ -13,14 +14,15 @@
 		body { background: #171b1e; color: #ede8de; font: 16px system-ui, sans-serif; }
 		#stage {
 			position: fixed;
-			inset: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+			inset: env(safe-area-inset-top) env(safe-area-inset-right)
+				env(safe-area-inset-bottom) env(safe-area-inset-left);
 			touch-action: none;
 			-webkit-user-select: none;
 			user-select: none;
 		}
-		#canvas { width: 100%; height: 100%; display: block; outline: 0; image-rendering: pixelated; }
+		#canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: 0; image-rendering: pixelated; }
 		#launch, #rotate {
-			position: absolute;
+			position: fixed;
 			inset: 0;
 			display: grid;
 			place-content: center;
@@ -28,7 +30,10 @@
 			gap: .8rem;
 			text-align: center;
 			background: #171b1e;
-			padding: 1rem;
+			padding: calc(1rem + max(env(safe-area-inset-top), var(--toy-top, 0px)))
+				calc(1rem + max(env(safe-area-inset-right), var(--toy-right, 0px)))
+				calc(1rem + max(env(safe-area-inset-bottom), var(--toy-bottom, 0px)))
+				calc(1rem + max(env(safe-area-inset-left), var(--toy-left, 0px)));
 		}
 		#launch[hidden], #rotate { display: none; }
 		h1 { font-size: clamp(1.5rem, 5vw, 2.75rem); letter-spacing: .08em; margin: 0; }
@@ -47,6 +52,7 @@
 		#status-notice { max-width: 28rem; margin: 0; color: #e2c39d; }
 		#open-standalone { color: #ede8de; font-size: .875rem; }
 		@media (orientation: portrait) {
+			html.touch-device #launch { visibility: hidden; }
 			html.touch-device #rotate { display: grid; }
 		}
 	</style>
@@ -62,7 +68,11 @@
 			<a id="open-standalone" target="_blank" rel="noopener" hidden>在浏览器新标签页打开</a>
 			<noscript>请启用 JavaScript 后重新打开页面。</noscript>
 		</section>
-		<div id="rotate" role="status">请将手机转为横屏</div>
+		<section id="rotate">
+			<h1>KEY LENTO</h1>
+			<button id="landscape" type="button" hidden>切换横屏</button>
+			<span id="rotate-notice" role="status">请将手机转为横屏</span>
+		</section>
 	</main>
 	<script src="$GODOT_URL"></script>
 	<script>
@@ -81,39 +91,175 @@
 		const standalone = document.getElementById("open-standalone");
 		const embedded = window.self !== window.top;
 		const wrappedByToy = location.hostname === "www.bilibilitoy.com";
+		const safeStage = document.getElementById("stage");
+		if (window.keyLentoTouch) {
+			new ResizeObserver(updateSafeArea).observe(safeStage);
+			setupLandscape();
+		}
+
+		function updateSafeArea() {
+			// The HUD follows the device edges. Toy container insets apply to the launch screens.
+			const bounds = safeStage.getBoundingClientRect();
+			const view = canvas.getBoundingClientRect();
+			if (!view.width || !view.height) return;
+			const next = [bounds.x / view.width, bounds.y / view.height,
+				bounds.width / view.width, bounds.height / view.height];
+			if (next.every((v, i) => v === window.keyLentoSafeArea?.[i])) return;
+			window.keyLentoSafeArea = next;
+			window.dispatchEvent(new Event("key-lento-safe-area"));
+		}
+
+		function setupLandscape() {
+			const button = document.getElementById("landscape");
+			const hint = document.getElementById("rotate-notice");
+			const portrait = matchMedia("(orientation: portrait)");
+			const manualHint = hint.textContent;
+			const browserLock = typeof screen.orientation?.lock === "function";
+			let toyMode = null;
+			let timer;
+
+			function resetHint() {
+				clearTimeout(timer);
+				button.disabled = false;
+				hint.textContent = manualHint;
+			}
+			portrait.addEventListener("change", resetHint);
+			button.hidden = !browserLock;
+			button.addEventListener("click", async () => {
+				button.disabled = true;
+				hint.textContent = "正在切换横屏…";
+				timer = setTimeout(resetHint, 3000);
+				try {
+					if (toyMode) {
+						await toyMode();
+					} else {
+						if (!document.fullscreenElement && document.fullscreenEnabled) {
+							await document.documentElement.requestFullscreen();
+						}
+						await screen.orientation.lock("landscape");
+					}
+				} catch {
+					resetHint();
+				}
+			});
+
+			async function connectToy() {
+				const toy = window.toy;
+				try {
+					if (!(await toy?.isSupport("setContainerMode"))) return;
+					toy.onContainerChange(state => {
+						for (const side of ["top", "right", "bottom", "left"]) {
+							const inset = state.safeArea?.[side];
+							if (Number.isFinite(inset)) safeStage.style.setProperty("--toy-" + side, inset + "px");
+						}
+						if (state.orientation === "landscape" && state.immersive) resetHint();
+					});
+					toyMode = () => toy.setContainerMode({ orientation: "landscape", immersive: true });
+					button.hidden = false;
+					await toyMode();
+				} catch {
+					// Older clients may reject the automatic request. Leave manual rotation available.
+				}
+			}
+			if (window.toy) connectToy();
+			else document.getElementById("toy-sdk").addEventListener("load", connectToy, { once: true });
+		}
+
+		let useBrowserLinks = false;
+		window.keyLentoNavigate = async (type, id, url, onError) => {
+			if (!useBrowserLinks && typeof window.toy?.navigate === "function") {
+				try {
+					await window.toy.navigate({ type, id });
+				} catch (error) {
+					if (error?.type === "unsupported") {
+						useBrowserLinks = true;
+						onError("请再点一次，在浏览器打开");
+					} else {
+						onError("打开失败，请重试");
+					}
+				}
+				return;
+			}
+			const tab = window.open("about:blank", "_blank");
+			if (tab) {
+				tab.opener = null;
+				tab.location.replace(url);
+			} else {
+				onError("请允许弹出窗口后重试");
+			}
+		};
+		async function verifyReward(kind, bvid) {
+			const toy = window.toy;
+			if (kind === "daily") {
+				if (!toy?.getAuthorRelation) throw { type: "unsupported" };
+				const result = await toy.getAuthorRelation();
+				if (result.status !== "ok") throw { type: result.status };
+				if (typeof result.data?.isFollowing !== "boolean") throw new Error();
+				return result.data.isFollowing ? "" : "请先关注作者";
+			}
+			if (!toy?.getVideoUserActions) throw { type: "unsupported" };
+			const result = await toy.getVideoUserActions({ videos: [{ bvid }] });
+			const item = result.items?.find(item => item.bvid === bvid);
+			if (item?.status !== "ok") throw { type: item?.status ?? result.status };
+			if (kind === "bmw" && typeof item.liked === "boolean") {
+				return item.liked ? "" : "请先给开发视频点赞";
+			}
+			if (kind === "gatling" && Number.isInteger(item.coinCount) && typeof item.favorited === "boolean") {
+				return item.coinCount > 0 && item.favorited ? "" : "请给开发视频投币并收藏";
+			}
+			throw new Error();
+		}
+
+		window.keyLentoCheckReward = async (kind, bvid, request, done) => {
+			let timer;
+			let message;
+			try {
+				const timeout = new Promise((_, reject) => { timer = setTimeout(reject, 10000); });
+				message = await Promise.race([verifyReward(kind, bvid), timeout]);
+			} catch (error) {
+				const messages = {
+					not_logged_in: "请登录哔哩哔哩后重试",
+					unauthorized: "请登录哔哩哔哩后重试",
+					unsupported: "请在哔哩哔哩内打开游戏并验证互动",
+					denied: "请授权读取互动状态后重试",
+					user_denied: "请授权读取互动状态后重试"
+				};
+				message = messages[error?.type] || "互动状态暂时无法验证，请重试";
+			} finally {
+				clearTimeout(timer);
+			}
+			done(request, message === "", message);
+		};
 		standalone.href = location.href;
 		window.keyLentoStageReady = false;
 		let contextLost = false;
 		let retry = false;
 
 		let pixelRatio = 0;
-		let resolutionStep = 0;
-		const stepRatio = 0.84;
+		window.keyLentoLowResolution = false;
+		try {
+			window.keyLentoLowResolution = localStorage.getItem("keyLentoResolution") === "low";
+		} catch {}
+		window.keyLentoSetLowResolution = (low) => {
+			window.keyLentoLowResolution = low;
+			try {
+				localStorage.setItem("keyLentoResolution", low ? "low" : "standard");
+			} catch {}
+			sizeCanvas();
+		};
 
-		function sizeCanvas(stepChange = 0) {
+		function sizeCanvas() {
 			const bounds = canvas.getBoundingClientRect();
 			pixelRatio = window.devicePixelRatio || 1;
-			const nativeShortEdge = Math.min(bounds.width, bounds.height) * pixelRatio;
-			if (nativeShortEdge <= 0) return false;
-
-			let scale = pixelRatio;
-			const previousStep = resolutionStep;
-			if (window.keyLentoTouch) {
-				const minScale = Math.min(1, 320 / nativeShortEdge);
-				const lastStep = Math.ceil(Math.log(minScale) / Math.log(stepRatio));
-				resolutionStep = window.keyLentoSafe ? lastStep
-					: Math.max(0, Math.min(lastStep, resolutionStep + stepChange));
-				scale *= Math.max(minScale, stepRatio ** resolutionStep);
-			}
+			if (bounds.width <= 0 || bounds.height <= 0) return;
+			const scale = window.keyLentoTouch ? Math.min(pixelRatio, window.keyLentoLowResolution ? 1.5 : 2.5) : pixelRatio;
 			const width = Math.max(1, Math.round(bounds.width * scale));
 			const height = Math.max(1, Math.round(bounds.height * scale));
 			if (canvas.width !== width) canvas.width = width;
 			if (canvas.height !== height) canvas.height = height;
-			return resolutionStep !== previousStep;
 		}
 
-		window.keyLentoStepResolution = change => sizeCanvas(change);
-		new ResizeObserver(() => sizeCanvas()).observe(canvas);
+		new ResizeObserver(sizeCanvas).observe(canvas);
 		sizeCanvas();
 
 		// Some embedded browsers change DPR without sending a resize event.
@@ -147,7 +293,7 @@
 			// Match the Godot Compatibility export's canvas before the WASM renderer starts.
 			const attributes = {
 				alpha: false, depth: true, stencil: false, antialias: false,
-				premultipliedAlpha: true, preserveDrawingBuffer: true,
+				premultipliedAlpha: true, preserveDrawingBuffer: false,
 				failIfMajorPerformanceCaveat: false
 			};
 			const preferences = window.keyLentoSafe
@@ -234,7 +380,9 @@
 					gameArgs.push("--mobile-benchmark");
 				}
 				if (window.keyLentoTouch) gameArgs.push("--touch-controls", "--mobile-web-budget");
+				else gameArgs.push("--desktop-test-tools");
 				if (window.keyLentoSafe) gameArgs.push("--web-safe");
+				const worldReady = window.keyLentoTouch ? new Promise(resolve => { window.keyLentoWorldReady = resolve; }) : Promise.resolve();
 				await engine.startGame({
 					canvas,
 					args: gameArgs.length ? ["--", ...gameArgs] : [],
@@ -246,6 +394,7 @@
 					}
 				});
 				loading.removeAttribute("value");
+				await worldReady;
 				if (contextLost) return;
 				launch.hidden = true;
 				canvas.focus({ preventScroll: true });

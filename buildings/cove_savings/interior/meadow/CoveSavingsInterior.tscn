@@ -1,0 +1,648 @@
+[gd_scene format=3]
+[ext_resource type="Script" path="res://buildings/city_bank/interior/branch_interior.gd" id="r1"]
+[ext_resource type="Texture2D" path="res://buildings/city_bank/interior/floor_public.png" id="r2"]
+[ext_resource type="Texture2D" path="res://buildings/city_bank/interior/floor_vault.png" id="r3"]
+[ext_resource type="Texture2D" path="res://buildings/city_bank/interior/floor_staff.png" id="r4"]
+[ext_resource type="Texture2D" path="res://buildings/city_bank/interior/wall_hall.png" id="r5"]
+[ext_resource type="Texture2D" path="res://buildings/city_bank/interior/wall_strong.png" id="r6"]
+[ext_resource type="Texture2D" path="res://buildings/city_bank/interior/junction_strong.png" id="r7"]
+[ext_resource type="Texture2D" path="res://buildings/city_bank/interior/junction_hall.png" id="r8"]
+[ext_resource type="Texture2D" path="res://buildings/city_bank/interior/side_strong.png" id="r9"]
+[ext_resource type="Texture2D" path="res://buildings/city_bank/interior/side_hall.png" id="r10"]
+[ext_resource type="Texture2D" path="res://buildings/bay_exchange/interior/entry_leaves.png" id="r11"]
+[ext_resource type="Texture2D" path="res://buildings/bay_exchange/interior/entry_trim.png" id="r12"]
+[ext_resource type="Texture2D" path="res://buildings/bay_exchange/interior/vault_trim.png" id="r13"]
+[ext_resource type="Texture2D" path="res://buildings/bay_exchange/interior/vault_leaf.png" id="r14"]
+[ext_resource type="Texture2D" path="res://buildings/city_bank/interior/safe.png" id="r15"]
+[ext_resource type="Texture2D" path="res://buildings/bay_exchange/interior/rack.png" id="r16"]
+[ext_resource type="Texture2D" path="res://buildings/city_bank/interior/vault_cash_bundle.png" id="r17"]
+[ext_resource type="Texture2D" path="res://buildings/city_bank/interior/counter.png" id="r18"]
+[ext_resource type="Texture2D" path="res://buildings/city_bank/interior/terminal.png" id="r19"]
+[ext_resource type="Texture2D" path="res://buildings/bay_exchange/interior/slips.png" id="r20"]
+[ext_resource type="Texture2D" path="res://buildings/city_bank/interior/counter_glass.png" id="r21"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/counter/WaitingChair.tscn" id="r22"]
+[ext_resource type="Texture2D" path="res://buildings/city_bank/interior/counter_end.png" id="r23"]
+[ext_resource type="Texture2D" path="res://buildings/city_bank/interior/atm.png" id="r24"]
+[ext_resource type="Texture2D" path="res://buildings/city_bank/interior/desk.png" id="r25"]
+[ext_resource type="Texture2D" path="res://buildings/city_bank/interior/forms.png" id="r26"]
+[ext_resource type="Texture2D" path="res://buildings/city_bank/interior/chair_back.png" id="r27"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/walls/CounterPlant.tscn" id="r28"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/counter/WaitingBench.tscn" id="r29"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/furniture/MagazineRack.tscn" id="r30"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/walls/FloorPlant.tscn" id="r31"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/furniture/DrawerCabinet.tscn" id="r32"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/goods/BookStack.tscn" id="r33"]
+[ext_resource type="Texture2D" path="res://buildings/city_bank/interior/alarm.png" id="r34"]
+[ext_resource type="AudioStreamOggVorbis" path="res://vehicles/sheriff_cruiser/siren.ogg" id="r35"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/walls/SecurityCamera.tscn" id="r36"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/walls/WallClock.tscn" id="r37"]
+[ext_resource type="PackedScene" path="res://buildings/shop_fittings/walls/Noticeboard.tscn" id="r38"]
+[ext_resource type="Texture2D" path="res://buildings/cove_savings/interior/meadow/fitting_shadows.png" id="r39"]
+[ext_resource type="PackedScene" path="res://characters/security/BankGuard.tscn" id="r40"]
+[ext_resource type="Texture2D" path="res://characters/bank_clerk/front.png" id="r41"]
+[ext_resource type="Texture2D" path="res://characters/bank_clerk/back.png" id="r42"]
+[ext_resource type="Texture2D" path="res://characters/bank_clerk/side.png" id="r43"]
+[ext_resource type="Texture2D" path="res://characters/bank_clerk/hand.png" id="r44"]
+[ext_resource type="Texture2D" path="res://characters/bank_clerk/walk.png" id="r45"]
+[ext_resource type="PackedScene" path="res://characters/CharacterRig.tscn" id="r46"]
+[ext_resource type="Script" path="res://characters/npc_combat.gd" id="r47"]
+[ext_resource type="PackedScene" path="res://characters/market_regular/MarketRegular.tscn" id="r48"]
+[ext_resource type="PackedScene" path="res://characters/polo_man/PoloMan.tscn" id="r49"]
+[ext_resource type="PackedScene" path="res://characters/OcclusionReveal.tscn" id="r50"]
+
+[node name="CoveSavingsInterior" type="CanvasLayer"]
+layer = 1
+process_mode = 1
+script = ExtResource("r1")
+single_entrance = &"CoveEntrance"
+room_size = Vector2(480,288)
+exit_point = Vector2(240,283)
+customer_spot = Vector2(168,140)
+register_area = Rect2(178,117,64,31)
+rack_paths = Array[NodePath]([NodePath("Room/CashShelf1")])
+camera_path = NodePath("Room/NorthWest5/Camera")
+alarm_path = NodePath("Room/NorthWest174/Alarm")
+
+[node name="Backdrop" type="Polygon2D" parent="."]
+z_index = -5
+color = Color(0.19,0.22,0.20,1)
+polygon = PackedVector2Array(-16384, -16384, 16384, -16384, 16384, 16384, -16384, 16384)
+
+[node name="Room" type="Node2D" parent="."]
+texture_filter = 1
+y_sort_enabled = true
+
+[node name="PublicFloor" type="Polygon2D" parent="Room"]
+position = Vector2(0, 288)
+z_index = -4
+texture = ExtResource("r2")
+texture_repeat = 2
+polygon = PackedVector2Array(0, -160, 480, -160, 480, 0, 0, 0)
+uv = PackedVector2Array(0, 0, 480, 0, 480, 160, 0, 160)
+
+[node name="VaultFloor" type="Polygon2D" parent="Room"]
+position = Vector2(352, 128)
+z_index = -4
+texture = ExtResource("r3")
+texture_repeat = 2
+polygon = PackedVector2Array(0, -128, 128, -128, 128, 0, 0, 0)
+uv = PackedVector2Array(0, 0, 128, 0, 128, 128, 0, 128)
+
+[node name="WestOffice" type="Polygon2D" parent="Room"]
+position = Vector2(0, 128)
+z_index = -4
+texture = ExtResource("r4")
+texture_repeat = 2
+polygon = PackedVector2Array(0, -128, 352, -128, 352, 0, 0, 0)
+uv = PackedVector2Array(0, 0, 352, 0, 352, 128, 0, 128)
+
+[node name="NorthWest5" type="Polygon2D" parent="Room"]
+position = Vector2(5, 3)
+z_index = 0
+texture = ExtResource("r5")
+texture_repeat = 2
+polygon = PackedVector2Array(0, -53, 169, -53, 169, 0, 0, 0)
+uv = PackedVector2Array(1227, 0, 1396, 0, 1396, 53, 1227, 53)
+
+[node name="NorthWest174" type="Polygon2D" parent="Room"]
+position = Vector2(174, 3)
+z_index = 0
+texture = ExtResource("r5")
+texture_repeat = 2
+polygon = PackedVector2Array(0, -53, 169, -53, 169, 0, 0, 0)
+uv = PackedVector2Array(1227, 0, 1396, 0, 1396, 53, 1227, 53)
+
+[node name="NorthVault361" type="Polygon2D" parent="Room"]
+position = Vector2(361, 3)
+z_index = 0
+texture = ExtResource("r6")
+texture_repeat = 2
+polygon = PackedVector2Array(0, -66, 110, -66, 110, 0, 0, 0)
+uv = PackedVector2Array(0, 0, 110, 0, 110, 66, 0, 66)
+
+[node name="VaultLintelWRightEnd" type="Sprite2D" parent="Room"]
+position = Vector2(366, 131)
+centered = false
+offset = Vector2(0, -66)
+texture = ExtResource("r7")
+region_enabled = true
+region_rect = Rect2(0, 132, 18, 66)
+
+[node name="VaultLintelW361" type="Polygon2D" parent="Room"]
+position = Vector2(361, 131)
+z_index = 0
+texture = ExtResource("r6")
+texture_repeat = 2
+polygon = PackedVector2Array(0, -66, 5, -66, 5, 0, 0, 0)
+uv = PackedVector2Array(0, 0, 5, 0, 5, 66, 0, 66)
+
+[node name="VaultLintelELeftEnd" type="Sprite2D" parent="Room"]
+position = Vector2(448, 131)
+centered = false
+offset = Vector2(0, -66)
+texture = ExtResource("r7")
+region_enabled = true
+region_rect = Rect2(36, 0, 18, 66)
+
+[node name="VaultLintelE466" type="Polygon2D" parent="Room"]
+position = Vector2(466, 131)
+z_index = 0
+texture = ExtResource("r6")
+texture_repeat = 2
+polygon = PackedVector2Array(0, -66, 5, -66, 5, 0, 0, 0)
+uv = PackedVector2Array(0, 0, 5, 0, 5, 66, 0, 66)
+
+[node name="SouthWestRightEnd" type="Sprite2D" parent="Room"]
+position = Vector2(182, 291)
+centered = false
+offset = Vector2(0, -53)
+texture = ExtResource("r8")
+region_enabled = true
+region_rect = Rect2(0, 106, 10, 53)
+
+[node name="SouthWest5" type="Polygon2D" parent="Room"]
+position = Vector2(5, 291)
+z_index = 0
+texture = ExtResource("r5")
+texture_repeat = 2
+polygon = PackedVector2Array(0, -53, 177, -53, 177, 0, 0, 0)
+uv = PackedVector2Array(1227, 0, 1404, 0, 1404, 53, 1227, 53)
+
+[node name="SouthEastLeftEnd" type="Sprite2D" parent="Room"]
+position = Vector2(288, 291)
+centered = false
+offset = Vector2(0, -53)
+texture = ExtResource("r8")
+region_enabled = true
+region_rect = Rect2(20, 0, 10, 53)
+
+[node name="SouthEast298" type="Polygon2D" parent="Room"]
+position = Vector2(298, 291)
+z_index = 0
+texture = ExtResource("r5")
+texture_repeat = 2
+polygon = PackedVector2Array(0, -53, 177, -53, 177, 0, 0, 0)
+uv = PackedVector2Array(1227, 0, 1404, 0, 1404, 53, 1227, 53)
+
+[node name="VaultWestJoint0" type="Sprite2D" parent="Room"]
+position = Vector2(343, 3)
+centered = false
+offset = Vector2(0, -66)
+texture = ExtResource("r7")
+region_enabled = true
+region_rect = Rect2(36, 66, 18, 17)
+
+[node name="VaultWestSide-46" type="Polygon2D" parent="Room"]
+position = Vector2(343, 65)
+z_index = 0
+texture = ExtResource("r9")
+texture_repeat = 2
+polygon = PackedVector2Array(0, -111, 18, -111, 18, 0, 0, 0)
+uv = PackedVector2Array(0, 0, 18, 0, 18, 111, 0, 111)
+
+[node name="VaultWestJoint4" type="Sprite2D" parent="Room"]
+position = Vector2(343, 131)
+centered = false
+offset = Vector2(0, -66)
+texture = ExtResource("r7")
+region_enabled = true
+region_rect = Rect2(54, 0, 18, 66)
+
+[node name="VaultEastJoint0" type="Sprite2D" parent="Room"]
+position = Vector2(471, 3)
+centered = false
+offset = Vector2(0, -66)
+texture = ExtResource("r7")
+region_enabled = true
+region_rect = Rect2(0, 198, 18, 17)
+
+[node name="VaultEastSide-46" type="Polygon2D" parent="Room"]
+position = Vector2(471, 65)
+z_index = 0
+texture = ExtResource("r9")
+texture_repeat = 2
+polygon = PackedVector2Array(0, -111, 18, -111, 18, 0, 0, 0)
+uv = PackedVector2Array(0, 0, 18, 0, 18, 111, 0, 111)
+
+[node name="VaultEastJoint4" type="Sprite2D" parent="Room"]
+position = Vector2(471, 131)
+centered = false
+offset = Vector2(0, -66)
+texture = ExtResource("r7")
+region_enabled = true
+region_rect = Rect2(18, 132, 18, 66)
+
+[node name="WestSideJoint0" type="Sprite2D" parent="Room"]
+position = Vector2(-5, 3)
+centered = false
+offset = Vector2(0, -53)
+texture = ExtResource("r8")
+region_enabled = true
+region_rect = Rect2(20, 53, 10, 9)
+
+[node name="WestSideSide-41" type="Polygon2D" parent="Room"]
+position = Vector2(-5, 151)
+z_index = 0
+texture = ExtResource("r10")
+texture_repeat = 2
+polygon = PackedVector2Array(0, -192, 10, -192, 10, 0, 0, 0)
+uv = PackedVector2Array(0, 0, 10, 0, 10, 192, 0, 192)
+
+[node name="WestSideSide151" type="Polygon2D" parent="Room"]
+position = Vector2(-5, 238)
+z_index = 0
+texture = ExtResource("r10")
+texture_repeat = 2
+polygon = PackedVector2Array(0, -87, 10, -87, 10, 0, 0, 0)
+uv = PackedVector2Array(0, 0, 10, 0, 10, 87, 0, 87)
+
+[node name="WestSideJoint9" type="Sprite2D" parent="Room"]
+position = Vector2(-5, 291)
+centered = false
+offset = Vector2(0, -53)
+texture = ExtResource("r8")
+region_enabled = true
+region_rect = Rect2(30, 0, 10, 53)
+
+[node name="EastSideJoint4" type="Sprite2D" parent="Room"]
+position = Vector2(475, 131)
+centered = false
+offset = Vector2(0, -53)
+texture = ExtResource("r8")
+region_enabled = true
+region_rect = Rect2(0, 53, 10, 9)
+
+[node name="EastSideSide87" type="Polygon2D" parent="Room"]
+position = Vector2(475, 238)
+z_index = 0
+texture = ExtResource("r10")
+texture_repeat = 2
+polygon = PackedVector2Array(0, -151, 10, -151, 10, 0, 0, 0)
+uv = PackedVector2Array(0, 0, 10, 0, 10, 151, 0, 151)
+
+[node name="EastSideJoint9" type="Sprite2D" parent="Room"]
+position = Vector2(475, 291)
+centered = false
+offset = Vector2(0, -53)
+texture = ExtResource("r8")
+region_enabled = true
+region_rect = Rect2(10, 106, 10, 53)
+
+[node name="EntryLeaves" type="Sprite2D" parent="Room"]
+position = Vector2(240, 291)
+centered = false
+offset = Vector2(-44, -54)
+texture = ExtResource("r11")
+hframes = 7
+
+[node name="EntryTrim" type="Sprite2D" parent="Room"]
+position = Vector2(240, 291)
+centered = false
+offset = Vector2(-50, -62)
+texture = ExtResource("r12")
+
+[node name="VaultTrim" type="Sprite2D" parent="Room"]
+position = Vector2(416, 131)
+centered = false
+offset = Vector2(-41, -77)
+texture = ExtResource("r13")
+
+[node name="VaultLeaf" type="Sprite2D" parent="Room"]
+position = Vector2(416, 131)
+centered = false
+offset = Vector2(-41, -77)
+texture = ExtResource("r14")
+hframes = 9
+
+[node name="Safe1" type="Sprite2D" parent="Room"]
+position = Vector2(305, 40)
+centered = false
+offset = Vector2(-32, -50)
+texture = ExtResource("r15")
+hframes = 3
+
+[node name="CashShelf1" type="Sprite2D" parent="Room"]
+position = Vector2(417, 35)
+centered = false
+offset = Vector2(-27, -40)
+texture = ExtResource("r16")
+
+[node name="Notes0" type="Sprite2D" parent="Room/CashShelf1"]
+position = Vector2(-13, -6)
+centered = false
+offset = Vector2(-9, -13)
+texture = ExtResource("r17")
+
+[node name="Notes1" type="Sprite2D" parent="Room/CashShelf1"]
+position = Vector2(11, -6)
+centered = false
+offset = Vector2(-9, -13)
+texture = ExtResource("r17")
+
+[node name="Notes2" type="Sprite2D" parent="Room/CashShelf1"]
+position = Vector2(-13, -28)
+centered = false
+offset = Vector2(-9, -13)
+texture = ExtResource("r17")
+
+[node name="Notes3" type="Sprite2D" parent="Room/CashShelf1"]
+position = Vector2(11, -28)
+centered = false
+offset = Vector2(-9, -13)
+texture = ExtResource("r17")
+
+[node name="Counter1" type="Sprite2D" parent="Room"]
+position = Vector2(82, 115)
+centered = false
+offset = Vector2(-64, -34)
+texture = ExtResource("r18")
+metadata/shadow_depth = 19
+
+[node name="Terminal" type="Sprite2D" parent="Room/Counter1"]
+position = Vector2(-27, -33)
+centered = false
+offset = Vector2(-15, -26)
+texture = ExtResource("r19")
+
+[node name="Slips" type="Sprite2D" parent="Room/Counter1"]
+position = Vector2(33, -32)
+centered = false
+offset = Vector2(-14, -12)
+texture = ExtResource("r20")
+
+[node name="Glass" type="Sprite2D" parent="Room/Counter1"]
+position = Vector2(0, -31)
+centered = false
+offset = Vector2(-64, -30)
+texture = ExtResource("r21")
+
+[node name="TellerSeat1" instance=ExtResource("r22") parent="Room"]
+position = Vector2(82, 66)
+
+[node name="Counter2" type="Sprite2D" parent="Room"]
+position = Vector2(210, 115)
+centered = false
+offset = Vector2(-64, -34)
+texture = ExtResource("r18")
+metadata/shadow_depth = 19
+
+[node name="Terminal" type="Sprite2D" parent="Room/Counter2"]
+position = Vector2(-27, -33)
+centered = false
+offset = Vector2(-15, -26)
+texture = ExtResource("r19")
+
+[node name="Slips" type="Sprite2D" parent="Room/Counter2"]
+position = Vector2(33, -32)
+centered = false
+offset = Vector2(-14, -12)
+texture = ExtResource("r20")
+
+[node name="Glass" type="Sprite2D" parent="Room/Counter2"]
+position = Vector2(0, -31)
+centered = false
+offset = Vector2(-64, -30)
+texture = ExtResource("r21")
+
+[node name="TellerSeat2" instance=ExtResource("r22") parent="Room"]
+position = Vector2(210, 66)
+
+[node name="WestEnd" type="Sprite2D" parent="Room"]
+position = Vector2(18, 115)
+centered = false
+offset = Vector2(0, -35)
+texture = ExtResource("r23")
+
+[node name="EastEnd" type="Sprite2D" parent="Room"]
+position = Vector2(266, 115)
+centered = false
+offset = Vector2(0, -35)
+texture = ExtResource("r23")
+
+[node name="LobbyATM" type="Sprite2D" parent="Room"]
+position = Vector2(451, 217)
+centered = false
+offset = Vector2(-25, -74)
+texture = ExtResource("r24")
+
+[node name="ConsultationBand0_0" type="Polygon2D" parent="Room"]
+z_index = -3
+color = Color(0.53, 0.55, 0.47, 1)
+polygon = PackedVector2Array(17, 167, 165, 167, 165, 170, 17, 170)
+
+[node name="ConsultationBand0_1" type="Polygon2D" parent="Room"]
+z_index = -3
+color = Color(0.53, 0.55, 0.47, 1)
+polygon = PackedVector2Array(17, 265, 165, 265, 165, 268, 17, 268)
+
+[node name="ConsultationBand0_2" type="Polygon2D" parent="Room"]
+z_index = -3
+color = Color(0.53, 0.55, 0.47, 1)
+polygon = PackedVector2Array(17, 170, 20, 170, 20, 265, 17, 265)
+
+[node name="ConsultationBand0_3" type="Polygon2D" parent="Room"]
+z_index = -3
+color = Color(0.53, 0.55, 0.47, 1)
+polygon = PackedVector2Array(162, 170, 165, 170, 165, 265, 162, 265)
+
+[node name="ConsultationBand7_0" type="Polygon2D" parent="Room"]
+z_index = -3
+color = Color(0.70, 0.61, 0.45, 1)
+polygon = PackedVector2Array(24, 174, 158, 174, 158, 176, 24, 176)
+
+[node name="ConsultationBand7_1" type="Polygon2D" parent="Room"]
+z_index = -3
+color = Color(0.70, 0.61, 0.45, 1)
+polygon = PackedVector2Array(24, 259, 158, 259, 158, 261, 24, 261)
+
+[node name="ConsultationBand7_2" type="Polygon2D" parent="Room"]
+z_index = -3
+color = Color(0.70, 0.61, 0.45, 1)
+polygon = PackedVector2Array(24, 176, 26, 176, 26, 259, 24, 259)
+
+[node name="ConsultationBand7_3" type="Polygon2D" parent="Room"]
+z_index = -3
+color = Color(0.70, 0.61, 0.45, 1)
+polygon = PackedVector2Array(156, 176, 158, 176, 158, 259, 156, 259)
+
+[node name="AdviserSeat" instance=ExtResource("r22") parent="Room"]
+position = Vector2(92, 200)
+
+[node name="AdviserDesk" type="Sprite2D" parent="Room"]
+position = Vector2(88, 229)
+centered = false
+offset = Vector2(-54, -51)
+texture = ExtResource("r25")
+
+[node name="Forms" type="Sprite2D" parent="Room/AdviserDesk"]
+position = Vector2(16, -38)
+centered = false
+offset = Vector2(-15, -11)
+texture = ExtResource("r26")
+
+[node name="ClientChair" type="Sprite2D" parent="Room"]
+position = Vector2(115, 252)
+centered = false
+offset = Vector2(-13, -33)
+texture = ExtResource("r27")
+
+[node name="Succulent" instance=ExtResource("r28") parent="Room/AdviserDesk"]
+position = Vector2(-35, -40)
+
+[node name="WaitingBench" instance=ExtResource("r29") parent="Room"]
+position = Vector2(347, 220)
+
+[node name="Periodicals" instance=ExtResource("r30") parent="Room"]
+position = Vector2(385, 218)
+
+[node name="OfficePalm" instance=ExtResource("r31") parent="Room"]
+position = Vector2(24, 178)
+
+[node name="Archives" instance=ExtResource("r32") parent="Room"]
+position = Vector2(54, 26)
+
+[node name="Ledgers" instance=ExtResource("r33") parent="Room/Archives/Top"]
+position = Vector2(-5, 0)
+
+[node name="Deposits" instance=ExtResource("r32") parent="Room"]
+position = Vector2(108, 26)
+
+[node name="Ledgers" instance=ExtResource("r33") parent="Room/Deposits/Top"]
+position = Vector2(-5, 0)
+
+[node name="Alarm" type="Sprite2D" parent="Room/NorthWest174"]
+position = Vector2(92, -31)
+centered = false
+offset = Vector2(-12, -12)
+texture = ExtResource("r34")
+hframes = 3
+
+[node name="Sound" type="AudioStreamPlayer" parent="Room/NorthWest174/Alarm"]
+stream = ExtResource("r35")
+volume_db = -15
+
+[node name="Camera" instance=ExtResource("r36") parent="Room/NorthWest5"]
+position = Vector2(19, -17)
+
+[node name="Clock" instance=ExtResource("r37") parent="Room/NorthWest174"]
+position = Vector2(60, -19)
+
+[node name="Notice" instance=ExtResource("r38") parent="Room/NorthWest174"]
+position = Vector2(13, -19)
+
+[node name="FittingShadows" type="Sprite2D" parent="Room"]
+position = Vector2(0, 0)
+centered = false
+offset = Vector2(0, 0)
+texture = ExtResource("r39")
+z_index = -2
+
+[node name="Solids" type="StaticBody2D" parent="Room"]
+collision_layer = 268435456
+collision_mask = 0
+
+[node name="NorthWest" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(0, -7, 352, -7, 352, 3, 0, 3)
+metadata/shadow_height = 44
+
+[node name="NorthVault" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(352, -14, 480, -14, 480, 3, 352, 3)
+metadata/shadow_height = 49
+
+[node name="VaultLintelW" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(352, 114, 384, 114, 384, 131, 352, 131)
+metadata/shadow_height = 49
+
+[node name="VaultLintelE" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(448, 114, 480, 114, 480, 131, 448, 131)
+metadata/shadow_height = 49
+
+[node name="SouthWest" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(0, 281, 192, 281, 192, 291, 0, 291)
+metadata/shadow_height = 44
+
+[node name="SouthEast" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(288, 281, 480, 281, 480, 291, 288, 291)
+metadata/shadow_height = 44
+
+[node name="VaultWest" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(343, 0, 361, 0, 361, 128, 343, 128)
+metadata/shadow_height = 49
+
+[node name="VaultEast" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(471, 0, 489, 0, 489, 128, 471, 128)
+metadata/shadow_height = 49
+
+[node name="WestSide" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(-5, 0, 5, 0, 5, 288, -5, 288)
+metadata/shadow_height = 44
+
+[node name="EastSide" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(475, 128, 485, 128, 485, 288, 475, 288)
+metadata/shadow_height = 44
+
+[node name="ExitStop" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(192, 294, 288, 294, 288, 300, 192, 300)
+
+[node name="VaultDoor" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(384, 114, 448, 114, 448, 131, 384, 131)
+
+[node name="Safe1" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(282, 28, 328, 28, 328, 40, 282, 40)
+
+[node name="CashShelf1" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(392, 24, 442, 24, 442, 35, 392, 35)
+
+[node name="TellerLine" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(18, 96, 274, 96, 274, 115, 18, 115)
+
+[node name="LobbyATM" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(429, 201, 473, 201, 473, 217, 429, 217)
+
+[node name="AdviserDesk" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(37.5, 209, 138.5, 209, 138.5, 229, 37.5, 229)
+
+[node name="ClientChair" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(103.5, 242, 126.5, 242, 126.5, 252, 103.5, 252)
+
+[node name="BankGuard" instance=ExtResource("r40") parent="Room"]
+position = Vector2(314, 190)
+z_index = 0
+collision_layer = 268435456
+collision_mask = 268435456
+grade = 1
+
+[node name="Clerk" instance=ExtResource("r46") parent="Room"]
+position = Vector2(210, 79)
+z_index = 0
+collision_layer = 268435456
+collision_mask = 268435456
+scale = Vector2(0.5,0.5)
+front_texture = ExtResource("r41")
+back_texture = ExtResource("r42")
+side_texture = ExtResource("r43")
+hand_texture = ExtResource("r44")
+walk_texture = ExtResource("r45")
+body_offset = Vector2(-48,-88)
+front_hand_offset = Vector2(26,-18)
+side_hand_offset = Vector2(0,-18)
+
+[node name="Combat" type="Node" parent="Room/Clerk"]
+script = ExtResource("r47")
+
+[node name="Customer" instance=ExtResource("r48") parent="Room"]
+position = Vector2(76, 250)
+z_index = 0
+collision_layer = 268435456
+collision_mask = 268435456
+facing = 1
+
+[node name="Player" instance=ExtResource("r49") parent="Room"]
+position = Vector2(240, 245)
+z_index = 0
+collision_layer = 0
+collision_mask = 268435456
+facing = 1
+
+[node name="OcclusionReveal" instance=ExtResource("r50") parent="Room/Player"]
+position = Vector2(0, 0)

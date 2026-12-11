@@ -18,18 +18,16 @@ def draw():
     d.pieslice((34,21,71,37),180,360,fill=wood,outline=gold)
     d.rectangle((7,29,98,64),fill=wood,outline=ink)
     d.rectangle((12,32,93,60),fill="#705e58",outline=ink)
-    for j,x in enumerate((17,25,36,45,58,69,80,87)):
-        y=45
-        c=("#8b9a80","#ca9f73","#b68577")[(j*2)%3]
-        h=(8,6,10,7)[j%4]
-        d.rectangle((x+2,y-h,x+3,y-h+3),fill=c)
-        d.rounded_rectangle((x,y-h+3,x+5,y),1,fill=c,outline="#706954")
-        d.line((x+1,y-2,x+4,y-2),fill="#d6c29b")
     d.rectangle((12,46,93,48),fill=gold,outline="#94785d")
-    for x in (21,33,45,61,73,85):
-        d.line((x,49,x,51),fill="#cccbba")
-        d.polygon([(x,51),(x+3,55),(x+2,56),(x-2,56),(x-3,55)],fill="#c2c1ae",outline="#97978a")
     back.save(HERE/"fan_bar_back.png")
+
+    glass=Image.new("RGBA",(8,10))
+    d=ImageDraw.Draw(glass)
+    d.line((1,0,6,0), fill="#adae9d")
+    d.line((4,1,4,4),fill="#d5d2b9")
+    d.polygon([(4,3),(7,6),(6,9),(1,9),(0,6)], fill="#b0b9aa",outline="#858e82")
+    d.line((2,6,2,7),fill="#e1dec4")
+    glass.save(HERE/"hanging_glass.png")
 
     front=Image.new("RGBA",(110,38))
     d=ImageDraw.Draw(front)

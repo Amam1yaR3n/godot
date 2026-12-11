@@ -1,5 +1,8 @@
 [gd_scene format=3]
 
+[ext_resource type="Texture2D" path="res://buildings/diner/interior/market/service_pass.png" id="service_pass"]
+[ext_resource type="Texture2D" path="res://buildings/diner/interior/market/side_plate.png" id="side_plate"]
+[ext_resource type="Texture2D" path="res://buildings/diner/interior/market/room.png" id="branch_shell"]
 [ext_resource type="PackedScene" path="res://buildings/diner/interior/EggRyeInterior.tscn" id="parent"]
 [ext_resource type="Texture2D" path="res://buildings/diner/interior/market/ceiling_light.png" id="ceiling_light"]
 [ext_resource type="Texture2D" path="res://buildings/diner/interior/market/fitting_shadows.png" id="fitting_shadows"]
@@ -8,6 +11,8 @@
 [ext_resource type="PackedScene" path="res://buildings/shop_fittings/goods/Croissant.tscn" id="Croissant"]
 
 [node name="MarketDiner" instance=ExtResource("parent")]
+exit_point = Vector2(76, 236)
+exit_outward = Vector2(0, 1)
 register_area = Rect2(133,124,116,40)
 cash_tier = 2
 customer_spot = Vector2(191,152)
@@ -51,10 +56,10 @@ position = Vector2(299, 143)
 polygon = PackedVector2Array(293, 137, 305, 137, 305, 144, 293, 144)
 
 [node name="NorthBooth" parent="Room"]
-position = Vector2(67, 119)
+position = Vector2(89, 134)
 
 [node name="NorthBooth" parent="Room/Solids"]
-polygon = PackedVector2Array(26, 105, 108, 105, 108, 119, 26, 119)
+polygon = PackedVector2Array(48, 120, 130, 120, 130, 134, 48, 134)
 
 [node name="SouthBooth" parent="Room"]
 position = Vector2(67, 183)
@@ -66,7 +71,7 @@ polygon = PackedVector2Array(26, 169, 108, 169, 108, 183, 26, 183)
 position = Vector2(180, 94)
 
 [node name="KitchenDoor" parent="Room"]
-position = Vector2(38, 78)
+position = Vector2(38, 76)
 
 [node name="FlatTopStand" parent="Room"]
 position = Vector2(239, 90)
@@ -88,3 +93,114 @@ position = Vector2(0, 0)
 
 [node name="BreakfastRoll" parent="Room/PastryCase/TrayMiddle" instance=ExtResource("Croissant")]
 position = Vector2(0, 0)
+
+[node name="Shell" parent="Room"]
+texture = ExtResource("branch_shell")
+
+[node name="Player" parent="Room"]
+position = Vector2(76, 210)
+
+[node name="Back" parent="Room/Solids"]
+disabled = true
+
+[node name="West" parent="Room/Solids"]
+disabled = true
+
+[node name="CurvedWindow" parent="Room/Solids"]
+disabled = true
+
+[node name="FrontWest" parent="Room/Solids"]
+disabled = true
+
+[node name="FrontEast" parent="Room/Solids"]
+disabled = true
+
+[node name="Threshold" parent="Room/Solids"]
+disabled = true
+
+[node name="Perimeter1" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(19, 76, 350, 76, 350, 67, 19, 67)
+
+[node name="Perimeter2" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(350, 76, 350, 144, 359, 144, 359, 76)
+
+[node name="Perimeter3" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(350, 144, 380, 144, 380, 135, 350, 135)
+
+[node name="Perimeter4" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(380, 144, 388, 156, 395, 151, 387, 139)
+
+[node name="Perimeter5" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(388, 156, 388, 191, 397, 191, 397, 156)
+
+[node name="Perimeter6" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(388, 191, 370, 209, 376, 215, 394, 197)
+
+[node name="Perimeter7" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(370, 209, 310, 209, 310, 218, 370, 218)
+
+[node name="Perimeter8" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(310, 209, 310, 219, 319, 219, 319, 209)
+
+[node name="Perimeter9" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(310, 219, 138, 219, 138, 228, 310, 228)
+
+[node name="Perimeter10" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(138, 219, 126, 231, 132, 237, 144, 225)
+
+[node name="Perimeter11" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(126, 231, 102, 231, 102, 240, 126, 240)
+
+[node name="Perimeter12" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(102, 244, 51, 244, 51, 253, 102, 253)
+
+[node name="Perimeter13" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(51, 231, 19, 231, 19, 240, 51, 240)
+
+[node name="Perimeter14" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(19, 231, 19, 188, 10, 188, 10, 231)
+
+[node name="Perimeter15" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(19, 188, 10, 188, 10, 197, 19, 197)
+
+[node name="Perimeter16" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(10, 188, 10, 94, 1, 94, 1, 188)
+
+[node name="Perimeter17" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(10, 94, 19, 94, 19, 85, 10, 85)
+
+[node name="Perimeter18" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(19, 94, 19, 76, 10, 76, 10, 94)
+
+[node name="KitchenPass" type="Sprite2D" parent="Room/Shell"]
+position = Vector2(76,44)
+texture = ExtResource("service_pass")
+centered = false
+
+[node name="Plate1" type="Sprite2D" parent="Room/Shell/KitchenPass"]
+position = Vector2(9, 16)
+texture = ExtResource("side_plate")
+centered = false
+
+[node name="Plate2" type="Sprite2D" parent="Room/Shell/KitchenPass"]
+position = Vector2(9, 14)
+texture = ExtResource("side_plate")
+centered = false
+
+[node name="Plate3" type="Sprite2D" parent="Room/Shell/KitchenPass"]
+position = Vector2(9, 12)
+texture = ExtResource("side_plate")
+centered = false
+
+[node name="Plate4" type="Sprite2D" parent="Room/Shell/KitchenPass"]
+position = Vector2(58, 16)
+texture = ExtResource("side_plate")
+centered = false
+
+[node name="Plate5" type="Sprite2D" parent="Room/Shell/KitchenPass"]
+position = Vector2(58, 14)
+texture = ExtResource("side_plate")
+centered = false
+
+[node name="BrandPlaque" parent="Room/Shell"]
+position = Vector2(80, 17)

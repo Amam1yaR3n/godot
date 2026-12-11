@@ -19,8 +19,9 @@ func check(ok: bool, message: String) -> void:
 		failed = true
 
 
-func spawn(offset: Vector2, appearance_seed: int) -> Combat:
+func spawn(offset: Vector2, appearance_seed: int, pistol_chance := 0.0) -> Combat:
 	var actor := Resident.instantiate()
+	actor.get_node("Combat").pistol_chance = pistol_chance
 	actor.appearance_seed = appearance_seed
 	actor.position = player.global_position+offset
 	game.get_node("Objects").add_child(actor)
@@ -30,6 +31,8 @@ func spawn(offset: Vector2, appearance_seed: int) -> Combat:
 func run() -> void:
 	game = load("res://world/IslandGame.tscn").instantiate()
 	game.arsenal.ammo_upgrade_path = ""
+	var wallet_path := "user://test_npc_gunfire_%d_%d.cfg" % [OS.get_process_id(), Time.get_ticks_usec()]
+	game.vehicle_registry.save_path = wallet_path
 	root.add_child(game)
 	current_scene = game
 	game.get_node("Pedestrians").set_physics_process(false)
@@ -60,16 +63,21 @@ func run() -> void:
 		check(hand.position.y < aimed.rig.front_hand_offset.y - 12, "Both hands rise when the aimed resident flees")
 	check(distant.behavior == Combat.Behavior.CALM,"Raising the gun has a local radius")
 
+	game.arsenal.carry(game.PISTOL)
 	game._equip(game.PISTOL)
 	aimed.health = 31
 	var in_line := spawn(Vector2(170,0),55)
 	target = aimed.rig.to_global(aimed.rig.aim_center)
 	game._try_fire(target)
-	check(aimed.behavior == Combat.Behavior.DOWN and aimed.health == 9 and in_line.health == in_line.max_health,"First visible body stops the shot and can survive downed")
-	check(not flash.visible, "Nonlethal knockdown leaves the screen clear")
-	check(cursor.texture == base_texture and cursor.self_modulate == Color.WHITE and cursor.marker.visible and cursor.marker.self_modulate == cursor.KNOCKOUT_COLOR, "Knockout shows the yellow marker")
+	check(not aimed.fallen() and aimed.health == 9 and in_line.health == in_line.max_health, "The first body stops the shot and stays up at low health")
+	check(not flash.visible and not cursor.marker.visible, "A surviving gunshot shows no death flash or knockout marker")
 	check(distant.behavior == Combat.Behavior.STARTLED and outside.behavior == Combat.Behavior.CALM,"Gunfire alerts a larger bounded area")
 	check(not is_equal_approx(nearby._startle_time, distant._startle_time) and not is_equal_approx(nearby._escape_speed, distant._escape_speed), "Witnesses differ in reaction and running speed")
+	game._shot_cooldown[game.PISTOL] = 0
+	game._try_fire(target)
+	check(aimed.behavior == Combat.Behavior.DEAD and aimed.health == 0, "The next shot kills the standing resident at zero health")
+	check(cursor.texture == base_texture and cursor.self_modulate == Color.WHITE and cursor.marker.visible and cursor.marker.self_modulate == cursor.KILL_COLOR, "Lethal follow-up shows the red marker")
+	check(flash.visible and flash.color.a > 0 and flash.color.a < 0.2, "Death produces a subtle screen flash")
 	for i in 115:
 		await physics_frame
 	check(distant.rig.position.distance_to(player.position) > 240,"Distant witness actually flees")
@@ -83,14 +91,6 @@ func run() -> void:
 	for hand in distant.rig.hands:
 		check(absf(hand.position.y - distant.rig.front_hand_offset.y) <= 6, "Returning resident lowers both hands")
 	check(cursor.texture == base_texture and not cursor.marker.visible, "Only the overlay disappears when the marker expires")
-	var prior := aimed.rig.body.texture.get_image().get_data()
-	aimed.take_hit(player,25)
-	check(aimed.health == 9,"Downed resident is still immune to melee")
-	game._try_fire(aimed.rig.global_position+Vector2(4,-5))
-	check(aimed.behavior == Combat.Behavior.DEAD and aimed.health == 0,"The resting body can be hit by a second shot")
-	check(aimed.rig.body.texture.get_image().get_data() != prior,"Death changes the settled portrait")
-	check(cursor.texture == base_texture and cursor.self_modulate == Color.WHITE and cursor.marker.visible and cursor.marker.self_modulate == cursor.KILL_COLOR, "Lethal follow-up shows the red marker")
-	check(flash.visible and flash.color.a > 0 and flash.color.a < 0.2, "Death produces a subtle screen flash")
 	await create_timer(0.25).timeout
 	check(not flash.visible, "The flash clears after death")
 	aimed.take_hit(player, 25, true)
@@ -144,6 +144,7 @@ func run() -> void:
 		if not game.arsenal.owned.has(weapon):
 			game.arsenal.wallet.collect(game.arsenal.GUNS[weapon].price)
 			check(game.arsenal.buy_weapon(weapon), "Purchase test weapon")
+		game.arsenal.carry(weapon)
 		game._equip(weapon)
 		var victim := spawn(Vector2(220,0),11)
 		var neighbor: Combat
@@ -157,6 +158,7 @@ func run() -> void:
 		victim.rig.free()
 	# Verify the shop changes the live hit trace, damage and nearby witness response.
 	player.position += Vector2(1000,0)
+	game.arsenal.carry(game.PISTOL)
 	game._equip(game.PISTOL)
 	game._shot_cooldown[game.PISTOL] = 0
 	await create_timer(0.8).timeout
@@ -175,6 +177,7 @@ func run() -> void:
 	check(far_target.health == far_target.max_health - 28, "Equipped pistol reaches target and deals upgraded damage")
 	check(quiet_witness.behavior == Combat.Behavior.CALM and close_witness.behavior == Combat.Behavior.STARTLED, "Suppressor narrows witness hearing")
 	player.position += Vector2(1000,0)
+	game.arsenal.carry(game.REVOLVER)
 	game._equip(game.REVOLVER)
 	var long_barrel: int = game.Rev.Part.LONG
 	game.arsenal.wallet.collect(game.Rev.PARTS[long_barrel].price)
@@ -185,6 +188,7 @@ func run() -> void:
 	check(revolver_target.health == revolver_target.max_health - 35, "Long barrel changes actual revolver hit damage")
 	# At full burst, a round can miss the reticle center and hit the resident on its ray.
 	player.position += Vector2(1000,0)
+	game.arsenal.carry(game.UZI)
 	game._equip(game.UZI)
 	await create_timer(0.8).timeout
 	var burst_center := player.to_global(player.aim_center) + Vector2.RIGHT * 345.0
@@ -209,6 +213,7 @@ func run() -> void:
 	var tracer: Node2D = game.shot_effects.get_child(-1)
 	check(absf(tracer.global_transform.x.angle_to(impact-origin)) < 0.001, "Tracer follows the same ray as damage")
 	# Exercise all three carbine barrels against actual contacts, with their live tracer origins.
+	game.arsenal.carry(game.CARBINE)
 	game._equip(game.CARBINE)
 	for i in 3:
 		player.position += Vector2(1000,0)
@@ -226,4 +231,9 @@ func run() -> void:
 	await create_timer(0.25).timeout
 	if not failed:
 		print("NPC aim, retreat, panic, gunshot contact, cover, knockout, death and restoration passed.")
+	game.queue_free()
+	await process_frame
+	await process_frame
+	if FileAccess.file_exists(wallet_path):
+		DirAccess.remove_absolute(wallet_path)
 	quit(int(failed))

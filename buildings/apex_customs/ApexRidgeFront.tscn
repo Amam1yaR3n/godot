@@ -1,0 +1,124 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://buildings/apex_customs/ridge_front.png" id="art"]
+
+[ext_resource type="PackedScene" path="res://buildings/apex_customs/entrance/ApexDoor.tscn" id="ApexEntrance"]
+
+[ext_resource type="PackedScene" path="res://buildings/apex_customs/entrance/ServiceShutter.tscn" id="BayEntrance"]
+
+[node name="ApexRidgeFront" type="Node2D"]
+texture_filter = 1
+y_sort_enabled = true
+z_index = 2
+
+[node name="Driveway" type="Sprite2D" parent="."]
+position = Vector2(0,0)
+z_index = -2
+centered = false
+offset = Vector2(-96,41)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0,0,107,80)
+
+[node name="Pavement" type="Sprite2D" parent="."]
+position = Vector2(0,42)
+z_index = -2
+centered = false
+offset = Vector2(-102,-83)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0,82,205,84)
+
+[node name="Shade" type="Sprite2D" parent="."]
+position = Vector2(0,28)
+z_index = -1
+centered = false
+offset = Vector2(-91,-60)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0,168,193,65)
+
+[node name="ServiceFloor" type="Sprite2D" parent="."]
+position = Vector2(0,29)
+z_index = -1
+centered = false
+offset = Vector2(-87,-161)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0,235,89,162)
+
+[node name="BackWall" type="Sprite2D" parent="."]
+position = Vector2(0,-131)
+z_index = 0
+centered = false
+offset = Vector2(-87,-25)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0,399,89,26)
+
+[node name="WallWest" type="Sprite2D" parent="."]
+position = Vector2(0,29)
+z_index = -1
+centered = false
+offset = Vector2(-88,-163)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0,427,5,164)
+
+[node name="WallEast" type="Sprite2D" parent="."]
+position = Vector2(0,29)
+z_index = -1
+centered = false
+offset = Vector2(-3,-163)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0,593,5,164)
+
+[node name="RearRoof" type="Sprite2D" parent="."]
+position = Vector2(0,-34)
+z_index = 0
+centered = false
+offset = Vector2(-91,-159)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0,759,97,105)
+
+[node name="Workshop" type="Sprite2D" parent="."]
+position = Vector2(0,28)
+z_index = 0
+centered = false
+offset = Vector2(3,-149)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0,866,98,150)
+
+[node name="BayCover" type="Sprite2D" parent="."]
+position = Vector2(0,28)
+z_index = 0
+centered = false
+offset = Vector2(-100,-149)
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(0,1018,103,150)
+
+[node name="ApexEntrance" parent="." instance=ExtResource("ApexEntrance")]
+position = Vector2(76,29)
+z_index = 0
+
+[node name="BayEntrance" parent="." instance=ExtResource("BayEntrance")]
+position = Vector2(-43,29)
+z_index = 0
+
+[node name="Footprint" type="StaticBody2D" parent="."]
+
+[node name="WestWall" type="CollisionPolygon2D" parent="Footprint"]
+polygon = PackedVector2Array(-96,-135,-83,-135,-83,28,-96,28)
+
+[node name="Office" type="CollisionPolygon2D" parent="Footprint"]
+polygon = PackedVector2Array(-3,-36,96,-36,96,28,-3,28)
+
+[node name="EastWall" type="CollisionPolygon2D" parent="Footprint"]
+polygon = PackedVector2Array(-3,-135,1,-135,1,-36,-3,-36)
+
+[node name="BackWall" type="CollisionPolygon2D" parent="Footprint"]
+polygon = PackedVector2Array(-83,-135,-3,-135,-3,-131,-83,-131)

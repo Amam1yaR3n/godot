@@ -1,11 +1,14 @@
 [gd_scene format=3]
 
+[ext_resource type="Texture2D" path="res://buildings/red_roost/interior/rooster_tile.png" id="rooster_tile"]
+[ext_resource type="Texture2D" path="res://buildings/diner/interior/market/service_pass.png" id="service_pass"]
+[ext_resource type="Texture2D" path="res://buildings/red_roost/interior/fryer_hood.png" id="fryer_hood"]
+[ext_resource type="Texture2D" path="res://buildings/shop_fittings/locked_doors/red_roost.png" id="locked_leaf"]
 [ext_resource type="Texture2D" path="res://buildings/red_roost/interior/fitting_shadows.png" id="fitting_shadows"]
 [ext_resource type="Texture2D" path="res://buildings/red_roost/interior/ceiling_light.png" id="ceiling_light"]
 [ext_resource type="Script" path="res://buildings/food_counter/food_counter.gd" id="interior"]
 [ext_resource type="Texture2D" path="res://buildings/red_roost/interior/room.png" id="room"]
 [ext_resource type="Texture2D" path="res://buildings/red_roost/interior/counter.png" id="counter"]
-[ext_resource type="Texture2D" path="res://buildings/red_roost/interior/bench.png" id="bench"]
 [ext_resource type="PackedScene" path="res://characters/polo_man/PoloMan.tscn" id="player"]
 [ext_resource type="PackedScene" path="res://characters/CharacterRig.tscn" id="rig"]
 [ext_resource type="PackedScene" path="res://characters/OcclusionReveal.tscn" id="reveal"]
@@ -15,16 +18,15 @@
 [ext_resource type="Texture2D" path="res://characters/coffee_clerk/walk.png" id="walk"]
 [ext_resource type="Texture2D" path="res://characters/coffee_clerk/hand.png" id="hand"]
 [ext_resource type="PackedScene" path="res://buildings/shop_fittings/furniture/BaseCabinet.tscn" id="BaseCabinet"]
-[ext_resource type="PackedScene" path="res://buildings/shop_fittings/furniture/DisplayTable.tscn" id="DisplayTable"]
+[ext_resource type="PackedScene" path="res://buildings/red_roost/interior/RoostTrestle.tscn" id="RoostTrestle"]
 [ext_resource type="PackedScene" path="res://buildings/shop_fittings/counter/CashRegister.tscn" id="CashRegister"]
 [ext_resource type="PackedScene" path="res://buildings/shop_fittings/counter/CardReader.tscn" id="CardReader"]
-[ext_resource type="PackedScene" path="res://buildings/shop_fittings/counter/WaitingBench.tscn" id="WaitingBench"]
 [ext_resource type="PackedScene" path="res://buildings/shop_fittings/counter/BagDispenser.tscn" id="BagDispenser"]
 [ext_resource type="PackedScene" path="res://buildings/shop_fittings/counter/FoldedBags.tscn" id="FoldedBags"]
 [ext_resource type="PackedScene" path="res://buildings/shop_fittings/walls/StaffDoor.tscn" id="StaffDoor"]
 [ext_resource type="PackedScene" path="res://buildings/shop_fittings/walls/WallClock.tscn" id="WallClock"]
 [ext_resource type="PackedScene" path="res://buildings/shop_fittings/walls/SecurityCamera.tscn" id="SecurityCamera"]
-[ext_resource type="PackedScene" path="res://buildings/red_roost/interior/ChickenBucket.tscn" id="ChickenBucket"]
+[ext_resource type="PackedScene" path="res://characters/items/everyday/hot_honey_bucket.tscn" id="ChickenBucket"]
 [ext_resource type="PackedScene" path="res://buildings/red_roost/interior/HotDisplay.tscn" id="HotDisplay"]
 [ext_resource type="PackedScene" path="res://buildings/red_roost/interior/MenuBoard.tscn" id="MenuBoard"]
 [ext_resource type="PackedScene" path="res://buildings/red_roost/interior/EmptyTray.tscn" id="EmptyTray"]
@@ -53,9 +55,9 @@ script = ExtResource("interior")
 ceiling_lamps = PackedVector2Array(93, 96, 211, 96, 95, 186, 320, 127, 311, 198)
 lamp_spread = Vector2(85, 59)
 lamp_color = Color(1, 0.91, 0.72, 1)
-register_area = Rect2(68, 129, 65, 29)
+register_area = Rect2(108, 129, 65, 29)
 greetings = PackedStringArray("欢迎！想吃点什么？", "鸡腿刚炸好，来一个？", "今天来点辣的？")
-customer_spot = Vector2(116, 146)
+customer_spot = Vector2(156, 146)
 exit_point = Vector2(72, 235)
 
 [node name="Backdrop" type="Polygon2D" parent="."]
@@ -72,6 +74,16 @@ z_index = -2
 centered = false
 texture = ExtResource("room")
 
+[node name="KitchenPass" type="Sprite2D" parent="Room/Shell"]
+position = Vector2(152, 26)
+centered = false
+texture = ExtResource("service_pass")
+
+[node name="FryerHood" type="Sprite2D" parent="Room/Shell/KitchenPass"]
+position = Vector2(21, -2)
+centered = false
+texture = ExtResource("fryer_hood")
+
 [node name="CeilingLight" type="Sprite2D" parent="."]
 texture_filter = 1
 z_index = 8
@@ -84,7 +96,11 @@ centered = false
 texture = ExtResource("fitting_shadows")
 
 [node name="StaffDoor" parent="Room" instance=ExtResource("StaffDoor")]
-position = Vector2(46, 68)
+position = Vector2(46, 65)
+texture = ExtResource("locked_leaf")
+centered = false
+offset = Vector2(-14, -45)
+region_enabled = false
 
 [node name="Clock" parent="Room" instance=ExtResource("WallClock")]
 position = Vector2(263, 42)
@@ -99,7 +115,7 @@ position = Vector2(115, 84)
 position = Vector2(0, 0)
 
 [node name="ServiceLine" type="Sprite2D" parent="Room"]
-position = Vector2(23, 128)
+position = Vector2(63, 128)
 texture = ExtResource("counter")
 centered = false
 offset = Vector2(0, -31)
@@ -113,24 +129,14 @@ position = Vector2(89, -24)
 [node name="BagDispenser" parent="Room/ServiceLine" instance=ExtResource("BagDispenser")]
 position = Vector2(22, -24)
 
-[node name="NorthSeat" parent="Room" instance=ExtResource("WaitingBench")]
-position = Vector2(325, 113)
-texture = ExtResource("bench")
-region_enabled = false
+[node name="NorthTable" parent="Room" instance=ExtResource("RoostTrestle")]
+position = Vector2(338, 155)
 
-[node name="NorthTable" parent="Room" instance=ExtResource("DisplayTable")]
-position = Vector2(325, 137)
-
-[node name="WindowSeat" parent="Room" instance=ExtResource("WaitingBench")]
-position = Vector2(325, 188)
-texture = ExtResource("bench")
-region_enabled = false
-
-[node name="WindowTable" parent="Room" instance=ExtResource("DisplayTable")]
+[node name="WindowTable" parent="Room" instance=ExtResource("RoostTrestle")]
 position = Vector2(325, 212)
 
 [node name="Clerk" parent="Room" instance=ExtResource("rig")]
-position = Vector2(112, 97)
+position = Vector2(152, 97)
 z_index = 0
 scale = Vector2(0.5, 0.5)
 collision_layer = 268435456
@@ -176,7 +182,7 @@ polygon = PackedVector2Array(96, 227, 387, 227, 387, 246, 96, 246)
 polygon = PackedVector2Array(47, 244, 97, 244, 97, 251, 47, 251)
 
 [node name="CounterFeet" type="CollisionPolygon2D" parent="Room/Solids"]
-polygon = PackedVector2Array(24, 116, 262, 116, 262, 128, 24, 128)
+polygon = PackedVector2Array(64, 116, 302, 116, 302, 128, 64, 128)
 
 [node name="HotDisplay" parent="Room/ServiceLine" instance=ExtResource("HotDisplay")]
 position = Vector2(151, -24)
@@ -218,3 +224,8 @@ position = Vector2(8, -4)
 position = Vector2(13, 0)
 
 [node name="OrderHUD" parent="." instance=ExtResource("order_hud")]
+
+[node name="RoosterTile" type="Sprite2D" parent="Room/Shell"]
+position = Vector2(307, 22)
+centered = false
+texture = ExtResource("rooster_tile")

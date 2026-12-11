@@ -333,6 +333,8 @@ def build_joins():
     segments = interfaces(layers)
     for commercial in (False,True):
         write_edges(segments,commercial)
+    from build_street_wear import build as build_wear
+    build_wear()
     from build_chunks import bake as bake_chunks
     bake_chunks()
     print(f'{sum(map(len,segments.values()))} visible surface segments, '

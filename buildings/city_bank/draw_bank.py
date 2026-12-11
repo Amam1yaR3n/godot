@@ -88,7 +88,9 @@ def draw(b):
         f.rect(194,12,252,18,"#ad9276",TRIM)
         till(f,209,19)
         till(f,238,19)
-        for x in (260,280,300): atm(f,x)
+        for index,x in enumerate((260,280,300),1):
+            atm(f,x)
+            b.instance(f"StreetATM{index}","res://ui/banking/StreetATM.tscn",-155+x+8,87)
         f.poly([(256,38),(260,49),(316,49),(320,38)],NAVY,INK)
         f.line(257,38,318,38,GOLD,2)
         for x in (5,293):

@@ -1,0 +1,52 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://vehicles/VehicleChassis.tscn" id="chassis"]
+[ext_resource type="Texture2D" path="res://vehicles/cash_truck/body.png" id="body"]
+[ext_resource type="Texture2D" path="res://vehicles/cash_truck/shadow.png" id="shadow"]
+[ext_resource type="Texture2D" path="res://vehicles/cash_truck/lenses.png" id="lenses"]
+[ext_resource type="Shader" path="res://vehicles/rolling_tiles.gdshader" id="tiles"]
+[ext_resource type="Texture2D" path="res://vehicles/cash_truck/wheel_map.png" id="wheel_map"]
+[ext_resource type="Texture2D" path="res://vehicles/cash_truck/wheel_tiles.png" id="wheel_tiles"]
+[ext_resource type="PackedScene" path="res://vehicles/cash_truck/CashCabin.tscn" id="custom_driver"]
+
+[sub_resource type="ShaderMaterial" id="wheels"]
+shader = ExtResource("tiles")
+shader_parameter/wheel_map = ExtResource("wheel_map")
+shader_parameter/wheel_tiles = ExtResource("wheel_tiles")
+
+[node name="CashTruckBody" instance=ExtResource("chassis")]
+left_lenses = Array[Vector2]([Vector2(59, -22), Vector2(50, 6), Vector2(12, 21), Vector2(-33, 16), Vector2(-59, -7), Vector2(-50, -34), Vector2(-12, -50), Vector2(33, -45)])
+right_lenses = Array[Vector2]([Vector2(59, -7), Vector2(33, 16), Vector2(-12, 21), Vector2(-50, 6), Vector2(-59, -22), Vector2(-33, -45), Vector2(12, -50), Vector2(50, -34)])
+door_offsets = Array[Vector2]([Vector2(0, -18), Vector2(21, -13), Vector2(30, 0), Vector2(21, 13), Vector2(0, 18), Vector2(-21, 13), Vector2(-30, 0), Vector2(-21, -13)])
+body_extents = Array[Vector2]([Vector2(63, 53), Vector2(56, 73), Vector2(22, 77), Vector2(57, 73), Vector2(64, 53), Vector2(57, 59), Vector2(22, 57), Vector2(56, 59)])
+ground_outline = Array[Vector2]([Vector2(-63, -16), Vector2(-59, -19), Vector2(57, -19), Vector2(61, -16), Vector2(61, 16), Vector2(57, 19), Vector2(-59, 19), Vector2(-63, 16)])
+cabin_forward = 33
+wheel_radius = 8
+drive_speed = 184
+acceleration = 225
+braking = 485
+turn_speed = 98
+lateral_settle_time = 0.0
+combustion_engine = true
+enclosed_doors = true
+single_headlamp = false
+wheel_contact_offsets = PackedVector2Array(-39, -17, -39, 17, 44, -17, 44, 17)
+
+[node name="Sprite" parent="." index="1"]
+material = SubResource("wheels")
+region_enabled = true
+region_rect = Rect2(0, 0, 3264, 2560)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("body")
+
+[node name="SunShadow" parent="Sprite" index="0"]
+texture = ExtResource("shadow")
+frame = 0
+hframes = 1
+vframes = 8
+directional_sheet = ExtResource("shadow")
+
+[node name="Lenses" parent="Sprite" index="1"]
+texture = ExtResource("lenses")
+
+[node name="DriverView" parent="Sprite" instance=ExtResource("custom_driver")]

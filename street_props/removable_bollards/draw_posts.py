@@ -20,6 +20,8 @@ def locking():
     d.point((4, 6), fill="#c1836c")
     d.ellipse((3, 0, 9, 4), fill="#c0c0ac", outline=EDGE)
     d.point((6, 25), fill=EDGE)
+    d.line([(4,15),(6,14),(8,14)],fill="#947865")
+    d.line((4,16,6,15),fill="#c4b199")
     im.save(OUT / "post.png")
 
 
@@ -33,6 +35,10 @@ def chained():
         d.line((x - 3, 6, x + 3, 6), fill="#b4b19a")
         d.ellipse((x - 4, 0, x + 4, 6), fill="#667e70", outline="#3b4e43")
         d.line((x - 2, 2, x, 1), fill=LIGHT)
+    # Seaward post gets rust below the chain bolt and a painted replacement foot.
+    d.line([(51,10),(52,11),(52,14)],fill="#98765d")
+    d.point((52,15),fill="#81765e")
+    d.line((50,22,55,22),fill="#718979")
     points = [(x, 8 + round(8 * (1 - ((x - 29) / 21) ** 2))) for x in range(8, 51)]
     d.line(points, fill=EDGE, width=2)
     for x, y in points[1::4]:

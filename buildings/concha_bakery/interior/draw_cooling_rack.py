@@ -13,16 +13,24 @@ def draw():
         d.rectangle((x,1,x+2,41),fill=steel,outline=edge)
         d.ellipse((x-1,40,x+3,44),fill="#89857b",outline=edge)
     d.rectangle((6,1,35,3),fill=steel,outline=edge)
-    for level,y in enumerate((9,21,33)):
-        d.polygon([(6,y),(35,y),(39,y+6),(2,y+6)],fill="#cec0a8",outline=edge)
-        d.polygon([(8,y+1),(33,y+1),(35,y+4),(5,y+4)],fill="#edddbf")
-        if level:
-            for j,cx in enumerate((11,21,30)):
-                yy=y+3-(j%2)
-                d.pieslice((cx-4,yy-5,cx+4,yy+5),180,360,fill="#d5a578",outline="#a18267")
-                d.line((cx-2,yy-2,cx,yy-3),fill="#ebc591")
-        d.line((3,y+7,38,y+7),fill=edge)
-        d.line((4,y+6,37,y+6),fill=light)
+    im.save(HERE/"cooling_rack.png")
+    sheet=Image.new("RGBA",(38,8))
+    d=ImageDraw.Draw(sheet)
+    d.polygon([(4,0),(33,0),(37,6),(0,6)],fill="#c8bba5",outline=edge)
+    d.polygon([(6,1),(31,1),(33,4),(3,4)],fill="#eadbc0")
+    d.line((1,7,36,7),fill=edge)
+    d.line((2,6,35,6),fill=light)
+    sheet.save(HERE/"baking_sheet.png")
+    bun=Image.new("RGBA",(12,9))
+    d=ImageDraw.Draw(bun)
+    d.polygon([(0,5),(2,2),(5,0),(8,1),(11,4),(11,6),(9,8),
+               (3,8),(0,6)], fill="#d0a178", outline="#997356")
+    d.arc((2,1,11,8),185,283,fill="#eed2a0")
+    d.arc((0,3,9,10),191,291,fill="#e2bf92")
+    d.line((6,3,10,5),fill="#b48560")
+    bun.save(HERE/"rack_concha.png")
+    im=Image.new("RGBA",(42,49))
+    d=ImageDraw.Draw(im)
     for x, top in ((1,6),(38,33)):
         d.line((x+1,9,top+1,1),fill=edge,width=3)
         d.line((x+1,8,top+1,2),fill=light)
@@ -30,7 +38,7 @@ def draw():
         d.point((x+1,9),fill=light)
         d.ellipse((x-1,44,x+3,48),fill="#79796f",outline=edge)
     d.rectangle((3,42,38,44),fill=steel,outline=edge)
-    im.save(HERE/"cooling_rack.png")
+    im.save(HERE/"rack_posts.png")
 
 
 if __name__=="__main__":

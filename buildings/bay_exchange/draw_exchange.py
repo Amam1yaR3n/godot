@@ -45,6 +45,7 @@ def draw(b):
             else:
                 vault(f,x+16,22)
             f.line(x+32,6,x+32,59,FRAME,2)
+        b.instance("StreetATM","res://ui/banking/StreetATM.tscn",141,0)
         lobby=Facade(b,BLOCK)
         lobby.x+=35
         bay_lobby.entry(lobby)

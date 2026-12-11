@@ -59,7 +59,7 @@ SIGNS = {
         ("Building", (-84, -30, 71, -13), "ffc071", {"deb982": "f8be70", "f3d9a6": "ffe2a5"}),
     ],
     "SideBRecordsFront": [
-        ("RecordShop", (-26,-51,56,-19), "f2bd9e", {"f2dfba":"ffe0bb","c59499":"f5b8b4"}),
+        ("RecordShop", (-121,-105,25,-57), "f2bd9e", {"f2dfba":"ffe0bb","c59499":"f5b8b4"}),
     ],
     "TallySalvageFront": [
         ("Building", (-16,-32,57,-9), "eac296", {"f1d8a9":"ffddab","ecd09d":"eac08a"}),
@@ -79,6 +79,18 @@ SIGNS = {
     "CoveSavingsFront": [
         ("Branch", (-40,-51,22,-16), "bfe4bc", {"f7e4ba":"ecffe0","dfc89e":"d3e8b3","d8ba89":"f3cf97"}),
         ("Branch", (34,-12,48,2), "8bcfd6", {"8caeb1":"9bd6d6","dbe0ba":"eaf4cc"}),
+    ],
+    "ApexCentralFront": [
+        ("Workshop", (5,-40,94,-10), "ffd8a2", {"efdbaf":"ffe6bc","ddc097":"f1d19f"}),
+    ],
+    "ApexLagoonFront": [
+        ("Workshop", (5,-40,95,-10), "c9ebcd", {"efdbaf":"fff1ce","c6c8a8":"d5dfbc"}),
+    ],
+    "ApexHarborFront": [
+        ("Workshop", (5,-40,94,-10), "ffd0a5", {"efdbaf":"ffe7b7","dab074":"ffc88d","b9ac93":"e2c7aa"}),
+    ],
+    "ApexRidgeFront": [
+        ("Workshop", (5,-39,94,-10), "ffdcac", {"efdbaf":"ffe9bf","c9bfa3":"eed7ac"}),
     ],
     "ApexCustomsFront": [
         ("Workshop", (4,-39,92,-11), "ffd1a0", {"f6e0b7":"ffe4bc","c98369":"fa9c79","d6c19c":"e9c19d"}),

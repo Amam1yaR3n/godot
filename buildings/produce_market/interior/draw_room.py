@@ -6,7 +6,7 @@ from PIL import Image, ImageDraw
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
-from draw_market import DARK, HONEY, INK, JADE, TIMBER, fruit
+from draw_market import DARK, HONEY, INK, JADE, TIMBER
 
 
 def draw_room():
@@ -61,21 +61,5 @@ def draw_room():
     image.save(HERE/"room.png")
 
 
-def shelf_tray(name, kinds):
-    image = Image.new("RGBA", (43, 16))
-    d = ImageDraw.Draw(image)
-    d.rectangle((0,5,42,15), fill=TIMBER, outline=INK)
-    for row, y in enumerate((5,8)):
-        for index,x in enumerate((6,14,22,30,36)):
-            fruit(d, x+row, y, kinds[index], (index+row)%3)
-    d.rectangle((0,10,42,15), fill=TIMBER, outline=INK)
-    d.line((1,11,41,11), fill=HONEY)
-    for x in (3,39):
-        d.point((x,13), fill="#86684f")
-    image.save(HERE/(name+".png"))
-
-
 if __name__ == "__main__":
     draw_room()
-    shelf_tray("citrus_tray", ["orange"]*3+["mango"]*2)
-    shelf_tray("melon_tray", ["melon"]*2+["slice","banana","banana"])

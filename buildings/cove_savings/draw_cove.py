@@ -141,9 +141,11 @@ def build(branch="meadow"):
     b.layer("Steps",(-52,37,-16,51),-1)
     b.steps((-52,37,-16,51),3,2)
     b.instance("CoveEntrance","res://buildings/cove_savings/entrance/CoveDoor.tscn",-34,39)
+    b.instance("StreetATM","res://ui/banking/StreetATM.tscn",42,47)
+    b.instance("TellerWindow","res://ui/banking/TellerWindow.tscn",tellers[0]+4+bay_width//2,-18)
     name,prefix={"meadow":("CoveSavings",""),"bluff":("BluffSavings","bluff_"),
                  "highway":("HighwaySavings","highway_")}[branch]
-    b.save(HERE,name,prefix)
+    b.save(HERE,name,prefix,f"res://buildings/cove_savings/interior/{branch}/{name}Interior.tscn")
     swing_sheet((28,51),(2,11),leaf).save(HERE/"entrance/cove_leaf.png")
 
 

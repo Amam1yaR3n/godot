@@ -45,6 +45,19 @@ BLOCKS = [
     (598,637,'ExchangeArcade','civic'), (584,611,'StationYard','service'),
 ]
 
+# Use the existing surveyed floor, boundary and public approach of each gathering place.
+GANG_COURTS = {
+    'FoundryYardsCourt1': 'FoundryMotorCourt',
+    'SlipwayYardsCourt1': 'SlipwayNetCourt',
+    'LagoonCourtsCourt1': 'LagoonClubDeck',
+    'SaltmeadowOrchardsCourt3': 'SaltmeadowPackingYard',
+    'CollegeCourtsCourt1': 'CollegeExchangeYard',
+    'WindwardGardensCourt2': 'WindwardWashYard',
+    'OldTownGardensCourt1': 'OldTownBocceGarden',
+    'SouthBankAllotmentsCourt1': 'SouthBankNursery',
+    'ShorebirdCommonCourt1': 'ShorebirdObservationGarden',
+}
+
 # Enclosed courtyard floor, doorway, canopy and underplanting.
 USES = {
     'orchard': ('gravel',False,'Kumquat','BlueFescue'),
@@ -433,7 +446,7 @@ def build_interiors(scene):
             scene.block = f'{name}Court{n+1}'
             uses = (use,*SECONDARY_USES.get(use,()))
             court_use = uses[n%len(uses)]
-            opened = USES[court_use][1]
+            opened = USES[court_use][1] or scene.block in GANG_COURTS
             boundary = enclosure_material(COURT_PROFILES[court_use], crc32(scene.block.encode()))
             if boundary == 'BroadHedge':
                 boundary = 'RoundedHedge'  # narrower crown beside the gate posts

@@ -1,4 +1,4 @@
-extends "res://buildings/ridge_arms/workbench/shop_panel.gd"
+extends "res://ui/dialogue/dialogue_panel.gd"
 
 signal workbench_requested
 signal equip_requested(gun: Texture2D)
@@ -22,55 +22,25 @@ var choices: Array[Button] = []
 
 
 func _ready() -> void:
-	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	var box := _style(Color("#25342e"), 9, 6)
-	box.border_width_top = 2
-	box.border_color = Color("#b39b70")
-	add_theme_stylebox_override("panel", box)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 10)
-	add_child(row)
-	var portrait_frame := PanelContainer.new()
-	portrait_frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	portrait_frame.add_theme_stylebox_override("panel", _style(Color("#545c4b"), 2, 2))
-	row.add_child(portrait_frame)
-	var portrait := TextureRect.new()
-	var face := AtlasTexture.new()
-	face.atlas = preload("res://characters/bookshop_owner/front.png")
-	face.region = Rect2(21, 21, 56, 65)
-	portrait.texture = face
-	portrait.custom_minimum_size = Vector2(40, 47)
-	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	portrait_frame.add_child(portrait)
-	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 3)
-	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(column)
-	var header := HBoxContainer.new()
-	column.add_child(header)
-	var speaker := _label(header, 13, AMBER)
-	speaker.text = "枪店店员"
-	speaker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	navigation = _button(header, "离开", _back)
-	prompt = _label(column, 14, PAPER)
-	prompt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	build("枪店店员", preload("res://characters/bookshop_owner/front.png"), Rect2(18, 20, 62, 62))
+	prompt = line
+	navigation = back_button
 	armor_row = HBoxContainer.new()
 	armor_row.add_theme_constant_override("separation", 12)
-	column.add_child(armor_row)
+	copy.add_child(armor_row)
+	copy.move_child(armor_row, line.get_index() + 1)
 	var mat := PanelContainer.new()
-	mat.add_theme_stylebox_override("panel", _style(Color("#323e3b"), 4, 4))
+	mat.add_theme_stylebox_override("panel", _style(Color("#65787c"), 4, 4))
 	armor_row.add_child(mat)
 	armor_image = TextureRect.new()
 	armor_image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	armor_image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	mat.add_child(armor_image)
-	armor_stats = _label(armor_row, 12, PAPER)
+	armor_stats = _label(armor_row, 12, INK)
 	grid = GridContainer.new()
 	grid.add_theme_constant_override("h_separation", 4)
 	grid.add_theme_constant_override("v_separation", 3)
-	column.add_child(grid)
-	get_viewport().size_changed.connect(_layout)
+	replies.add_child(grid)
 
 
 func open(inventory: Arsenal, ammo_shelf := false) -> void:
@@ -80,28 +50,43 @@ func open(inventory: Arsenal, ammo_shelf := false) -> void:
 	_show_page(Page.AMMO if from_shelf else Page.WELCOME)
 
 
-func _layout() -> void:
-	var bounds := _safe_bounds()
-	grid.columns = 2 if bounds.size.x < 430 else 3
-	var width := minf(494, bounds.size.x - 16)
-	# A wrapped message can change the minimum height after the new width settles.
-	size = Vector2(width, get_combined_minimum_size().y)
-	position = Vector2(roundf(bounds.get_center().x - size.x * 0.5), bounds.end.y - size.y - 8)
+func fit() -> void:
+	if not grid or not is_visible_in_tree():
+		return
+	# Leave room for the portrait, frame and gutter. A long purchase caption
+	# gets a whole row, while short replies can share up to three columns.
+	var available := minf(494, _safe_bounds().size.x - 16) - 32 - 98 - 9
+	available -= navigation.get_combined_minimum_size().x + 5
+	var columns := mini(3, choices.size())
+	while columns > 1:
+		var widths := PackedFloat32Array()
+		widths.resize(columns)
+		for i in choices.size():
+			var col := i % columns
+			widths[col] = maxf(widths[col], choices[i].get_combined_minimum_size().x)
+		var total := 4.0 * (columns - 1)
+		for width in widths:
+			total += width
+		if total <= available:
+			break
+		columns -= 1
+	grid.columns = maxi(1, columns)
+	super.fit()
 
 
 func _choice(caption: String, action: Callable, enabled := true) -> Button:
-	var button := _button(grid, caption, action)
+	var button := reply(grid, caption, action)
 	button.custom_minimum_size.y = 25
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button.disabled = not enabled
 	if "$" in caption:
-		for state in ["font_color", "font_hover_color", "font_focus_color"]:
-			button.add_theme_color_override(state, GREEN)
+		price_color(button, true)
 	choices.append(button)
 	return button
 
 
 func _show_page(next: Page, receipt := "", focus_index := 0) -> void:
+	_cancel_touch()
 	page = next
 	armor_row.visible = page in [Page.ARMOR_OFFER, Page.EXPLOSIVE_OFFER, Page.AMMO_OFFER]
 	for button in choices:
@@ -126,7 +111,9 @@ func _show_page(next: Page, receipt := "", focus_index := 0) -> void:
 				_choice(name_text + (" ✓" if arsenal.owned.has(gun) else ""), _offer.bind(i))
 		Page.AMMO:
 			prompt.text = "选哪种子弹？"
-			for i in Arsenal.AMMO.size():
+			for i in Arsenal.Ammo.values():
+				if i == Arsenal.Ammo.GATLING and not arsenal.uses_ammo(i):
+					continue
 				var level := arsenal.ammo_level(i)
 				var caption: String = Arsenal.AMMO[i].name
 				if level > 0:
@@ -142,7 +129,7 @@ func _show_page(next: Page, receipt := "", focus_index := 0) -> void:
 			var data: Dictionary = Arsenal.EXPLOSIVE_DATA[item]
 			var count := arsenal.charges[item]
 			var full := count >= int(data.limit)
-			var affordable := arsenal.wallet.balance >= int(data.price)
+			var affordable := arsenal.wallet.can_afford(int(data.price))
 			prompt.text = data.name
 			armor_image.texture = data.preview
 			armor_image.custom_minimum_size = armor_image.texture.get_size() * CounterPreview.NATIVE_PITCH
@@ -150,7 +137,7 @@ func _show_page(next: Page, receipt := "", focus_index := 0) -> void:
 			armor_stats.text = "%s\n携带 %d / %d" % [usage, count, data.limit]
 			if not full and not affordable:
 				armor_stats.text += "　余额不足"
-			_choice("携带已满" if full else "购买一枚  $%d" % data.price, _buy_explosive, affordable and not full)
+			_choice("携带已满" if full else "购买一枚  $%d" % arsenal.wallet.purchase_price(data.price), _buy_explosive, affordable and not full)
 		Page.ARMOR:
 			prompt.text = "防弹衣"
 			for i in Armor.MODELS.size():
@@ -166,8 +153,8 @@ func _show_page(next: Page, receipt := "", focus_index := 0) -> void:
 				String.num(left, 1).trim_suffix(".0"), model.capacity, String.num(model.sprint, 1).trim_suffix(".0"), model.resist[0], model.resist[1], model.resist[2], model.resist[3]]
 			var owned: bool = armor.remaining.get(selected, 0.0) > 0.0
 			var wearing := armor.equipped == selected
-			var affordable := arsenal.wallet.balance >= int(model.price)
-			var caption := "购买并穿戴  $%d" % model.price
+			var affordable := arsenal.wallet.can_afford(int(model.price))
+			var caption := "购买并穿戴  $%d" % arsenal.wallet.purchase_price(model.price)
 			if owned:
 				caption = "已穿戴" if wearing else "穿戴"
 			elif not affordable:
@@ -183,8 +170,8 @@ func _show_page(next: Page, receipt := "", focus_index := 0) -> void:
 	if focus_index < choices.size() and not choices[focus_index].disabled:
 		focus = choices[focus_index]
 	focus.grab_focus()
-	_layout()
-	_layout.call_deferred()
+	fit()
+	fit.call_deferred()
 
 
 func _explosive_offer(index: int) -> void:
@@ -220,17 +207,30 @@ func _gun_offer(receipt: String) -> void:
 	var owned := arsenal.owned.has(gun)
 	var capacity := arsenal.capacity(gun)
 	prompt.text = "%s%s　·　%s %d 发　·　备弹 %d / %d" % [receipt, data.name, "转轮" if gun == Arsenal.REVOLVER else "弹匣", capacity, arsenal.reserve[data.ammo], Arsenal.AMMO[data.ammo].limit]
-	var affordable := owned or arsenal.wallet.balance >= int(data.price)
+	var affordable := owned or arsenal.wallet.can_afford(int(data.price))
 	if not affordable:
 		prompt.text += "　余额不足"
-	_choice("装备" if owned else "购买并装备  $%d" % int(data.price), _buy_gun, affordable)
+	if owned:
+		_choice("装备" if arsenal.can_equip(gun) else "已存入武器箱", _buy_gun, arsenal.can_equip(gun))
+	else:
+		var verb := "购买并入箱" if arsenal.carried[Arsenal.carry_slot(gun)] else "购买并装备"
+		_choice("%s  $%d" % [verb, arsenal.wallet.purchase_price(data.price)], _buy_gun, affordable)
 
 
 func _buy_gun() -> void:
 	var gun: Texture2D = Arsenal.WEAPONS[selected]
-	if arsenal.owned.has(gun) or arsenal.buy_weapon(gun):
+	var first_purchase := not arsenal.owned.has(gun)
+	if first_purchase and not arsenal.buy_weapon(gun):
+		return
+	var carried := arsenal.can_equip(gun)
+	if not first_purchase and not carried:
+		return
+	if carried:
 		equip_requested.emit(gun)
-		_show_page(Page.GUN_OFFER, "已装备 ")
+	var receipt := "已装备 " if carried else ""
+	if first_purchase:
+		receipt = "要换枪，打开枪店或车库的武器箱就行。\n" + receipt
+	_show_page(Page.GUN_OFFER, receipt)
 
 
 func _ammo_offer(receipt: String) -> void:
@@ -238,27 +238,31 @@ func _ammo_offer(receipt: String) -> void:
 	var missing := arsenal.refill_count(selected)
 	armor_image.texture = Arsenal.AMMO_PREVIEWS[selected]
 	armor_image.custom_minimum_size = armor_image.texture.get_size() * CounterPreview.NATIVE_PITCH
-	armor_stats.text = "备弹 %d / %d" % [arsenal.reserve[selected], data.limit]
+	var stock_label := "剩余" if selected == Arsenal.Ammo.GATLING else "备弹"
+	armor_stats.text = "%s %d / %d" % [stock_label, arsenal.ammo_stock(selected), data.limit]
 	prompt.text = receipt + str(data.name)
 	if not arsenal.uses_ammo(selected):
 		prompt.text += "　尚无对应武器"
 		return
-	var level := arsenal.ammo_level(selected)
-	var next_level := level + 1
-	var percent: int = Arsenal.AMMO_DAMAGE_PERCENT[level]
-	armor_stats.text += "\n%s　原厂伤害 +%d%%" % [Arsenal.AMMO_LEVEL_NAMES[level], percent]
 	if missing == 0:
 		prompt.text += "　已补满"
 	else:
 		var price := arsenal.refill_price(selected, missing)
-		if arsenal.wallet.balance < price:
+		if not arsenal.wallet.can_afford(price):
 			prompt.text += "　余额不足"
-		_choice("补满  $%d" % price, _buy_ammo, arsenal.wallet.balance >= price)
+		_choice("补满  $%d" % arsenal.wallet.purchase_price(price), _buy_ammo, arsenal.wallet.can_afford(price))
+	_ammo_upgrade_offer()
+
+
+func _ammo_upgrade_offer() -> void:
+	var level := arsenal.ammo_level(selected)
+	var next_level := level + 1
+	armor_stats.text += "\n%s　原厂伤害 +%d%%" % [Arsenal.AMMO_LEVEL_NAMES[level], Arsenal.AMMO_DAMAGE_PERCENT[level]]
 	var fee := Arsenal.ammo_upgrade_price(selected, next_level)
 	if fee > 0:
 		armor_stats.text += " → +%d%%" % Arsenal.AMMO_DAMAGE_PERCENT[next_level]
-		_choice("永久升至%s  $%d" % [Arsenal.AMMO_LEVEL_NAMES[next_level], fee],
-				_upgrade_ammo.bind(selected, next_level), arsenal.wallet.balance >= fee)
+		_choice("永久升至%s  $%d" % [Arsenal.AMMO_LEVEL_NAMES[next_level], arsenal.wallet.purchase_price(fee)],
+				_upgrade_ammo.bind(selected, next_level), arsenal.wallet.can_afford(fee))
 	else:
 		armor_stats.text += "　已满级"
 

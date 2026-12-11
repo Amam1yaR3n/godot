@@ -68,6 +68,7 @@ def draw(b: Building):
     b.shadow(WEST,EAST,STAIR)
     wing(b,WEST,False)
     wing(b,EAST,True)
+    b.merge_disjoint_parts(("WestWing", "EastWing"))
     b.layer('EastStairs',STAIR,solid=True)
     b.steps(STAIR,64,16)
     b.line([(218,77,9),(218,-56,75)],FRAME,2)

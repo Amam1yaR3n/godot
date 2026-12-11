@@ -1,6 +1,7 @@
 extends "res://buildings/ridge_arms/workbench/shop_panel.gd"
 
 const Preview := preload("res://buildings/ridge_arms/workbench/stock_preview.gd")
+const MedicineSlots := preload("res://ui/medicine_slots.gd")
 const Rev := Arsenal.RevolverParts
 const REV_ICONS := preload("res://buildings/ridge_arms/workbench/revolver/icons.png")
 const Scoped := Arsenal.SniperParts
@@ -120,6 +121,7 @@ func _ready() -> void:
 	confirm = _button(footer, "", _confirm)
 	minimum_size_changed.connect(_layout)
 	get_viewport().size_changed.connect(_layout)
+	SafeArea.watch(self, _layout)
 	_layout()
 
 
@@ -151,6 +153,9 @@ func _sync_preview_pitch() -> void:
 
 func _layout() -> void:
 	var bounds := _safe_bounds()
+	var slots := get_tree().get_first_node_in_group(&"medicine_slots") as MedicineSlots
+	if slots and slots.is_visible_in_tree() and not get_tree().paused:
+		bounds.size.y = minf(bounds.size.y, slots.counter_reserved_rect().position.y - bounds.position.y)
 	var extent := Vector2(minf(550, bounds.size.x-12), minf(304, bounds.size.y-8))
 	scroll.custom_minimum_size.x = 108 if extent.x < 500 else 132
 	stats.columns = 2 if extent.x < 500 else 3
@@ -249,6 +254,7 @@ func _choose_variant(index: int) -> void:
 
 
 func _render() -> void:
+	_cancel_touch()
 	cash.text = "$%d  " % arsenal.wallet.balance
 	var slot: int = parts[selected].slot
 	for i in slots.size():
@@ -378,17 +384,17 @@ func _show_part() -> void:
 		else:
 			info.text = "外观配件"
 	info.visible = not info.text.is_empty()
-	confirm.text = "恢复原厂" if not preview_upgrade else ("安装配件" if paid else "购买并安装  $%d" % int(part.price))
+	confirm.text = "恢复原厂" if not preview_upgrade else ("安装配件" if paid else "购买并安装  $%d" % arsenal.wallet.purchase_price(part.price))
 	if next_level > 0:
 		var price: int = part.upgrades[next_level - 2].price
-		confirm.text = "升至%s  $%d" % [LEVEL_NAMES[next_level], price]
-		confirm.disabled = arsenal.wallet.balance < price
+		confirm.text = "升至%s  $%d" % [LEVEL_NAMES[next_level], arsenal.wallet.purchase_price(price)]
+		confirm.disabled = not arsenal.wallet.can_afford(price)
 		if confirm.disabled:
 			status.text = "余额不足"
 	elif preview.parts == arsenal.fitted_for(gun):
 		confirm.text = "已装配"
 		confirm.disabled = true
-	if preview_upgrade and not paid and arsenal.wallet.balance < int(part.price):
+	if preview_upgrade and not paid and not arsenal.wallet.can_afford(int(part.price)):
 		confirm.disabled = true
 		status.text = "余额不足"
 	if not arsenal.can_store_displaced(preview.parts, gun):

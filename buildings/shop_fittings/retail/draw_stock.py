@@ -57,12 +57,6 @@ def pack_case():
     for row in range(2):
         y = 3 + row * 9
         d.rectangle((2, y-1, 39, y+7), fill="#545e55")
-        for col in range(6):
-            x = 3 + col * 6
-            tone = (TERRA, "#bd8069", NAVY, TEAL, TERRA, BLUE)[(col+row*2) % 6]
-            d.rectangle((x, y, x+4, y+5), fill=CREAM)
-            d.rectangle((x, y+2, x+4, y+4), fill=tone)
-            d.point((x+2, y+3), fill=CREAM)
         d.line((2, y+6, 39, y+6), fill="#a3b29a")
     return image
 
@@ -71,20 +65,26 @@ def vape_rack():
     image, d = blank(22, 16)
     d.rounded_rectangle((0, 6, 21, 15), 2, fill=MINT, outline=TEAL)
     d.rectangle((2, 7, 19, 11), fill="#586c60")
-    for x in (2, 8):
-        d.rectangle((x, 1, x+5, 11), fill=CREAM, outline="#957e64")
-        d.line((x+1, 2, x+4, 2), fill="#fff0cf")
-        d.line((x+2, 5, x+3, 4), fill=BLUE)
-        d.rectangle((x+1, 8, x+4, 10), fill=TERRA)
     d.line((1, 12, 20, 12), fill=TEAL)
     d.line((3, 13, 17, 13), fill=CREAM)
     return image
 
 
-def arranged(sprite, positions, size):
-    image, _ = blank(*size)
-    for point in positions:
-        image.alpha_composite(sprite, point)
+def retail_pack(band):
+    image, d = blank(5, 7)
+    d.rectangle((0, 0, 4, 6), fill=CREAM, outline="#90765d")
+    d.line((1, 1, 3, 1), fill="#fae9c9")
+    d.rectangle((0, 3, 4, 4), fill=band)
+    d.point((2, 3), fill=CREAM)
+    return image
+
+
+def vape_carton():
+    image, d = blank(6, 11)
+    d.rectangle((0, 0, 5, 10), fill=CREAM, outline="#957e64")
+    d.line((1, 1, 4, 1), fill="#fff0cf")
+    d.line((2, 5, 3, 4), fill=BLUE)
+    d.rectangle((1, 7, 4, 9), fill=TERRA)
     return image
 
 
@@ -108,9 +108,6 @@ def humidor():
     d.line((15, 6, 16, 4), fill=WALNUT)
     d.rounded_rectangle((0, 13, 30, 25), 2, fill=WOOD, outline=WALNUT)
     d.rectangle((2, 14, 28, 21), fill="#785344", outline="#b88b60")
-    for x in (4, 15):
-        d.rounded_rectangle((x, 15, x+9, 17), 1, fill="#ae7953", outline="#6e4937")
-        d.line((x+7, 15, x+7, 17), fill="#d7ae62")
     for x in (3, 24):
         d.rectangle((x, 12, x+3, 13), fill="#caa267")
     d.line((2, 22, 28, 22), fill="#d6a477")
@@ -122,10 +119,6 @@ def wood_bin():
     image, d = blank(24, 15)
     d.rounded_rectangle((0, 0, 23, 14), 2, fill=WOOD, outline=WALNUT)
     d.rectangle((2, 2, 21, 11), fill="#795d4b")
-    for x, tone in ((3, TEAL), (8, TEAL), (14, TERRA), (18, TERRA)):
-        d.rectangle((x, 3, x+3, 8), fill=CREAM)
-        d.line((x, 4, x+3, 4), fill=tone)
-        d.point((x+1, 6), fill=tone)
     d.line((12, 1, 12, 9), fill="#c49c70")
     d.line((2, 9, 21, 9), fill="#dbaf80")
     d.line((2, 13, 21, 13), fill="#d2a87a")
@@ -162,7 +155,8 @@ def bake():
         "wood_bin": wood_bin(), "rocks_rum": rocks_rum(), "brass_tray": brass_tray(),
         "cigar": cigar(), "humidor": humidor(),
         "pack_case": pack_case(), "vape_rack": vape_rack(),
-        "lager_row": arranged(lager(), [(0, 0), (11, 0)], (23, 16)),
+        "sea_pack": retail_pack(TEAL), "clay_pack": retail_pack(TERRA),
+        "vape_carton": vape_carton(),
     }
     for name, image in sprites.items():
         image.save(ROOT / (name + ".png"))

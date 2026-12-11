@@ -83,58 +83,96 @@ def staff_door():
 
 def noticeboard():
     img, d = canvas(33, 22)
-    d.rounded_rectangle((0, 0, 32, 21), 1, fill=OAK, outline=BROWN)
-    d.rectangle((2, 2, 30, 19), WOOD, outline=TRIM)
-    for x, y, w, h, paper, pin in [
-        (5, 4, 10, 13, PAPER, RED),
-        (18, 4, 8, 6, CREAM, FRAME),
-        (19, 12, 9, 6, LIGHT, RED),
-    ]:
-        d.rectangle((x, y, x + w, y + h), paper, outline="#b29374")
-        d.point((x + w // 2, y + 1), pin)
-        for i in range(y + 4, y + h - 1, 3):
-            d.line((x + 2, i, x + w - 2, i), SAND)
-    return Piece("Noticeboard", img)
+    d.rounded_rectangle((0, 0, 32, 21), 2, fill="#bf9471", outline="#86684f")
+    d.line((2, 1, 30, 1), "#e4bd92")
+    d.rectangle((2, 3, 30, 19), "#b69370", outline="#947458")
+    d.line((3, 4, 29, 4), "#ac8968")
+    for x, y in ((4, 6), (15, 5), (16, 15), (26, 11), (7, 18), (29, 16)):
+        d.point((x, y), "#c4a27d")
+    return Piece("Noticeboard", img, stock=(("PinnedNotice", 4, 4),
+                                           ("MintMemo", 17, 10),
+                                           ("CreamSlip", 22, 4)))
 
 
-def print_frame(subject):
+def pinned_sheet(name, size, paper, edge, pin, lines, folded=False):
+    w, h = size
+    img, d = canvas(w, h)
+    points = [(1, 1), (w-2, 1), (w-1, 2), (w-1, h-5 if folded else h-2)]
+    if folded:
+        points.append((w-6, h-1))
+    points.extend([(1, h-1), (0, h-2), (0, 2)])
+    d.polygon(points, fill=paper, outline=edge)
+    d.line((2, 2, w-4, 2), "#efdfbb")
+    for x, y, end, shade in lines:
+        d.line((x, y, end, y), shade, width=2)
+    if folded:
+        d.polygon([(w-6, h-2), (w-6, h-6), (w-2, h-6)], "#d0b995", edge)
+    cx = w // 2
+    d.ellipse((cx-2, 0, cx+2, 4), pin, "#806956")
+    d.point((cx-1, 1), "#f1cead")
+    return Piece(name, img, pixels_per_unit=3)
+
+
+def print_paper(subject):
+    # The graphic is drawn on its own 45 x 63 paper, for a 15 x 21 wall opening.
+    img, d = canvas(45, 63)
+    d.rectangle((0, 0, 44, 62), fill="#e6d4ab")
+    if subject == "Wave":
+        d.rectangle((0, 0, 44, 36), fill="#d9ab87")
+        d.ellipse((4, 8, 21, 25), fill="#f1ce94")
+        d.polygon([(0, 31), (6, 28), (14, 26), (22, 25), (29, 21), (35, 19),
+                   (40, 16), (44, 14), (44, 37), (0, 37)], "#819b8b")
+        d.polygon([(0, 33), (11, 31), (18, 31), (27, 30), (36, 26), (44, 23),
+                   (44, 62), (0, 62)], "#5b8986")
+        d.polygon([(0, 40), (10, 40), (21, 43), (31, 43), (40, 39), (44, 35),
+                   (44, 39), (38, 44), (31, 46), (22, 46), (10, 42), (0, 42)], "#e4dec0")
+        d.line([(0, 52), (9, 50), (18, 50), (28, 53), (37, 53), (44, 50)], "#97b8a8", 2)
+        d.line([(3, 35), (10, 34), (17, 34)], "#a8b9a4", 2)
+    elif subject == "Citrus":
+        d.line([(1, 10), (12, 15), (22, 23), (30, 35), (36, 43)], "#706f50", 3)
+        for points in [
+            [(7, 13), (8, 7), (15, 4), (21, 4), (19, 10), (15, 14)],
+            [(9, 16), (6, 20), (2, 23), (0, 24), (1, 17), (4, 14)],
+            [(18, 19), (20, 13), (28, 9), (34, 9), (32, 15), (26, 20)],
+            [(26, 27), (32, 21), (38, 20), (41, 21), (37, 28), (30, 29)],
+            [(34, 39), (41, 38), (44, 40), (44, 47), (38, 44)],
+        ]:
+            d.polygon(points, "#70917a", "#577762")
+        for x, y, s in ((3, 25, 17), (18, 34, 21)):
+            d.ellipse((x, y, x+s, y+s+1), fill="#cf945a", outline="#ac7d50")
+            d.arc((x+2, y+2, x+s-1, y+s), 185, 262, "#e7af6f", 2)
+            d.line([(x+s//2-2, y+2), (x+s//2, y), (x+s//2+3, y+2)], "#6b825e", 2)
+        d.line([(14, 18), (13, 23), (12, 26)], "#6d7e56", 2)
+    else:
+        d.rectangle((0, 0, 44, 62), fill="#ca917d")
+        d.polygon([(0, 48), (34, 24), (44, 28), (44, 62), (0, 62)], "#e6bf95")
+        d.ellipse((5, 14, 50, 59), "#4e6566", "#495a5a")
+        for inset in (3, 7, 11):
+            d.arc((5+inset, 14+inset, 50-inset, 59-inset), 190, 266, "#788c85", 2)
+        d.ellipse((20, 29, 35, 44), "#cf9480", "#ad806f")
+        d.ellipse((26, 35, 29, 38), "#e8c296")
+    return Piece(subject + "Artwork", img, pixels_per_unit=3)
+
+
+def wall_details():
+    return [
+        pinned_sheet("PinnedNotice", (34, 42), "#efdfbd", "#b29271", "#aa665b",
+                     [(5,10,27,"#ad7c69"), (5,18,28,"#afa18a"), (5,24,25,"#afa18a"),
+                      (5,30,19,"#afa18a")], folded=True),
+        pinned_sheet("MintMemo", (22, 25), "#c8cda7", "#9a9a78", "#66867c",
+                     [(4,10,17,"#8e9e84"), (4,16,14,"#8e9e84")]),
+        pinned_sheet("CreamSlip", (23, 22), "#ead6af", "#b39776", "#ad715e",
+                     [(4,9,17,"#a8866d"), (4,15,13,"#afa18a")]),
+        *[print_paper(subject) for subject in ("Wave", "Citrus", "Record")],
+    ]
+
+
+def empty_frame():
     img, d = canvas(23, 29)
     d.rectangle((0, 0, 22, 28), OAK, outline=BROWN)
+    d.line((1, 1, 21, 1), "#e5c39a")
     d.rectangle((2, 2, 20, 26), LIGHT, outline=TRIM)
-    d.rectangle((4, 4, 18, 24), CREAM)
-    if subject == "Wave":
-        d.ellipse((12, 5, 17, 10), CORAL)
-        d.polygon(
-            [
-                (4, 17),
-                (7, 16),
-                (11, 10),
-                (14, 9),
-                (16, 12),
-                (13, 12),
-                (12, 15),
-                (16, 16),
-                (18, 15),
-                (18, 23),
-                (4, 23),
-            ],
-            TEAL,
-        )
-        d.line([(4, 18), (8, 17), (12, 12), (14, 11)], PAPER)
-        d.line([(6, 21), (10, 19), (13, 20), (17, 18)], GLINT)
-    elif subject == "Citrus":
-        d.line([(6, 19), (10, 12), (16, 6)], LEAF, width=2)
-        d.polygon([(9, 13), (5, 11), (4, 8), (9, 9), (11, 11)], MOSS, LEAF)
-        d.ellipse((8, 12, 17, 21), CORAL, outline=RED)
-        d.line((10, 15, 12, 13), GOLD)
-        d.ellipse((12, 5, 18, 8), TEAL, outline=LEAF)
-    else:
-        d.rectangle((4, 4, 18, 24), CORAL)
-        d.ellipse((5, 8, 18, 21), COAL, outline=FRAME)
-        d.arc((7, 10, 16, 19), 170, 265, TEAL)
-        d.ellipse((10, 13, 13, 16), GOLD)
-        d.point((11, 14), INK)
-    return Piece("Print" + subject, img)
+    return img
 
 
 def clock():
@@ -222,19 +260,17 @@ def plant(small):
 
 
 def walls():
-    inserts = []
-    for kind in ("Wave", "Citrus", "Record"):
-        image = print_frame(kind).image.crop((4, 4, 19, 25))
-        inserts.append(Piece(kind + "Print", image))
-    frame, d = canvas(23, 29)
-    d.rectangle((0, 0, 22, 28), OAK, outline=BROWN)
-    d.rectangle((2, 2, 20, 26), LIGHT, outline=TRIM)
-    inserts.append(Piece("PrintFrame", frame, sockets={"Print": (11, 25)}))
+    subjects = ("Wave", "Citrus", "Record")
+    # Keep the original public scene sizes and atlas slots for both mounting styles.
+    inserts = [Piece(subject + "Print", canvas(15, 21)[0], stock=((subject + "Artwork", 0, 0),))
+               for subject in subjects]
+    inserts.append(Piece("PrintFrame", empty_frame(), sockets={"Print": (11, 25)}))
     return inserts + [
         staff_door(),
         security_camera(),
         noticeboard(),
-        *[print_frame(k) for k in ("Wave", "Citrus", "Record")],
+        *[Piece("Print" + subject, empty_frame(), stock=((subject + "Artwork", 4, 4),))
+          for subject in subjects],
         clock(),
         aircon(False),
         aircon(True),

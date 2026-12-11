@@ -1,11 +1,8 @@
 """Garden shop: a faceted conservatory, green trellis and honeycomb tiles."""
 from pathlib import Path
-import sys
 from PIL import Image, ImageDraw
 
 HERE=Path(__file__).resolve().parent
-sys.path.insert(0,str(HERE.parent))
-from draw_room import shop_sign
 
 
 def draw():
@@ -17,8 +14,6 @@ def draw():
     for row,y in enumerate(range(65,236,12)):
         for x in range(4+8*(row%2),390,16):
             d.line([(x-8,y+3),(x,y-1),(x+8,y+3),(x+8,y+10)], fill="#ceb799")
-    d.rectangle((128,74,134,225),fill="#a3af92")
-    for y in range(76,225,6):d.line((129,y,133,y),fill="#c6c2a1")
     d.rectangle((50,21,378,75),fill="#e2cba7")
     for x in range(55,378,8):d.line((x,23,x,71),fill="#d8c29f")
     d.rectangle((52,67,378,75),fill=green,outline=dark)
@@ -29,7 +24,6 @@ def draw():
             yy=y+((xx-x)%11)
             d.ellipse((xx,yy,xx+5,yy+4),fill="#9dab7d",outline="#889573")
             d.point((xx+2,yy+1),fill="#bdc29a")
-    shop_sign(d,165,37)
     d.line([(15,60),(54,20),(379,20)],fill=dark,width=4)
     # Three facets of glazing step out from the main room.
     panes=[[(17,61),(35,42),(35,135),(17,147)],

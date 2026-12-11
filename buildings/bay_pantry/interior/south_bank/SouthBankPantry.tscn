@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Texture2D" path="res://buildings/bay_pantry/interior/south_bank/room.png" id="branch_shell"]
 [ext_resource type="PackedScene" path="res://buildings/bay_pantry/interior/BayPantryInterior.tscn" id="parent"]
 [ext_resource type="Texture2D" path="res://buildings/bay_pantry/interior/south_bank/ceiling_light.png" id="ceiling_light"]
 [ext_resource type="Texture2D" path="res://buildings/bay_pantry/interior/south_bank/fitting_shadows.png" id="fitting_shadows"]
@@ -10,6 +11,8 @@
 [ext_resource type="PackedScene" path="res://buildings/shop_fittings/service/EmptyCrate.tscn" id="EmptyCrate"]
 
 [node name="SouthBankPantry" instance=ExtResource("parent")]
+exit_point = Vector2(272, 240)
+exit_outward = Vector2(0, 1)
 register_area = Rect2(54,155,93,27)
 customer_spot = Vector2(97,170)
 greetings = PackedStringArray("米面在这边称，空瓶筐在门旁。")
@@ -28,7 +31,7 @@ position = Vector2(214, 103)
 position = Vector2(310, 104)
 
 [node name="StockDoor" parent="Room"]
-position = Vector2(67, 77)
+position = Vector2(67, 74)
 
 [node name="ShopBoard" parent="Room"]
 position = Vector2(127, 57)
@@ -74,3 +77,66 @@ position = Vector2(310, 201)
 
 [node name="SecurityCamera" parent="Room"]
 position = Vector2(345, 40)
+
+[node name="Shell" parent="Room"]
+texture = ExtResource("branch_shell")
+
+[node name="Player" parent="Room"]
+position = Vector2(272, 214)
+
+[node name="BackWall" parent="Room/Solids"]
+disabled = true
+
+[node name="LeftWall" parent="Room/Solids"]
+disabled = true
+
+[node name="RightWall" parent="Room/Solids"]
+disabled = true
+
+[node name="FrontLeft" parent="Room/Solids"]
+disabled = true
+
+[node name="FrontRight" parent="Room/Solids"]
+disabled = true
+
+[node name="DoorSill" parent="Room/Solids"]
+disabled = true
+
+[node name="Perimeter1" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(26, 74, 355, 74, 355, 65, 26, 65)
+
+[node name="Perimeter2" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(355, 74, 355, 157, 364, 157, 364, 74)
+
+[node name="Perimeter3" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(355, 157, 385, 157, 385, 148, 355, 148)
+
+[node name="Perimeter4" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(385, 157, 385, 217, 394, 217, 394, 157)
+
+[node name="Perimeter5" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(385, 217, 348, 217, 348, 226, 385, 226)
+
+[node name="Perimeter6" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(348, 217, 348, 235, 357, 235, 357, 217)
+
+[node name="Perimeter7" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(348, 235, 297, 235, 297, 244, 348, 244)
+
+[node name="Perimeter8" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(297, 248, 248, 248, 248, 257, 297, 257)
+
+[node name="Perimeter9" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(248, 235, 193, 235, 193, 244, 248, 244)
+
+[node name="Perimeter10" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(193, 235, 193, 226, 184, 226, 184, 235)
+
+[node name="Perimeter11" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(193, 226, 26, 226, 26, 235, 193, 235)
+
+[node name="Perimeter12" type="CollisionPolygon2D" parent="Room/Solids"]
+polygon = PackedVector2Array(26, 226, 26, 74, 17, 74, 17, 226)
+
+[node name="ShopSign" parent="Room/Shell"]
+position = Vector2(170, 15)

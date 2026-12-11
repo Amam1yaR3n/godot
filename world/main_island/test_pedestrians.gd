@@ -239,9 +239,13 @@ func run() -> void:
 	check(restored > 0, "No previous pedestrians returned")
 	relocate(Vector2(10000,0))
 	await observe(230)
+	var before_expiry: Array = population.sleeping.duplicate()
 	population._elapsed += population.MEMORY_SECONDS + 1
 	await observe(25)
-	check(population.sleeping.is_empty(), "Expired residents still held in memory")
+	for walker in before_expiry:
+		check(not population.sleeping.has(walker), "Expired residents still held in memory")
+	for walker in population.sleeping:
+		check(population._elapsed - walker.slept_at <= population.MEMORY_SECONDS, "Newly retired resident has an expired timestamp")
 	relocate(home)
 	game._equip(game.PISTOL)
 	game._try_fire(home + Vector2.UP * 100)

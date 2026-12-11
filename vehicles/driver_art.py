@@ -8,7 +8,8 @@ from vehicle_art import Model, project, render_at_density
 SHIRT = ("#849aa6", "#a0b6c1", "#a0b6c1")
 INKS = {"#63574f": SHIRT}
 # Driver atlases use two native pixels per world unit, including in a 1× cockpit.
-SIZE = (192, 288)
+# Staging canvas includes the complete car in side view before cropping the occupied seat.
+SIZE = (256, 288)
 ORIGIN = (SIZE[0] // 2, SIZE[1] // 2)
 
 

@@ -1,9 +1,13 @@
 [gd_scene format=3]
 
+[ext_resource type="Texture2D" path="res://buildings/bay_pantry/interior/beach/furnishings/store_sign.png" id="store_sign"]
+[ext_resource type="Texture2D" path="res://buildings/shop_fittings/retail/clay_pack.png" id="clay_pack"]
+[ext_resource type="Texture2D" path="res://buildings/shop_fittings/retail/sea_pack.png" id="sea_pack"]
+[ext_resource type="Texture2D" path="res://buildings/shop_fittings/locked_doors/bay_pantry.png" id="locked_leaf"]
 [ext_resource type="PackedScene" path="res://buildings/shop_fittings/walls/SecurityCamera.tscn" id="SecurityCamera"]
 [ext_resource type="Script" path="res://buildings/food_counter/food_counter.gd" id="interior"]
 [ext_resource type="PackedScene" path="res://buildings/shop_fittings/retail/CannedLager.tscn" id="CannedLager"]
-[ext_resource type="Texture2D" path="res://buildings/shop_fittings/retail/lager_row.png" id="lager_row"]
+[ext_resource type="Texture2D" path="res://buildings/shop_fittings/retail/lager.png" id="lager_art"]
 [ext_resource type="PackedScene" path="res://buildings/shop_fittings/retail/Cigarette.tscn" id="Cigarette"]
 [ext_resource type="Texture2D" path="res://buildings/shop_fittings/retail/wood_bin.png" id="wood_bin"]
 [ext_resource type="PackedScene" path="res://buildings/food_counter/OrderHUD.tscn" id="order_hud"]
@@ -148,7 +152,11 @@ position = Vector2(260, 52)
 position = Vector2(299, 64)
 
 [node name="StockDoor" instance=ExtResource("StaffDoor") parent="Room"]
-position = Vector2(337, 77)
+position = Vector2(337, 72)
+texture = ExtResource("locked_leaf")
+centered = false
+offset = Vector2(-14, -46)
+region_enabled = false
 
 [node name="PackCounter" instance=ExtResource("BaseCabinet") parent="Room"]
 position = Vector2(267, 133)
@@ -300,7 +308,41 @@ position = Vector2(0, 5)
 
 [node name="LagerRow" type="Sprite2D" parent="Room/PantryShelf/Lower1"]
 position = Vector2(-7, -7)
-texture = ExtResource("lager_row")
+texture = ExtResource("lager_art")
+centered = false
+offset = Vector2(-11, -8)
 
 [node name="Lager" parent="Room/PantryShelf/Lower1" instance=ExtResource("CannedLager")]
 position = Vector2(11, 0)
+
+[node name="SecondCan" type="Sprite2D" parent="Room/PantryShelf/Lower1/LagerRow"]
+position = Vector2(1, -8)
+centered = false
+texture = ExtResource("lager_art")
+
+[node name="Stock" type="Node2D" parent="Room/PackCounter/Top/TobaccoBin"]
+
+[node name="Pack1" type="Sprite2D" parent="Room/PackCounter/Top/TobaccoBin/Stock"]
+position = Vector2(-10, -6)
+centered = false
+texture = ExtResource("sea_pack")
+
+[node name="Pack2" type="Sprite2D" parent="Room/PackCounter/Top/TobaccoBin/Stock"]
+position = Vector2(-5, -6)
+centered = false
+texture = ExtResource("sea_pack")
+
+[node name="Pack3" type="Sprite2D" parent="Room/PackCounter/Top/TobaccoBin/Stock"]
+position = Vector2(1, -6)
+centered = false
+texture = ExtResource("clay_pack")
+
+[node name="Pack4" type="Sprite2D" parent="Room/PackCounter/Top/TobaccoBin/Stock"]
+position = Vector2(6, -6)
+centered = false
+texture = ExtResource("clay_pack")
+
+[node name="ShopSign" type="Sprite2D" parent="Room/Shell"]
+position = Vector2(149, 22)
+centered = false
+texture = ExtResource("store_sign")

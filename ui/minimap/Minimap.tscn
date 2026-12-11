@@ -17,9 +17,9 @@ process_mode = 3
 anchor_left = 1.0
 anchor_right = 1.0
 offset_left = -116.0
-offset_top = 8.0
+offset_top = 12.0
 offset_right = -8.0
-offset_bottom = 68.0
+offset_bottom = 72.0
 mouse_filter = 2
 texture_filter = 4
 script = ExtResource("minimap")
@@ -31,17 +31,22 @@ anchor_bottom = 1.0
 clip_contents = true
 mouse_filter = 2
 
+[node name="North" type="Node2D" parent="MapSurface"]
+position = Vector2(54, 0)
+
 [node name="MarkerClip" type="Control" parent="MapSurface"]
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 2.0
-offset_top = 2.0
-offset_right = -2.0
-offset_bottom = -2.0
 clip_contents = true
 mouse_filter = 2
 
-[node name="Places" type="Node2D" parent="MapSurface/MarkerClip"]
+[node name="PlaceClip" type="Control" parent="MapSurface/MarkerClip"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+clip_contents = true
+mouse_filter = 2
+
+[node name="Places" type="Node2D" parent="MapSurface/MarkerClip/PlaceClip"]
 texture_filter = 1
 script = ExtResource("markers")
 
@@ -52,10 +57,14 @@ texture_filter = 1
 visible = false
 texture_filter = 1
 
-[node name="Player" type="Node2D" parent="MapSurface/MarkerClip"]
+[node name="BankEstimates" type="Node2D" parent="MapSurface/MarkerClip"]
+visible = false
 
-[node name="North" type="Node2D" parent="."]
-position = Vector2(54, 0)
+[node name="Courier" type="Node2D" parent="MapSurface/MarkerClip"]
+visible = false
+texture_filter = 1
+
+[node name="Player" type="Node2D" parent="MapSurface/MarkerClip"]
 
 [node name="Legend" type="Control" parent="."]
 visible = false
@@ -64,27 +73,42 @@ texture_filter = 1
 script = ExtResource("legend")
 
 [node name="FrameRate" type="Label" parent="."]
-offset_left = -128.0
-offset_right = -6.0
-offset_bottom = 18.0
-horizontal_alignment = 2
+offset_left = -91.0
+offset_right = -39.0
+offset_bottom = 28.0
 mouse_filter = 2
-theme_override_colors/font_outline_color = Color(0.08, 0.08, 0.08, 1)
 theme_override_constants/outline_size = 3
-theme_override_font_sizes/font_size = 11
+theme_override_font_sizes/font_size = 10
+horizontal_alignment = 2
+vertical_alignment = 1
 
-[node name="FrameRateTimer" type="Timer" parent="."]
-wait_time = 1.0
+[node name="Refresh" type="Timer" parent="FrameRate"]
 autostart = true
 ignore_time_scale = true
 
-[connection signal="draw" from="North" to="." method="_draw_north"]
+[node name="PatrolCountdown" type="Label" parent="."]
+visible = false
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -32.0
+offset_top = 2.0
+offset_right = -4.0
+offset_bottom = 14.0
+horizontal_alignment = 2
+mouse_filter = 2
+theme_override_colors/font_outline_color = Color(0.28, 0.08, 0.12, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 9
+
+[connection signal="draw" from="MapSurface/North" to="." method="_draw_north"]
+[connection signal="timeout" from="FrameRate/Refresh" to="." method="_update_frame_rate"]
 [connection signal="draw" from="MapSurface" to="." method="_draw_map"]
 [connection signal="draw" from="MapSurface/MarkerClip/PersonalVehicles" to="." method="_draw_personal_vehicles"]
 [connection signal="draw" from="MapSurface/MarkerClip/Destination" to="." method="_draw_destination"]
+[connection signal="draw" from="MapSurface/MarkerClip/Courier" to="." method="_draw_courier"]
 [connection signal="draw" from="MapSurface/MarkerClip/Player" to="." method="_draw_player"]
-[connection signal="timeout" from="FrameRateTimer" to="." method="_update_frame_rate"]
 [connection signal="filter_changed" from="Legend" to="MapSurface" method="queue_redraw"]
 [connection signal="player_location_requested" from="Legend" to="." method="_locate_player"]
 [connection signal="place_located" from="Legend" to="." method="_locate_place"]
 [connection signal="destination_changed" from="Legend" to="." method="_on_destination_changed"]
+[connection signal="draw" from="MapSurface/MarkerClip/BankEstimates" to="." method="_draw_bank_estimates"]
