@@ -1,5 +1,6 @@
 extends Node2D
 
+const AppearanceBudget := preload("res://world/main_island/appearance_budget.gd")
 const Pixels := preload("res://characters/occlusion_pixels.gd")
 const FollowCamera := preload("res://world/follow_camera.gd")
 const VisibleDriver := preload("res://vehicles/visible_driver.gd")
@@ -15,6 +16,7 @@ class Part:
 	var sort_anchor: Node2D
 	var bounds_dirty := true
 	var local_bounds := Rect2()
+	var placement := Rect2()
 
 	func invalidate_bounds() -> void:
 		bounds_dirty = true
@@ -80,6 +82,9 @@ func _register(node: Node) -> void:
 		item = parent
 	if not part.object:
 		part.object = part.sort_anchor
+	# Streamed static assemblies already include all child poses in their baked bounds.
+	if _mobile and not part.object is CharacterBody2D:
+		part.placement = part.object.get_meta(&"placement_bounds", Rect2())
 	registered[part.art] = part
 	if node is TileMapLayer:
 		node.changed.connect(part.invalidate_bounds)
@@ -160,7 +165,10 @@ func _update() -> void:
 		_apply(_blockers)
 		return
 	var now := Time.get_ticks_usec()
-	if _mobile and not changed and now - _last_check_us < 32000:
+	var interval := 32000
+	if AppearanceBudget.limited:
+		interval = 48000 if AppearanceBudget.background_slot() else 80000
+	if _mobile and not changed and now - _last_check_us < interval:
 		_apply(_blockers)
 		return
 	_last_check_us = now
@@ -179,11 +187,15 @@ func _find_blockers(vehicle: Node2D) -> void:
 	var target := Rect2(Vector2.ZERO, get_viewport().get_texture().get_size())
 	if not bounds.intersects(target):
 		return
+	var world_bounds := project.affine_inverse() * bounds.grow(1.0)
 	var z := _depth(subject)
 	var candidates: Array[Part] = []
 	var covers: Array[Rect2] = []
+	var sprites: Array[Sprite2D] = []
 	for art: Node2D in on_screen:
 		var part := on_screen[art]
+		if part.placement.has_area() and not part.placement.intersects(world_bounds):
+			continue
 		if not art.is_visible_in_tree():
 			continue
 		var pose := project * art.global_transform
@@ -204,11 +216,12 @@ func _find_blockers(vehicle: Node2D) -> void:
 		if _opaque(art):
 			candidates.append(part)
 			covers.append(projected.grow(1))
+			sprites.append(art as Sprite2D)
 	if candidates.is_empty():
 		return
 
 	var body: Sprite2D = vehicle.sprite if vehicle is VehicleChassis else rig.body
-	if body.texture and body.is_visible_in_tree() and pixels.has_exposed_pixel(body, project * body.global_transform, covers):
+	if body.texture and body.is_visible_in_tree() and pixels.has_exposed_pixel(body, project, covers, sprites):
 		return
 
 	var first := Vector2i(bounds.position.floor())

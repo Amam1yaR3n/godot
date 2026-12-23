@@ -116,7 +116,7 @@ func run() -> void:
 	check(only_current(registry, bmw) and registry.parked.get(garage_id) == starter, "Legacy claim returns the starter and keeps the BMW current")
 	check(registry.deeds.count(garage_id) == 1 and registry.can_enter(garage_id) and registry.next_garage_price() == previous_price, "Older BMW claims receive the garage on load")
 	check(legacy.load(save_path) == OK and garage_id in legacy.get_value("estate", "deeds", []), "Backfilled deed saved")
-	check(registry.registered_vehicles().any(func(car): return car.scene_file_path == Registry.REWARD_BMW.resource_path and car.has_meta(&"reward_bmw")), "Reward BMW restored")
+	check(registry.registered_vehicles().any(func(car): return car.scene_file_path == Registry.REWARD_BMW and car.has_meta(&"reward_bmw")), "Reward BMW restored")
 	check(game.arsenal.owned.has(game.GATLING) and game.arsenal.loaded[game.GATLING] == rounds, "Gatling and rounds restored")
 	check(registry.claim_check_in(false) == "今日已签到" and registry.wallet.balance == initial + 10000, "Reload preserves date and cash")
 	panel = game.get_node("HUD/Settings").interaction

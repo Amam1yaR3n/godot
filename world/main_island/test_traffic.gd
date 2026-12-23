@@ -60,7 +60,7 @@ func seed_traffic_model(scene: PackedScene) -> bool:
 	for value in 100000:
 		rng.seed = value
 		var index := rng.rand_weighted(Game.Traffic.Fleet._traffic_weights)
-		if Game.Traffic.Fleet.MODELS[index][0] == scene:
+		if Game.Traffic.Fleet.MODELS[index][0] == scene.resource_path:
 			game.traffic._rng.seed = value
 			return true
 	check(false, "No traffic seed selects %s" % scene.resource_path)
@@ -68,7 +68,7 @@ func seed_traffic_model(scene: PackedScene) -> bool:
 
 
 func check_cruiser_driver() -> void:
-	if not seed_traffic_model(Game.Traffic.Cruiser):
+	if not seed_traffic_model(load(Game.Traffic.CRUISER_PATH)):
 		return
 	var lane = game.traffic._lanes[0]
 	var point: Vector2 = lane.path.sample_baked(600)

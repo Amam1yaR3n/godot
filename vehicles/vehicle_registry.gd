@@ -17,6 +17,7 @@ const Garages := preload("res://vehicles/garage_catalog.gd")
 const CashTransport := preload("res://vehicles/cash_truck/cash_truck.gd")
 const Wallet := preload("res://characters/polo_man/wallet.gd")
 const BodyPaint := preload("res://vehicles/body_paint.gd")
+const CloudSave := preload("res://web/cloud_save.gd")
 const FIRST_GARAGE_PRICE := 15_000
 const GARAGE_PRICE_STEP := 25_000
 const DELIVERY_FEE := 50
@@ -28,32 +29,32 @@ const PENDING_INTEL := "先办完手上的情报。"
 const Routes := preload("res://vehicles/cash_truck/delivery_routes.gd")
 const INTEL_PRICE := 10_000
 const INTEL_MODELS := [
-	preload("res://vehicles/ducati_superleggera_v4/DucatiSuperleggeraV4.tscn"),
-	preload("res://vehicles/kawasaki_ninja_h2_carbon/KawasakiNinjaH2Carbon.tscn"),
-	preload("res://vehicles/mv_agusta_superveloce_1000/MVAgustaSuperveloce1000.tscn"),
-	preload("res://vehicles/bmw_r18_transcontinental/BMWR18Transcontinental.tscn"),
-	preload("res://vehicles/lamborghini_countach/LamborghiniCountach.tscn"),
-	preload("res://vehicles/ferrari_f40/FerrariF40.tscn"),
-	preload("res://vehicles/pagani_zonda_cinque/PaganiZondaCinque.tscn"),
-	preload("res://vehicles/mercedes_g63_6x6/MercedesG636x6.tscn"),
-	preload("res://vehicles/mclaren_speedtail/McLarenSpeedtail.tscn"),
-	preload("res://vehicles/cadillac_eldorado_biarritz/CadillacEldoradoBiarritz.tscn"),
-	preload("res://vehicles/lamborghini_huracan_sterrato/LamborghiniHuracanSterrato.tscn"),
-	preload("res://vehicles/bugatti_chiron/BugattiChiron.tscn"),
-	preload("res://vehicles/aston_martin_valkyrie/AstonMartinValkyrie.tscn"),
-	preload("res://vehicles/ford_gt_gen2/FordGTGen2.tscn"),
-	preload("res://vehicles/maserati_mc12/MaseratiMC12.tscn"),
-	preload("res://vehicles/lamborghini_sian_fkp37/LamborghiniSianFKP37.tscn"),
-	preload("res://vehicles/porsche_918_spyder/Porsche918Spyder.tscn"),
-	preload("res://vehicles/yangwang_u9/YangwangU9.tscn"),
-	preload("res://vehicles/mitsuoka_orochi/MitsuokaOrochi.tscn"),
-	preload("res://vehicles/bentley_bacalar/BentleyBacalar.tscn"),
-	preload("res://vehicles/bmw_30_csl_1973/Bmw30Csl1973.tscn"),
-	preload("res://vehicles/porsche_911_dakar/Porsche911Dakar.tscn"),
+	"res://vehicles/ducati_superleggera_v4/DucatiSuperleggeraV4.tscn",
+	"res://vehicles/kawasaki_ninja_h2_carbon/KawasakiNinjaH2Carbon.tscn",
+	"res://vehicles/mv_agusta_superveloce_1000/MVAgustaSuperveloce1000.tscn",
+	"res://vehicles/bmw_r18_transcontinental/BMWR18Transcontinental.tscn",
+	"res://vehicles/lamborghini_countach/LamborghiniCountach.tscn",
+	"res://vehicles/ferrari_f40/FerrariF40.tscn",
+	"res://vehicles/pagani_zonda_cinque/PaganiZondaCinque.tscn",
+	"res://vehicles/mercedes_g63_6x6/MercedesG636x6.tscn",
+	"res://vehicles/mclaren_speedtail/McLarenSpeedtail.tscn",
+	"res://vehicles/cadillac_eldorado_biarritz/CadillacEldoradoBiarritz.tscn",
+	"res://vehicles/lamborghini_huracan_sterrato/LamborghiniHuracanSterrato.tscn",
+	"res://vehicles/bugatti_chiron/BugattiChiron.tscn",
+	"res://vehicles/aston_martin_valkyrie/AstonMartinValkyrie.tscn",
+	"res://vehicles/ford_gt_gen2/FordGTGen2.tscn",
+	"res://vehicles/maserati_mc12/MaseratiMC12.tscn",
+	"res://vehicles/lamborghini_sian_fkp37/LamborghiniSianFKP37.tscn",
+	"res://vehicles/porsche_918_spyder/Porsche918Spyder.tscn",
+	"res://vehicles/yangwang_u9/YangwangU9.tscn",
+	"res://vehicles/mitsuoka_orochi/MitsuokaOrochi.tscn",
+	"res://vehicles/bentley_bacalar/BentleyBacalar.tscn",
+	"res://vehicles/bmw_30_csl_1973/Bmw30Csl1973.tscn",
+	"res://vehicles/porsche_911_dakar/Porsche911Dakar.tscn",
 ]
 const GROUP := &"personal_vehicles"
 
-const REWARD_BMW := preload("res://vehicles/bmw_30_csl_1973/Bmw30Csl1973.tscn")
+const REWARD_BMW := "res://vehicles/bmw_30_csl_1973/Bmw30Csl1973.tscn"
 const SKIP_INTERACTION_VERIFICATION := "debug/interaction_rewards/skip_verification"
 const CHECK_IN_CASH := 10_000
 var rewards := {}
@@ -119,7 +120,7 @@ func claim_reward_bmw() -> String:
 	if rewards.has("bmw"):
 		return "宝马已领取"
 	var game := get_parent()
-	var vehicle := REWARD_BMW.instantiate() as VehicleChassis
+	var vehicle := (load(REWARD_BMW) as PackedScene).instantiate() as VehicleChassis
 	var near: Vector2 = game.car.global_position if game._driving else game.player.global_position
 	var spot: Dictionary = game.traffic.delivery_spot(vehicle, near, _clear_vehicle_footprints())
 	if spot.is_empty():
@@ -218,7 +219,7 @@ func buy_intel(cash_truck: bool) -> String:
 		return "情报费不足。"
 	if cash_truck:
 		return _buy_truck_tip(price)
-	var model: PackedScene = INTEL_MODELS.pick_random()
+	var model: PackedScene = load(INTEL_MODELS.pick_random())
 	var vehicle := model.instantiate() as VehicleChassis
 	var game := get_parent()
 	var clear := _clear_vehicle_footprints()
@@ -252,6 +253,8 @@ func buy_intel(cash_truck: bool) -> String:
 func _clear_vehicle_footprints() -> Callable:
 	# Street physics sleeps during a conversation. Include parked bodies and earlier purchases.
 	var occupied: Array[Rect2] = []
+	for bay: Node2D in get_tree().get_nodes_in_group(&"pending_parking_bays"):
+		occupied.append(Rect2(bay.global_position - Vector2(80, 80), Vector2(160, 160)))
 	for other: VehicleChassis in get_tree().get_nodes_in_group(&"drivable_vehicles"):
 		if not other.is_queued_for_deletion():
 			var footprint: CollisionPolygon2D = other.get_node("Footprint")
@@ -663,7 +666,7 @@ func accept_mateo_job() -> bool:
 		return false
 	var game := get_parent()
 	var bay := game.get_node(Mateo.PARKING) as Marker2D
-	var vehicle := Mateo.MODEL.instantiate() as VehicleChassis
+	var vehicle := (load(Mateo.MODEL) as PackedScene).instantiate() as VehicleChassis
 	vehicle.position = bay.position
 	vehicle.heading = 0
 	vehicle.set_meta(&"curb_parked", true)
@@ -867,14 +870,24 @@ func restore(file: ConfigFile) -> void:
 				continue
 		var origin: String = record.origin
 		var vehicle: VehicleChassis
+		var bay_name := &""
 		if not origin.is_empty():
-			vehicle = game.get_node_or_null(NodePath(origin)) as VehicleChassis
+			var source: Node = game.get_node_or_null(NodePath(origin))
+			if source and source.is_in_group(&"pending_parking_bays"):
+				# The save already identifies the car that occupied this bay.
+				bay_name = source.name
+				source.free()
+			else:
+				vehicle = source as VehicleChassis
 			if vehicle and (vehicle.scene_file_path != path or (record.paint < 0 and vehicle.has_meta(&"paint_color"))):
 				# Random parking bays roll a fresh model on every launch.
 				vehicle.free()
 				vehicle = null
 		if not vehicle:
 			vehicle = (load(path) as PackedScene).instantiate() as VehicleChassis
+			if bay_name != &"":
+				vehicle.name = bay_name
+				vehicle.set_meta(&"curb_parked", true)
 			game.get_node("Objects").add_child(vehicle)
 		vehicle.global_position = record.position
 		vehicle.heading = record.heading
@@ -1037,7 +1050,7 @@ func commit_purchase(price: int, changes := {}) -> bool:
 	return wallet.spend(price, _save_transfer.bind(changes))
 
 
-func save(balance := -1, changes := {}, bank := -1, checkpoint_clock := false) -> bool:
+func save(balance := -1, changes := {}, bank := -1, checkpoint_clock := false, cloud := true) -> bool:
 	if not is_instance_valid(wallet):
 		return true
 	if balance < 0:
@@ -1112,6 +1125,8 @@ func save(balance := -1, changes := {}, bank := -1, checkpoint_clock := false) -
 	_saved_deeds = deeds.duplicate()
 	_saved_balance = balance
 	_saved_bank = bank
+	if cloud:
+		CloudSave.push_file(save_path)
 	return true
 
 
@@ -1123,7 +1138,7 @@ func _process(delta: float) -> void:
 	_save_in -= delta
 	if _save_in <= 0:
 		_save_in = 5.0
-		if save() and _vehicles.is_empty() and not is_instance_valid(tracker_delivery) and truck_tip_routes.is_empty():
+		if save(-1, {}, -1, false, false) and _vehicles.is_empty() and not is_instance_valid(tracker_delivery) and truck_tip_routes.is_empty():
 			set_process(false)
 
 
@@ -1157,7 +1172,9 @@ func update_locations() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_CLOSE_REQUEST:
 		save(-1, {}, -1, true)
+		CloudSave.push_file(save_path)
 
 
 func _exit_tree() -> void:
 	save(-1, {}, -1, true)
+	CloudSave.push_file(save_path)

@@ -47,7 +47,7 @@ func check_special_vehicles(at: Vector2) -> void:
 	var rounds: int = game._rounds[game.PISTOL]
 	var traffic_weight := 0.0
 	for scene: PackedScene in SpecialVehicles:
-		var index := Game.Traffic.Fleet.MODELS.find_custom(func(row: Array): return row[0] == scene)
+		var index := Game.Traffic.Fleet.MODELS.find_custom(func(row: Array): return row[0] == scene.resource_path)
 		check(index >= 0 and Game.Traffic.Fleet._traffic_weights[index] > 0, "Traffic can select " + scene.resource_path)
 		if index >= 0:
 			traffic_weight += Game.Traffic.Fleet._traffic_weights[index]

@@ -8,7 +8,9 @@ ROOT = HERE.parents[1]
 
 
 def paint(model, kind, colors):
-    source = Image.open(ROOT / "vehicles" / model / "rolling.png").convert("RGBA")
+    directory = ROOT / "vehicles" / model
+    sheet = directory / "rolling.png"
+    source = Image.open(sheet if sheet.exists() else directory / "art" / "rolling.png").convert("RGBA")
     mapping = {ImageColor.getrgb(a): ImageColor.getrgb(b) for a, b in colors.items()}
     source.putdata([(*mapping.get(pixel[:3], pixel[:3]), pixel[3]) for pixel in source.getdata()])
     source.save(HERE / f"{kind}.png")

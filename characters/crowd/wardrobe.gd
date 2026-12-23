@@ -108,10 +108,12 @@ static func eye_marks(look: Dictionary, row := 0) -> PackedVector2Array:
 	var delta := int(look.head_size)*2
 	var scale := Vector2((24+delta)/24.0,(32+delta)/32.0)
 	var eyes := PackedVector2Array()
-	for y in 32:
-		for x in 24:
-			if _heads.get_pixelv(start+Vector2i(x,y)).r8 == 13:
-				eyes.append((Vector2(x,y)+Vector2(0.5,0.5))*scale)
+	# _heads is R8, so each byte is a palette index.
+	var indices := _heads.get_region(Rect2i(start, Vector2i(24, 32))).get_data()
+	var at := indices.find(13)
+	while at >= 0:
+		eyes.append((Vector2(at % 24, at / 24) + Vector2(0.5, 0.5)) * scale)
+		at = indices.find(13, at + 1)
 	return eyes
 
 

@@ -2,7 +2,7 @@ extends Node
 ## A civil police callout, independent of crime reports and wanted units.
 const Traffic := preload("res://world/main_island/traffic.gd")
 const Vehicle := Traffic.Vehicle
-const Flatbed := preload("res://vehicles/flatbed_tow/FlatbedTow.tscn")
+const FLATBED_PATH := "res://vehicles/flatbed_tow/FlatbedTow.tscn"
 const OfficerScene := preload("res://characters/police/lean/LeanOfficer.tscn")
 const Officer := Traffic.CruiserDriver.Officer
 const Contact := preload("res://characters/melee_range.gd")
@@ -202,14 +202,15 @@ func _dispatch(car: Vehicle, lane: Traffic.Lane) -> bool:
 		target = null
 		return false
 	var view := get_viewport().get_canvas_transform().affine_inverse() * get_viewport().get_visible_rect()
-	truck = traffic.dispatch_service(origin, view, Flatbed)
+	var model: PackedScene = load(FLATBED_PATH)
+	truck = traffic.dispatch_service(origin, view, model)
 	if not truck:
 		# Packed approaches can use a closer turnout when all offscreen arrivals fail.
 		var at := road.path.get_closest_offset(origin)
 		for offset: int in [320, -320, 200, -200, 480, -480]:
 			var along := clampf(at + offset, 12, road.length - 12)
 			var point := road.path.sample_baked(along)
-			truck = traffic._spawn([road, along, point], true, false, Rect2(), Flatbed)
+			truck = traffic._spawn([road, along, point], true, false, Rect2(), model)
 			if truck:
 				traffic.assign_response(truck, origin)
 				break

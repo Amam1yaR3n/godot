@@ -6,6 +6,7 @@ var day_batches_active := false
 
 # Godot selects up to 15 positional lights for each 2D draw. Accumulate
 # bounded batches over the same full-resolution terrain color buffer.
+const AppearanceBudget := preload("res://world/main_island/appearance_budget.gd")
 const VenueLight := preload("res://street_props/nightlife/venue_light.gd")
 const BeachTide := preload("res://world/main_island/beach_tide.gd")
 const FixedShadows := preload("res://world/main_island/fixed_lamp_shadows.gd")
@@ -36,6 +37,7 @@ var _stable_seconds := 0
 var _upgrade_delay := 12
 var _probe_seconds := 0
 var _measure_after_ms := 0
+var _resolution_downgraded := false
 
 var _mobile_rendering := OS.has_feature("web") and "--mobile-web-budget" in OS.get_cmdline_user_args()
 # Reuse the unlit ground as the camera moves inside this logical-pixel margin.
@@ -65,6 +67,12 @@ var _unindexed_lights: Dictionary[PointLight2D, bool] = {}
 var _light_order: Dictionary[PointLight2D, int] = {}
 var _next_light_order := 0
 var _view_cells := Rect2i()
+var _pass_areas: Array[Rect2] = []
+var _street_lamps: Array[PointLight2D] = []
+var _light_guard := Rect2()
+var _light_refresh_at := 0
+var _light_vehicle: VehicleChassis
+var _beam_tick := -1
 var _candidates_dirty := true
 var _candidate_lights: Array[PointLight2D] = []
 var _sources: Dictionary[PointLight2D, int] = {}
@@ -104,7 +112,7 @@ func prepare(city: Node2D) -> void:
 func _ready() -> void:
 	add_child(_surfaces)
 	if _mobile_rendering:
-		_shadow_limit = 4
+		_shadow_limit = 2 if AppearanceBudget.limited else 4
 		_fixed = FixedShadows.new()
 		_fixed.prepare(self)
 		_beams.prepare(self)
@@ -188,13 +196,27 @@ func _adjust_shadow_budget(fps: float) -> void:
 		_reset_mobile_samples()
 		if _night_budget and _shadow_limit > 2:
 			_shadow_limit = 2
+		else:
+			_request_low_resolution()
 	elif _stable_seconds >= _upgrade_delay:
 		_stable_seconds = 0
-		if _night_budget and _shadow_limit < 4:
+		if _night_budget and _shadow_limit < 4 and not AppearanceBudget.limited:
 			_shadow_limit = 4
 			_probe_seconds = 8
 		else:
 			_upgrade_delay = 12
+
+
+func _request_low_resolution() -> void:
+	if _resolution_downgraded or not OS.has_feature("web"):
+		return
+	var window := JavaScriptBridge.get_interface("window")
+	if window != null and window.keyLentoLowResolution == true:
+		_resolution_downgraded = true
+		return
+	if window != null:
+		window.keyLentoSetLowResolution(true)
+		_resolution_downgraded = true
 
 
 func _exit_tree() -> void:
@@ -254,6 +276,7 @@ func _register_light(node: Node) -> void:
 	var light := node as PointLight2D
 	if light and not _sources.has(light) and get_parent().is_ancestor_of(light):
 		_sources[light] = 0
+		_light_refresh_at = 0
 		_light_order[light] = _next_light_order
 		_next_light_order += 1
 		if light is VenueLight:
@@ -316,6 +339,8 @@ func _remove_light(node: Node) -> void:
 		elif _unindexed_lights.erase(light):
 			_candidates_dirty = true
 		_candidate_lights.erase(light)
+		_street_lamps.erase(light)
+		_light_refresh_at = 0
 		_casting.erase(light)
 		if _shadow_sources.erase(light):
 			light.shadow_enabled = true
@@ -441,7 +466,7 @@ func _assign_shadows(scores: Dictionary[PointLight2D, float]) -> void:
 		# budget reserves both dynamic slots for a car's headlights.
 		var cached: Dictionary[PointLight2D, bool] = {}
 		for light in ranked:
-			if _shop_lamps.has(light) and (next.has(light) or (_shadow_limit > 0 and next.size() < FixedShadows.SLOTS)):
+			if _shop_lamps.has(light) and (next.has(light) or (not AppearanceBudget.limited and _shadow_limit > 0 and next.size() < FixedShadows.SLOTS)):
 				cached[light] = next.has(light)
 				next[light] = true
 		_fixed.update(cached)
@@ -521,61 +546,34 @@ func _update_lights() -> void:
 	var night := _evening != null and maxf(_evening.beacon_strength, _evening.service_strength) > 0.001
 	if night != _night_budget:
 		_night_budget = night
+		_light_refresh_at = 0
 		_casting.clear()
 		if _fixed and not night:
 			_fixed.update({})
 		for light in _shadow_sources:
 			light.shadow_enabled = not night
-	var focus := view.get_center()
-	if night and driven_vehicle:
-		var forward := driven_vehicle.left_headlight.global_transform.x.normalized()
-		if driven_vehicle.velocity.length_squared() > 400:
-			forward = driven_vehicle.velocity.normalized()
-		focus = driven_vehicle.global_position + forward * 80.0
-	if _fixed and night:
-		_update_activity(view)
-	var scores: Dictionary[PointLight2D, float] = {}
-	var visible_sources := 0
-	var draw_coverage := _terrain_target and _evening and _evening.sun_strength < 1.0
-	var street_lamps: Array[PointLight2D] = []
-	var facade_light := false
-	var areas: Array[Rect2] = []
-	for light in _lights_in_view(view):
-		var previous_mask := _sources[light]
-		# Most registered storefront lights are off during the day. A light
-		# just switched off still needs its previous render pass removed.
-		if not light.enabled and previous_mask == 0:
-			continue
-		var lit := _visible_area(light, view)
-		if draw_coverage and lit.has_area() and light.is_in_group(&"street_lamps"):
-			street_lamps.append(light)
-		if lit.has_area() and (light.range_item_cull_mask & 5):
-			facade_light = true
-		var mask := 0
-		if night and lit.has_area() and _shadow_sources.has(light):
-			scores[light] = _shadow_score(light, focus, lit)
-		if lit.has_area() and (light.range_item_cull_mask & 1) and light.range_z_min <= 0 and light.range_z_max >= 0:
-			var batch := floori(float(visible_sources) / LIGHTS_PER_PASS)
-			mask = 1 << (FIRST_PASS_BIT + batch)
-			if areas.size() == batch:
-				areas.append(lit)
-			else:
-				areas[batch] = areas[batch].merge(lit)
-			visible_sources += 1
-		if previous_mask != mask:
-			_set_pass(light, previous_mask, mask)
-			_sources[light] = mask
-	if draw_coverage:
-		_evening._lamp_coverage.draw_lamps(viewport, street_lamps)
+	var headlights_only := _fixed and night and _shadow_limit == 2 and driven_vehicle \
+			and driven_vehicle.left_headlight and driven_vehicle.right_headlight \
+			and driven_vehicle.left_headlight.enabled and driven_vehicle.right_headlight.enabled \
+			and driven_vehicle.left_headlight.is_visible_in_tree() and driven_vehicle.right_headlight.is_visible_in_tree()
+	# With both shadow slots reserved, reuse the light list across small camera
+	# movements. Only membership is cached. Native lights still move every frame.
+	var now := Time.get_ticks_msec()
+	var cacheable := headlights_only or (AppearanceBudget.limited and not driven_vehicle)
+	var refresh := not cacheable or driven_vehicle != _light_vehicle \
+			or now >= _light_refresh_at or not _light_guard.encloses(view) \
+			or (AppearanceBudget.limited and AppearanceBudget.background_slot() and now + 36 >= _light_refresh_at)
+	if refresh:
+		_light_guard = view.grow(48.0) if cacheable else view
+		_light_refresh_at = now + (100 if headlights_only else 80) if cacheable else 0
+		_light_vehicle = driven_vehicle
+		_select_passes(_light_guard, night, headlights_only)
 	if _terrain_target:
-		_sync_terrain(viewport, areas)
-	var unlit_day := _mobile_rendering and not facade_light and not night and (_evening == null or _evening.sun_strength == 1.0)
-	if unlit_day != day_batches_active:
-		day_batches_active = unlit_day
-		day_batches_changed.emit(unlit_day)
-	if night:
-		_assign_shadows(scores)
-	if _fixed:
+		if _evening and _evening.sun_strength < 1.0:
+			_evening._lamp_coverage.draw_lamps(viewport, _street_lamps)
+		_sync_terrain(viewport, _pass_areas)
+	if _fixed and (refresh or _beam_tick != Engine.get_physics_frames() or not _beams.dirty.is_empty()):
+		_beam_tick = Engine.get_physics_frames()
 		_beams.update(driven_vehicle)
 	# Batches for a cached road are drawn on its pages above.
 	if _road_pages.showing:
@@ -584,12 +582,65 @@ func _update_lights() -> void:
 		return
 	# The ambient pass also draws batch zero with native Godot lighting.
 	_cover(_passes[0], view.grow(1))
-	for batch in range(1, areas.size()):
+	for batch in range(1, _pass_areas.size()):
 		if batch == _passes.size():
 			_create_pass(_add)
-		_cover(_passes[batch], areas[batch])
+		_cover(_passes[batch], _pass_areas[batch])
 	for batch in range(1, _passes.size()):
-		RenderingServer.canvas_item_set_visible(_passes[batch], batch < areas.size())
+		RenderingServer.canvas_item_set_visible(_passes[batch], batch < _pass_areas.size())
+
+
+
+func _select_passes(view: Rect2, night: bool, headlights_only: bool) -> void:
+	var focus := view.get_center()
+	if night and driven_vehicle:
+		var forward := driven_vehicle.left_headlight.global_transform.x.normalized()
+		if driven_vehicle.velocity.length_squared() > 400:
+			forward = driven_vehicle.velocity.normalized()
+		focus = driven_vehicle.global_position + forward * 80.0
+	if _fixed and night and not headlights_only:
+		_update_activity(view)
+	var scores: Dictionary[PointLight2D, float] = {}
+	var visible_sources := 0
+	var draw_coverage := _terrain_target and _evening and _evening.sun_strength < 1.0
+	_street_lamps.clear()
+	var facade_light := false
+	_pass_areas.clear()
+	for light in _lights_in_view(view):
+		var previous_mask := _sources[light]
+		# Most registered storefront lights are off during the day. A light
+		# just switched off still needs its previous render pass removed.
+		if not light.enabled and previous_mask == 0:
+			continue
+		var lit := _visible_area(light, view)
+		if draw_coverage and lit.has_area() and light.is_in_group(&"street_lamps"):
+			_street_lamps.append(light)
+		if lit.has_area() and (light.range_item_cull_mask & 5):
+			facade_light = true
+		var mask := 0
+		if night and lit.has_area() and _shadow_sources.has(light):
+			if not headlights_only or light == driven_vehicle.left_headlight or light == driven_vehicle.right_headlight:
+				scores[light] = _shadow_score(light, focus, lit)
+		if lit.has_area() and (light.range_item_cull_mask & 1) and light.range_z_min <= 0 and light.range_z_max >= 0:
+			# Additional passes must also cover lights in motion until the next scan.
+			if headlights_only or AppearanceBudget.limited:
+				lit = lit.grow(48.0).intersection(view)
+			var batch := floori(float(visible_sources) / LIGHTS_PER_PASS)
+			mask = 1 << (FIRST_PASS_BIT + batch)
+			if _pass_areas.size() == batch:
+				_pass_areas.append(lit)
+			else:
+				_pass_areas[batch] = _pass_areas[batch].merge(lit)
+			visible_sources += 1
+		if previous_mask != mask:
+			_set_pass(light, previous_mask, mask)
+			_sources[light] = mask
+	var unlit_day := _mobile_rendering and not facade_light and not night and (_evening == null or _evening.sun_strength == 1.0)
+	if unlit_day != day_batches_active:
+		day_batches_active = unlit_day
+		day_batches_changed.emit(unlit_day)
+	if night:
+		_assign_shadows(scores)
 
 
 # Light masks change in frame_pre_draw. Keep a persistent unit quad per pass
@@ -597,6 +648,8 @@ func _update_lights() -> void:
 # A Control resize queues its draw commands for a later frame.
 func _create_pass(material: ShaderMaterial) -> void:
 	var item := RenderingServer.canvas_item_create()
+	# These bounds already follow the interpolated camera for this render.
+	RenderingServer.canvas_item_set_interpolated(item, false)
 	RenderingServer.canvas_item_set_parent(item, _surfaces.get_canvas_item())
 	RenderingServer.canvas_item_set_draw_index(item, _passes.size())
 	RenderingServer.canvas_item_set_material(item, material.get_rid())

@@ -1,9 +1,17 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://vehicles/VehicleChassis.tscn" id="chassis"]
-[ext_resource type="Texture2D" path="res://vehicles/muscle_coupe/rolling.png" id="rolling"]
+[ext_resource type="Texture2D" path="res://vehicles/muscle_coupe/body.png" id="body"]
 [ext_resource type="Texture2D" path="res://vehicles/muscle_coupe/shadow.png" id="shadow"]
 [ext_resource type="Texture2D" path="res://vehicles/muscle_coupe/lenses.png" id="lenses"]
+[ext_resource type="Shader" path="res://vehicles/rolling_tiles.gdshader" id="tiles"]
+[ext_resource type="Texture2D" path="res://vehicles/muscle_coupe/wheel_map.png" id="wheel_map"]
+[ext_resource type="Texture2D" path="res://vehicles/muscle_coupe/wheel_tiles.png" id="wheel_tiles"]
+
+[sub_resource type="ShaderMaterial" id="wheels"]
+shader = ExtResource("tiles")
+shader_parameter/wheel_map = ExtResource("wheel_map")
+shader_parameter/wheel_tiles = ExtResource("wheel_tiles")
 
 [node name="MuscleCoupe" instance=ExtResource("chassis")]
 left_lenses = Array[Vector2]([Vector2(44, -16), Vector2(40, 4), Vector2(12, 17), Vector2(-23, 14), Vector2(-44, -3), Vector2(-40, -24), Vector2(-12, -36), Vector2(23, -33)])
@@ -23,7 +31,10 @@ enclosed_doors = true
 single_headlamp = false
 
 [node name="Sprite" parent="." index="1"]
-texture = ExtResource("rolling")
+material = SubResource("wheels")
+region_enabled = true
+region_rect = Rect2(0, 0, 1488, 1104)
+texture = ExtResource("body")
 
 [node name="SunShadow" parent="Sprite" index="0"]
 texture = ExtResource("shadow")

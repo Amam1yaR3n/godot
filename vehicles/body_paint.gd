@@ -113,11 +113,13 @@ static func texture_key(texture: Texture2D) -> String:
 
 
 static func apply(vehicle: VehicleChassis, color: int) -> void:
-	var inks := colors_from_hex(INKS[body_key(vehicle)])
+	# Ambient traffic is painted before entering the tree.
+	var body := vehicle.get_node("Sprite") as Sprite2D
+	var model := texture_key(body.texture)
+	var inks := colors_from_hex(INKS[model])
 	var count := inks.size()
 	inks.resize(12)
 	var paint := colors_from_hex(COLORS[color])
-	var body := vehicle.sprite
 	var previous := body.material as ShaderMaterial
 	var material := ShaderMaterial.new()
 	var tiled := previous and previous.shader in [WHEELS, ROLLING]
@@ -130,7 +132,7 @@ static func apply(vehicle: VehicleChassis, color: int) -> void:
 	material.set_shader_parameter("finish", paint)
 	body.material = material
 	# Only these rider covers include painted metal in front of the driver.
-	if body_key(vehicle) in [
+	if model in [
 		"postal_step_van", "nursery_tractor", "roadster", "cadillac_eldorado_biarritz",
 		"porsche_918_spyder", "bentley_bacalar", "ducati_superleggera_v4",
 		"kawasaki_ninja_h2_carbon", "mv_agusta_superveloce_1000", "bmw_r18_transcontinental",

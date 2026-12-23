@@ -101,8 +101,8 @@ class Building:
 
     def parked_car(self,x,y,z,heading,paint=None):
         """Use a full-size, stationary frame from the playable car atlas."""
-        sheet=Image.open(Path(__file__).resolve().parents[1]/'vehicles/compact_sedan/rolling.png')
-        w,h=sheet.width//12,sheet.height//8
+        sheet=Image.open(Path(__file__).resolve().parents[1]/'vehicles/compact_sedan/body.png')
+        w,h=sheet.width,sheet.height//8
         row=(heading+{'Front':0,'Back':4,'Side':2}[self.view])%8
         car=sheet.crop((0,row*h,w,(row+1)*h))
         if paint:

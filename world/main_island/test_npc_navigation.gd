@@ -79,7 +79,7 @@ func check_emergency_driving() -> void:
 	var traffic := Traffic.new()
 	traffic._game = scene
 	var trip := Traffic.Trip.new()
-	var car: Traffic.Vehicle = Traffic.Cruiser.instantiate()
+	var car: Traffic.Vehicle = (load(Traffic.CRUISER_PATH) as PackedScene).instantiate()
 	car.heading = 0
 	car.position = Vector2(-1000, 600)
 	scene.add_child(car)

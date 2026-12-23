@@ -53,14 +53,16 @@ func _raster_bounds(rect: Rect2) -> Rect2i:
 	return Rect2i(first, end - first).intersection(ink_bounds)
 
 
-func _alpha(texture: Texture2D, lining: ShaderMaterial) -> Image:
-	var masks := solid_masks if erasing else pose_masks
+func _alpha(texture: Texture2D, lining: ShaderMaterial, solid: bool) -> Image:
+	var masks := solid_masks if solid else pose_masks
 	var key: Resource = lining if lining else texture
 	if masks.has(key):
 		return masks[key]
-	var bitmap := BitMap.new()
-	bitmap.create_from_image_alpha(texture.get_image(), SOLID_ALPHA if erasing else 0.01)
-	var image := bitmap.convert_to_image()
+	var image := BakedFrames.street_mask(texture) if solid else null
+	if not image:
+		var bitmap := BitMap.new()
+		bitmap.create_from_image_alpha(texture.get_image(), SOLID_ALPHA if solid else 0.01)
+		image = bitmap.convert_to_image()
 	if lining:
 		# Storefronts clip sliding leaves to an aperture, including when the leaf
 		# is split across several independently sorted facade strips.
@@ -94,9 +96,35 @@ func _sprite_source(art: Sprite2D) -> Rect2:
 	return source
 
 
+# Conservative test for a transparent opening inside a large facade or lamp
+# rectangle. Keep the full raster test for rotated art and texel boundaries.
+func _may_cover(sprite: Sprite2D, project: Transform2D, center: Vector2) -> bool:
+	if not sprite or not sprite.texture or sprite.flip_h or sprite.flip_v:
+		return true
+	var pose := project * sprite.global_transform
+	if pose.x.y != 0 or pose.y.x != 0 or pose.x.x <= 0 or pose.y.y <= 0:
+		return true
+	var source := _sprite_source(sprite)
+	var dest := sprite.get_rect()
+	if not source.has_area() or not dest.has_area():
+		return true
+	var uv := (pose.affine_inverse() * center - dest.position) / dest.size * source.size
+	if absf(uv.x - roundf(uv.x)) < 0.01 or absf(uv.y - roundf(uv.y)) < 0.01:
+		return true
+	var frame := BakedFrames.get_frame(sprite.texture, source, true)
+	var mask: Image
+	if frame:
+		mask = frame.image
+		uv -= frame.offset
+	else:
+		mask = _alpha(sprite.texture, null, true)
+		uv += source.position
+	var pixel := Vector2i(uv.floor())
+	return mask and Rect2i(Vector2i.ZERO, mask.get_size()).has_point(pixel) and mask.get_pixelv(pixel).r > 0.5
+
+
 # One uncovered opaque output pixel proves that the subject is still visible.
-# Only use the offline pose mask. Unbaked or ambiguous cases take the full path.
-func has_exposed_pixel(art: Sprite2D, pose: Transform2D, covers: Array[Rect2]) -> bool:
+func has_exposed_pixel(art: Sprite2D, project: Transform2D, covers: Array[Rect2], sprites: Array[Sprite2D]) -> bool:
 	var source := _sprite_source(art)
 	var frame := BakedFrames.get_frame(art.texture, source, false)
 	if not frame or not frame.image:
@@ -110,22 +138,23 @@ func has_exposed_pixel(art: Sprite2D, pose: Transform2D, covers: Array[Rect2]) -
 	if art.flip_v:
 		size.y = -size.y
 		start.y = dest.end.y
-	var to_screen := pose * Transform2D(Vector2(size.x, 0), Vector2(0, size.y), start + frame.offset * size)
+	var to_screen := project * art.global_transform * Transform2D(Vector2(size.x, 0), Vector2(0, size.y), start + frame.offset * size)
 	if is_zero_approx(to_screen.determinant()):
 		return false
 	var inv := to_screen.affine_inverse()
 	var extent := Vector2(frame.image.get_size())
 	for uv: Vector2 in [Vector2(0.15, 0.5), Vector2(0.85, 0.5), Vector2(0.5, 0.22), Vector2(0.5, 0.78), Vector2(0.5, 0.5)]:
 		var center := (to_screen * (uv * extent)).floor() + Vector2(0.5, 0.5)
+		var sample := Vector2i((inv * center).floor())
+		if not Rect2i(Vector2i.ZERO, frame.image.get_size()).has_point(sample) or frame.image.get_pixelv(sample).r <= 0.5:
+			continue
 		var covered := false
-		for rect in covers:
-			if rect.has_point(center):
+		for i in covers.size():
+			if covers[i].has_point(center) and _may_cover(sprites[i], project, center):
 				covered = true
 				break
 		if not covered:
-			var sample := Vector2i((inv * center).floor())
-			if Rect2i(Vector2i.ZERO, frame.image.get_size()).has_point(sample) and frame.image.get_pixelv(sample).r > 0.5:
-				return true
+			return true
 	return false
 
 
@@ -165,7 +194,7 @@ func texture_rect(texture: Texture2D, source: Rect2, dest: Rect2, transform: Tra
 		if not clip.has_area():
 			return
 	else:
-		alpha = _alpha(texture, lining)
+		alpha = _alpha(texture, lining, erasing)
 	var inverse := tex_to_screen.affine_inverse()
 	# A whole rectangular wall, roof or sign is the common full-cover case.
 	var sample_bounds := inverse * Rect2(origin + Vector2(clip.position) + Vector2(0.5, 0.5), Vector2(clip.size - Vector2i.ONE))

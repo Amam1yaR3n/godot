@@ -8,8 +8,8 @@ const CruiserDriver := preload("res://vehicles/sheriff_cruiser/driver.gd")
 const VisibleDriver := preload("res://vehicles/visible_driver.gd")
 const VenueLight := preload("res://street_props/nightlife/venue_light.gd")
 const Fleet := preload("res://vehicles/traffic_fleet.gd")
-const Cruiser := preload("res://vehicles/sheriff_cruiser/SheriffCruiser.tscn")
-const ArmoredCruiser := preload("res://vehicles/armored_cruiser/ArmoredCruiser.tscn")
+const CRUISER_PATH := "res://vehicles/sheriff_cruiser/SheriffCruiser.tscn"
+const ARMORED_PATH := "res://vehicles/armored_cruiser/ArmoredCruiser.tscn"
 const ARMORED_PERCENT := [0, 5, 15, 30, 50, 70, 90]
 const LocalPath := preload("res://characters/pedestrian_path.gd")
 const CROSSINGS := preload("res://world/main_island/signal_crossings.json")
@@ -69,6 +69,7 @@ class Trip:
 	var rider_max_health := 0
 	var rider_damage := 0
 	var outside := 0.0
+	var deferred_drive := 0.0
 	var stopped := 0.0
 	var crossing := Vector2.INF
 	var junction_exit: Lane
@@ -143,6 +144,8 @@ var _lanes: Array[Lane] = []
 var _stations := {}
 var _rng := RandomNumberGenerator.new()
 var _first := true
+var _limited := AppearanceBudget.limited
+var _warm_models: Array[PackedScene] = []
 var _until_update := 0.0
 var _last_center := Vector2.ZERO
 var _spawn_candidates: Array[Array] = []
@@ -159,7 +162,16 @@ func _enter_tree() -> void:
 	add_to_group(&"island_signal_clock")
 
 
+# Keep common models resident for this island, including the first response vehicle.
+func prepare_models() -> void:
+	_warm_models.append(load(ARMORED_PATH))
+	for model: Array in Fleet.MODELS:
+		if model[1] >= 2 or model[0] == CRUISER_PATH:
+			_warm_models.append(load(model[0]))
+
+
 func _ready() -> void:
+	set_process(_limited)
 	$"../Pedestrians".occupant_disembarked.connect(_carry_rider_damage)
 	$"../Objects/PoloMan/TrafficListener".make_current()
 	for site: Array in CROSSINGS.data:
@@ -241,12 +253,26 @@ func _physics_process(delta: float) -> void:
 	var active_trips := trips.values()
 	# Share this tick's group lookup only if a driver needs an oncoming scan.
 	var road_users: Array[Node] = []
+	var full_rate := Rect2()
+	var tick := Engine.get_physics_frames()
+	if _limited:
+		var vp := get_viewport()
+		full_rate = (vp.canvas_transform.affine_inverse() * vp.get_visible_rect()).grow(180.0)
 	for trip: Trip in active_trips:
-		if not trip.contested and not trip.claimed and (not trip.waiting_for_crew or trip.adjust_stop_until > 0.0):
-			_drive(trip, delta, road_users)
+		if trip.contested or trip.claimed or (trip.waiting_for_crew and trip.adjust_stop_until <= 0.0):
+			trip.deferred_drive = 0.0
+			continue
+		# Stagger distant civilian drivers. Keep all elapsed motion and sweep it
+		# on the next tick. Responders, taxis and nearby cars always run in full.
+		if _limited and not trip.responding and not trip.on_tow_duty and not trip.taxi_stop.is_finite() \
+				and not full_rate.has_point(trip.car.global_position) and (tick + trip.driver_seed) % 2 != 0:
+			trip.deferred_drive = delta
+			continue
+		_drive(trip, delta + trip.deferred_drive, road_users)
+		trip.deferred_drive = 0.0
 	_update_engines(active_trips, delta)
 	_until_update -= delta
-	if _until_update <= 0 or _spawn_remaining > 0:
+	if _until_update <= 0 or (not _limited and _spawn_remaining > 0):
 		var viewport := get_viewport()
 		var view := viewport.get_canvas_transform().affine_inverse() * viewport.get_visible_rect()
 		if _until_update <= 0:
@@ -256,7 +282,20 @@ func _physics_process(delta: float) -> void:
 			var nearby := view.grow(320).merge(Rect2(view.position + ahead, view.size).grow(320))
 			_update_population(view, nearby)
 			_first = false
-		_advance_spawns(view)
+		if not _limited:
+			_advance_spawns(view)
+
+
+func _process(_delta: float) -> void:
+	if not is_physics_processing() or not AppearanceBudget.background_slot():
+		return
+	for car: Vehicle in trips:
+		var trip: Trip = trips[car]
+		if trip.response_path and not trip.claimed and not trip.contested:
+			trip.response_path.survey(car)
+	if _spawn_remaining > 0:
+		var vp := get_viewport()
+		_advance_spawns(vp.canvas_transform.affine_inverse() * vp.get_visible_rect())
 
 
 func crossing_time(second: int, offset: int) -> int:
@@ -788,9 +827,9 @@ func _belongs_to(body: Object, road_user: CharacterBody2D) -> bool:
 	return body == road_user or (body is PhysicsBody2D and body.get_parent() == road_user)
 
 
-func _road_users(tree: SceneTree) -> Array[Node]:
-	var users := tree.get_nodes_in_group(&"drivable_vehicles")
-	if is_instance_valid(_player_body) and not _player_body is Vehicle:
+func _road_users(tree: SceneTree, moving_only: bool) -> Array[Node]:
+	var users := tree.get_nodes_in_group(Vehicle.ACTIVE_TRAFFIC if moving_only else &"drivable_vehicles")
+	if is_instance_valid(_player_body) and not users.has(_player_body):
 		users.append(_player_body)
 	return users
 
@@ -801,8 +840,13 @@ func _find_oncoming(trip: Trip, road_users: Array[Node] = []) -> CharacterBody2D
 	var first: CharacterBody2D
 	var soonest := INF
 	var near_corner := trip.turn != null or (trip.lane and car.position.distance_squared_to(trip.lane.junction) < 190.0 * 190.0)
-	if road_users.is_empty():
-		road_users.assign(_road_users(car.get_tree()))
+	# Parked cars matter at bends and while resolving a standstill. Keep
+	# that full list separate from the shared straight-road scan.
+	var moving_only := _limited and is_inside_tree()
+	if moving_only and (near_corner or trip.stopped >= GRIDLOCK_DELAY or trip.gridlock_peer or trip.oncoming):
+		road_users = _road_users(car.get_tree(), false)
+	elif road_users.is_empty():
+		road_users.assign(_road_users(car.get_tree(), moving_only))
 	var origin := car.global_position
 	var speed := maxf(36.0, car.velocity.length())
 	var world := car.get_world_2d()
@@ -920,10 +964,18 @@ func _passing_path(trip: Trip) -> Curve2D:
 func _clear_passing_curve(car: Vehicle, path: Curve2D, bounds: Rect2, speed: float) -> bool:
 	var ignored: Array[RID] = []
 	var pose := car.global_transform
+	var entry := path.get_point_position(1)
 	for point in path.get_baked_points():
 		if not bounds.has_point(point) or _detour_blocked(car, pose, point - pose.origin, speed, ignored, 3.0, path):
 			return false
 		pose.origin = point
+		# The final segment has no handles. Sweep the hull once along the
+		# entire straight, including any breakable props in travel order.
+		if point == entry:
+			var exit := path.get_point_position(2)
+			if not bounds.has_point(exit) or _detour_blocked(car, pose, exit - entry, speed, ignored, 3.0, path):
+				return false
+			break
 	if not ignored.is_empty():
 		path.set_meta(&"breakaway", ignored)
 	return true
@@ -1300,6 +1352,7 @@ func assign_response(trip: Trip, destination: Vector2, patrol := false) -> void:
 	trip.adjust_stop_until = 0.0
 	trip.pursuit_speed_limit = INF
 	trip.response_path = LocalPath.new(36, 16)
+	trip.response_path.split_over_frames = _limited and is_inside_tree()
 	trip.response_target = destination
 	trip.quarry = null
 	trip.blocking = false
@@ -1611,10 +1664,14 @@ func _update_population(view: Rect2, nearby: Rect2) -> void:
 	var local := 0
 	for car: Vehicle in trips.keys():
 		var trip := trips[car]
+		# Responders occupy a traffic slot, but are never recycled or blocked by this budget.
+		if _limited and trip.responding:
+			moving += 1
+			continue
 		if car.condition.wrecked or trip.taxi_stop.is_finite() or trip.responding or trip.contested or trip.waiting_for_crew or (_game._driving and _game.car == car):
 			continue
 		trip.outside = 0.0 if retention.has_point(car.position) else trip.outside + INTERVAL
-		var expired := trip.outside >= 3 or (trip.stopped > 10 and not visible_area.has_point(car.position))
+		var expired := trip.outside >= (1.2 if _limited else 3.0) or (trip.stopped > 10 and not visible_area.has_point(car.position))
 		if expired and not _headlights_in_view(car, view):
 			trips.erase(car)
 			car.queue_free()
@@ -1625,7 +1682,9 @@ func _update_population(view: Rect2, nearby: Rect2) -> void:
 				local += 1
 	_spawn_candidates.clear()
 	_spawn_remaining = 0
-	if moving >= MAX_MOVING or local >= LOCAL_TARGET:
+	# When driving quickly, avoid retaining a second fleet several streets behind.
+	var capacity := LOCAL_TARGET if _limited else MAX_MOVING
+	if moving >= capacity or local >= LOCAL_TARGET:
 		return
 	var low := Vector2i((nearby.position / CELL).floor())
 	var high := Vector2i((nearby.end / CELL).floor())
@@ -1640,7 +1699,7 @@ func _update_population(view: Rect2, nearby: Rect2) -> void:
 				if not view.has_point(p) and (ahead - p).dot(view.get_center() - p) <= 0:
 					continue
 				_spawn_candidates.append(station)
-	_spawn_remaining = mini(LOCAL_TARGET - local, MAX_MOVING - moving)
+	_spawn_remaining = mini(LOCAL_TARGET - local, capacity - moving)
 	if not _first:
 		_spawn_remaining = mini(_spawn_remaining, 2)
 	_initial_spawns = _first
@@ -1836,7 +1895,7 @@ func dispatch_cruiser(destination: Vector2, view: Rect2, vacant := false) -> Tri
 
 func _cruiser_for_rank(stars: int) -> PackedScene:
 	var chance: int = ARMORED_PERCENT[clampi(stars, 0, ARMORED_PERCENT.size() - 1)]
-	return ArmoredCruiser if chance > 0 and _rng.randi_range(0, 99) < chance else Cruiser
+	return load(ARMORED_PATH if chance > 0 and _rng.randi_range(0, 99) < chance else CRUISER_PATH)
 
 
 func dispatch_service(destination: Vector2, view: Rect2, model: PackedScene, vacant := false) -> Trip:
@@ -1853,7 +1912,7 @@ func _approach_service(road: Lane, destination: Vector2, view: Rect2, vacant: bo
 	var stop := clampf(road.path.get_closest_offset(destination), 12, road.length - 12)
 	var at := stop
 	var lane := road
-	var inbound_police := model in [Cruiser, ArmoredCruiser] and not vacant
+	var inbound_police := model.resource_path in [CRUISER_PATH, ARMORED_PATH] and not vacant
 	# Leave time to hear the cruiser before its nose crosses the edge of the camera.
 	var spawn_exclusion := view.grow(360.0 if inbound_police else 85.0)
 	var distance_left := (760.0 if inbound_police else 540.0) + _rng.randf_range(0, 240)
@@ -1902,17 +1961,19 @@ func _spawn_site_clear(lane: Lane, point: Vector2) -> bool:
 
 
 func _spawn(station: Array, responding := false, vacant := false, view := Rect2(),
-		model: PackedScene = Cruiser, with_partner := false) -> Trip:
+		model: PackedScene = null, with_partner := false) -> Trip:
 	if not _spawn_site_clear(station[0], station[2]):
 		return null
 	return _create_trip(station, view, responding, vacant, model, with_partner)
 
 
 func _create_trip(station: Array, view: Rect2, responding := false, vacant := false,
-		model: PackedScene = Cruiser, with_partner := false) -> Trip:
+		model: PackedScene = null, with_partner := false) -> Trip:
 	var lane: Lane = station[0]
 	var point: Vector2 = station[2]
 	var ahead := lane.path.sample_baked(station[1] + 8.0)
+	if responding and model == null:
+		model = load(CRUISER_PATH)
 	var car: Vehicle = model.instantiate() if responding else Fleet.create_car(_rng)
 	if responding and _game._shop:
 		car.disable_mode = CollisionObject2D.DISABLE_MODE_KEEP_ACTIVE

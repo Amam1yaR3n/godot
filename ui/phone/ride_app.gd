@@ -15,7 +15,7 @@ const INK := Color("#1c1927")
 const CARD := Color("#302b3c")
 const PAPER := Color("#fff5f8")
 const MINT := Color("#82d9c0")
-const CAB := preload("res://vehicles/island_taxi/rolling.png")
+const CAB := preload("res://vehicles/island_taxi/body.png")
 var waypoint := Vector2.INF
 var place := ""
 var status := "":
@@ -110,7 +110,7 @@ func _draw() -> void:
 	draw_line(Vector2(22, 76), Vector2(128, 76), Color("#474052"))
 	_label(Vector2(22, 91), place if waypoint.is_finite() else "待指定", 106, 10)
 	_panel(Rect2(16, 104, 118, 58), CARD)
-	var cell := CAB.get_size() / Vector2(12, 8)
+	var cell := CAB.get_size() / Vector2(1, 8)
 	draw_texture_rect_region(CAB, Rect2(Vector2(18, 105), cell * 0.49), Rect2(Vector2.ZERO, cell))
 	_label(Vector2(78, 137), "海岛出租车", 53, 9)
 	if not status.is_empty():

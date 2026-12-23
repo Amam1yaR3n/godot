@@ -7,6 +7,7 @@ var hidden_for := 0.0
 
 func _ready() -> void:
 	travel = fmod(absi(hash(global_position)) * 0.01, 12.0)
+	AmbientTick.gate(self)
 
 func _process(delta: float) -> void:
 	if is_instance_valid(player) and art.global_position.distance_squared_to(player.global_position) < 42.0 * 42.0:

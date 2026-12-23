@@ -769,7 +769,7 @@ func _update_population(view: Rect2, nearby: Rect2) -> void:
 			walker.outside = 0
 		else:
 			walker.outside += INTERVAL
-			if walker.outside >= 3.0:
+			if walker.outside >= (1.2 if AppearanceBudget.limited else 3.0):
 				walker.visit_door = null
 				walker.slept_at = _elapsed
 				walker.simulated_at = _elapsed
@@ -807,6 +807,8 @@ func _update_population(view: Rect2, nearby: Rect2) -> void:
 			break
 		if station[0].district in ["shore", "beach"] and view.grow(100).has_point(station[2]):
 			target = 4
+	if AppearanceBudget.limited:
+		target = mini(target, 3)
 	var center := view.get_center()
 	_pending_returns.sort_custom(func(a: Walker, b: Walker):
 		return a.location().distance_squared_to(center) < b.location().distance_squared_to(center))

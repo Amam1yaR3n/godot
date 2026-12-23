@@ -11,6 +11,7 @@ func _ready() -> void:
 	period = cycle_seconds * rng.randf_range(0.86, 1.16)
 	phase = rng.randf()
 	_update_pose()
+	AmbientTick.gate(self)
 
 func _process(delta: float) -> void:
 	phase = fposmod(phase + delta / period, 1.0)

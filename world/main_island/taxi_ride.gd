@@ -2,7 +2,7 @@ extends Node
 
 const Traffic := preload("res://world/main_island/traffic.gd")
 const RideApp := preload("res://ui/phone/ride_app.gd")
-const CAB := preload("res://vehicles/island_taxi/IslandTaxi.tscn")
+const CAB_PATH := "res://vehicles/island_taxi/IslandTaxi.tscn"
 const Fade := preload("res://ui/DoorFade.tscn")
 enum Phase { IDLE, APPROACH, WAIT, RIDING, ARRIVED }
 var phase := Phase.IDLE
@@ -120,14 +120,15 @@ func _request(point: Vector2) -> void:
 		app.status = "请换个目的地"
 		app.queue_redraw()
 		return
-	var template := CAB.instantiate() as VehicleChassis
+	var cab: PackedScene = load(CAB_PATH)
+	var template := cab.instantiate() as VehicleChassis
 	var stop := _stop_near(game.player.global_position, template)
 	template.free()
 	if not stop.is_empty():
 		var vp := get_viewport()
 		var view := vp.get_canvas_transform().affine_inverse() * vp.get_visible_rect()
 		for attempt in 4:
-			trip = traffic._approach_service(stop.lane, stop.point, view, false, CAB, stop.point)
+			trip = traffic._approach_service(stop.lane, stop.point, view, false, cab, stop.point)
 			if trip:
 				break
 	if not trip:

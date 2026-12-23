@@ -68,7 +68,7 @@ func run() -> void:
 		game.traffic._rng.seed = 19893
 		var armored := 0
 		for roll in 10000:
-			armored += int(game.traffic._cruiser_for_rank(rank) == Game.Traffic.ArmoredCruiser)
+			armored += int(game.traffic._cruiser_for_rank(rank).resource_path == Game.Traffic.ARMORED_PATH)
 		check(armored == 0 if rank == 0 else armored > previous, "Armored dispatch increases at each rank")
 		check(absf(armored / 100.0 - Game.Traffic.ARMORED_PERCENT[rank]) < 1.5, "Armored dispatch percentage")
 		previous = armored
@@ -79,7 +79,7 @@ func run() -> void:
 		push_error("Dispatch did not find a road")
 		quit(1)
 		return
-	check(trip.car.scene_file_path == Game.Traffic.ArmoredCruiser.resource_path, "Live six-star armored dispatch")
+	check(trip.car.scene_file_path == Game.Traffic.ARMORED_PATH, "Live six-star armored dispatch")
 	check(trip.car.condition.max_health == 673, "Dispatched armored cruiser uses the stock health rating")
 	var cabin := trip.car.driver_view as Game.Traffic.CruiserDriver
 	for occupant in [cabin.officer, cabin.passenger]:

@@ -1,9 +1,12 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://vehicles/VehicleChassis.tscn" id="chassis"]
-[ext_resource type="Texture2D" path="res://vehicles/box_ambulance/rolling.png" id="rolling"]
+[ext_resource type="Texture2D" path="res://vehicles/box_ambulance/body.png" id="body"]
 [ext_resource type="Texture2D" path="res://vehicles/box_ambulance/shadow.png" id="shadow"]
 [ext_resource type="Texture2D" path="res://vehicles/box_ambulance/lenses.png" id="lenses"]
+[ext_resource type="Shader" path="res://vehicles/rolling_tiles.gdshader" id="tiles"]
+[ext_resource type="Texture2D" path="res://vehicles/box_ambulance/wheel_map.png" id="wheel_map"]
+[ext_resource type="Texture2D" path="res://vehicles/box_ambulance/wheel_tiles.png" id="wheel_tiles"]
 
 [ext_resource type="Texture2D" path="res://vehicles/box_ambulance/beacons.png" id="beacons"]
 [ext_resource type="Script" path="res://vehicles/beacon.gd" id="beacon_script"]
@@ -11,6 +14,11 @@
 
 [sub_resource type="CanvasItemMaterial" id="beacon_material"]
 light_mode = 1
+
+[sub_resource type="ShaderMaterial" id="wheels"]
+shader = ExtResource("tiles")
+shader_parameter/wheel_map = ExtResource("wheel_map")
+shader_parameter/wheel_tiles = ExtResource("wheel_tiles")
 
 [node name="BoxAmbulance" instance=ExtResource("chassis")]
 left_lenses = Array[Vector2]([Vector2(43, -20), Vector2(39, 1), Vector2(12, 13), Vector2(-22, 11), Vector2(-43, -6), Vector2(-39, -26), Vector2(-12, -39), Vector2(22, -36)])
@@ -31,7 +39,10 @@ single_headlamp = false
 
 [node name="Sprite" parent="." index="1"]
 scale = Vector2(0.5, 0.5)
-texture = ExtResource("rolling")
+material = SubResource("wheels")
+region_enabled = true
+region_rect = Rect2(0, 0, 3120, 2656)
+texture = ExtResource("body")
 
 [node name="SunShadow" parent="Sprite" index="0"]
 texture = ExtResource("shadow")

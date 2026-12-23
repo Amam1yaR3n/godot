@@ -174,11 +174,15 @@ func _begin_stage() -> void:
 func _report() -> void:
 	samples.sort()
 	var long_frames := 0
+	var late_frames := 0
 	for ms in samples:
+		if ms > 20.0:
+			late_frames += 1
 		if ms > 50.0:
 			long_frames += 1
 	var n := samples.size()
 	var report := {"stage": LAP[stage], "frames": n, "fps": snappedf(n / elapsed, 0.1),
+		"physics_hz": Engine.physics_ticks_per_second, "over_20_ms": late_frames,
 		"p95_ms": samples[ceili(n * 0.95) - 1], "p99_ms": samples[ceili(n * 0.99) - 1],
 		"slowest_at": slowest_at, "transition_ms": transition_ms, "max_ms": samples[-1], "over_50_ms": long_frames, "cells": cells.size(),
 		"peak_speed": roundi(peak_speed), "peak_trips": peak_trips, "peak_shadows": peak_shadows,

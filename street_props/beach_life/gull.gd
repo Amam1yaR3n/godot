@@ -11,6 +11,7 @@ var was_near := false
 
 func _ready() -> void:
 	idle = fmod(absi(hash(global_position)) * 0.01, 7.0)
+	AmbientTick.gate(self)
 
 func _process(delta: float) -> void:
 	var near_player := is_instance_valid(player) and art.global_position.distance_squared_to(player.global_position) < 48.0 * 48.0

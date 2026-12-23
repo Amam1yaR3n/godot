@@ -248,6 +248,11 @@ func _tag(caster: LightOccluder2D, beams: Dictionary[PointLight2D, int]) -> void
 	var mask := 0
 	if e.cells.has_area():
 		for lamp in beams:
+			# A car's own hull sits just behind its lamps. During interpolation
+			# a physics pose can be ahead of the rendered light by a whole tick.
+			# Leave the hull in all other lights' masks, including other cars.
+			if caster.get_parent() == lamp.get_parent():
+				continue
 			if caster.occluder_light_mask & lights[lamp] and e.area.intersects(_guard[lamp], true):
 				mask |= beams[lamp]
 	_set_tag(caster, mask)

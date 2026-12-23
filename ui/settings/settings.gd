@@ -123,6 +123,9 @@ func _open(entry: Button) -> void:
 	get_tree().paused = true
 	show()
 	var social := entry == gift
+	if OS.has_feature("web") and not social:
+		_low_resolution = JavaScriptBridge.get_interface("window").keyLentoLowResolution == true
+		_apply_resolution()
 	%Title.text = "互动" if social else "设置"
 	%Close.accessibility_name = "关闭互动" if social else "关闭设置"
 	%Audio.visible = not social

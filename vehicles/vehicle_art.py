@@ -192,6 +192,12 @@ def lens_anchors(sheet, points, density):
 def bake(directory, name, model, *, size, wheels, lamp, footprint, door, handling, inks, driver=None, density=1, pose_model=None, rubber=RUBBER, driver_scene=None, compact_rolling=False):
     """Bake one authored body with eight fixed projections and twelve wheel phases."""
     body, shadow, lenses, foreground, extents = rolling_sheets(model,size,wheels,inks,density,pose_model,rubber,driver)
+    # Reuse the unchanged body across the twelve wheel phases of common traffic.
+    compact_rolling = compact_rolling or directory.name in {
+        "compact_sedan", "fullsize_sedan", "station_wagon", "family_minivan", "retro_microcar",
+        "surf_van", "muscle_coupe", "delivery_van", "island_taxi", "executive_sedan",
+        "box_ambulance", "sport_motorcycle", "cruiser_motorcycle",
+    }
     if compact_rolling:
         from rolling_tiles import pack
         pack(directory, body)

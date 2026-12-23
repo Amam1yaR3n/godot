@@ -230,6 +230,83 @@
 			}
 			done(request, message === "", message);
 		};
+		const CLOUD_CHUNK_BYTES = 720;
+		const cloudSlotKey = (slot, index) => "kv_" + slot + "_" + index;
+		const cloudSlotMeta = (slot) => "kv_" + slot + "_meta";
+		const bytesToBase64 = bytes => {
+			let binary = "";
+			for (let i = 0; i < bytes.length; i += 0x8000) {
+				binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+			}
+			return btoa(binary);
+		};
+		const base64ToBytes = base64 => {
+			const binary = atob(base64);
+			const bytes = new Uint8Array(binary.length);
+			for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+			return bytes;
+		};
+		window.keyLentoCloudSave = async (slot, text, request, done) => {
+			let ok = false;
+			try {
+				const toy = window.toy;
+				if (!toy || !(await toy.isSupport("setCloudStorage"))) throw { type: "unsupported" };
+				const bytes = new TextEncoder().encode(text);
+				const chunks = Math.max(1, Math.ceil(bytes.length / CLOUD_CHUNK_BYTES));
+				const items = {};
+				for (let i = 0; i < chunks; i++) {
+					items[cloudSlotKey(slot, i)] = bytesToBase64(bytes.subarray(i * CLOUD_CHUNK_BYTES, (i + 1) * CLOUD_CHUNK_BYTES));
+				}
+				items[cloudSlotMeta(slot)] = JSON.stringify({ chunks });
+				await toy.setCloudStorage(items);
+				ok = true;
+			} catch (error) {
+				console.warn("keyLento cloud save failed", error);
+			}
+			done(request, ok);
+		};
+		let cloudSnapshot;
+		async function loadCloudSnapshot() {
+			const toy = window.toy;
+			if (!toy || !(await toy.isSupport("getCloudStorage"))) throw { type: "unsupported" };
+			return toy.getCloudStorage();
+		}
+		window.keyLentoCloudLoad = async (slot, request, done) => {
+			let ok = false;
+			let text = null;
+			try {
+				// Share both the SDK handshake and the storage request across startup slots.
+				cloudSnapshot ??= loadCloudSnapshot();
+				const all = await cloudSnapshot;
+				const metaRaw = all[cloudSlotMeta(slot)];
+				if (metaRaw !== undefined) {
+					const meta = JSON.parse(metaRaw);
+					const parts = [];
+					for (let i = 0; i < meta.chunks; i++) {
+						const chunk = all[cloudSlotKey(slot, i)];
+						if (chunk === undefined) throw new Error("missing cloud save chunk");
+						parts.push(base64ToBytes(chunk));
+					}
+					const merged = new Uint8Array(parts.reduce((sum, part) => sum + part.length, 0));
+					let offset = 0;
+					for (const part of parts) {
+						merged.set(part, offset);
+						offset += part.length;
+					}
+					text = new TextDecoder().decode(merged);
+					ok = true;
+				} else {
+					ok = true;
+				}
+			} catch (error) {
+				console.warn("keyLento cloud load failed", error);
+			}
+			done(request, ok, text);
+		};
+		window.addEventListener("pagehide", () => window.keyLentoFlushSave?.());
+		document.addEventListener("visibilitychange", () => {
+			if (document.hidden) window.keyLentoFlushSave?.();
+		});
 		standalone.href = location.href;
 		window.keyLentoStageReady = false;
 		let contextLost = false;
@@ -240,6 +317,14 @@
 		try {
 			window.keyLentoLowResolution = localStorage.getItem("keyLentoResolution") === "low";
 		} catch {}
+		window.keyLentoStartLowResolution = () => {
+			// Avoid resizing the WebGL surface mid-drive. Keep an explicit setting.
+			try {
+				if (localStorage.getItem("keyLentoResolution") === "standard") return;
+			} catch {}
+			window.keyLentoLowResolution = true;
+			sizeCanvas();
+		};
 		window.keyLentoSetLowResolution = (low) => {
 			window.keyLentoLowResolution = low;
 			try {
@@ -289,6 +374,32 @@
 			standalone.hidden = !embedded || wrappedByToy;
 		}
 
+		// The Godot 4.7 Web renderer updates some element buffers via ARRAY_BUFFER.
+		// WebGL rejects that binding. Use the WebGL 2 copy target for those uploads
+		// only, without disturbing the current VAO or other canvases.
+		function routeIndexUpdates(gl) {
+			const elements = new WeakSet();
+			const bind = gl.bindBuffer.bind(gl);
+			const upload = gl.bufferSubData.bind(gl);
+			let pending = null;
+			let copyTarget = null;
+			gl.bindBuffer = (target, buffer) => {
+				if (target === gl.ELEMENT_ARRAY_BUFFER && buffer) elements.add(buffer);
+				if (target === gl.COPY_WRITE_BUFFER) copyTarget = buffer;
+				if (target === gl.ARRAY_BUFFER) {
+					pending = elements.has(buffer) ? buffer : null;
+					if (pending) return;
+				}
+				bind(target, buffer);
+			};
+			gl.bufferSubData = (target, ...data) => {
+				if (target !== gl.ARRAY_BUFFER || !pending) return upload(target, ...data);
+				bind(gl.COPY_WRITE_BUFFER, pending);
+				upload(gl.COPY_WRITE_BUFFER, ...data);
+				bind(gl.COPY_WRITE_BUFFER, copyTarget);
+			};
+		}
+
 		function prepareWebGL() {
 			// Match the Godot Compatibility export's canvas before the WASM renderer starts.
 			const attributes = {
@@ -307,6 +418,7 @@
 					console.warn("WebGL 2 context creation failed", error);
 				}
 				if (!context || context.isContextLost()) continue;
+				routeIndexUpdates(context);
 				if (powerPreference !== "default") {
 					window.keyLentoSafe = true;
 				}
@@ -380,7 +492,6 @@
 					gameArgs.push("--mobile-benchmark");
 				}
 				if (window.keyLentoTouch) gameArgs.push("--touch-controls", "--mobile-web-budget");
-				else gameArgs.push("--desktop-test-tools");
 				if (window.keyLentoSafe) gameArgs.push("--web-safe");
 				const worldReady = window.keyLentoTouch ? new Promise(resolve => { window.keyLentoWorldReady = resolve; }) : Promise.resolve();
 				await engine.startGame({
@@ -396,6 +507,7 @@
 				loading.removeAttribute("value");
 				await worldReady;
 				if (contextLost) return;
+				cloudSnapshot = undefined;
 				launch.hidden = true;
 				canvas.focus({ preventScroll: true });
 			} catch (error) {

@@ -18,7 +18,7 @@ const PRICE_PERCENT := [100, 95, 90, 80]
 const DAILY_BASIS_POINTS := [0, 5, 10, 20]
 const MAX_AMOUNT := 9223372036854775807
 
-var balance := 10_000_000
+var balance := 500
 var bank_balance := 0
 var persist_transfer: Callable
 var total_spent := 0
@@ -149,10 +149,9 @@ func transfer(amount: int, depositing: bool) -> String:
 	return ""
 
 
-func lose_half_cash() -> void:
+func apply_death_penalty() -> void:
 	if balance > 0:
-		@warning_ignore("integer_division")
-		balance = balance / 2
+		balance = maxi(0, balance - 500)
 		balance_changed.emit(balance)
 
 

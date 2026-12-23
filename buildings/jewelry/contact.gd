@@ -94,7 +94,7 @@ func _ready() -> void:
 			dialogue.sale.hide()
 			_show_line()
 		elif Ines.jewelry_job(registry.ines_stage):
-			dialogue.speak("把喜鹊的货摆上来，我给你结账。" if ledger.has_delivery() else "盐草甸路那家喜鹊。我要的是它家的首饰。")
+			dialogue.speak("把喜鹊的货摆上来，我给你结账。" if ledger.has_delivery() else "盐草甸路那家喜鹊。先打碎展柜玻璃，再拿件首饰回来。")
 		elif registry.ines_stage in [Ines.Stage.INTEL_UNREAD, Ines.Stage.INTEL]:
 			dialogue.speak("喜鹊的货收了。想听点值钱的消息？头一条算我的。")
 		elif Ines.active(registry.ines_stage):

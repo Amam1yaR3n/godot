@@ -6,7 +6,7 @@ const WHATUP := 0
 const SCAN := 3
 const ICONS := preload("res://ui/phone/app_icons.png")
 const CHROME := preload("res://ui/phone/screen_chrome.png")
-const NAMES := ["聊么", "Snapmatic", "健身", "AI爽窥", "BuckMe", "坐我行", "飞车兄弟", "罪恶城地产", "美团外卖"]
+const NAMES := ["聊么", "Snapmatic", "健身", "AI爽窥", "BuckMe", "坐我行", "飞车兄弟", "罪恶城地产", "袋鼠外卖"]
 const PAGE_BACKGROUNDS := [
 	Color("#f4f0eb"), Color("#563628"), Color("#25223e"), Color("#2c454c"),
 	Color("#f4eefa"), Color("#242537"), Color("#203c36"), Color("#342439"), Color("#fff9ed"),

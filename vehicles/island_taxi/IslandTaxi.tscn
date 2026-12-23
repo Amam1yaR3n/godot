@@ -1,9 +1,17 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://vehicles/VehicleChassis.tscn" id="chassis"]
-[ext_resource type="Texture2D" path="res://vehicles/island_taxi/rolling.png" id="rolling"]
+[ext_resource type="Texture2D" path="res://vehicles/island_taxi/body.png" id="body"]
 [ext_resource type="Texture2D" path="res://vehicles/island_taxi/shadow.png" id="shadow"]
 [ext_resource type="Texture2D" path="res://vehicles/island_taxi/lenses.png" id="lenses"]
+[ext_resource type="Shader" path="res://vehicles/rolling_tiles.gdshader" id="tiles"]
+[ext_resource type="Texture2D" path="res://vehicles/island_taxi/wheel_map.png" id="wheel_map"]
+[ext_resource type="Texture2D" path="res://vehicles/island_taxi/wheel_tiles.png" id="wheel_tiles"]
+
+[sub_resource type="ShaderMaterial" id="wheels"]
+shader = ExtResource("tiles")
+shader_parameter/wheel_map = ExtResource("wheel_map")
+shader_parameter/wheel_tiles = ExtResource("wheel_tiles")
 
 [node name="IslandTaxi" instance=ExtResource("chassis")]
 left_lenses = Array[Vector2]([Vector2(40, -18), Vector2(37, 1), Vector2(12, 13), Vector2(-20, 11), Vector2(-40, -4), Vector2(-37, -23), Vector2(-12, -35), Vector2(20, -33)])
@@ -23,7 +31,10 @@ enclosed_doors = true
 single_headlamp = false
 
 [node name="Sprite" parent="." index="1"]
-texture = ExtResource("rolling")
+material = SubResource("wheels")
+region_enabled = true
+region_rect = Rect2(0, 0, 1416, 1104)
+texture = ExtResource("body")
 
 [node name="SunShadow" parent="Sprite" index="0"]
 texture = ExtResource("shadow")

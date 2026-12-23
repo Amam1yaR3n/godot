@@ -12,6 +12,7 @@ const AkParts := preload("res://characters/items/ak_parts.gd")
 const CarbineParts := preload("res://characters/items/carbine_parts.gd")
 const UziParts := preload("res://characters/items/uzi_parts.gd")
 const Wallet := preload("res://characters/polo_man/wallet.gd")
+const CloudSave := preload("res://web/cloud_save.gd")
 const PISTOL := preload("res://characters/items/sidearm.png")
 const REVOLVER := preload("res://characters/items/revolver.png")
 const UZI := preload("res://characters/items/uzi.png")
@@ -500,6 +501,8 @@ func upgrade_ammo(kind: int, target_level: int) -> bool:
 		if not ammo_upgrade_path.is_empty() and _ammo_levels.save(ammo_upgrade_path) != OK:
 			push_error("Could not restore unpaid ammo upgrade")
 		return false
+	if not ammo_upgrade_path.is_empty():
+		CloudSave.push_file(ammo_upgrade_path)
 	changed.emit()
 	return true
 

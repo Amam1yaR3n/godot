@@ -528,7 +528,7 @@ func check_vehicle_interception() -> void:
 	game.get_node("Objects").add_child(sedan)
 	game._board_vehicle(sedan, true)
 	var trip := Game.Traffic.Trip.new()
-	trip.car = Game.Traffic.Cruiser.instantiate()
+	trip.car = (load(Game.Traffic.CRUISER_PATH) as PackedScene).instantiate()
 	var cruiser := trip.car
 	cruiser.position = sedan.position + Vector2.LEFT * 165.0
 	game.get_node("Objects").add_child(cruiser)
@@ -633,7 +633,7 @@ func check_stopped_vehicle(sedan: VehicleChassis, paired: bool) -> void:
 	if not game._driving:
 		game._board_vehicle(sedan, true)
 	var trip := Game.Traffic.Trip.new()
-	trip.car = Game.Traffic.Cruiser.instantiate()
+	trip.car = (load(Game.Traffic.CRUISER_PATH) as PackedScene).instantiate()
 	trip.car.position = sedan.position + Vector2.RIGHT * 300
 	game.get_node("Objects").add_child(trip.car)
 	trip.car.driver_view.assign_officer(123)
@@ -738,7 +738,7 @@ func check_obstructed_vehicle_stop(sedan: VehicleChassis, doors_blocked: bool) -
 	if not game._driving:
 		game._board_vehicle(sedan, true)
 	var trip := Game.Traffic.Trip.new()
-	trip.car = Game.Traffic.Cruiser.instantiate()
+	trip.car = (load(Game.Traffic.CRUISER_PATH) as PackedScene).instantiate()
 	var parked := sedan.position + Vector2.RIGHT * 72
 	trip.car.position = parked
 	game.get_node("Objects").add_child(trip.car)

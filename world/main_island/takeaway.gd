@@ -6,8 +6,8 @@ const Wallet := preload("res://characters/polo_man/wallet.gd")
 const WorldItem := preload("res://characters/items/everyday/world_item.gd")
 const Product := preload("res://buildings/food_counter/food_product.gd")
 const Traffic := preload("res://world/main_island/traffic.gd")
-const BICYCLE := preload("res://vehicles/cargo_bicycle/CargoBicycle.tscn")
-const SCOOTER := preload("res://vehicles/delivery_scooter/DeliveryScooter.tscn")
+const BICYCLE_PATH := "res://vehicles/cargo_bicycle/CargoBicycle.tscn"
+const SCOOTER_PATH := "res://vehicles/delivery_scooter/DeliveryScooter.tscn"
 const OUTLETS := {"棕榈药房": Medicine.Outlet.PHARMACY, "社区诊所": Medicine.Outlet.CLINIC, "海景医院": Medicine.Outlet.HOSPITAL}
 const UNITS_PER_METRE := 16.0
 
@@ -194,7 +194,8 @@ func cancel_order() -> bool:
 
 
 func _dispatch() -> void:
-	var model := BICYCLE if randi() % 2 == 0 else SCOOTER
+	var bicycle := randi() % 2 == 0
+	var model: PackedScene = load(BICYCLE_PATH if bicycle else SCOOTER_PATH)
 	var vehicle := model.instantiate() as VehicleChassis
 	var stop: Dictionary = game.taxi._stop_near(wallet.delivery.pickup_point, vehicle)
 	vehicle.free()
@@ -205,14 +206,14 @@ func _dispatch() -> void:
 	trip = game.traffic._approach_service(stop.lane, stop.point, view, false, model, stop.point)
 	if trip:
 		var rider = trip.car.driver_view
-		if model == SCOOTER:
+		if not bicycle:
 			rider.resident_cover = preload("res://vehicles/delivery_scooter/resident_foreground.png")
 			rider.saddle = Vector3(0, -4.8, 18.4)
 			rider.seated_lean = 3.0
 		trip.driver_look = uniform.resolve(trip.driver_seed)
 		trip.car.set_driver_look(trip.driver_look)
 		game.minimap.track_courier(trip.car)
-		trip.cruise = 60 if model == BICYCLE else 110
+		trip.cruise = 60 if bicycle else 110
 		elapsed = 0
 
 

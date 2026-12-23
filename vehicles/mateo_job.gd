@@ -3,7 +3,7 @@ extends RefCounted
 enum Stage { FIRST_MEETING, PICKUP_UNREAD, PICKUP, RETURN_UNREAD, RETURN_READ, CLEARED, TRACKER_UNREAD, TRACKER, SOLD_UNREAD, SOLD }
 
 const PARKING := NodePath("Objects/MateoCurb")
-const MODEL := preload("res://vehicles/retro_microcar/RetroMicrocar.tscn")
+const MODEL := "res://vehicles/retro_microcar/RetroMicrocar.tscn"
 const PARKING_LABEL := "市政区路边车位"
 const CALLBACK := "车收到了。回洗衣房一趟。"
 const BRIEFING := [

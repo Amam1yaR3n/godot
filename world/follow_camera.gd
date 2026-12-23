@@ -1,5 +1,6 @@
 extends Camera2D
 
+const AppearanceBudget := preload("res://world/main_island/appearance_budget.gd")
 const WALK_ZOOM := 0.75
 const SCOPED_ZOOM := 0.5
 const SCOPED_AIM_FRACTION := 0.52
@@ -39,7 +40,10 @@ func target_zoom() -> float:
 	if not vehicle:
 		return scoped_zoom if scoped else WALK_ZOOM
 	# Absolute road speed keeps a slow bicycle tighter than a fast sports car.
-	return lerpf(PARKED_ZOOM, FAST_ZOOM, smoothstep(0.0, FAST_SPEED, vehicle.zoom_speed()))
+	var speed := smoothstep(0.0, FAST_SPEED, vehicle.zoom_speed())
+	if AppearanceBudget.limited:
+		return lerpf(0.87, 0.80, speed)
+	return lerpf(PARKED_ZOOM, FAST_ZOOM, speed)
 
 
 func impact_kick(direction: Vector2, strength: float) -> void:

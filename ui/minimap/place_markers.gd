@@ -69,6 +69,16 @@ func _draw() -> void:
 			draw_badge(self, _centers[i], _locations[i], diameter, atlas)
 
 
+# Match the displayed badge, including offsets used to separate nearby entrances.
+func detail_badge_at(point: Vector2) -> Vector3:
+	if _style != Style.DETAIL_BADGES:
+		return Vector3.INF
+	for i in range(_centers.size() - 1, -1, -1):
+		if Rect2(_centers[i] - Vector2(6, 6), Vector2(12, 12)).has_point(point):
+			return _locations[i]
+	return Vector3.INF
+
+
 func _layout_badges(diameter: int) -> void:
 	_centers.clear()
 	_locations.clear()

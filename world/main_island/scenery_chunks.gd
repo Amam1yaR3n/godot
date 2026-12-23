@@ -1,5 +1,6 @@
 extends Node
 
+const AppearanceBudget := preload("res://world/main_island/appearance_budget.gd")
 const BodyPaint := preload("res://vehicles/body_paint.gd")
 const PropBreakage := preload("res://street_props/vehicle_breakage.gd")
 const Neighborhoods := preload("res://world/main_island/neighborhoods.gd")
@@ -42,6 +43,7 @@ var cell_size: float
 var overhang: float
 var _mobile := OS.has_feature("web") and "--mobile-web-budget" in OS.get_cmdline_user_args()
 var _next_prefetch_us := 0
+var _last_focus := Vector2.INF
 var _play_seconds := 0.0
 var _paints: Dictionary
 var _game: Node2D
@@ -101,9 +103,20 @@ func _process(delta: float) -> void:
 ## Returns true when the visible scenery and its prefetch area have settled.
 func update_view() -> bool:
 	var vp := get_viewport()
-	var view := vp.get_canvas_transform().affine_inverse() * vp.get_visible_rect()
 	var focus: CharacterBody2D = _game.car if _game._driving else _game.player
-	var ahead := (focus.velocity * 1.5).limit_length(cell_size)
+	if AppearanceBudget.limited:
+		# Snap teleports before querying the camera. Otherwise interpolation
+		# streams the intervening districts and retains the old view for a tick.
+		if _last_focus.distance_squared_to(focus.global_position) > 128.0 * 128.0:
+			if focus != _game.player:
+				focus.reset_physics_interpolation()
+			_game.player.reset_physics_interpolation()
+			_game.camera.force_update_scroll()
+		_last_focus = focus.global_position
+	var view := vp.get_canvas_transform().affine_inverse() * vp.get_visible_rect()
+	# At top speed the slow-device window still covers more than 2 s of travel.
+	var lookahead := 1.1 if AppearanceBudget.limited else 1.5
+	var ahead := (focus.velocity * lookahead).limit_length(cell_size)
 	var future := view
 	var camera := vp.get_camera_2d()
 	if camera == _game.camera:
@@ -117,10 +130,13 @@ func update_view() -> bool:
 	var visible_tiles := _cell_rect(view.grow(1), PRIORITY_TILE)
 	var focus_tiles := _cell_rect(contact_area, PRIORITY_TILE)
 	var areas: Array[Rect2i] = [_cell_rect(view.grow(overhang)), _cell_rect(near_player),
-		_cell_rect(wanted), _cell_rect(wanted.grow(KEEP_MARGIN)), visible_tiles, focus_tiles]
+		_cell_rect(wanted), _cell_rect(wanted.grow(256.0 if AppearanceBudget.limited else KEEP_MARGIN)), visible_tiles, focus_tiles]
 	var prefetch_tiles := Rect2i()
 	if _mobile:
-		prefetch_tiles = _cell_rect(prefetch, PRIORITY_TILE)
+		# Give installation several frames to finish a strip before considering
+		# another one. The visible/contact checks above stay on the fine grid.
+		prefetch_tiles = _cell_rect(prefetch, PRIORITY_TILE * 2)
+		prefetch_tiles = Rect2i(prefetch_tiles.position * 2, prefetch_tiles.size * 2)
 		areas.append(prefetch_tiles)
 	if areas == _settled_areas:
 		return true
@@ -156,6 +172,8 @@ func update_view() -> bool:
 			_mount_core(key, 0, visible, contact)
 	if _mobile:
 		var now := Time.get_ticks_usec()
+		if AppearanceBudget.limited and (not AppearanceBudget.background_slot() or not AppearanceBudget.available()):
+			return false
 		if now < _next_prefetch_us:
 			return false
 		_next_prefetch_us = now + 24000

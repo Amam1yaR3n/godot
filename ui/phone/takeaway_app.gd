@@ -193,7 +193,7 @@ func _draw() -> void:
 	draw_rect(Rect2(10, 24, 130, 242), PAPER)
 	draw_rect(Rect2(10, 24, 130, 22), YELLOW)
 	_text(16, 39, "‹", 15)
-	_text(31, 39, ["美团外卖", shop, "购物车", "订单"][page], 11, INK, 72)
+	_text(31, 39, ["袋鼠外卖", shop, "购物车", "订单"][page], 11, INK, 72)
 	if page != Page.ORDER and (service.pending() or service.awaiting_pickup()):
 		_text(104, 38, "订单", 9)
 	elif page == Page.ORDER and service.pending():

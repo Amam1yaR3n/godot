@@ -270,7 +270,7 @@ func _run() -> void:
 	game.touch.movement = Vector2.ZERO
 	check(wanted.level == 2 and game.get_node("HUD/WantedStars")._offense.text == "偷车", "Actual curbside departure reports two stars for theft")
 	await shot(ART + "curb_theft_in_game.png")
-	var substitute := Job.MODEL.instantiate() as VehicleChassis
+	var substitute := (load(Job.MODEL) as PackedScene).instantiate() as VehicleChassis
 	game.get_node("Objects").add_child(substitute)
 	check(game.vehicle_registry.sell(substitute, substitute.sale_price()) and game.vehicle_registry.mateo_target == target, "Another car of the same model sells without finishing the job")
 	substitute.free()

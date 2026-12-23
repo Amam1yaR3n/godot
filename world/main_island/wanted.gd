@@ -547,7 +547,7 @@ func _spawn_patrol(driving: bool, view: Rect2) -> void:
 			continue
 		var unit: Unit
 		if driving:
-			var trip := traffic._spawn(station, true, false, view, Traffic.Cruiser, true)
+			var trip := traffic._spawn(station, true, false, view, null, true)
 			if not trip:
 				continue
 			unit = _add_cruiser(trip, true)

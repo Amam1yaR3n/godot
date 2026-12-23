@@ -2,6 +2,7 @@ extends Node2D
 ## Check approaching vehicles at 10 Hz and when a pedestrian is ready to react.
 
 const Combat := preload("res://characters/npc_combat.gd")
+const AppearanceBudget := preload("res://world/main_island/appearance_budget.gd")
 const SCAN_INTERVAL := 0.1
 const LOOK_AHEAD := 1.15
 const FAST_LOOK_AHEAD := 0.96
@@ -20,13 +21,21 @@ func _physics_process(delta: float) -> void:
 		return
 	_next_scan = _elapsed + SCAN_INTERVAL
 	var visible_threats: Dictionary[Array, float] = {}
-	var residents := get_tree().get_nodes_in_group(&"npc_combat")
+	# Filter once per scan instead of repeating scene-tree queries per vehicle.
+	var residents: Array[Combat] = []
+	var world := get_world_2d()
+	for npc: Combat in get_tree().get_nodes_in_group(&"npc_combat"):
+		var rig := npc.rig
+		if rig and rig.get_collision_layer_value(2) and rig.is_visible_in_tree() and rig.get_world_2d() == world:
+			residents.append(npc)
 	var earliest: Dictionary[Combat, float] = {}
-	for car: CharacterBody2D in get_tree().get_nodes_in_group(&"drivable_vehicles"):
+	var group := VehicleChassis.ACTIVE_TRAFFIC if AppearanceBudget.limited else &"drivable_vehicles"
+	for car: CharacterBody2D in get_tree().get_nodes_in_group(group):
 		var speed := car.velocity.length()
-		if speed < MIN_SPEED or not car.is_visible_in_tree() or car.get_world_2d() != get_world_2d():
+		if speed < MIN_SPEED or not car.is_visible_in_tree() or car.get_world_2d() != world:
 			continue
 		var look_ahead := lerpf(LOOK_AHEAD, FAST_LOOK_AHEAD, smoothstep(150.0, 250.0, speed))
+		var origin := car.global_position
 		var forward := car.velocity / speed
 		var side := forward.orthogonal()
 		var footprint := car.get_node("Footprint") as CollisionPolygon2D
@@ -34,17 +43,16 @@ func _physics_process(delta: float) -> void:
 		var tail := INF
 		var left := INF
 		var right := -INF
-		for corner in footprint.polygon:
-			var point := footprint.to_global(corner) - car.global_position
+		var pose := footprint.global_transform
+		pose.origin -= origin
+		for point: Vector2 in pose * footprint.polygon:
 			nose = maxf(nose, point.dot(forward))
 			tail = minf(tail, point.dot(forward))
 			left = minf(left, point.dot(side))
 			right = maxf(right, point.dot(side))
 		for npc: Combat in residents:
 			var rig := npc.rig
-			if not rig or not rig.get_collision_layer_value(2) or not rig.is_visible_in_tree() or rig.get_world_2d() != car.get_world_2d():
-				continue
-			var offset := rig.global_position - car.global_position
+			var offset := rig.global_position - origin
 			var ahead := offset.dot(forward)
 			var lateral := offset.dot(side)
 			var arrival := maxf(0.0, (ahead - nose - FOOT_RADIUS) / speed)

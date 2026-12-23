@@ -433,8 +433,26 @@ func check_motorcycle_wall_sound(obstacle: PackedScene, start_x: float, speed: f
 	wall_scene.free()
 
 
+func check_deferred_drive() -> void:
+	var car: VehicleChassis = Sedan.instantiate()
+	car.heading = 0
+	scene.add_child(car)
+	await physics_frame
+	car.velocity = Vector2.RIGHT * car.drive_speed
+	car.drive(Vector2.RIGHT, BOUNDS, 2.0 * DT, true)
+	check(is_equal_approx(car.position.x, car.drive_speed * 2.0 * DT),
+			"A staggered driver completes both steps of the surveyed motion")
+	check(car.is_in_group(VehicleChassis.ACTIVE_TRAFFIC), "A moving car enters the approach scan")
+	car.park()
+	check(not car.is_in_group(VehicleChassis.ACTIVE_TRAFFIC), "Parking retires a car from the approach scan")
+	car._receive_push(Vector2.RIGHT * 65.0, BOUNDS)
+	check(car.is_in_group(VehicleChassis.ACTIVE_TRAFFIC), "A pushed parked car re-enters the approach scan")
+	car.free()
+
+
 func run() -> void:
 	root.add_child(scene)
+	await check_deferred_drive()
 	await check_motorcycle_wall_sound(preload("res://street_props/breeze_wall/BreezeWall.tscn"), -85, 85, 1)
 	await check_motorcycle_wall_sound(preload("res://buildings/corner_offices/CornerOfficesFront.tscn"), -220, 220, 2)
 	await check_breakable_props()

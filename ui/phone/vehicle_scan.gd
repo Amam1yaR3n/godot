@@ -9,7 +9,6 @@ const SafeArea := preload("res://ui/safe_area.gd")
 const Names := preload("res://vehicles/vehicle_names.gd")
 const Registry := preload("res://vehicles/vehicle_registry.gd")
 const Estate := preload("res://ui/phone/estate_app.gd")
-const Icons := preload("res://ui/phone/app_icons.png")
 const Chunks := preload("res://world/main_island/scenery_chunks.gd")
 const INK := Color("#10292f")
 const EDGE := Color("#619a9b")
@@ -234,7 +233,7 @@ func _nav() -> Rect2:
 
 
 func _target(at: Vector2) -> int:
-	if Rect2(_safe.end.x - 41, _safe.position.y, 41, 34).has_point(at):
+	if Rect2(_safe.position.x, _safe.position.y, 41, 34).has_point(at):
 		return BACK
 	if _cars.is_empty():
 		return MISS
@@ -354,14 +353,8 @@ func _draw() -> void:
 		_plate(empty)
 		_text(empty.position + Vector2(0, 16), "扫描中" if _busy else "未发现载具", 10, CYAN, 108, HORIZONTAL_ALIGNMENT_CENTER)
 	draw_set_transform(_safe.position)
-	_plate(Rect2(8, 6, 81, 22))
-	var cell := Icons.get_height()
-	draw_texture_rect_region(Icons, Rect2(13, 9, 16, 16), Rect2(3 * cell, 0, cell, cell))
-	_text(Vector2(33, 21), "AI爽窥", 12, WHITE)
-	draw_rect(Rect2(75, 12, 2, 9), CYAN)
-	draw_rect(Rect2(79, 12, 2, 9), CYAN)
-	_plate(Rect2(_safe.size.x - 31, 6, 23, 22))
-	var center := Vector2(_safe.size.x - 19.5, 17)
+	_plate(Rect2(8, 6, 23, 22))
+	var center := Vector2(19.5, 17)
 	draw_line(center - Vector2(4, 4), center + Vector2(4, 4), WHITE, 1.5)
 	draw_line(center + Vector2(-4, 4), center + Vector2(4, -4), WHITE, 1.5)
 

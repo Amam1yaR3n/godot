@@ -9,6 +9,7 @@ var ride_picker := false
 var _booking_from_map := false
 var passenger_lock := false
 var land_waypoint := false
+var _picked_place := -1
 var ride_pin := Vector2.INF
 var taxi_location := Vector2.INF
 var delivery_order_active := false:
@@ -501,8 +502,8 @@ func _draw_map() -> void:
 		_compact_material.set_shader_parameter("zone_radius", radius)
 		_compact_material.set_shader_parameter("zone_color", ink)
 		surface.draw_rect(outer, Color.WHITE)
-	if expanded and not ride_picker and legend.selected_place >= 0:
-		var index := legend.selected_place
+	var index := _picked_place if ride_picker else legend.selected_place
+	if expanded and index >= 0:
 		var location := places.locations[index]
 		var anchor := map_origin + (Vector2(location.x, location.y) - _world_bounds.position) * pixels_per_unit
 		if inner.grow(-10).has_point(anchor):
@@ -514,7 +515,8 @@ func _draw_map() -> void:
 	if expanded:
 		if not ride_picker and legend.filtered_places:
 			displayed = legend.filtered_places
-		style = PlaceMarkers.Style.DOTS if displayed == places and _zoom < DETAIL_ZOOM else PlaceMarkers.Style.DETAIL_BADGES
+		var cluster_places := displayed == places and _zoom < DETAIL_ZOOM and not _manual_picker_active()
+		style = PlaceMarkers.Style.DOTS if cluster_places else PlaceMarkers.Style.DETAIL_BADGES
 		var level := 1.0
 		for stop: float in MARKER_LEVELS:
 			if stop > _zoom:
@@ -540,7 +542,7 @@ func _draw_map() -> void:
 	if expanded:
 		bank_notes.queue_redraw()
 	var place_destination := destination
-	if vehicle_waypoint.is_finite() and not (ride_picker or land_waypoint):
+	if _manual_picker_active() or (vehicle_waypoint.is_finite() and not (ride_picker or land_waypoint)):
 		place_destination = Vector3.INF
 	if not expanded:
 		markers.set_compact_window(Rect2(-markers.position, marker_clip.size))
@@ -744,7 +746,9 @@ func _draw_destination() -> void:
 	var diameter := 12.0 if expanded else 9.0
 	destination_marker.draw_circle(Vector2.ZERO, radius, Color("#22363b"))
 	destination_marker.draw_arc(Vector2.ZERO, radius - 1.5, 0, TAU, 32, PlaceLegend.DESTINATION_COLOR, 2)
-	if ride_picker or land_waypoint:
+	if ride_picker and _picked_place >= 0:
+		markers.draw_badge(destination_marker, Vector2.ZERO, places.locations[_picked_place], diameter, PlaceMarkers.ATLAS)
+	elif ride_picker or land_waypoint:
 		destination_marker.draw_circle(Vector2.ZERO, 3, PlaceLegend.DESTINATION_COLOR)
 	elif vehicle_waypoint.is_finite():
 		destination_marker.draw_texture_rect_region(PlaceMarkers.VEHICLE_SYMBOLS, Rect2(-6,-5,12,10), PlaceMarkers.REGISTERED_CAR)
@@ -782,7 +786,7 @@ func _draw_bank_estimates() -> void:
 		var center := (chart_rect.position - Vector2(2, 2) + (address - _world_bounds.position) * scale_factor).round()
 		if bounds.has_point(center):
 			centers[address] = center
-			if not legend.filtered_places and _zoom < DETAIL_ZOOM:
+			if not legend.filtered_places and _zoom < DETAIL_ZOOM and not _manual_picker_active():
 				markers.draw_badge(bank_notes, center, Vector3(address.x, address.y, tile), 10, PlaceMarkers.ATLAS)
 			occupied.append(Rect2(center - Vector2(5, 5), Vector2(10, 10)))
 	for address: Vector2 in centers:
@@ -807,7 +811,7 @@ func _draw_bank_estimates() -> void:
 
 func _draw_located_place(anchor: Vector2, title: String, bounds: Rect2) -> void:
 	var font := get_theme_default_font()
-	if legend.selected_place != legend.destination:
+	if not ride_picker and legend.selected_place != legend.destination:
 		surface.draw_circle(anchor, 11, Color("#24383c"))
 		surface.draw_arc(anchor, 10, 0, TAU, 32, PlaceLegend.LIGHT, 2.0)
 	var width := ceilf(font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x) + 12
@@ -913,6 +917,7 @@ func choose_ride_destination(book := true) -> void:
 	else:
 		toggle()
 	ride_pin = Vector2.INF
+	_picked_place = -1
 	_picker_message = "点地图选目的地"
 	legend.hide()
 	_picker_controls.show()
@@ -921,10 +926,23 @@ func choose_ride_destination(book := true) -> void:
 	surface.queue_redraw()
 
 
-func _pick_land(point: Vector2) -> void:
+func _manual_picker_active() -> bool:
+	return ride_picker and not _booking_from_map
+
+
+func _pick_land(point: Vector2, pick_badge := true) -> void:
+	_picked_place = -1
+	if pick_badge and _manual_picker_active() and places and marker_clip.get_rect().has_point(point):
+		var badge := markers.detail_badge_at(markers.to_local(get_global_transform() * point))
+		if badge.is_finite():
+			_picked_place = places.locations.find(badge)
 	var rect := _overview_rect()
 	var at := _world_bounds.position + (point - rect.position) / rect.size * _world_bounds.size
 	var valid := rect.has_point(point) and land_test.is_valid() and bool(land_test.call(at))
+	if _picked_place >= 0:
+		var place := places.locations[_picked_place]
+		at = Vector2(place.x, place.y)
+		valid = true
 	ride_pin = at if valid else Vector2.INF
 	_picker_message = ("确认打车" if _booking_from_map else MANUAL_DESTINATION_LABEL) if valid else "请换个位置"
 	_picker_controls.queue_redraw()
@@ -977,7 +995,7 @@ func _picker_input(event: InputEvent) -> bool:
 			var rect := _overview_rect()
 			var start := ride_pin if ride_pin.is_finite() else legend.player_world_position
 			var point := rect.position + (start - _world_bounds.position) / _world_bounds.size * rect.size
-			_pick_land(point + shift * 3.0)
+			_pick_land(point + shift * 3.0, false)
 			return true
 	if ride_picker and event.is_action_pressed("ui_accept"):
 		_confirm_ride()
@@ -1031,7 +1049,10 @@ func _confirm_ride() -> void:
 		if _booking_from_map:
 			ride_confirmed.emit(ride_pin)
 		else:
-			mark_land(ride_pin)
+			if _picked_place >= 0:
+				set_place_destination(_picked_place)
+			else:
+					mark_land(ride_pin)
 			toggle()
 
 

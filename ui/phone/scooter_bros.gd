@@ -312,7 +312,7 @@ func _draw() -> void:
 	draw_rect(panel.grow(-0.5), SOFT, false, 1)
 	_text(Vector2(21, 71), "维修并派送", 12, LIGHT)
 	var sprite := car.sprite
-	var cell := sprite.texture.get_size() / Vector2(sprite.hframes, sprite.vframes)
+	var cell := sprite.get_rect().size
 	var fit := minf(95.0 / cell.x, 50.0 / cell.y)
 	var extent := cell * fit
 	draw_texture_rect_region(sprite.texture, Rect2(Vector2(75, 101) - extent / 2, extent), Rect2(Vector2(0, 3 * cell.y), cell))

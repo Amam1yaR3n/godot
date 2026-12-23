@@ -8,6 +8,7 @@ func _ready() -> void:
 	var seed_value := absi(hash(global_position))
 	elapsed = fmod(seed_value * 0.01, 11.0)
 	direction = -1.0 if seed_value % 2 else 1.0
+	AmbientTick.gate(self)
 
 func _process(delta: float) -> void:
 	elapsed = fmod(elapsed + delta, 11.0)

@@ -7,6 +7,7 @@ const PropBreakage := preload("res://street_props/vehicle_breakage.gd")
 const PropImpactSounds := preload("res://street_props/prop_impact_sounds.gd")
 const NpcCombat := preload("res://characters/npc_combat.gd")
 const VisibleDriver := preload("res://vehicles/visible_driver.gd")
+const ACTIVE_TRAFFIC := &"active_traffic"
 signal npc_damaged(npc: NpcCombat)
 signal rider_thrown(launch: Vector2)
 const VehicleCondition := preload("res://vehicles/damage/vehicle_condition.gd")
@@ -454,6 +455,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _begin_contact_step(delta: float) -> void:
+	_mark_active()
 	_last_drive_tick = Engine.get_physics_frames()
 	if _spin != 0.0:
 		_spin *= exp(-3.2 * delta)
@@ -537,7 +539,15 @@ func _emit_impact_kick(direction: Vector2, felt_speed: float) -> void:
 		hard_impact.emit(direction, smoothstep(HARD_IMPACT_SPEED, FULL_IMPACT_SPEED, felt_speed))
 
 
+func _mark_active() -> void:
+	# Parked vehicles stay in the physics world. Only vehicles that have
+	# driven or been pushed can approach someone on a straight road.
+	if not is_in_group(ACTIVE_TRAFFIC) and is_in_group(&"drivable_vehicles"):
+		add_to_group(ACTIVE_TRAFFIC)
+
+
 func _receive_push(kick: Vector2, bounds: Rect2) -> void:
+	_mark_active()
 	_pre_impact_zoom_speed = zoom_speed()
 	velocity += kick
 	_pushed_bounds = bounds
@@ -740,7 +750,9 @@ func _move_with_impacts(delta: float, bounds: Rect2, extent: Vector2) -> void:
 		var can_break := obstacle and PropBreakage.reacts_to(obstacle.get_collider())
 		if iteration == 0 and not can_break:
 			# Keep slide contacts and measured wheel/rider speed available to callers.
-			velocity = motion / delta
+			# Distant traffic can accumulate two steps. move_and_slide integrates
+			# one engine tick, so convert the entire swept motion to that tick.
+			velocity = motion / get_physics_process_delta_time() if Engine.is_in_physics_frame() else motion / delta
 			if move_and_slide():
 				wall = get_slide_collision(0)
 			velocity = incoming
@@ -791,6 +803,8 @@ func show_driver(occupied: bool) -> void:
 
 
 func park() -> void:
+	if is_in_group(ACTIVE_TRAFFIC):
+		remove_from_group(ACTIVE_TRAFFIC)
 	_pre_impact_zoom_speed = -1.0
 	_pushed_bounds = Rect2()
 	_solid_contacts.clear()

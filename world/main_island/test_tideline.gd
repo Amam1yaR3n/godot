@@ -191,4 +191,4 @@ func check_vehicle_offer(screen: Contact, before: int, cash_truck: bool) -> void
 	var targets := get_nodes_in_group(&"retained_vehicles").filter(func(vehicle): return vehicle.has_meta(&"contact_intel"))
 	if not check(targets.size() == 1, "One vehicle spawned"): return
 	var target: VehicleChassis = targets[0]
-	check(Contact.Registry.INTEL_MODELS.any(func(model): return model.resource_path == target.scene_file_path), "Laundry contact marks a luxury model")
+	check(Contact.Registry.INTEL_MODELS.has(target.scene_file_path), "Laundry contact marks a luxury model")

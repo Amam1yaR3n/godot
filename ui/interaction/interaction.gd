@@ -4,7 +4,7 @@ signal notice_changed(message: String)
 
 const Registry := preload("res://vehicles/vehicle_registry.gd")
 const AUTHOR := "137429365"
-const VIDEO := "BV16U1TzQERZ"
+const VIDEO := "BV1YCCtzfEUx"
 
 @onready var profile: Button = %Profile
 @onready var watch: Button = %Watch

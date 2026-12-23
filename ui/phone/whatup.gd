@@ -389,7 +389,7 @@ func _draw() -> void:
 			lines = ["唱片行里间，老地方。", "等你来结账。"]
 		elif page == 3:
 			first = "盐草甸路，喜鹊。"
-			lines = ["带件首饰回来卖给我。", "店里有保安。要换装备", "就先去趟枪店。"]
+			lines = ["有保安，先去趟枪店。", "先打碎展柜玻璃，", "再拿件首饰回来卖我。"]
 			chart_texture = ines_jeweler_preview
 			located = ines_jeweler_pinned
 		elif page == 4:

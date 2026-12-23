@@ -57,6 +57,8 @@ func draw_lamps(view: Viewport, visible_lamps: Array[PointLight2D]) -> void:
 		if count == _pools.size():
 			var new_pool := Pool.new()
 			new_pool.item = RenderingServer.canvas_item_create()
+			# The same slot can represent a different street lamp next frame.
+			RenderingServer.canvas_item_set_interpolated(new_pool.item, false)
 			RenderingServer.canvas_item_set_parent(new_pool.item, world_2d.canvas)
 			RenderingServer.canvas_item_set_material(new_pool.item, ADDITIVE_MASK.get_rid())
 			RenderingServer.canvas_item_set_default_texture_filter(new_pool.item, RenderingServer.CANVAS_ITEM_TEXTURE_FILTER_LINEAR)

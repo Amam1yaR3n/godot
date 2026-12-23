@@ -19,6 +19,19 @@ static func prepare_index() -> void:
 			index = JSON.parse_string(archive.read_file("index.json").get_string_from_utf8())
 
 
+static func street_mask(texture: Texture2D) -> Image:
+	var path := texture.resource_path.trim_prefix("res://")
+	if not (path.begins_with("buildings/") or path.begins_with("street_props/")):
+		return null
+	prepare_index()
+	if not archive.file_exists(path):
+		return null
+	var data := archive.read_file(path)
+	if data.size() != texture.get_width() * texture.get_height():
+		return null
+	return Image.create_from_data(texture.get_width(), texture.get_height(), false, Image.FORMAT_L8, data)
+
+
 static func get_frame(texture: Texture2D, rect: Rect2, solid: bool) -> Frame:
 	if texture.resource_path.is_empty():
 		return null

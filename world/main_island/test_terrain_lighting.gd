@@ -13,6 +13,11 @@ func _initialize() -> void:
 
 
 func run() -> void:
+	# Run separately with --fixed-fps 60 -- --test-interpolated-headlights.
+	if "--test-interpolated-headlights" in OS.get_cmdline_user_args():
+		await check_interpolated_headlights()
+		quit(int(failed))
+		return
 	check_shadow_budget_feedback()
 	var world := Node2D.new()
 	var city := Node2D.new()
@@ -95,6 +100,77 @@ func run() -> void:
 		await check_emission_batch()
 	print("Checked 36 overlapping lamps, both road polygons, wall and pedestrian shadows, unloading, camera changes and the night shadow budget.")
 	quit(int(failed))
+
+
+func check_interpolated_headlights() -> void:
+	Lighting.AppearanceBudget.limited = true
+	Engine.physics_ticks_per_second = Lighting.AppearanceBudget.LIMITED_PHYSICS_HZ
+	physics_interpolation = true
+	var world := Node2D.new()
+	var city := Node2D.new()
+	world.add_child(city)
+	var road := Polygon2D.new()
+	road.color = Color("8b9398")
+	road.polygon = PackedVector2Array([Vector2(-1000,-600), Vector2(2500,-600), Vector2(2500,900), Vector2(-1000,900)])
+	city.add_child(road)
+	# Stripes on the far side stay outside the beam. Their period deliberately
+	# doesn't divide the page size, so a misplaced recycled page is observable.
+	for i in range(-21, 52):
+		var stripe := Polygon2D.new()
+		stripe.position.x = i * 48
+		stripe.polygon = PackedVector2Array([Vector2(-8,-600), Vector2(8,-600), Vector2(8,75), Vector2(-8,75)])
+		city.add_child(stripe)
+	var evening := preload("res://street_props/nightlife/street_evening.gd").new()
+	evening.name = "StreetEvening"
+	evening.day_seconds = 0
+	world.add_child(evening)
+	var lighting := Lighting.new()
+	lighting._mobile_rendering = true
+	lighting.prepare(city)
+	world.add_child(lighting)
+	var car := preload("res://vehicles/midengine_supercar/MidengineSupercar.tscn").instantiate() as VehicleChassis
+	car.position = Vector2(120, 160)
+	car.heading = 0
+	var camera := Camera2D.new()
+	camera.zoom = Vector2.ONE * 0.8
+	camera.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
+	car.add_child(camera)
+	world.add_child(car)
+	lighting.driven_vehicle = car
+	root.add_child(world)
+	evening.apply_hour(23)
+	for i in 24:
+		await RenderingServer.frame_post_draw
+	var screen := root.get_texture().get_image()
+	var scale := Vector2(screen.get_size()) / root.get_visible_rect().size
+	var sample := Vector2i(screen.get_size() * 0.5 + Vector2(80, 0) * camera.zoom * scale)
+	var parked := screen.get_pixelv(sample).g8
+	if parked < 80 or not lighting._road_pages.showing:
+		fail("Expected lit, fully populated driving pages")
+	var advance := func(): car.position.x += 18.0
+	physics_frame.connect(advance)
+	var beam_errors := 0
+	var road_errors := 0
+	for i in 138:
+		await RenderingServer.frame_post_draw
+		screen = root.get_texture().get_image()
+		if absi(screen.get_pixelv(sample).g8 - parked) > 3:
+			beam_errors += 1
+		var inverse := root.canvas_transform.affine_inverse()
+		var row := roundi((root.canvas_transform * Vector2(0, 40)).y * scale.y)
+		for x in range(0, screen.get_width(), 8):
+			var world_x := (inverse * Vector2((x + 0.5) / scale.x, 0)).x
+			var gap := absf(wrapf(world_x, -24, 24))
+			var green := screen.get_pixel(x, row).g8
+			if (gap < 6 and green < 78) or (gap > 10 and absi(green - 48) > 2):
+				road_errors += 1
+				break
+	physics_frame.disconnect(advance)
+	if beam_errors or road_errors:
+		fail("Moving headlights changed on %d frames, misplaced road stripes on %d frames" % [beam_errors, road_errors])
+	else:
+		print("Checked 138 interpolated frames of headlights and recycled road markings.")
+	world.free()
 
 
 func check_shadow_budget_feedback() -> void:
@@ -238,7 +314,16 @@ func check_headlight_cells() -> void:
 	root.add_child(wall)
 	wall.global_position = car.left_headlight.global_position
 	beams.register(wall)
+	var parked := preload("res://vehicles/compact_sedan/CompactSedan.tscn").instantiate() as VehicleChassis
+	parked.position = wall.global_position
+	root.add_child(parked)
+	var hull := parked.get_node("BodyOccluder") as LightOccluder2D
+	beams.register(hull)
 	beams.update(car)
+	if (hull.occluder_light_mask & beams.BEAMS) != beams.LEFT:
+		fail("A parked vehicle failed to block another car's headlight")
+	beams.unregister(hull)
+	parked.free()
 	beams.register(wall)
 	if (wall.occluder_light_mask & beams.BEAMS) != beams.LEFT:
 		fail("Left headlight lost its blocker or tagged it for the opposite light")

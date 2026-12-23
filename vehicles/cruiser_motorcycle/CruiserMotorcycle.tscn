@@ -1,10 +1,18 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://vehicles/VehicleChassis.tscn" id="chassis"]
-[ext_resource type="Texture2D" path="res://vehicles/cruiser_motorcycle/rolling.png" id="rolling"]
+[ext_resource type="Texture2D" path="res://vehicles/cruiser_motorcycle/body.png" id="body"]
 [ext_resource type="Texture2D" path="res://vehicles/cruiser_motorcycle/shadow.png" id="shadow"]
 [ext_resource type="Texture2D" path="res://vehicles/cruiser_motorcycle/lenses.png" id="lenses"]
 [ext_resource type="PackedScene" path="res://vehicles/cruiser_motorcycle/CruiserMotorcyclist.tscn" id="custom_driver"]
+[ext_resource type="Shader" path="res://vehicles/rolling_tiles.gdshader" id="tiles"]
+[ext_resource type="Texture2D" path="res://vehicles/cruiser_motorcycle/wheel_map.png" id="wheel_map"]
+[ext_resource type="Texture2D" path="res://vehicles/cruiser_motorcycle/wheel_tiles.png" id="wheel_tiles"]
+
+[sub_resource type="ShaderMaterial" id="wheels"]
+shader = ExtResource("tiles")
+shader_parameter/wheel_map = ExtResource("wheel_map")
+shader_parameter/wheel_tiles = ExtResource("wheel_tiles")
 
 [node name="CruiserMotorcycle" groups=["motorcycles"] instance=ExtResource("chassis")]
 left_lenses = Array[Vector2]([Vector2(15.75, -15.25), Vector2(11, -11), Vector2(0, -8), Vector2(-11, -11), Vector2(-15.25, -15.25), Vector2(-11, -24), Vector2(0, -27), Vector2(11, -24)])
@@ -25,7 +33,10 @@ single_headlamp = true
 
 [node name="Sprite" parent="." index="1"]
 scale = Vector2(0.5, 0.5)
-texture = ExtResource("rolling")
+material = SubResource("wheels")
+region_enabled = true
+region_rect = Rect2(0, 0, 2016, 2016)
+texture = ExtResource("body")
 
 [node name="SunShadow" parent="Sprite" index="0"]
 texture = ExtResource("shadow")

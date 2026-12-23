@@ -1,9 +1,15 @@
 extends SceneTree
 ## Run with --headless --fixed-fps 60 --script res://world/main_island/test_scenery_chunks.gd.
 
+## Append -- --test-mobile-streaming to cover the interpolated camera on slow devices.
+const Budget := preload("res://world/main_island/appearance_budget.gd")
 var failed := false
 
 func _initialize() -> void:
+	if "--test-mobile-streaming" in OS.get_cmdline_user_args():
+		Budget.limited = true
+		Engine.physics_ticks_per_second = Budget.LIMITED_PHYSICS_HZ
+		physics_interpolation = true
 	call_deferred("run")
 
 
@@ -22,7 +28,10 @@ func jump(game, car, point: Vector2) -> void:
 
 
 func settle(chunks) -> void:
-	for i in 900:
+	for i in 1500:
+		if Budget.limited:
+			# Fixed-FPS headless steps can run faster than the wall-clock prefetch timer.
+			chunks._next_prefetch_us = 0
 		await process_frame
 		if not chunks._settled_areas.is_empty():
 			return
@@ -135,6 +144,8 @@ func run() -> void:
 	game.get_node("Traffic").set_physics_process(false)
 	game.get_node("Pedestrians").set_physics_process(false)
 	var chunks = game.get_node("SceneryChunks")
+	if Budget.limited:
+		chunks._mobile = true
 	var home: Vector2 = game.player.position
 	var shop_path := NodePath("Objects/CommercialDistricts/CapeRetailWalk/WalkupCoffeeFront")
 	check(not game.has_node(shop_path), "A distant shop was instantiated at startup")
@@ -156,7 +167,8 @@ func run() -> void:
 	game.camera.reset_smoothing()
 	var top_speed := 0.0
 	var max_regions := 0
-	for i in 640:
+	var hz := Engine.physics_ticks_per_second
+	for i in roundi(640.0 * hz / 60.0):
 		await physics_frame
 		var view := root.canvas_transform.affine_inverse() * root.get_visible_rect()
 		for key: Rect2i in chunks._regions(chunks._cell_rect(view)):
@@ -169,11 +181,12 @@ func run() -> void:
 						var bounds: Rect2 = item.get_meta(&"placement_bounds", coverage)
 						check(not bounds.intersects(view), "Visible placement %s pending at %s" % [item.name, car.position])
 		max_regions = maxi(max_regions, chunks.active.size())
-		car.drive(Vector2.RIGHT, game._map_bounds, 1.0 / 60, true)
+		car.drive(Vector2.RIGHT, game._map_bounds, 1.0 / hz, true)
 		game.player.position = car.position
 		top_speed = maxf(top_speed, car.velocity.length())
 	check(top_speed >= car.drive_speed - 1, "The run did not reach the car's top speed")
-	check(is_equal_approx(game.camera.zoom.x, game.camera.FAST_ZOOM), "Camera did not settle at top-speed framing")
+	var expected_zoom: float = game.camera.target_zoom() if Budget.limited else game.camera.FAST_ZOOM
+	check(is_equal_approx(game.camera.zoom.x, expected_zoom), "Camera did not settle at top-speed framing")
 	check(max_regions < chunks.regions.size() / 2, "Most of the island was active on a single route")
 
 	# Snap to a different district and back. The shop and its collision must

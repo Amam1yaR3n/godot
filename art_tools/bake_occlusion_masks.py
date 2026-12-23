@@ -1,4 +1,4 @@
-"""Bake native-pixel silhouettes for vehicle frames and facade window regions.
+"""Bake native-pixel silhouettes for vehicles, facades and street props.
 
 Run after rebuilding their artwork. --check verifies every stored frame against the source.
 """
@@ -30,6 +30,22 @@ def frames():
     layouts = json.loads((lighting / "windows.json").read_text())
     regions = {tuple(layer[2:6]) for layout in layouts.values() for layer in layout["layers"].values()}
     yield lighting / "windows.png", sorted(regions)
+
+
+def street_masks():
+    # The same sheet may have multiple facade cuts and animation frames.
+    # Store the solid pixels once, in the original sheet coordinates.
+    paths = [p for p in (ROOT / "buildings").glob("*/*.png.import")
+             if p.name in {"front.png.import", "back.png.import", "side.png.import"}]
+    paths.extend(p for p in (ROOT / "street_props").rglob("*.png.import")
+                 if "impact_poses" not in p.parts)
+    for imported in sorted(paths):
+        path = imported.with_suffix("")
+        with Image.open(path) as texture:
+            if not 4096 <= texture.width * texture.height <= 1024**2:
+                continue
+            alpha = texture.convert("RGBA").getchannel("A")
+            yield path, alpha.point(lambda value: 255 if value == 255 else 0).tobytes()
 
 
 def bake():
@@ -64,6 +80,8 @@ def bake():
                     masks.append(ids[data])
                 cells[f"{x},{y},{w},{h}"] = masks[0] if masks[0] == masks[1] else masks
             index["res://" + path.relative_to(ROOT).as_posix()] = cells
+        for path, pixels in street_masks():
+            write(path.relative_to(ROOT).as_posix(), pixels)
         write("index.json", json.dumps(index, separators=(",", ":")).encode())
     return output.getvalue()
 

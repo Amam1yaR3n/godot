@@ -2,9 +2,13 @@ extends Node
 
 # Draw the same Compatibility canvas shaders with and without a shadowed light.
 # Keep the island's shader resources alive across the scene change.
+const CloudSave := preload("res://web/cloud_save.gd")
 const ISLAND := preload("res://world/IslandGame.tscn")
+const Traffic := preload("res://world/main_island/traffic.gd")
 const Masks := preload("res://characters/occlusion_mask_frames.gd")
 const Wardrobe := preload("res://characters/crowd/wardrobe.gd")
+# Resource decoding takes about 20 ms on the unthrottled mobile Web profile.
+const SLOW_DECODE_US := 50000
 const DAY_SHADOW := preload("res://world/day_shadow.gdshader")
 const SURFACE_JOIN := preload("res://world/main_island/join_tint.gdshader")
 const LAMP_COVERAGE := preload("res://street_props/nightlife/lamp_coverage_add.tres")
@@ -13,11 +17,13 @@ const MATERIALS := [
 		preload("res://world/main_island/mobile_terrain_light_add.gdshader")],
 	[preload("res://world/main_island/facade_paint.gdshader"), preload("res://world/frontage_light.gdshader"),
 		preload("res://world/pedestrian_light.gdshader"), preload("res://characters/hit_flash.tres")],
-	[preload("res://vehicles/traffic_paint.gdshader"), preload("res://vehicles/rolling_tiles.gdshader"),
+	[preload("res://vehicles/painted_rolling.gdshader"), preload("res://vehicles/rolling_tiles.gdshader"),
 		preload("res://world/main_island/road_page_light_add.gdshader"), SURFACE_JOIN],
 ]
 
 func _ready() -> void:
+	# Child nodes read saves and start physics as soon as the island enters the tree.
+	await CloudSave.pull_files(["user://personal_vehicles.cfg", "user://ammo_upgrades.cfg"])
 	if not "--mobile-web-budget" in OS.get_cmdline_user_args():
 		get_tree().change_scene_to_packed.call_deferred(ISLAND)
 		return
@@ -91,7 +97,20 @@ func _ready() -> void:
 			await get_tree().process_frame
 		for card in cards:
 			card.free()
+	# Time actual CPU work, excluding network, cloud storage and shader compilation.
+	var decode_start := Time.get_ticks_usec()
 	Masks.prepare_index()
+	var decode_us := Time.get_ticks_usec() - decode_start
 	await get_tree().process_frame
+	decode_start = Time.get_ticks_usec()
 	Wardrobe.prepare_atlases()
-	get_tree().change_scene_to_packed(ISLAND)
+	decode_us += Time.get_ticks_usec() - decode_start
+	Traffic.AppearanceBudget.limited = decode_us >= SLOW_DECODE_US
+	if Traffic.AppearanceBudget.limited:
+		Engine.physics_ticks_per_second = Traffic.AppearanceBudget.LIMITED_PHYSICS_HZ
+		get_tree().physics_interpolation = true
+		if OS.has_feature("web"):
+			JavaScriptBridge.get_interface("window").keyLentoStartLowResolution()
+	var game := ISLAND.instantiate()
+	(game.get_node("Traffic") as Traffic).prepare_models()
+	get_tree().change_scene_to_node(game)

@@ -121,7 +121,7 @@ func _spawn_parked_vehicles(benchmark := false) -> void:
 	var objects := $Objects
 	var optional_bays: Array[Node] = []
 	for bay in objects.get_children():
-		if bay.has_meta(&"parking_heading") and bay.name != &"StarterCar":
+		if bay.has_meta(&"parking_heading") and not bay.has_meta(&"fixed_model") and bay.name != &"StarterCar":
 			optional_bays.append(bay)
 	optional_bays.shuffle()
 	for i in roundi(optional_bays.size() * parking_vacancy_ratio):
@@ -131,25 +131,43 @@ func _spawn_parked_vehicles(benchmark := false) -> void:
 			bay.set_meta(&"curb_parked", true)
 		if not bay.has_meta(&"parking_heading"):
 			continue
-		var vehicle: DrivableVehicle
-		var local_model: PackedScene = bay.get_meta(&"local_model") if bay.has_meta(&"local_model") else null
-		if bay.name == &"StarterCar":
-			vehicle = preload("res://vehicles/beach_cruiser/BeachCruiser.tscn").instantiate()
-		elif local_model and rng.randf() < 0.25 * Traffic.Fleet.natural_weight_scale(local_model):
-			vehicle = local_model.instantiate()
+		if OS.has_feature("web") and bay.name != &"StarterCar":
+			var bay_rng := RandomNumberGenerator.new()
+			bay_rng.seed = rng.randi()
+			bay.add_to_group(&"pending_parking_bays")
+			var sensor := VisibleOnScreenNotifier2D.new()
+			# Load ahead of the camera, including the approach at driving speed.
+			sensor.rect = Rect2(-400, -400, 800, 800)
+			sensor.screen_entered.connect(_fill_parking_bay.bind(bay, bay_rng), CONNECT_DEFERRED | CONNECT_ONE_SHOT)
+			bay.add_child(sensor)
 		else:
-			vehicle = Traffic.Fleet.create_car(rng, true)
-		# Keep the bay's stable scene path for the starter car and map queries.
-		if bay.name != &"StarterCar":
-			vehicle.set_meta(&"curb_parked", true)
-		vehicle.name = bay.name
-		vehicle.position = bay.position
-		vehicle.heading = bay.get_meta(&"parking_heading")
-		var index := bay.get_index()
-		objects.remove_child(bay)
-		bay.free()
-		objects.add_child(vehicle)
-		objects.move_child(vehicle, index)
+			_fill_parking_bay(bay, rng)
+
+
+func _fill_parking_bay(bay: Node2D, rng: RandomNumberGenerator) -> void:
+	var fixed_path: String = bay.get_meta(&"fixed_model", "")
+	var local_path: String = bay.get_meta(&"local_model", "")
+	var vehicle: DrivableVehicle
+	if bay.name == &"StarterCar":
+		vehicle = preload("res://vehicles/beach_cruiser/BeachCruiser.tscn").instantiate()
+	elif not fixed_path.is_empty():
+		vehicle = (load(fixed_path) as PackedScene).instantiate()
+	elif not local_path.is_empty() and rng.randf() < 0.25 * Traffic.Fleet.natural_weight_scale(local_path):
+		vehicle = (load(local_path) as PackedScene).instantiate()
+	else:
+		vehicle = Traffic.Fleet.create_car(rng, true)
+	# Keep the bay's stable scene path for the starter car and saved vehicles.
+	if bay.name != &"StarterCar":
+		vehicle.set_meta(&"curb_parked", true)
+	vehicle.name = bay.name
+	vehicle.position = bay.position
+	vehicle.heading = bay.get_meta(&"parking_heading")
+	var objects := bay.get_parent()
+	var index := bay.get_index()
+	objects.remove_child(bay)
+	bay.free()
+	objects.add_child(vehicle)
+	objects.move_child(vehicle, index)
 
 
 func _ready() -> void:
@@ -226,9 +244,6 @@ func _ready() -> void:
 		if touch.visible:
 			_enable_touch_hud()
 	var args := OS.get_cmdline_user_args()
-	var desktop := OS.get_name() in ["Windows", "macOS", "Linux", "FreeBSD", "NetBSD", "OpenBSD", "BSD"]
-	if (desktop or (OS.has_feature("web") and "--desktop-test-tools" in args)) and not "--touch-controls" in args:
-		add_child(load("res://ui/desktop_tools/DesktopTools.tscn").instantiate())
 	_update_minimap()
 	if OS.has_feature("web") and "--mobile-web-budget" in args:
 		JavaScriptBridge.eval("window.keyLentoWorldReady?.()")
@@ -471,7 +486,7 @@ func _revive_at_hospital() -> void:
 	if _reload:
 		_end_reload()
 	var wallet = player.get_node("Wallet")
-	wallet.lose_half_cash()
+	wallet.apply_death_penalty()
 	stolen_goods.clear()
 	if Ines.jewelry_job(vehicle_registry.ines_stage):
 		_sync_ines()
@@ -1137,7 +1152,15 @@ func _sprite_contains(sprite: Sprite2D, world_point: Vector2) -> bool:
 	if not sprite or not sprite.is_visible_in_tree():
 		return false
 	var pixel := sprite.to_local(world_point)
-	return sprite.get_rect().has_point(pixel) and sprite.is_pixel_opaque(pixel)
+	var rect := sprite.get_rect()
+	if not rect.has_point(pixel):
+		return false
+	# The compact wheel atlas shares one silhouette for all horizontal phases.
+	if sprite.region_enabled and sprite.region_rect.size.x > sprite.texture.get_width():
+		var at := Vector2i((pixel - rect.position).floor())
+		at.y += sprite.frame_coords.y * int(rect.size.y)
+		return sprite.texture.is_pixel_opaque(at.x, at.y)
+	return sprite.is_pixel_opaque(pixel)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -1357,7 +1380,10 @@ func _collect_ines_cash() -> void:
 
 func _show_shop(door: StoreDoor) -> void:
 	var interior := _pending_interior
-	_pending_interior = null
+	# Retain only the most recent PackedScene on slow Web clients. A repeat
+	# visit reuses its textures but still starts with a fresh instance.
+	if not Traffic.AppearanceBudget.limited:
+		_pending_interior = null
 	if not is_instance_valid(door) or door.closed_for_recovery:
 		return
 	if not interior or interior.resource_path != door.interior_scene:

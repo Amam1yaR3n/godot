@@ -17,6 +17,8 @@ func _ready() -> void:
 	if tide == null:
 		pose_flock(0.0, 0.0)
 		set_process(false)
+	else:
+		AmbientTick.gate(self)
 
 func _process(_delta: float) -> void:
 	pose_flock(tide.phase, tide.level)

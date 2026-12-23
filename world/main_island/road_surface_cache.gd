@@ -46,6 +46,9 @@ func _page() -> Page:
 	RenderingServer.viewport_attach_canvas(page.view, source.get_canvas())
 	RenderingServer.viewport_set_active(page.view, true)
 	page.lit_item = RenderingServer.canvas_item_create()
+	# A reused page jumps between unrelated world cells in frame_pre_draw.
+	# Interpolating that jump draws the new road texture over intervening cells.
+	RenderingServer.canvas_item_set_interpolated(page.lit_item, false)
 	RenderingServer.canvas_item_set_parent(page.lit_item, lit_pages.get_canvas_item())
 	RenderingServer.canvas_item_set_light_mask(page.lit_item, lit_pages.light_mask)
 	RenderingServer.canvas_item_set_default_texture_filter(page.lit_item, RenderingServer.CANVAS_ITEM_TEXTURE_FILTER_NEAREST)

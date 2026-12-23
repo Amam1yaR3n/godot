@@ -2,7 +2,7 @@ extends Node
 ## One manifest owns the truck, its destination, the escort and the deposit until the crew returns.
 signal mission_target_changed
 const Elias := preload("res://buildings/bait_charter_shack/rewind/elias_job.gd")
-const Truck := preload("res://vehicles/cash_truck/CashTruck.tscn")
+const TRUCK_PATH := "res://vehicles/cash_truck/CashTruck.tscn"
 const DroppedCase := preload("res://vehicles/cash_truck/dropped_case.gd")
 const Crew := preload("res://vehicles/cash_truck/delivery_crew.gd")
 enum Phase { WAIT, INBOUND, WALK_IN, UNLOCK, ENTER_VAULT, DEPOSIT, EXIT_VAULT, LOCK, WALK_OUT, OUTBOUND, INTERRUPTED }
@@ -249,7 +249,7 @@ func _spawn() -> void:
 	var origin := starts[selected]
 	var next := indices[selected]
 	var forward := origin.direction_to(path[next])
-	truck = Truck.instantiate()
+	truck = (load(TRUCK_PATH) as PackedScene).instantiate()
 	truck.heading = posmod(roundi(forward.angle() / (PI/4)), 8)
 	truck.position = origin
 	truck.disable_mode = CollisionObject2D.DISABLE_MODE_KEEP_ACTIVE
